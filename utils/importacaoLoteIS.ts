@@ -6,6 +6,7 @@
 import { normalizarNip } from './dados';
 import { acharFinalidade, ampDaJunta, dataDoSinais, numeroDaIs } from './importacaoIS';
 import { normalizarBusca, type GrupoFinalidadeIS } from './corposQuadros';
+import { normalizarTexto } from './destinatariosIS';
 import { regraDaIS, type FormasConclusao, type TipoServico } from './validacaoLaudo';
 import { tipoServicoDoCadastro, vinculoDoCadastro } from './contextoLaudo';
 import { chavesOcupadas, duracaoDoGrupo, type BloqueioAgenda, type ConfigAgenda } from './inspecoes';
@@ -146,6 +147,23 @@ export const proporLote = (linhas: LinhaLoteIS[], ctx: ContextoLote): ResultadoL
     const achada = acharFinalidade(l.finalidade, ctx.grupos);
     if (!achada) return recusa('Finalidade não reconhecida');
     const perito = peritoDoAmp(l.amp, ctx.peritos);
+
+    // Situação "Aberta" sem laudo e sem TIS: IS Aberta e não agendada, com o médico já selecionado (se for identificado).
+    if (normalizarTexto(l.situacao) === 'aberta' && !l.laudo && !l.tis) {
+      if (!l.inicio) return recusa('Data de início inválida');
+      existentes.add(l.is);
+      return {
+        linha: l, ok: true, avisos: perito ? [] : ['sem médico'],
+        dados: {
+          dataAbertura: l.inicio, dataEntrevista: '', finalidade: achada.finalidade, grupoFinalidade: achada.grupo,
+          amp: (ampDaJunta(l.amp) || achada.amp) as AmpIS,
+          peritoUid: perito?.uid ?? '', peritoNome: perito?.usuario ?? '', peritoGmail: perito?.gmail ?? '',
+          inspecionadoId: militar.id, inspecionado: militar.inspecionado,
+          laudo: '', dataLaudo: '', restricoes: '', tis: '', ds1a: '', status: 'aberta', criadoPor: ctx.usuario, importadaEmLote: true,
+        } as DadosImportacaoIS,
+      };
+    }
+
     if (!perito) return recusa('Perito não identificado');
     if (!l.laudo) return recusa('Data do laudo inválida');
     if (!l.inicio) return recusa('Data de início inválida');

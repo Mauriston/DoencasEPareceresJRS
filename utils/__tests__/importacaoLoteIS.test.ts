@@ -165,3 +165,46 @@ describe('proporLote', () => {
     expect(s.ok && s.avisos).toContain('sem laudo padrão');
   });
 });
+
+describe('proporLote — IS "Aberta" (sem laudo e sem TIS)', () => {
+  const aberta = (p: Partial<LinhaLoteIS> = {}) => linha({
+    is: '1257534', finalidade: 'IS para conclusão de Curso de Formação', amp: '1T OLIVEIRA', situacao: 'Aberta', inicio: '2026-11-23', laudo: '', tis: '', ...p,
+  });
+  it('vira IS Aberta, não agendada, com o médico já selecionado e sem horário', () => {
+    const [r] = proporLote([aberta()], ctxLote());
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.dados).toMatchObject({
+      status: 'aberta', dataAbertura: '2026-11-23', dataEntrevista: '', peritoUid: 'd', peritoNome: '1T OLIVEIRA', amp: 'MPI',
+      laudo: '', dataLaudo: '', tis: '', ds1a: '', finalidade: 'IS para conclusão de Curso de Formação', importadaEmLote: true,
+    });
+    expect(r.dados.dataConclusao).toBeUndefined();
+    expect(r.dados.emailsDispensados).toBeUndefined();
+    expect(r.avisos).toEqual([]);
+  });
+  it('médico não identificado: importa mesmo assim, sem médico, e avisa', () => {
+    const [r] = proporLote([aberta({ amp: 'MPI/HNRE FULANO' })], ctxLote());
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.dados.peritoUid).toBe('');
+    expect(r.avisos).toContain('sem médico');
+  });
+  it('não reserva horário nem ocupa o slot do médico', () => {
+    const rs = proporLote([aberta(), linha({ is: '1248201', nip: '05034507', amp: '1T OLIVEIRA', finalidade: 'Controle trienal' })], ctxLote());
+    expect(rs[1].ok && rs[1].dados.dataEntrevista).toBe('2026-10-27T07:30');
+  });
+  it('não gera pendência de e-mail de abertura (importada em lote)', () => {
+    const [r] = proporLote([aberta()], ctxLote());
+    if (!r.ok) throw new Error('esperava ok');
+    expect(aberturaPendente({ ...r.dados, situacao: 'aberta' })).toBe(false);
+    expect(aberturaPendente({ situacao: 'aberta' })).toBe(true);
+  });
+  it('início inválido e IS repetida continuam ignoradas', () => {
+    const rs = proporLote([aberta({ inicio: '' }), aberta({ is: '9' })], ctxLote({ existentes: new Set(['9']) }));
+    expect(rs.map(r => (r.ok === true ? 'ok' : (r as { motivo: string }).motivo))).toEqual(['Data de início inválida', 'IS já cadastrada']);
+  });
+  it('"Aberta" mas com laudo preenchido segue o caminho das finalizadas', () => {
+    const [r] = proporLote([aberta({ laudo: '2026-11-24', tis: '026.000.1', finalidade: 'Controle trienal' })], ctxLote());
+    expect(r.ok && r.dados.status).toBe('tis_assinado');
+  });
+});
