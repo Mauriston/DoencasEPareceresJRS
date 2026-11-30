@@ -68,6 +68,9 @@ describe('peritoDoAmp', () => {
     expect(peritoDoAmp('MPI/HNRE MAURISTON', PERITOS)?.uid).toBe('b');
     expect(peritoDoAmp('MPI/HNRE OLIVEIRA', PERITOS)?.uid).toBe('d');
   });
+  it('AMP sem a OM ("MPI/MAURISTON") também acha o perito', () => {
+    expect(peritoDoAmp('MPI/MAURISTON', PERITOS)?.uid).toBe('b');
+  });
   it('nome truncado do SINAIS ("JULIO CESA") casa por prefixo', () => {
     expect(peritoDoAmp('MPI/HNRE JULIO CESA', PERITOS)?.uid).toBe('c');
   });

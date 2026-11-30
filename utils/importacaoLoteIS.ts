@@ -95,7 +95,7 @@ const palavras = (t: string): string[] => normalizarBusca(t).toLowerCase().split
  * alguma palavra de `usuario`+`nome` do perito (cobre nome truncado, como "JULIO CESA"). Null se casar 0 ou mais de 1.
  */
 export const peritoDoAmp = (amp: string, peritos: PeritoIS[]): PeritoIS | null => {
-  const alvo = palavras(String(amp || '').replace(/^\s*[A-Za-z]+\s*\/\s*[A-Za-z]+/, ''));
+  const alvo = palavras(String(amp || '').replace(/^\s*(mpi|jrs)\s*\/\s*(hnre\b)?/i, ''));
   if (!alvo.length) return null;
   const casam = peritos.filter(p => {
     const w = palavras(`${p.usuario} ${p.nome}`);
