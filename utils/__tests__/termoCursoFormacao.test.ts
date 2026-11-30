@@ -9,7 +9,7 @@ const ctx = (ajustes: Record<string, unknown> = {}): ContextoDocumentoIS => ({
   is: {
     id: '1258031', is: 1258031, inspecionado: 'GR 23.2138.25 HUMBERTO ROCHA DO NASCIMENTO CONCEIÇÃO', inspecionadoId: '23213825',
     finalidade: 'IS para conclusão de Curso de Formação', grupoFinalidade: 'Outros', situacao: 'finalizada', status: 'tis_assinado',
-    dataEntrevista: '2026-11-24T09:00', dataLaudo: '2026-11-25', laudo: 'Inapto', peritoUid: '', bruto: {},
+    dataEntrevista: '2026-11-24T09:00', dataLaudo: '2026-11-25', laudo: 'Inapto', tis: '026.000.1', peritoUid: '', bruto: {},
   },
   assinante: { uid: 'u', nome: 'Mauriston Renan Martins Silva', postoGraduacao: 'CT (Md)', cargo: 'Presidente', crmPe: '20.674', rqe: '16.460', rubrica: false, origem: 'presidente' },
 });
@@ -42,5 +42,27 @@ describe('Termo de Cientificação de Recurso — Curso de Formação', () => {
   });
   it('tela de ajustes lista título e observação', () => {
     expect(CAMPOS_AJUSTES_DOCUMENTOS_IS.termoCursoFormacao.map(c => c.chave)).toEqual(['titulo', 'observacao']);
+  });
+});
+
+describe('servidor: a IS lida do Firestore leva o Nº do TIS (senão o termo era recusado com "Só com o Nº do TIS")', () => {
+  const dbCom = (dados: Record<string, unknown>) => ({
+    collection: () => ({ doc: () => ({ get: async () => ({ exists: true, data: () => dados }) }) }),
+  }) as never;
+  const doc = { is: 1258031, inspecionado: 'GR X', inspecionadoId: '1', finalidade: 'IS para conclusão de Curso de Formação', grupoFinalidade: 'Outros', situacao: 'andamento', status: 'votacao_pendente', laudo: 'Inapto para Conclusão de Curso de Formação', dataLaudo: '2026-11-30', tis: '026.000.60278' };
+
+  it('lerISDocumento devolve tis e o motivo de indisponibilidade fica nulo', async () => {
+    const { lerISDocumento } = await import('../../servidor/documentos/is/servico');
+    const { motivoDocumentoISIndisponivel } = await import('../documentosIS');
+    const is = await lerISDocumento(dbCom(doc), '1258031');
+    expect(is.tis).toBe('026.000.60278');
+    expect(motivoDocumentoISIndisponivel('termoCursoFormacao', is)).toBeNull();
+  });
+  it('sem TIS gravado, continua indisponível', async () => {
+    const { lerISDocumento } = await import('../../servidor/documentos/is/servico');
+    const { motivoDocumentoISIndisponivel } = await import('../documentosIS');
+    const is = await lerISDocumento(dbCom({ ...doc, tis: undefined }), '1258031');
+    expect(is.tis).toBe('');
+    expect(motivoDocumentoISIndisponivel('termoCursoFormacao', is)).toMatch(/TIS/);
   });
 });

@@ -28,6 +28,8 @@ export interface ISDocumento {
   dataEntrevista: string;
   dataLaudo: string;
   laudo: string;
+  /** N.º do TIS ('' = ainda sem TIS); as regras de documentos (utils/documentosIS.ts) dependem dele. */
+  tis: string;
   peritoUid: string;
   bruto: Record<string, unknown>;
 }

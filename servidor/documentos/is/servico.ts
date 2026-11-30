@@ -33,7 +33,7 @@ export const lerISDocumento = async (db: Firestore, isId: string): Promise<ISDoc
   return {
     id: isId, is: (x.is as number) ?? isId, inspecionado: s(x.inspecionado), inspecionadoId: s(x.inspecionadoId),
     finalidade: s(x.finalidade), grupoFinalidade: s(x.grupoFinalidade), situacao: s(x.situacao), status: s(x.status),
-    dataEntrevista: s(x.dataEntrevista), dataLaudo: s(x.dataLaudo), laudo: s(x.laudo), peritoUid: s(x.peritoUid), bruto: x,
+    dataEntrevista: s(x.dataEntrevista), dataLaudo: s(x.dataLaudo), laudo: s(x.laudo), tis: s(x.tis), peritoUid: s(x.peritoUid), bruto: x,
   };
 };
 
@@ -61,11 +61,11 @@ export const lerAjustesDocumentoIS = async (db: Firestore, tipo: string): Promis
 /** IS e inspecionado fictícios do modo teste. */
 export const IS_FICTICIA = (tipo: string): ISDocumento => ({
   id: '0', is: 1234567, inspecionado: 'CT (Md) 12.3456.78 FULANO DE TAL DA SILVA', inspecionadoId: '12345678',
-  finalidade: tipo === 'laudoPericial' ? 'Isenção de Imposto de Renda' : tipo === 'papeletaDispensa' ? 'Verificação de Deficiência Funcional' : 'Controle Periódico de Saúde',
-  grupoFinalidade: tipo === 'laudoPericial' || tipo === 'termoRecurso' ? 'Benefícios' : 'Verificações e Términos',
+  finalidade: tipo === 'laudoPericial' ? 'Isenção de Imposto de Renda' : tipo === 'papeletaDispensa' ? 'Verificação de Deficiência Funcional' : tipo === 'termoCursoFormacao' ? 'IS para conclusão de Curso de Formação' : 'Controle Periódico de Saúde',
+  grupoFinalidade: tipo === 'laudoPericial' || tipo === 'termoRecurso' ? 'Benefícios' : tipo === 'termoCursoFormacao' ? 'Outros' : 'Verificações e Términos',
   situacao: 'finalizada', status: 'finalizada', dataEntrevista: '2026-11-20T09:00', dataLaudo: '2026-11-20',
   laudo: 'Tem histórico médico de Neoplasia Maligna (C50.9), doença especificada na Lei nº 7.713/1988, a partir de 01/01/2025.',
-  peritoUid: '', bruto: {},
+  tis: '026.000.1', peritoUid: '', bruto: {},
 });
 const MILITAR_FICTICIO: MilitarDocumento = { nome: 'FULANO DE TAL DA SILVA', cpf: '000.000.000-00', om: 'HNRe', sexo: 'Masculino', email: '' };
 
