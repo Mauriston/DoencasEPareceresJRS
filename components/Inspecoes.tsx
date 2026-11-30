@@ -590,7 +590,7 @@ export const Inspecoes: React.FC = () => {
     </div>
   ) : (
     <TabelaAgendaIS
-      grupos={grupos} hoje={hoje}
+      grupos={grupos} hoje={hoje} peritos={peritos}
       nomeDe={is => nomeCurto(is.inspecionado)} omDe={omDe}
       onAbrir={abrirIS}
       podeTrocarPerito={is => !['cancelada', 'tis_assinado'].includes(is.status)}

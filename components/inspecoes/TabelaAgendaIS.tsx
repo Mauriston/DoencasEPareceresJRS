@@ -1,6 +1,6 @@
 // Ficheiro: components/inspecoes/TabelaAgendaIS.tsx
 // Lista das Inspeções de Saúde (auditoria v3, 2b · I4–I8 · 4g).
-// Desktop: UMA tabela com colgroup fixo — Quando · IS · Inspecionado · finalidade · Perito · Prazo · etapa · Status · ⋮ —
+// Desktop: UMA tabela com colgroup fixo — Quando · IS · Inspecionado · finalidade · Perito (avatar) · Prazo · etapa · Status · ⋮ —
 // e os grupos (Hoje, cada próximo dia, Entrevistados aguardando conclusão, Abertas sem agendamento; ou meses, na aba
 // Finalizadas) como linhas de cabeçalho dentro dela: as colunas ficam alinhadas entre grupos (I7). A coluna Quando
 // não repete o que o cabeçalho do grupo já diz (I6); o prazo das abertas aparece com barra e a etapa do fluxo em 6
@@ -13,6 +13,9 @@ import { MenuAcoes, type ItemMenu } from '../ui/MenuAcoes';
 import { StatusTag } from '../ui/StatusTag';
 import { AgendaDia, LinhaAgenda } from '../ui/AgendaDia';
 import type { InspecaoRecord } from '../../services/firestoreInspecoes';
+import type { PeritoIS } from '../../services/peritosIS';
+import { useUrlArquivo } from '../../services/arquivosStorage';
+import { iniciaisDe } from '../ui/AvatarRadioGroup';
 import { copiarTexto } from './CampoCopiavel';
 import { etapaIS, prazoIS, quandoIS, statusListaIS, TOTAL_ETAPAS_IS, type GrupoIS, type TipoGrupoIS } from './listaIS';
 
@@ -23,6 +26,8 @@ export interface TabelaAgendaISProps {
   grupos: GrupoIS[];
   hoje: string;
   nomeDe: (is: InspecaoRecord) => string;
+  /** Peritos do AMP: de onde sai a foto do avatar (por uid). Sem foto, mostra as iniciais. */
+  peritos?: PeritoIS[];
   omDe: (is: InspecaoRecord) => string | undefined;
   onAbrir: (is: InspecaoRecord) => void;
   /** Ausente = sem permissão para trocar o perito desta IS. */
@@ -69,23 +74,44 @@ const PrazoEtapa: React.FC<{ is: InspecaoRecord; hoje: string }> = ({ is, hoje }
   );
 };
 
+/** Avatar do perito (foto ou iniciais) com tooltip do nome ao passar o mouse ou focar. */
+const AvatarPerito: React.FC<{ nome: string; imageProfile?: string }> = ({ nome, imageProfile }) => {
+  const { src } = useUrlArquivo(imageProfile);
+  const iniciais = iniciaisDe(nome);
+  return (
+    <span className="relative inline-flex group/perito">
+      {src
+        ? <img src={src} alt="" className="w-8 h-8 rounded-full object-cover border border-line" />
+        : <span aria-hidden="true" className="w-8 h-8 rounded-full bg-navy text-white text-xs font-bold flex items-center justify-center">{iniciais || <span className="material-symbols-outlined text-[18px]">person</span>}</span>}
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute left-1/2 bottom-full mb-1 -translate-x-1/2 z-20 whitespace-nowrap rounded-md bg-navy px-2 py-1 text-xs font-semibold text-white shadow-lg opacity-0 transition-opacity group-hover/perito:opacity-100 group-focus-within/perito:opacity-100"
+      >
+        {nome}
+      </span>
+    </span>
+  );
+};
+
 const ICONE_GRUPO: Record<Exclude<TipoGrupoIS, 'dia'>, string> = { aguardando: 'pending_actions', abertas: 'event_busy', mes: 'event_available' };
 
 export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
-  grupos, hoje, nomeDe, omDe, onAbrir, onTrocarPerito, podeTrocarPerito, itensDe, onNomeCopiado, avisosDe, livresDe, onAgendarHorario, rodape,
+  grupos, hoje, nomeDe, peritos, omDe, onAbrir, onTrocarPerito, podeTrocarPerito, itensDe, onNomeCopiado, avisosDe, livresDe, onAgendarHorario, rodape,
 }) => {
   const perito = (is: InspecaoRecord) => {
+    if (!is.peritoNome) return null;
+    const avatar = <AvatarPerito nome={is.peritoNome} imageProfile={peritos?.find(p => p.uid === is.peritoUid)?.imageProfile} />;
     if (onTrocarPerito && podeTrocarPerito(is) && (is.peritoNome || is.dataEntrevista)) {
       return (
         <button
-          type="button" onClick={e => { e.stopPropagation(); onTrocarPerito(is); }} aria-label={`Trocar perito da IS ${is.is}`} title="Trocar perito"
-          className="max-w-full truncate text-ink hover:text-navy text-left rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
+          type="button" onClick={e => { e.stopPropagation(); onTrocarPerito(is); }} aria-label={`Perito ${is.peritoNome}. Trocar perito da IS ${is.is}`}
+          className="rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
         >
-          {is.peritoNome || 'Escolher perito'}
+          {avatar}
         </button>
       );
     }
-    return is.peritoNome ? <span className="block text-ink truncate">{is.peritoNome}</span> : null;
+    return <span aria-label={`Perito ${is.peritoNome}`}>{avatar}</span>;
   };
 
   const copiarNome = async (e: React.MouseEvent, nome: string) => { e.stopPropagation(); onNomeCopiado?.(nome, await copiarTexto(nome)); };
@@ -96,11 +122,11 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
       <table className="hidden md:table w-full table-fixed text-sm">
         <caption className="sr-only">Inspeções de Saúde</caption>
         <colgroup>
-          <col className="w-28" />
-          <col className="w-20" />
+          <col className="w-24" />
+          <col className="w-24" />
           <col />
-          <col className="w-36" />
-          <col className="w-40" />
+          <col className="w-20" />
+          <col className="w-44" />
           <col className="w-44" />
           <col className="w-12" />
         </colgroup>
@@ -120,12 +146,12 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
           const ehHoje = g.data === hoje;
           return (
             <tbody key={g.chave}>
-              <tr className="bg-thead/60 border-t border-line first:border-t-0">
-                <th scope="rowgroup" colSpan={7} className="px-4 py-2 text-left font-normal">
+              <tr className="bg-navy/10 border-t-2 border-navy first:border-t-0">
+                <th scope="rowgroup" colSpan={7} className="px-4 py-3 text-left font-normal">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className={`w-2 h-2 rounded-full shrink-0 ${ehHoje ? 'bg-gold' : PONTO[g.tipo]}`} aria-hidden="true" />
-                    <span className="text-xs font-bold text-navy first-letter:uppercase">{g.titulo}</span>
-                    <span className="text-xs text-ink-3">{g.dica}</span>
+                    <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${ehHoje ? 'bg-gold' : PONTO[g.tipo]}`} aria-hidden="true" />
+                    <span className="text-sm font-bold text-navy first-letter:uppercase">{g.titulo}</span>
+                    <span className="text-xs font-semibold text-ink-3">{g.dica}</span>
                     {avisos.map(a => (
                       <span key={a.chave} className="inline-flex items-center gap-1 text-xs font-semibold text-ink-3">
                         <span aria-hidden="true">·</span>
@@ -142,9 +168,9 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
                 const q = quandoIS(is, g.tipo, hoje);
                 return (
                   <tr key={is.id} onClick={() => onAbrir(is)} className="border-t border-line cursor-pointer hover:bg-thead/60 transition-colors">
-                    <td className="px-4 py-1.5 leading-tight">
+                    <td className="px-4 py-2 leading-tight">
                       <span className="block font-bold text-navy tabular-nums whitespace-nowrap">{q.linha1}</span>
-                      {q.linha2 && <span className="block text-xs text-ink-3 tabular-nums whitespace-nowrap">{q.linha2}</span>}
+                      {q.linha2 && g.tipo !== 'dia' && <span className="block text-xs text-ink-3 tabular-nums whitespace-nowrap">{q.linha2}</span>}
                     </td>
                     <td className="px-2 py-1.5">
                       <button type="button" onClick={e => { e.stopPropagation(); onAbrir(is); }} aria-label={`Abrir IS ${is.is}`} className="font-bold text-navy tabular-nums rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
