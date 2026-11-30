@@ -49,7 +49,7 @@ import { CardFaltasHNRe } from './inspecoes/CardFaltasHNRe';
 import { CardAniversariantes } from './home/CardAniversariantes';
 import { observarMilitares, type MilitarRecord } from '../services/firestoreMilitares';
 import { pendenciasEmailIS, TIPOS_EMAIL_PENDENTE } from '../utils/pendenciasEmailIS';
-import { aberturaPendente, conclusaoPendenteAntiga, faltaNaoCancelada, nacAtrasado, PERFIL_MPI, semAgendamentoNoPrazo, semMinutaMsg } from '../utils/pendenciasHomeIS';
+import { aberturaPendente, conclusaoPendenteAntiga, detalheMinutaMsg, faltaNaoCancelada, nacAtrasado, PERFIL_MPI, semAgendamentoNoPrazo, semMinutaMsg } from '../utils/pendenciasHomeIS';
 import { observarIdsISComMensagem } from '../services/mensagensIS';
 import { PERFIS_DOCUMENTO_IS, perfilCompetenteIS, temTagLaudoPericialPendente } from '../utils/documentosIS';
 import { observarDocumentosISRecentes, type RegistroDocumentoIS } from '../services/documentosIS';
@@ -416,7 +416,7 @@ export const Home: React.FC = () => {
     if (isComMensagem) inspecoes.filter(i => semMinutaMsg(i, isComMensagem.has(i.id), militarPorId.get(i.inspecionadoId))).forEach(i => {
       pendencias.push({
         id: `sem-msg:${i.id}`, icone: 'mail', titulo: nomeCurtoInspecionado(i.inspecionado),
-        detalhe: `IS ${i.is} finalizada · Minuta MSG de resultado não registrada`,
+        detalhe: detalheMinutaMsg(i),
         tag: { rotulo: 'Minuta MSG', tom: 'attention' }, to: `${fichaPath(i.inspecionadoId)}?aba=inspecoes&is=${encodeURIComponent(i.id)}`, ordem: 850,
       });
     });

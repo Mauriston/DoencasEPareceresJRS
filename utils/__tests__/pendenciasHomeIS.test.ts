@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { aberturaPendente, conclusaoPendenteAntiga, faltaNaoCancelada, finalizadaPelaJSD, nacAtrasado, semAgendamentoNoPrazo, semMinutaMsg } from '../pendenciasHomeIS';
+import { aberturaPendente, conclusaoPendenteAntiga, faltaNaoCancelada, detalheMinutaMsg, finalizadaPelaJSD, nacAtrasado, semAgendamentoNoPrazo, semMinutaMsg } from '../pendenciasHomeIS';
 
 const HOJE = '2026-11-23'; // segunda
 describe('pendências da Início (IS)', () => {
@@ -24,16 +24,26 @@ describe('pendências da Início (IS)', () => {
     expect(conclusaoPendenteAntiga({ ...is, laudo: 'Apto' }, HOJE)).toBe(false);
   });
   it('sem minuta MSG: exclui finalizada pela JSD, cancelada e as que já têm mensagem', () => {
-    const vdf = { situacao: 'finalizada', status: 'tis_assinado', finalidade: 'Controle Periódico de Saúde', grupoFinalidade: 'Verificações e Términos', laudo: 'Apto' };
+    const vdf = { situacao: 'finalizada', status: 'tis_assinado', finalidade: 'Controle Periódico de Saúde', grupoFinalidade: 'Verificações e Términos', laudo: 'Apto', ds1a: '2026Z12DAEA' };
     expect(semMinutaMsg(vdf, false)).toBe(true);
     expect(semMinutaMsg(vdf, true)).toBe(false);
     expect(semMinutaMsg({ ...vdf, status: 'cancelada' }, false)).toBe(false);
-    const ben = { situacao: 'finalizada', status: 'tis_assinado', finalidade: 'Isenção de Imposto de Renda', grupoFinalidade: 'Benefícios', laudo: 'Tem histórico médico de Neoplasia Maligna, doença especificada na Lei 7.713/1988.' };
+    const ben = { situacao: 'finalizada', status: 'tis_assinado', finalidade: 'Isenção de Imposto de Renda', grupoFinalidade: 'Benefícios', ds1a: '2026Z12DAEA', laudo: 'Tem histórico médico de Neoplasia Maligna, doença especificada na Lei 7.713/1988.' };
     expect(finalizadaPelaJSD(ben, { rm1: true })).toBe(true);
     expect(semMinutaMsg(ben, false, { rm1: true })).toBe(false);
     expect(semMinutaMsg(ben, false, { tipo: 'pensionista' })).toBe(true);
     const inc = { ...vdf, finalidade: 'Verificação de Deficiência Funcional', laudo: 'Incapaz definitivamente para o SAM', tis: '026.001.1' };
     expect(semMinutaMsg(inc, false)).toBe(false);
+  });
+  it('sem minuta MSG: IS sem Código DS-1A (ex.: importada por CSV só com o Nº do TIS) não gera pendência', () => {
+    const csv = { situacao: 'finalizada', status: 'tis_assinado', finalidade: 'Controle trienal', grupoFinalidade: 'Controle Periódico', laudo: 'Apto para Controle trienal', tis: '026.000.56199', ds1a: '' };
+    expect(semMinutaMsg(csv, false)).toBe(false);
+    expect(semMinutaMsg({ ...csv, ds1a: '   ' }, false)).toBe(false);
+    expect(semMinutaMsg({ ...csv, ds1a: '2026Z12DAEA' }, false)).toBe(true);
+  });
+  it('linha da pendência de Minuta MSG: nº da IS e a finalidade', () => {
+    expect(detalheMinutaMsg({ is: 1224732, finalidade: 'Controle trienal' })).toBe('IS 1224732 · Controle trienal');
+    expect(detalheMinutaMsg({ is: 1224732, finalidade: '' })).toBe('IS 1224732');
   });
   it('falta registrada ainda não cancelada', () => {
     expect(faltaNaoCancelada({ status: 'faltou' })).toBe(true);

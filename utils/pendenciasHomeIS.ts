@@ -22,6 +22,7 @@ export interface ISPendenciaHome {
   finalidade?: string;
   laudo?: string;
   tis?: string;
+  ds1a?: string;
   guiasEntregues?: boolean;
   emailAberturaPara?: string;
   emailAberturaEnviadoEm?: unknown;
@@ -51,9 +52,16 @@ export const finalizadaPelaJSD = (is: ISPendenciaHome, militar: { tipo?: unknown
   (ehGrupoBeneficios(is) && laudoEnquadramento(is.laudo) && ehMilitarInativo(militar))
   || (ehVdfOuTermino(is) && laudoIncapazDefinitivoSAM(is.laudo));
 
-/** IS finalizada (não cancelada) sem minuta MSG de resultado registrada; exceto as finalizadas pela JSD. */
+/**
+ * IS finalizada (não cancelada) sem minuta MSG de resultado registrada; exceto as finalizadas pela JSD e as sem Código
+ * DS-1A (ex.: importadas por CSV só com o Nº do TIS) — o BRAVO da minuta depende do código de validação.
+ */
 export const semMinutaMsg = (is: ISPendenciaHome, temMensagem: boolean, militar?: { tipo?: unknown; rm1?: unknown; refo?: unknown } | null): boolean =>
-  is.situacao === 'finalizada' && is.status !== 'cancelada' && !temMensagem && podeMinutarMsg(is) && !finalizadaPelaJSD(is, militar);
+  is.situacao === 'finalizada' && is.status !== 'cancelada' && !temMensagem && !!(is.ds1a || '').trim() && podeMinutarMsg(is) && !finalizadaPelaJSD(is, militar);
+
+/** Segunda linha da pendência "Minuta MSG" no card Pendências: "IS 123 · <finalidade>". */
+export const detalheMinutaMsg = (is: { is: number | string; finalidade?: string }): string =>
+  [`IS ${is.is}`, (is.finalidade || '').trim()].filter(Boolean).join(' · ');
 
 /** Falta registrada (status "Faltou") que ainda não virou "Cancelada" pela minuta de cancelamento / e-mail de falta do HNRe. */
 export const faltaNaoCancelada = (is: ISPendenciaHome): boolean => is.status === 'faltou';
