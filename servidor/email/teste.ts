@@ -12,6 +12,7 @@ import type { Firestore } from 'firebase-admin/firestore';
 import { ErroContaGoogle } from '../google/contaGoogle';
 import { enviarEmail } from '../google/impressao';
 import { htmlParaPdf } from '../documentos/gerarPdf';
+import { SCRIPT_PAGINACAO_ANEXO_AGENDA_IS } from './paginacaoAnexoAgendaIS';
 import { assinaturaDe, lerConfigEmails, juntarEmails } from './comum';
 import { montarEmailResultado } from './resultadoIS';
 import { montarEmailAgenda } from './agendaIS';
@@ -214,7 +215,7 @@ export const enviarEmailTeste = async (db: Firestore, tipoBruto: unknown, uid: s
   if (!para.length) throw new ErroContaGoogle('falha', 'Configure o destinatário dos e-mails de teste.');
   const cc = juntarEmails([config.testes.cc], para);
   const r = montarEmailTeste(tipo, await assinaturaDe(db, uid, config), config) as { assunto: string; html: string; texto: string; htmlAnexo?: string; anexoNome?: string; nomeRemetente?: string };
-  const anexo = r.htmlAnexo ? { nome: r.anexoNome || 'ANEXO_TESTE.pdf', bytes: await htmlParaPdf(r.htmlAnexo) } : undefined;
+  const anexo = r.htmlAnexo ? { nome: r.anexoNome || 'ANEXO_TESTE.pdf', bytes: await htmlParaPdf(r.htmlAnexo, tipo === 'agendaIS' ? { script: SCRIPT_PAGINACAO_ANEXO_AGENDA_IS } : {}) } : undefined;
   await enviarEmail(db, {
     para: para.join(', '), cc: cc.length ? cc.join(', ') : undefined, responderPara: config.responderPara,
     assunto: `[TESTE] ${r.assunto}`, html: r.html, texto: `*** E-MAIL DE TESTE — dados fictícios ***\n\n${r.texto}`,
