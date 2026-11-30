@@ -48,3 +48,18 @@ export const registrarMensagemIS = async (
 /** Ids das IS que já têm mensagem de resultado registrada (pendência "IS finalizada sem minuta MSG" da Início). */
 export const observarIdsISComMensagem = (onData: (ids: Set<string>) => void, onError?: (e: Error) => void) =>
   onSnapshot(collection(db, COL), snap => onData(new Set(snap.docs.map(d => String(d.data().isId || '')).filter(Boolean))), err => onError?.(err));
+
+/**
+ * Minuta MSG em lote registrada: uma cópia da mesma mensagem para cada IS (aparece na aba Mensagens da ficha de cada
+ * inspecionado e tira a IS da pendência). Falha numa IS não impede as demais; `falhas` lista as que ficaram sem registro.
+ */
+export const registrarMensagemLote = async (
+  lista: { id: string; is: number; inspecionadoId: string; finalidade: string }[], campos: CamposMsgIS, quem: { uid: string; usuario: string },
+): Promise<{ registradas: string[]; falhas: { is: number; erro: string }[] }> => {
+  const registradas: string[] = []; const falhas: { is: number; erro: string }[] = [];
+  for (const is of lista) {
+    try { registradas.push(await registrarMensagemIS(is, campos, quem)); }
+    catch (e: any) { falhas.push({ is: is.is, erro: e?.message || 'Não foi possível registrar.' }); }
+  }
+  return { registradas, falhas };
+};
