@@ -3,7 +3,7 @@
 // (Button ghost sm, navy 14/700, alvo 44 no toque, SEM sublinhado). Para cards com `title`, o próprio <Card> já
 // desenha o cabeçalho; use este quando o card tem layout próprio (KPIs, gráfico, lista de borda a borda).
 import React from 'react';
-import { Button, ButtonLink } from './Button';
+import { AcaoTerciaria } from './AcaoTerciaria';
 
 export interface AcaoCabecalho {
   rotulo: string;
@@ -33,17 +33,6 @@ export const CardHeader: React.FC<CardHeaderProps> = ({ title, as: Titulo = 'h3'
       <Titulo id={id} className="text-h3 font-bold text-navy">{title}</Titulo>
       {descricao && <p className="text-xs font-medium text-ink-3 mt-0.5">{descricao}</p>}
     </div>
-    {acao && (() => {
-      const conteudo = (
-        <>
-          {acao.rotulo}
-          <span className="material-symbols-outlined text-[18px] -mr-1" aria-hidden="true">chevron_right</span>
-        </>
-      );
-      const classe = 'shrink-0 -mr-3';
-      return acao.to
-        ? <ButtonLink to={acao.to} variant="ghost" size="sm" aria-label={acao.ariaLabel} className={classe}>{conteudo}</ButtonLink>
-        : <Button variant="ghost" size="sm" onClick={acao.onClick} aria-label={acao.ariaLabel} className={classe}>{conteudo}</Button>;
-    })()}
+    {acao && <AcaoTerciaria to={acao.to} onClick={acao.onClick} ariaLabel={acao.ariaLabel}>{acao.rotulo}</AcaoTerciaria>}
   </div>
 );

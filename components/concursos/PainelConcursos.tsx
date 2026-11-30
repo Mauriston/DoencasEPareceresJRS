@@ -14,6 +14,7 @@ import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { MenuAcoes, type ItemMenu } from '../ui/MenuAcoes';
 import { isoParaBR } from './compartilhado';
+import { AcaoTerciaria } from '../ui/AcaoTerciaria';
 
 /** Resumo dos candidatos de um concurso (só os finalizados entram em aptos/inaptos/faltas/IDM). */
 export interface ResumoConcurso {
@@ -182,7 +183,7 @@ export const CardConcurso: React.FC<CardConcursoProps> = ({ concurso: c, resumo,
             type="button"
             onClick={onAbrirPlanilha}
             title={c.nome}
-            className="text-left line-clamp-2 [text-wrap:pretty] hover:underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            className="text-left line-clamp-2 [text-wrap:pretty] rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           >{c.nome}</button>
         </h3>
       </div>
@@ -206,7 +207,7 @@ export const CardConcurso: React.FC<CardConcursoProps> = ({ concurso: c, resumo,
       </span>
       {onAbrirConcurso
         ? <Button variant="secondary" size="sm" icon="play_circle" onClick={onAbrirConcurso}>Abrir concurso</Button>
-        : <Button variant="secondary" size="sm" onClick={onAbrirPlanilha} aria-label={`Abrir a planilha de ${c.nome}`}>Abrir planilha</Button>}
+        : <AcaoTerciaria onClick={onAbrirPlanilha} ariaLabel={`Abrir a planilha de ${c.nome}`}>Abrir planilha</AcaoTerciaria>}
     </div>
   </Card>
 );

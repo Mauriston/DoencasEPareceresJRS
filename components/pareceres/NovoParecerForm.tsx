@@ -24,6 +24,7 @@ import { registrarParecer, type ParecerRecord } from '../../services/firestorePa
 import { gerarPedidoParecerNoServidor } from '../../services/drivePareceres';
 import { normalizarBusca } from '../../utils/corposQuadros';
 import { formatNip } from '../../utils/format';
+import { TextLink } from '../ui/TextLink';
 
 interface Props {
   /** Pedido a duplicar: militar, especialidade, finalidade, histórico e quesitos vêm preenchidos. */
@@ -197,9 +198,9 @@ export const NovoParecerForm: React.FC<Props> = ({ inicial, prefill, vinculoIS, 
             {militar && (
               <p className="mt-1 text-xs text-ink-3">
                 {verTodasFinalidades ? 'Mostrando todas as finalidades.' : `Finalidades disponíveis para o vínculo ${vinculoDoMilitar(militar)}.`}{' '}
-                <button type="button" onClick={() => setVerTodasFinalidades(v => !v)} className="font-semibold text-navy underline min-h-[24px] rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
+                <TextLink onClick={() => setVerTodasFinalidades(v => !v)}>
                   {verTodasFinalidades ? 'Filtrar pelo vínculo' : 'Ver todas'}
-                </button>
+                </TextLink>
               </p>
             )}
             {erros.finalidade && <p role="alert" className="mt-1 text-xs font-semibold text-wine">{erros.finalidade}</p>}

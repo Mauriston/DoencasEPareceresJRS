@@ -15,6 +15,7 @@ import { carregarPeritos, type PeritoIS } from '../../services/peritosIS';
 import { registrarAcaoSensivel } from '../../services/auditoriaAcoes';
 import { TURNOS, type ConfigAgenda } from '../../utils/inspecoes';
 import { diferencasTurnos, plural, type MapaTurnos } from '../../utils/administracao';
+import { AcaoTerciaria } from '../ui/AcaoTerciaria';
 
 const copiar = (c: ConfigAgenda): ConfigAgenda => JSON.parse(JSON.stringify(c));
 
@@ -67,7 +68,7 @@ export const AgendaIS: React.FC = () => {
     <div>
       <NoCorpo><Toast message={toast?.msg ?? null} tone={toast?.tone} /></NoCorpo>
       {aviso}
-      <Card as="section" title="Turnos dos peritos" titleAs="h2" actions={<ButtonLink to="/inspecoes" variant="ghost" size="sm" icon="event_busy">Bloqueios de agenda</ButtonLink>} className="mb-4">
+      <Card as="section" title="Turnos dos peritos" titleAs="h2" actions={<AcaoTerciaria to="/inspecoes">Bloqueios de agenda</AcaoTerciaria>} className="mb-4">
         <p className="text-sm text-ink-3">
           Marque os turnos em que cada perito atende. Manhã: 07:30–12:00 · Tarde: 13:00–17:00, em slots de 20 minutos. Só esses horários ficam disponíveis para agendar IS.
           {peritos && rascunho ? ` ${plural(configurados, 'perito com turnos', 'peritos com turnos')} de ${peritos.length}.` : ''}

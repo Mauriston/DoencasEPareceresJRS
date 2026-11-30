@@ -23,6 +23,7 @@ import {
   type StatusAfastamento, type TipoAfastamento,
 } from '../../utils/afastamentos';
 import { dataBr } from '../../utils/inspecoes';
+import { TextLink } from '../ui/TextLink';
 
 interface Props {
   usuarios: UsuarioRecord[];
@@ -164,7 +165,7 @@ export const AfastamentoForm: React.FC<Props> = ({ usuarios, atual, hoje, autor,
               {arquivos.map(a => (
                 <li key={a.caminho} className="flex items-center gap-2 text-sm">
                   <span className="material-symbols-outlined text-[18px] text-wine" aria-hidden="true">picture_as_pdf</span>
-                  <button type="button" onClick={() => abrir(a)} className="min-w-0 flex-1 truncate text-left text-blue underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">{a.nome}</button>
+                  <TextLink onClick={() => abrir(a)} className="!block min-w-0 flex-1 truncate text-left">{a.nome}</TextLink>
                   <Button variant="ghost" icon="close" onClick={() => setArquivos(l => l.filter(x => x.caminho !== a.caminho))} aria-label={`Remover ${a.nome}`}>Remover</Button>
                 </li>
               ))}

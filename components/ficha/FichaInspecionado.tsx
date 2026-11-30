@@ -129,6 +129,7 @@ import { categoriaDoItem, classeDoExame, ROTULO_CATEGORIA, ROTULO_CLASSE, ROTULO
 import { aguardaAgendamento, dataHoraBr, situacaoDoStatus } from '../../utils/inspecoes';
 import { extrairNomeInspecionado, formatCelular, formatCpf, formatDataBr, formatNip, idadeEmAnos } from '../../utils/format';
 import { hojeISO } from '../../utils/dados';
+import { TextLink } from '../ui/TextLink';
 
 const TOM_PARECER = { solicitado: 'navyOutline', atrasado: 'danger', concluido: 'success' } as const;
 const ROTULO_PARECER = { solicitado: 'Solicitado', atrasado: 'Atrasado', concluido: 'Concluído' } as const;
@@ -514,7 +515,7 @@ export const FichaInspecionado: React.FC = () => {
   const idade = idadeEmAnos(militar?.dataNascimento);
   const linhaId = [posto, formatNip(nip), om, tipo === 'dependente' ? 'dependente' : tipo === 'pensionista' ? 'pensionista' : null, idade !== null ? `${idade} anos` : null].filter(Boolean).join(' · ');
   const titular = tipo === 'dependente' && militar?.titularId ? (
-    <> · titular <Link to={fichaPath(militar.titularId)} className="font-bold text-blue underline underline-offset-2">{militar.titularNome || formatNip(militar.titularId)}</Link></>
+    <> · titular <TextLink to={fichaPath(militar.titularId)}>{militar.titularNome || formatNip(militar.titularId)}</TextLink></>
   ) : null;
 
   const dadosCadastro: DadoCadastro[] = secoes.cadastro && militar ? [
@@ -860,7 +861,7 @@ export const FichaInspecionado: React.FC = () => {
           <div className="min-w-0">
             <h1 className={`${tituloNaTopbar ? 'hidden md:block ' : ''}text-h1 font-extrabold text-navy leading-tight`}>
               <button type="button" onClick={() => setVerCadastro(true)} aria-haspopup="dialog" title="Ver dados cadastrais"
-                className="text-left inline-flex items-center gap-1 rounded-lg hover:underline underline-offset-4 decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue">
+                className="text-left inline-flex items-center gap-1 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue">
                 <span className="break-words">{nome}</span>
                 <span className="material-symbols-outlined text-[24px] text-ink-3 shrink-0" aria-hidden="true">expand_more</span>
               </button>

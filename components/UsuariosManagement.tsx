@@ -266,7 +266,7 @@ export const UsuariosManagement: React.FC<Props> = ({ usuarios: users, setUsuari
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Avatar u={u} />
                       <div className="min-w-0">
-                        <button type="button" className="block max-w-full text-left font-bold text-navy truncate hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold" aria-current={ativo ? 'true' : undefined} onClick={e => { e.stopPropagation(); setSelecionadoId(u.id); }} title={u.nome}>
+                        <button type="button" className="block max-w-full text-left font-bold text-navy truncate focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold" aria-current={ativo ? 'true' : undefined} onClick={e => { e.stopPropagation(); setSelecionadoId(u.id); }} title={u.nome}>
                           {u.usuario}
                         </button>
                         <span className="block text-xs text-ink-3 truncate">{u.cargo || formatNip(u.nip)}<span className="@[34rem]:hidden"> · {rotuloPerfil(u.perfil)}</span></span>
@@ -292,7 +292,7 @@ export const UsuariosManagement: React.FC<Props> = ({ usuarios: users, setUsuari
     <div>
       <NoCorpo>
         <Toast message={toast?.msg ?? null} tone={toast?.tone} />
-        <FabAcoes acoes={[{ id: 'adicionar', rotulo: 'Adicionar usuário', icone: 'person_add', onClick: () => setForm({ editando: null }) }]} />
+        <FabAcoes acoes={[{ id: 'adicionar', rotulo: 'Adicionar usuário', icone: 'person_add', estendido: true, onClick: () => setForm({ editando: null }) }]} />
       </NoCorpo>
 
       <div className="flex flex-wrap items-center gap-2 mb-4">

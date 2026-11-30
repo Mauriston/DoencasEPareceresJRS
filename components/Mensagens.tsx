@@ -245,9 +245,17 @@ export const Mensagens: React.FC = () => {
         )}
 
         {!minuta && (
+          <div className="space-y-2">
+            {/* BT3: primária desabilitada sempre com o motivo visível acima. */}
+            {!isLoading && (images.length === 0 || hasOddImage) && (
+              <p role="status" className="text-sm font-medium text-ink-3">
+                {images.length === 0 ? 'Adicione 2 imagens por IS para gerar a minuta.' : 'Falta 1 imagem para completar o par da IS.'}
+              </p>
+            )}
           <Button icon="auto_awesome" fullWidth loading={isLoading} disabled={images.length === 0 || hasOddImage} onClick={handleGenerate}>
             {isLoading ? 'Analisando e gerando minuta…' : 'Gerar minuta'}
           </Button>
+          </div>
         )}
 
         {isLoading && (

@@ -170,7 +170,7 @@ export const Militares: React.FC = () => {
           // Importação em lote por CSV: exclusiva do Admin. "Cadastrar novo" é a primária: entra por último no
           // desktop e vira o FAB no celular (PageHeader `fab`), como em Pareceres — sem lotar a topbar.
           secundarias={[{ id: 'csv', rotulo: 'Importar CSV', icone: 'upload_file', onClick: () => setImportando(true), disabled: lista === null, permitido: ehAdmin }]}
-          fab={podeCadastrar ? { icon: 'person_add', label: 'Cadastrar novo', onClick: () => setNovo(true) } : undefined}
+          fab={podeCadastrar ? { icon: 'add', label: 'Cadastrar novo', onClick: () => setNovo(true) } : undefined}
         />
 
         {/* Situação do cadastro em abas sublinhadas (G2 — mesmo padrão de Inspeções, Concursos e Perícia Menor):

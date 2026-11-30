@@ -11,6 +11,7 @@ import { criarConcursoDaMensagem, novoConcursoId, listarDatasAgendamento, obterC
 import { extrairMensagemComGemini, salvarMensagemNoDrive } from '../../services/driveConcursos';
 import { parseChaveData, type CabecalhoMensagem, type CandidatoBasico } from '../../utils/concursosUtils';
 import { interpretarMensagem } from './compartilhado';
+import { Button } from '../ui/Button';
 
 // =========================================================================
 // MODAL "REGISTRAR MENSAGEM (PDF)" — cria um novo concurso do zero
@@ -219,16 +220,11 @@ export const ModalRegistrarMensagem: React.FC<ModalRegistrarMensagemProps> = ({ 
               </label>
               <BotaoDigitalizar fullWidth nomeBase="mensagem" titulo="Digitalizar a mensagem" onPdf={escolherArquivo} />
               <div className="pt-2 flex items-center justify-end space-x-2">
-                <button type="button" onClick={() => onClose()} className="px-4 py-2.5 rounded-xl border border-line text-sm font-bold text-ink hover:bg-thead transition-colors">Cancelar</button>
-                <button
-                  type="button"
-                  disabled={!file || processando}
-                  onClick={handleProcessar}
-                  className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-lg text-sm font-bold transition-colors flex items-center space-x-1 disabled:opacity-50"
-                >
+                <Button variant="secondary" type="button" onClick={() => onClose()}>Cancelar</Button>
+                <Button type="button" disabled={!file || processando} onClick={handleProcessar}>
                   <span className="material-symbols-outlined text-[16px]">upload</span>
                   <span>Processar mensagem</span>
-                </button>
+                </Button>
               </div>
             </>
           )}
@@ -330,15 +326,10 @@ export const ModalRegistrarMensagem: React.FC<ModalRegistrarMensagemProps> = ({ 
               </div>
 
               <div className="pt-2 flex items-center justify-end space-x-2">
-                <button type="button" onClick={() => onClose()} className="px-4 py-2.5 rounded-xl border border-line text-sm font-bold text-ink hover:bg-thead transition-colors">Cancelar</button>
-                <button
-                  type="button"
-                  disabled={processando}
-                  onClick={handleConfirmarCriacao}
-                  className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-lg text-sm font-bold transition-colors disabled:opacity-50"
-                >
+                <Button variant="secondary" type="button" onClick={() => onClose()}>Cancelar</Button>
+                <Button type="button" disabled={processando} onClick={handleConfirmarCriacao}>
                   {processando ? 'Criando concurso...' : 'Confirmar e Criar Concurso'}
-                </button>
+                </Button>
               </div>
             </>
           )}
@@ -391,15 +382,10 @@ export const ModalRegistrarMensagem: React.FC<ModalRegistrarMensagemProps> = ({ 
               </div>
 
               <div className="pt-2 flex items-center justify-end space-x-2">
-                <button type="button" onClick={() => onClose(concursoId || undefined)} className="px-4 py-2.5 rounded-xl border border-line text-sm font-bold text-ink hover:bg-thead transition-colors">Agendar depois</button>
-                <button
-                  type="button"
-                  disabled={!agendamentoViavel || processando}
-                  onClick={handleConfirmarAgendamento}
-                  className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-lg text-sm font-bold transition-colors disabled:opacity-50"
-                >
+                <Button variant="secondary" type="button" onClick={() => onClose(concursoId || undefined)}>Agendar depois</Button>
+                <Button type="button" disabled={!agendamentoViavel || processando} onClick={handleConfirmarAgendamento}>
                   {processando ? 'Confirmando...' : 'Confirmar Agendamento e Gerar Minuta'}
-                </button>
+                </Button>
               </div>
             </>
           )}
@@ -414,17 +400,17 @@ export const ModalRegistrarMensagem: React.FC<ModalRegistrarMensagemProps> = ({ 
               {minuta && (
                 <>
                   <textarea readOnly value={minuta} rows={12} className="w-full px-3.5 py-2.5 rounded-lg border border-ink-5 text-sm tabular-nums text-navy focus:outline-none resize-none whitespace-pre-wrap" />
-                  <button type="button" onClick={() => handleCopiarTexto(minuta)} className="px-4 py-2.5 rounded-xl border border-line text-sm font-bold text-ink hover:bg-thead transition-colors flex items-center space-x-1">
+                  <Button variant="secondary" type="button" onClick={() => handleCopiarTexto(minuta)}>
                     <span className="material-symbols-outlined text-[16px]">content_copy</span>
                     <span>Copiar minuta</span>
-                  </button>
+                  </Button>
                 </>
               )}
               {!isAdmin && (
                 <p className="text-sm text-ink-3">O concurso ficará com situação "Em breve" até um Admin abri-lo.</p>
               )}
               <div className="pt-2 flex items-center justify-end">
-                <button type="button" onClick={() => onClose(concursoId || undefined)} className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-xl text-sm font-bold transition-colors ">Concluir</button>
+                <Button type="button" onClick={() => onClose(concursoId || undefined)}>Concluir</Button>
               </div>
             </>
           )}

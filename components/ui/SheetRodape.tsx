@@ -21,7 +21,8 @@ export interface PrimariaRodape {
 }
 
 interface SheetRodapeProps {
-  primaria: PrimariaRodape;
+  /** Sem primária (ex.: só ações de apoio/destrutivas), o rodapé mostra apenas o ⋮. */
+  primaria?: PrimariaRodape;
   /** Secundárias e destrutivas (⋮). Vazio/ausente = sem o ⋮. */
   secundarias?: ItemMenu[];
   rotuloMenu?: string;
@@ -34,20 +35,20 @@ export const SheetRodape: React.FC<SheetRodapeProps> = ({ primaria, secundarias,
   const temMenu = !!secundarias && secundarias.length > 0;
   return (
     <div className={`w-full flex flex-col gap-2 ${className}`}>
-      {motivo && primaria.disabled && <p role="status" className="text-xs font-medium text-ink-3">{motivo}</p>}
+      {motivo && primaria?.disabled && <p role="status" className="text-xs font-medium text-ink-3">{motivo}</p>}
       <div className="flex items-center gap-2 md:justify-end">
         {temMenu && (
           <div className="md:mr-auto">
             <MenuAcoes rotulo={rotuloMenu} itens={secundarias!} />
           </div>
         )}
-        <Button
+        {primaria && <Button
           type={primaria.type ?? 'button'} form={primaria.form} onClick={primaria.onClick}
           icon={primaria.icone} disabled={primaria.disabled} loading={primaria.loading}
           className="flex-1 md:flex-none"
         >
           {primaria.rotulo}
-        </Button>
+        </Button>}
       </div>
     </div>
   );

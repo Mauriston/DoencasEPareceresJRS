@@ -7,6 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Avatar } from '../shell/UserMenu';
 import { Dialog } from '../ui/Dialog';
 import { Button } from '../ui/Button';
+import { IconButton } from '../ui/IconButton';
 import { BolinhaOnline, useChat } from './ChatContext';
 import {
   apagarAnexo, apagarMensagem, enviarMensagem, marcarComoLidas, observarMensagens, type MensagemChat,
@@ -211,12 +212,7 @@ export const Conversa: React.FC<{ uid: string; perfil?: string; conversaId: stri
               placeholder="Escreva uma mensagem"
               className="flex-1 min-h-[44px] max-h-40 resize-none rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-gold"
             />
-            <button
-              type="submit" disabled={enviando || (!texto.trim() && !arquivo)} aria-label="Enviar"
-              className="w-11 h-11 shrink-0 rounded-lg inline-flex items-center justify-center bg-navy text-white hover:bg-navy-hover disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
-            >
-              <span className={`material-symbols-outlined text-[22px] ${enviando ? 'animate-spin' : ''}`} aria-hidden="true">{enviando ? 'progress_activity' : 'send'}</span>
-            </button>
+            <IconButton type="submit" variant="primary" icon={enviando ? 'progress_activity' : 'send'} label="Enviar" disabled={enviando || (!texto.trim() && !arquivo)} className={enviando ? '[&>span]:animate-spin' : ''} />
           </div>
         </form>
       ) : (

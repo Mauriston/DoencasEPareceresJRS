@@ -149,11 +149,11 @@ export const PainelDocumentoIS: React.FC<Props> = ({ aba, exame: e, podeZimbra, 
   acoes.push({
     id: 'imprimir',
     node: url ? (
-      <a href={url} target="_blank" rel="noopener noreferrer" className={`${buttonClass('primary')} w-full sm:w-auto`}>
+      <a href={url} target="_blank" rel="noopener noreferrer" className={`${buttonClass('primary')}`}>
         <span className="material-symbols-outlined text-[20px]" aria-hidden="true">print</span>Imprimir
       </a>
     ) : (
-      <span aria-disabled="true" className={`${buttonClass('primary')} w-full sm:w-auto opacity-60`}>
+      <span aria-disabled="true" className={`${buttonClass('primary')} opacity-60`}>
         <span className="material-symbols-outlined text-[20px]" aria-hidden="true">print</span>Imprimir
       </span>
     ),

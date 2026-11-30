@@ -85,7 +85,7 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
       return (
         <button
           type="button" onClick={e => { e.stopPropagation(); onTrocarPerito(is); }} aria-label={`Trocar perito da IS ${is.is}`} title="Trocar perito"
-          className="max-w-full truncate text-ink hover:text-navy hover:underline text-left rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
+          className="max-w-full truncate text-ink hover:text-navy text-left rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
         >
           {is.peritoNome || 'Escolher perito'}
         </button>
@@ -153,7 +153,7 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
                       {q.linha2 && <span className="block text-xs text-ink-3 tabular-nums whitespace-nowrap">{q.linha2}</span>}
                     </td>
                     <td className="px-2 py-1.5">
-                      <button type="button" onClick={e => { e.stopPropagation(); onAbrir(is); }} aria-label={`Abrir IS ${is.is}`} className="font-bold text-navy tabular-nums hover:underline rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
+                      <button type="button" onClick={e => { e.stopPropagation(); onAbrir(is); }} aria-label={`Abrir IS ${is.is}`} className="font-bold text-navy tabular-nums rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
                         {is.is}
                       </button>
                     </td>
@@ -161,7 +161,7 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
                       <button
                         type="button" onClick={e => copiarNome(e, nome)}
                         title={`${nome} · clique para copiar o nome`} aria-label={`Copiar o nome ${nome}`}
-                        className="block max-w-full font-semibold text-navy truncate text-left cursor-copy hover:underline rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
+                        className="block max-w-full font-semibold text-navy truncate text-left cursor-copy rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
                       >
                         {nome}
                       </button>

@@ -138,7 +138,7 @@ export const Pareceres: React.FC = () => {
   // o mesmo dado sai da mesma função nas duas larguras.
   const tagStatus = (status: StatusParecer) => <StatusTag tone={STATUS_PARECER[status].tom}>{STATUS_PARECER[status].rotulo}</StatusTag>;
   const botaoImprimir = (p: ParecerRecord) => (p.pdfUrl
-    ? <IconButton icon="print" variant="secondary" size="sm" label={`Enviar para impressão o parecer de ${extrairNomeInspecionado(p.inspecionado)}`} onClick={e => { e.stopPropagation(); pedirImpressao(p); }} />
+    ? <IconButton icon="print" variant="ghost" size="sm" label={`Enviar para impressão o parecer de ${extrairNomeInspecionado(p.inspecionado)}`} onClick={e => { e.stopPropagation(); pedirImpressao(p); }} />
     : null);
 
   return (

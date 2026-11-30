@@ -5,6 +5,7 @@
 // abriam num Drawer (InspecaoDetalhe e PericiaMenorPainel em modo "inline") e pelos painéis das abas novas.
 import React, { useId } from 'react';
 import { Button } from '../ui/Button';
+import { MenuAcoes, type ItemMenu } from '../ui/MenuAcoes';
 import type { AcaoRodape } from '../ui/AcoesRodape';
 
 /** Item da barra que não é um botão simples (ex.: botão-menu "Enviar por email ▾"). */
@@ -33,15 +34,17 @@ interface Props {
 /** Barra inferior de ações da aba (também usada sozinha, sem casca). */
 export const BarraAcoesFicha: React.FC<{ acoes: AcaoBarraFicha[] }> = ({ acoes: todas }) => {
   if (!todas.length) return null;
-  // Ações destrutivas (ex.: "Excluir") ficam alinhadas à margem ESQUERDA; as demais, à direita.
+  // Ações destrutivas (ex.: "Excluir") nunca ficam na barra (BT1): vão para o ⋮ à esquerda (item vinho). Quem monta a ação
+  // confirma com ConfirmDialog/diálogo próprio. As demais ficam numa linha, à direita (quebram sem esticar).
   const destrutiva = (a: AcaoBarraFicha) => !ehNodo(a) && a.variante === 'destructive';
-  const acoes = [...todas.filter(destrutiva), ...todas.filter(a => !destrutiva(a))];
+  const menu: ItemMenu[] = todas.filter(destrutiva).map(a => { const x = a as AcaoRodape; return { rotulo: x.rotulo, icone: x.icone, perigo: true, onClick: x.onClick, desabilitado: x.disabled || x.loading }; });
+  const acoes = todas.filter(a => !destrutiva(a));
   return (
     <div role="toolbar" aria-label="Ações da aba"
-      className="md:sticky md:bottom-0 z-[1] border-t border-line bg-white/95 backdrop-blur-sm px-4 md:px-5 py-3 rounded-b-xl grid grid-cols-1 sm:flex sm:flex-wrap sm:justify-end gap-2 print:hidden">
+      className="md:sticky md:bottom-0 z-[1] border-t border-line bg-white/95 backdrop-blur-sm px-4 md:px-5 py-3 rounded-b-xl flex flex-wrap items-center justify-end gap-2 print:hidden">
+      {menu.length > 0 && <div className="mr-auto"><MenuAcoes rotulo="Mais ações" itens={menu} /></div>}
       {acoes.map(a => ehNodo(a) ? <React.Fragment key={a.id}>{a.node}</React.Fragment> : (
-        <Button key={a.id} variant={a.variante ?? 'primary'} icon={a.icone} onClick={a.onClick} disabled={a.disabled} loading={a.loading}
-          className={a.variante === 'destructive' ? 'sm:mr-auto' : ''}>
+        <Button key={a.id} variant={a.variante ?? 'primary'} icon={a.icone} onClick={a.onClick} disabled={a.disabled} loading={a.loading}>
           {a.rotulo}
         </Button>
       ))}

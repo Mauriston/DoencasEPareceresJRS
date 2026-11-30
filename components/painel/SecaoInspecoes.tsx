@@ -11,8 +11,9 @@ import {
 import { Segmented } from '../ui/Segmented';
 import { GradePainel } from '../ui/Grade';
 import { GraficoLinhas, type SerieGrafico } from './graficos';
-import { AcaoTexto, baixarCsv, BarraSegmentada, Bloco, CabecalhoSecao, fmtDias, fmtNum, fmtPct, KpiDelta, Legenda, LinhaKpis, ListaBarras, SemDados } from './partes';
+import { baixarCsv, BarraSegmentada, Bloco, CabecalhoSecao, fmtDias, fmtNum, fmtPct, KpiDelta, Legenda, LinhaKpis, ListaBarras, SemDados } from './partes';
 import { destaqueDaJanela } from './periodo';
+import { Button } from '../ui/Button';
 
 const LISTA = '/inspecoes';
 
@@ -104,7 +105,7 @@ export const SecaoInspecoes: React.FC<Props> = ({ lista, janela, hoje, uid, perf
             <Bloco className="@split:col-span-5 @split:order-2" titulo="Por finalidade">
               <ListaBarras itens={finalidades.map(f => ({ ...f, to: LISTA }))} limite={6} />
             </Bloco>
-            <Bloco className="@split:col-span-7 @split:order-1" titulo="Por perito" acoes={peritos.length > 0 && <AcaoTexto icone="download" onClick={exportar}>Exportar CSV</AcaoTexto>}>
+            <Bloco className="@split:col-span-7 @split:order-1" titulo="Por perito" acoes={peritos.length > 0 && <Button variant="ghost" size="sm" icon="download" onClick={exportar}>Exportar CSV</Button>}>
               {peritos.length ? (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">

@@ -12,6 +12,7 @@ import { opcaoAvatarDoPerito } from './InspecaoForm';
 import type { PeritoIS } from '../../services/peritosIS';
 import { contarISPorDia, peritosLivresNoDia, proximaDataLivre, type AgendaDisponibilidade } from '../../utils/disponibilidadeAgenda';
 import { dataBr, hojeISO, nomeDiaSemana, DURACAO_SLOT_MIN, type BloqueioAgenda, type ConfigAgenda } from '../../utils/inspecoes';
+import { TextLink } from '../ui/TextLink';
 
 interface Props {
   amp: string;
@@ -80,10 +81,10 @@ export const EscolhaEntrevista: React.FC<Props> = ({
           contagem={contagemDe} mesInicial={mesInicial || data || hojeISO()} permitirDataPassada={permitirDataPassada}
         />
         {data && permitirLimpar && (
-          <p className="mt-1 text-xs text-ink-3">{nomeDiaSemana(data)}, {dataBr(data)} · <button type="button" onClick={() => { onData(''); onHora(''); }} className="font-bold text-navy underline min-h-[24px]">Limpar data</button></p>
+          <p className="mt-1 text-xs text-ink-3">{nomeDiaSemana(data)}, {dataBr(data)} · <TextLink onClick={() => { onData(''); onHora(''); }}>Limpar data</TextLink></p>
         )}
         {!data && (proxima
-          ? <p className="mt-1 text-xs text-ink-3">Próxima data livre: <button type="button" onClick={() => escolherData(proxima)} className="font-bold text-navy underline min-h-[24px]">{nomeDiaSemana(proxima)}, {dataBr(proxima)}</button></p>
+          ? <p className="mt-1 text-xs text-ink-3">Próxima data livre: <TextLink onClick={() => escolherData(proxima)}>{nomeDiaSemana(proxima)}, {dataBr(proxima)}</TextLink></p>
           : <p role="status" className="mt-1 text-xs font-semibold text-wine">Nenhuma data livre nos próximos meses para o AMP {amp}. O Admin define os turnos dos peritos em Configurações → "Agenda das IS — turnos dos peritos".</p>)}
       </div>
 

@@ -77,7 +77,7 @@ export const Breadcrumbs: React.FC<{ className?: string }> = ({ className = '' }
             {i === ultimo ? (
               <span aria-current="page" className="font-bold text-navy truncate max-w-[36ch]">{c.label}</span>
             ) : c.to ? (
-              <Link to={c.to} className="font-semibold text-ink-3 hover:text-navy hover:underline truncate max-w-[24ch]">
+              <Link to={c.to} className="font-semibold text-ink-3 hover:text-navy truncate max-w-[24ch]">
                 {i === 0 && view !== 'home' ? <span className="material-symbols-outlined text-[18px] align-middle" aria-label="Início">home</span> : c.label}
               </Link>
             ) : (

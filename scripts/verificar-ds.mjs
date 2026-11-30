@@ -35,6 +35,9 @@ const reTom = new RegExp(`(?<![\\w-])(?:[a-z0-9-]+:)*(?:${PROPS})-((?:${FAMILIAS
 const reMono = /(?<![\w-])(?:[a-z0-9-]+:)*font-mono(?![\w-])/g;
 const reSombra = /(?<![\w-])(?:[a-z0-9-]+:)*shadow-(?:sm|md)(?![\w-])/g;
 
+// Auditoria v3.2 (BT4/BT5): `underline` só no TextLink (e no Markdown, em styles/); <button> com navy cheio só dentro de components/ui.
+const reUnderline = /(?<![\w-])(?:[a-z0-9-]+:)*underline(?![\w-])/g;
+const reBotaoNavy = /<button\b(?:=>|[^>])*?>/gs;
 const arquivos = [];
 const varrer = (p) => {
   if (!fs.existsSync(p)) return;
@@ -54,6 +57,20 @@ for (const f of arquivos) {
       if (!CORES.has(m[1])) achados.push(`${f}:${i + 1}  ${m[0]} (a cor "${m[1]}" não existe no tailwind.config)`);
     }
   });
+}
+
+for (const f of arquivos) {
+  if (!/\.tsx$/.test(f)) continue;
+  const norm = f.split(path.sep).join('/');
+  const texto = fs.readFileSync(f, 'utf8');
+  if (norm !== 'components/ui/TextLink.tsx') {
+    texto.split('\n').forEach((linha, i) => { for (const m of linha.matchAll(reUnderline)) achados.push(`${f}:${i + 1}  ${m[0]} (link de texto = <TextLink>; navegação de card = <AcaoTerciaria>/CardHeader acao)`); });
+  }
+  if (!norm.startsWith('components/ui/')) {
+    for (const m of texto.matchAll(reBotaoNavy)) {
+      if (/(?<![\w:-])bg-navy(?![\w/-])/.test(m[0]) && /text-white/.test(m[0]) && /px-\d/.test(m[0]) && !/aria-(pressed|checked|selected)|role="(radio|tab|gridcell)"/.test(m[0])) achados.push(`${f}:${texto.slice(0, m.index).split('\n').length}  <button> navy cheio à mão (use <Button> do DS)`);
+    }
+  }
 }
 
 if (achados.length) {

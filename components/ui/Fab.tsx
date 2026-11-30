@@ -50,6 +50,9 @@ export interface AcaoFab {
   loading?: boolean;
   /** Nome completo para leitores de tela, quando o rótulo é curto. */
   ariaLabel?: string;
+  /** FAB da página com UMA ação que não é "criar" (ícone próprio, ex.: person_add/add_link): pílula estendida com o rótulo,
+   *  fixa acima da barra inferior (o acessório de 56 px da barra só comporta o redondo "+"). Ignorado com 2+ ações. */
+  estendido?: boolean;
 }
 
 const COR: Record<NonNullable<AcaoFab['variante']>, string> = {
@@ -101,7 +104,8 @@ export const FabFlutuante: React.FC<FabFlutuanteProps> = ({ acoes, posicao }) =>
   const reduzMovimento = useReducedMotion();
   const principal = acoes[0];
   const varias = acoes.length > 1;
-  const soIcone = posicao === 'pagina';
+  const estendidoPagina = posicao === 'pagina' && !varias && !!principal?.estendido;
+  const soIcone = posicao === 'pagina' && !estendidoPagina;
   const nome = (a: AcaoFab) => a.ariaLabel ?? a.rotulo;
 
   const fechar = useCallback((devolverFoco = true) => {
@@ -111,9 +115,9 @@ export const FabFlutuante: React.FC<FabFlutuanteProps> = ({ acoes, posicao }) =>
   useEscapeEmpilhado(() => fechar(), aberto);
   useEffect(() => { setAberto(false); }, [pathname]);
   // Avisa a barra inferior que há FAB de página: ela abre o acessório e o FAB entra nele (portal).
-  useEffect(() => (posicao === 'pagina' ? registrarFabPagina() : undefined), [posicao]);
+  useEffect(() => (posicao === 'pagina' && !estendidoPagina ? registrarFabPagina() : undefined), [posicao, estendidoPagina]);
   const slot = useSlotFab();
-  const noAcessorio = posicao === 'pagina' && !!slot;
+  const noAcessorio = posicao === 'pagina' && !!slot && !estendidoPagina;
   const tam = noAcessorio ? TAM_NO_ACESSORIO : TAM_FIXO;
   useEffect(() => {
     if (!aberto) return;
@@ -131,7 +135,7 @@ export const FabFlutuante: React.FC<FabFlutuanteProps> = ({ acoes, posicao }) =>
 
   if (!varias) {
     const unico = (
-      <div data-acoes-fab="" className={noAcessorio ? 'relative size-full' : classePosicao(posicao)} style={noAcessorio ? undefined : estiloPosicao(posicao)}>
+      <div data-acoes-fab="" className={noAcessorio ? 'relative size-full' : classePosicao(posicao)} style={noAcessorio ? undefined : estendidoPagina ? { bottom: 'calc(var(--tabbar-h, 16px) + 12px)' } : estiloPosicao(posicao)}>
         <button
           type="button"
           onClick={() => executar(principal)}
@@ -139,7 +143,7 @@ export const FabFlutuante: React.FC<FabFlutuanteProps> = ({ acoes, posicao }) =>
           aria-busy={principal.loading || undefined}
           aria-label={soIcone ? nome(principal) : principal.ariaLabel}
           title={soIcone ? nome(principal) : undefined}
-          className={`${soIcone ? `${REDONDO} ${tam}` : `${PILULA} rounded-2xl`} ${FOCO} ${COR[principal.variante ?? 'primary']}`}
+          className={`${soIcone ? `${REDONDO} ${tam}` : `${PILULA} rounded-full`} ${FOCO} ${COR[principal.variante ?? 'primary']}`}
         >
           <Icone acao={principal} />
           {!soIcone && <span className="truncate">{principal.rotulo}</span>}

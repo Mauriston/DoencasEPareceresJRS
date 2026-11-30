@@ -12,6 +12,7 @@ import { observarMilitares, type MilitarRecord } from '../../services/firestoreM
 import { faltasPendentesHNRe } from '../../utils/emailFaltasHNRe';
 import { dataBr, dataDeEntrevista } from '../../utils/inspecoes';
 import { extrairNomeInspecionado } from '../../utils/format';
+import { AcaoTerciaria } from '../ui/AcaoTerciaria';
 
 const MAX_LINHAS = 5;
 
@@ -40,7 +41,7 @@ export const CardFaltasHNRe: React.FC<Props> = ({ inspecoes, Secao }) => {
       {pendentes.length > 0 && (
         <Secao
           id="home-faltas-hnre" titulo="Faltas do HNRe a comunicar" badge={pendentes.length}
-          acao={<Link to="/inspecoes" className="text-sm font-bold text-blue underline underline-offset-2 hover:text-navy">Ver inspeções</Link>}
+          acao={<AcaoTerciaria to="/inspecoes">Ver inspeções</AcaoTerciaria>}
         >
           <ul className="divide-y divide-line">
             {pendentes.slice(0, MAX_LINHAS).map(i => (

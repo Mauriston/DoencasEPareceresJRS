@@ -21,6 +21,7 @@ import { acharOcorrencias } from '../utils/normaMarkdown';
 import { useStoragePdf } from '../hooks/useStoragePdf';
 import { getMainScroller } from '../utils/dom';
 import { anexoPdfPath, getStoragePdfUrl, NORMA_COMPLETA_PDF_PATH } from '../services/firebaseStorageNormas';
+import { TextLink } from './ui/TextLink';
 
 interface Chapter {
   id: string;
@@ -243,12 +244,12 @@ export const DGPM406Guide: React.FC = () => {
                   <CampoBusca valor={termo} onChange={setTermo} placeholder="Buscar no texto" autoFocus onEnter={s => (s ? busca.anterior() : busca.proxima())} />
                 </div>
                 <ContadorBusca {...busca} termo={termo} />
-                <IconButton icon="close" label="Fechar a busca" variant="secondary" className="!w-9 !h-9 border-line" onClick={() => { setBuscaMobile(false); setTermo(''); }} />
+                <IconButton icon="close" label="Fechar a busca" variant="ghost" onClick={() => { setBuscaMobile(false); setTermo(''); }} />
               </div>
               {contagens && (
-                <button type="button" onClick={() => setIndiceAberto(true)} className="text-xs text-navy font-bold underline self-start min-h-9">
+                <TextLink onClick={() => setIndiceAberto(true)}>
                   Ver ocorrências por capítulo/anexo ({Object.values(contagens).reduce((a: number, b: number) => a + b, 0)})
-                </button>
+                </TextLink>
               )}
             </div>
           ) : (
@@ -263,9 +264,9 @@ export const DGPM406Guide: React.FC = () => {
               <span className="flex-1 min-w-0 truncate text-sm font-bold text-navy">{item.rotulo} · {item.titulo}</span>
               <span className="material-symbols-outlined text-[22px] text-ink-3 shrink-0" aria-hidden="true">expand_more</span>
             </button>
-            <IconButton icon="chevron_left" label={anterior ? `Anterior: ${anterior.rotulo}` : 'Anterior'} variant="secondary" className="!w-10 !h-10 !rounded-full border-line" disabled={!anterior} onClick={() => anterior && irPara(anterior.id)} />
-            <IconButton icon="chevron_right" label={proximo ? `Próximo: ${proximo.rotulo}` : 'Próximo'} variant="secondary" className="!w-10 !h-10 !rounded-full border-line" disabled={!proximo} onClick={() => proximo && irPara(proximo.id)} />
-            <IconButton icon="search" label="Buscar no texto" variant="secondary" className="!w-10 !h-10 !rounded-full border-line" onClick={() => setBuscaMobile(true)} />
+            <IconButton icon="chevron_left" label={anterior ? `Anterior: ${anterior.rotulo}` : 'Anterior'} variant="ghost" disabled={!anterior} onClick={() => anterior && irPara(anterior.id)} />
+            <IconButton icon="chevron_right" label={proximo ? `Próximo: ${proximo.rotulo}` : 'Próximo'} variant="ghost" disabled={!proximo} onClick={() => proximo && irPara(proximo.id)} />
+            <IconButton icon="search" label="Buscar no texto" variant="ghost" onClick={() => setBuscaMobile(true)} />
           </div>
           )}
         </div>

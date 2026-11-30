@@ -43,6 +43,8 @@ export interface PageHeaderFab {
   /** Navegação interna (react-router) em vez de onClick. */
   to?: string;
   disabled?: boolean;
+  /** Ação que não é "criar" (ícone próprio): no celular o flutuante é a pílula ESTENDIDA com o rótulo (Fab.tsx › estendido). Criar = "+" sem rótulo. */
+  estendido?: boolean;
   loading?: boolean;
 }
 
@@ -79,7 +81,7 @@ export interface PageHeaderProps {
 /** No celular: o FAB padrão do app (components/ui/Fab.tsx — transição, pilha, --fab-bottom), primária primeiro. */
 const FabPagina: React.FC<{ fab?: PageHeaderFab; secundarias: AcaoFab[] }> = ({ fab, secundarias }) => (
   <FabAcoes acoes={[
-    ...(fab ? [{ id: 'principal', rotulo: fab.label, icone: fab.icon, onClick: fab.onClick, to: fab.to, disabled: fab.disabled, loading: fab.loading }] : []),
+    ...(fab ? [{ id: 'principal', rotulo: fab.label, icone: fab.icon, onClick: fab.onClick, to: fab.to, disabled: fab.disabled, loading: fab.loading, estendido: fab.estendido }] : []),
     // No FAB as secundárias seguem o estilo da pilha (o FabAcoes decide a cor); o variante do desktop não vale aqui.
     ...secundarias.map(a => ({ ...a, variante: undefined })),
   ]} />

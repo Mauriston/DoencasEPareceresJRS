@@ -104,8 +104,8 @@ export const ContadorBusca: React.FC<{ total: number; atual: number; termo: stri
   return (
     <div className="flex items-center gap-1 shrink-0" aria-live="polite">
       <span className="text-xs text-ink-3 tabular-nums whitespace-nowrap px-1">{total ? `${atual + 1} de ${total}` : 'Nenhuma'}</span>
-      <IconButton icon="keyboard_arrow_up" label="Ocorrência anterior" variant="secondary" className="!w-9 !h-9 border-line" onClick={anterior} disabled={!total} />
-      <IconButton icon="keyboard_arrow_down" label="Próxima ocorrência" variant="secondary" className="!w-9 !h-9 border-line" onClick={proxima} disabled={!total} />
+      <IconButton icon="keyboard_arrow_up" label="Ocorrência anterior" variant="ghost" onClick={anterior} disabled={!total} />
+      <IconButton icon="keyboard_arrow_down" label="Próxima ocorrência" variant="ghost" onClick={proxima} disabled={!total} />
     </div>
   );
 };

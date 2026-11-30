@@ -21,6 +21,8 @@ import { SearchField } from './ui/Field';
 import { Dialog } from './ui/Dialog';
 import { StatusTag, type StatusTone } from './ui/StatusTag';
 import { controlClass, controlErrorClass } from './ui/Field';
+import { TextLink } from './ui/TextLink';
+import { AcaoTerciaria } from './ui/AcaoTerciaria';
 
 const cdrData = [
   { id: 'M', nome: 'Memória', sigla: '(M)', opcoes: [
@@ -457,11 +459,11 @@ const ChildPughCalculator: React.FC = () => {
           <Card padding="none" key={cat.id} role="radiogroup" aria-labelledby={`cp-${cat.id}`}>
             <h2 id={`cp-${cat.id}`} className="text-h3 font-bold text-navy px-4 pt-4 pb-2">
               {cat.id === 'encef' ? (
-                <button type="button" onClick={() => setIsEncefOpen(true)} className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold rounded">
+                <TextLink onClick={() => setIsEncefOpen(true)}>
                   {cat.nome}
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">info</span>
                   <span className="sr-only">(ver graus de encefalopatia)</span>
-                </button>
+                </TextLink>
               ) : cat.nome}
             </h2>
             <div className="flex flex-col">
@@ -869,9 +871,7 @@ export const DiseaseGuide: React.FC<DiseaseGuideProps> = ({ publico = false }) =
                 {!publico && <Button icon="download" fullWidth onClick={handleDownloadPDF}>Baixar PDF</Button>}
                 {!publico && <Button variant="secondary" icon={isCopied ? 'done_all' : 'content_copy'} disabled={isCopied} fullWidth onClick={handleCopy}>{isCopied ? 'Copiado' : 'Copiar texto'}</Button>}
                 {podeVerPortaria && (
-                  <ButtonLink to={portariaPath} variant="ghost" icon="article" fullWidth className="whitespace-normal text-center">
-                    Ler a Portaria GM-MD nº 3.551/2021
-                  </ButtonLink>
+                  <AcaoTerciaria to={portariaPath} className="self-start">Ler a Portaria GM-MD nº 3.551/2021</AcaoTerciaria>
                 )}
               </div>
             </aside>

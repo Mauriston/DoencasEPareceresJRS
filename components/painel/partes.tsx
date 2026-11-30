@@ -6,6 +6,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ButtonLink } from '../ui/Button';
 import type { Variacao } from '../../utils/painel';
+import { TextLink } from '../ui/TextLink';
+import { AcaoTerciaria } from '../ui/AcaoTerciaria';
 
 // ---------------------------------------------------------------------------
 // Formatação (pt-BR, algarismos tabulares nas colunas)
@@ -117,7 +119,7 @@ export const CabecalhoSecao: React.FC<CabecalhoSecaoProps> = ({ id, icone, titul
     </div>
     <div className="flex items-center gap-3 flex-wrap">
       {extra}
-      {abrir && <ButtonLink to={abrir.to} variant="ghost" size="sm" icon="open_in_new">{abrir.rotulo}</ButtonLink>}
+      {abrir && <AcaoTerciaria to={abrir.to}>{abrir.rotulo}</AcaoTerciaria>}
     </div>
   </div>
 );
@@ -222,9 +224,9 @@ export const ListaBarras: React.FC<ListaBarrasProps> = ({ itens, limite = 6, num
         })}
       </ol>
       {itens.length > limite && (
-        <button type="button" onClick={() => setTodas(t => !t)} className="self-start text-xs font-bold text-blue-600 underline underline-offset-2 py-1">
+        <TextLink onClick={() => setTodas(t => !t)}>
           {todas ? 'Mostrar menos' : `${rotuloVerTodas} (${itens.length})`}
-        </button>
+        </TextLink>
       )}
     </div>
   );
@@ -260,10 +262,3 @@ export const baixarCsv = (nome: string, cabecalho: string[], linhas: (string | n
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
-
-/** Botão de texto discreto do cabeçalho de um bloco ("exportar CSV", "ver todas"). */
-export const AcaoTexto: React.FC<{ onClick: () => void; children: React.ReactNode; icone?: string }> = ({ onClick, children, icone }) => (
-  <button type="button" onClick={onClick} className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 underline underline-offset-2 py-1 hover:text-navy">
-    {icone && <span className="material-symbols-outlined text-[16px]" aria-hidden="true">{icone}</span>}{children}
-  </button>
-);

@@ -354,7 +354,7 @@ export const ConcursosLista: React.FC<ConcursosListaProps> = ({ concursos, loadi
             {emBreveApoio.map(c => (
               <li key={c.id} className="flex items-center gap-3 px-4 py-2.5 border-t border-line">
                 <div className="flex-1 min-w-0">
-                  <button type="button" onClick={() => onSelecionar(c.id)} title={c.nome} className="block max-w-full text-left text-sm font-bold text-navy truncate hover:underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">{c.nome}</button>
+                  <button type="button" onClick={() => onSelecionar(c.id)} title={c.nome} className="block max-w-full text-left text-sm font-bold text-navy truncate rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">{c.nome}</button>
                   <span className="block text-xs text-ink-3">{c.periodoInicioISO ? `Inicia ${isoParaBR(c.periodoInicioISO)}` : periodoCurto(c)} · {plural(c.totalCandidatos, 'candidato', 'candidatos')}</span>
                 </div>
                 {podeAbrirEncerrar && (
@@ -388,7 +388,7 @@ export const ConcursosLista: React.FC<ConcursosListaProps> = ({ concursos, loadi
           {itensFiltrados.map(c => (
             <tr key={c.id} onClick={() => onSelecionar(c.id)} className="hover:bg-thead cursor-pointer transition-colors">
               <td className="py-2 px-4">
-                <button type="button" onClick={e => { e.stopPropagation(); onSelecionar(c.id); }} className="text-left font-bold text-navy hover:underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">{c.nome}</button>
+                <button type="button" onClick={e => { e.stopPropagation(); onSelecionar(c.id); }} className="text-left font-bold text-navy rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">{c.nome}</button>
               </td>
               <td className="py-2 px-4 text-ink whitespace-nowrap">{c.periodoInicioISO ? `${isoParaBR(c.periodoInicioISO)} a ${isoParaBR(c.periodoFimISO)}` : '—'}</td>
               <td className="py-2 px-4 text-center font-bold text-navy">{celulaNumericaTabela(resumos[c.id]?.total ?? c.totalCandidatos, c.status)}</td>

@@ -113,8 +113,8 @@ export const PainelCriarDocumentos: React.FC<Props> = ({ aba, is, examesMinimos,
   const recebidosSet = new Set(recebidos);
 
   const rodape = (
-    <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 w-full">
-      <Button variant={envios.length ? 'primary' : 'secondary'} icon={envios.length ? 'check' : undefined} onClick={onClose} disabled={rodando}>
+    <div className="flex justify-end gap-2 w-full">
+      <Button variant={envios.length ? 'primary' : 'secondary'} className="max-md:flex-1" icon={envios.length ? 'check' : undefined} onClick={onClose} disabled={rodando}>
         {envios.length ? 'Concluir' : 'Cancelar'}
       </Button>
     </div>
@@ -157,9 +157,9 @@ export const PainelCriarDocumentos: React.FC<Props> = ({ aba, is, examesMinimos,
                     {ROTULO_ETAPA[e.etapa] && <span className="block text-xs text-ink-3">{ROTULO_ETAPA[e.etapa]}</span>}
                   </span>
                   {e.etapa === 'pronto' && e.exameId && (
-                    <IconButton icon="visibility" label="Abrir o registro" variant="secondary" onClick={() => onAbrir(`${is.id}:${e.exameId}`)} />
+                    <IconButton icon="visibility" label="Abrir o registro" variant="ghost" onClick={() => onAbrir(`${is.id}:${e.exameId}`)} />
                   )}
-                  {e.etapa === 'erro' && <IconButton icon="refresh" label="Tentar de novo" variant="secondary" onClick={() => tentarDeNovo(e)} />}
+                  {e.etapa === 'erro' && <IconButton icon="refresh" label="Tentar de novo" variant="ghost" onClick={() => tentarDeNovo(e)} />}
                 </li>
               ))}
             </ul>

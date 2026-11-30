@@ -117,6 +117,14 @@ Os e-mails automáticos seguem os templates do Claude Design (`servidor/email/te
 - **Portaria (10):** leitor com `GradeIndice` (índice com âncoras e busca no texto), capítulos na ordem, h2/h3 reais, `blockquote` para citações, tabelas com o estilo do DS; no celular, índice em `Drawer` e um só flutuante.
 - **Rótulos (G6):** caixa de frase em botões, abas, menus e tags ("Em andamento", "Em breve", "Reabrir concurso", "Enviar e-mail", "Gerar parecer", "Adicionar candidato", "Minuta de resultados"); plurais reais com `plural()` (`utils/administracao.ts`) em vez de "candidato(s)". Nomes de página continuam com inicial maiúscula ("Abrir Inspeções").
 
+### 0.4.5 Botões no celular (auditoria v3.2, BT1–BT6)
+
+- **Destrutivo** (excluir, limpar, desativar, apagar): só no `⋮` (`MenuAcoes`, item vinho) + `ConfirmDialog` (vinho cheio à direita, Cancelar secundário). Nunca na barra/flutuante, nunca empilhado com a primária, nunca dois lado a lado. `Button variant="destructive"` agora é vinho cheio e só serve à confirmação.
+- **Um só rodapé de sheet** (BT2): `Dialog`/`Drawer` têm rodapé de LINHA ÚNICA (secundária à esquerda + primária à direita; no celular a última ocupa o resto). Para ⋮ + primária use `SheetRodape`; `AcoesRodape` no celular vira `SheetRodape` (a principal + demais no ⋮; sem flutuante estendido dentro de sheet). `BarraAcoesFicha` manda as destrutivas para o ⋮.
+- **Primária desabilitada** mostra o motivo acima (`SheetRodape motivo`, `AcoesRodape motivo`, Mensagens "Adicione 2 imagens…").
+- **Terciário** = `AcaoTerciaria` ("Rótulo ›", ghost sm; `CardHeader acao` usa o mesmo). **Link** = `TextLink`, só em frase. Nenhuma classe `underline` fora de `TextLink` (trava em `scripts/verificar-ds.mjs`), nenhum `<button>` navy cheio à mão fora de `components/ui`.
+- **IconButton** padrão `ghost` (topbar e linhas); `secondary` só isolado. **Flutuante**: "+" quando é criar; outra ação = pílula estendida com rótulo (`AcaoFab.estendido` / `PageHeaderFab.estendido`), fixa acima da barra.
+
 ### 0.5 Notificações do sistema
 
 O push usa o nome do app instalado (**JRS/HNRe App**), o tipo do aviso como título e o brasão do HNRe (`public/icons/notificacao-192.png`); no Android, o ícone monocromático `public/icons/badge-96.png` vai à barra de status.

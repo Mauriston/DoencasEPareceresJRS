@@ -95,7 +95,7 @@ export const ParecerDetalhe: React.FC<Props> = ({ parecer: p, podeGerar, onClose
             <span className="block text-sm font-bold text-navy">Pedido de parecer.pdf</span>
             <span className="block text-xs text-ink-3">gerado em {data}</span>
           </span>
-          <span className="text-sm font-bold text-blue underline underline-offset-2">Abrir</span>
+          <span className="text-sm font-bold text-blue">Abrir</span>
         </button>
       </div>
     </Drawer>

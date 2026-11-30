@@ -307,7 +307,7 @@ export const DestaquesNorma: React.FC<{
           <div className="flex items-start gap-2">
             <span className="material-symbols-outlined text-[18px] text-gold-ink shrink-0" aria-hidden="true">sticky_note_2</span>
             <p className="flex-1 text-sm text-ink whitespace-pre-wrap">{verNota.texto}</p>
-            <IconButton icon="close" label="Fechar a nota" variant="secondary" className="!w-8 !h-8 border-line shrink-0" onClick={() => setVerNota(null)} />
+            <IconButton icon="close" label="Fechar a nota" variant="ghost" className="shrink-0" onClick={() => setVerNota(null)} />
           </div>
         </div>
       )}

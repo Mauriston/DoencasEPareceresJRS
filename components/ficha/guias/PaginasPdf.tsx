@@ -186,11 +186,11 @@ export const PaginasPdf: React.FC<Props> = ({ dados, rotulo, erroUrl }) => {
       </div>
       {comSetas && !mensagem && (
         <div className="flex items-center justify-center gap-3">
-          <IconButton icon="chevron_left" label="Páginas anteriores" variant="secondary" disabled={inicio <= 1} onClick={voltar} />
+          <IconButton icon="chevron_left" label="Páginas anteriores" variant="ghost" disabled={inicio <= 1} onClick={voltar} />
           <span className="text-sm font-semibold text-ink tabular-nums min-w-[8rem] text-center" aria-live="polite">
             {fim > inicio ? `Páginas ${inicio}–${fim} de ${total}` : `Página ${inicio} de ${total}`}
           </span>
-          <IconButton icon="chevron_right" label="Próximas páginas" variant="secondary" disabled={fim >= total} onClick={avancar} />
+          <IconButton icon="chevron_right" label="Próximas páginas" variant="ghost" disabled={fim >= total} onClick={avancar} />
         </div>
       )}
     </div>

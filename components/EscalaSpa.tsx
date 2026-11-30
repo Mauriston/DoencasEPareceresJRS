@@ -109,14 +109,14 @@ export const EscalaSpa: React.FC = () => {
   // ---- Seletor de mês (‹ Mês/Ano ›) ----
   const seletor = (
     <div className="flex items-center gap-2">
-      <IconButton icon="chevron_left" label="Mês anterior" variant="secondary" onClick={() => irPara(mes.y, mes.m - 1)} />
+      <IconButton icon="chevron_left" label="Mês anterior" variant="ghost" onClick={() => irPara(mes.y, mes.m - 1)} />
       <select aria-label="Mês" value={mes.m} onChange={e => irPara(mes.y, Number(e.target.value))} className={`${controlClass} !w-auto font-bold text-navy cursor-pointer`}>
         {MESES.map((nome, i) => <option key={nome} value={i}>{nome}</option>)}
       </select>
       <select aria-label="Ano" value={mes.y} onChange={e => irPara(Number(e.target.value), mes.m)} className={`${controlClass} !w-auto font-bold text-navy cursor-pointer tabular-nums`}>
         {anos.map(a => <option key={a} value={a}>{a}</option>)}
       </select>
-      <IconButton icon="chevron_right" label="Próximo mês" variant="secondary" onClick={() => irPara(mes.y, mes.m + 1)} />
+      <IconButton icon="chevron_right" label="Próximo mês" variant="ghost" onClick={() => irPara(mes.y, mes.m + 1)} />
     </div>
   );
 

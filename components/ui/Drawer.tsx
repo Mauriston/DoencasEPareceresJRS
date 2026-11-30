@@ -2,7 +2,7 @@
 // Painel de formulário que se adapta à tela: barra lateral à direita no
 // desktop (≥ md) e bottom sheet no mobile. Mesmo contrato do Dialog (título,
 // ícone, corpo, rodapé de ações); fecha com Esc e ao tocar fora. Padding 16 no celular, 20 a partir de md; título 18/800
-// no celular (20 no desktop). Rodapé: use <SheetRodape> (⋮ + primária) — o corpo rola acima dele.
+// no celular (20 no desktop). Rodapé: UMA linha (BT2) — <SheetRodape> (⋮ + primária) ou, no máximo, "Cancelar" secundário + primária; o corpo rola acima dele.
 import React, { useEffect, useId, useRef } from 'react';
 import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { useEscapeEmpilhado } from '../../hooks/useEscapeEmpilhado';
@@ -68,7 +68,7 @@ export const Drawer: React.FC<DrawerProps> = ({ title, icon, onClose, children, 
           </div>
         </div>
         <div data-sheet-corpo="" className="p-4 md:p-5 overflow-y-auto flex-1 text-sm text-ink">{children}</div>
-        {footer && <div data-sheet-rodape="" className="px-4 md:px-5 py-3 border-t border-line flex flex-col-reverse sm:flex-row sm:flex-wrap sm:justify-end gap-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>}
+        {footer && <div data-sheet-rodape="" className="px-4 md:px-5 py-3 border-t border-line flex flex-row items-center justify-end gap-2 shrink-0 max-md:[&>:last-child]:flex-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>}
       </SheetArrastavel>
     </div>
   );

@@ -66,6 +66,7 @@ import { observarEscalaAPartirDe, type EscalaDia } from '../services/firestoreEs
 import { saudacaoInicio } from '../utils/saudacaoInicio';
 import { Avatar } from './shell/UserMenu';
 import { chaveNome, ehRetem, nomeExibicao, servicosDoUsuario, servicosNoMes, type FuncaoEscala } from '../utils/escalaSpa';
+import { AcaoTerciaria } from './ui/AcaoTerciaria';
 
 const SEMANA_ABR = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'];
 /** Ícone e cor de cada função da Escala de Serviço no card "Próximos serviços". */
@@ -533,7 +534,7 @@ export const Home: React.FC = () => {
   const cardFerias = (classe: string) => (mostraFerias && ferias.length > 0 ? (
     <Secao
       id={`home-ferias${classe ? '-apoio' : ''}`} titulo="Próximas férias" className={classe}
-      acao={<ButtonLink to="/ferias" variant="ghost" size="sm">Ver férias</ButtonLink>}
+      acao={<AcaoTerciaria to="/ferias">Ver férias</AcaoTerciaria>}
     >
       <ul>
         {ferias.slice(0, 6).map(({ a: f, st }) => (
@@ -613,7 +614,7 @@ export const Home: React.FC = () => {
   const cardEscala = (
     <>
       {mostraEscala && (
-        <Secao id="home-escala" titulo="Próximos serviços" acao={<ButtonLink to={pathForView('escala')} variant="ghost" size="sm">Ver escala</ButtonLink>}>
+        <Secao id="home-escala" titulo="Próximos serviços" acao={<AcaoTerciaria to={pathForView('escala')}>Ver escala</AcaoTerciaria>}>
           {diasServico.length === 0 && (
             <p className="px-4 py-4 text-sm text-ink-3 border-t border-line">Nenhum serviço seu nos próximos 2 meses{escala.length === 0 ? ' — a escala ainda não foi publicada' : ''}.</p>
           )}
@@ -655,14 +656,14 @@ export const Home: React.FC = () => {
         <Secao id="home-avisos" titulo="Avisos">
           <ul>
             {avisoSenha && (
-              <LinhaAviso icone="key" titulo="Senha temporária" texto="Altere a senha inicial por uma só sua." acao={<ButtonLink to="/perfil" variant="ghost" size="sm">Alterar senha</ButtonLink>} />
+              <LinhaAviso icone="key" titulo="Senha temporária" texto="Altere a senha inicial por uma só sua." acao={<AcaoTerciaria to="/perfil">Alterar senha</AcaoTerciaria>} />
             )}
             {avisoConcurso && (
               <LinhaAviso
                 icone="fact_check"
                 titulo={emAndamento.length === 1 ? emAndamento[0].nome : `${emAndamento.length} concursos em andamento`}
                 texto={emAndamento.length === 1 ? 'Concurso em andamento · planilha de candidatos' : 'Planilhas de candidatos'}
-                acao={<ButtonLink to={emAndamento.length === 1 ? concursoPath(emAndamento[0].id) : '/concursos?situacao=em_andamento'} variant="ghost" size="sm">{emAndamento.length === 1 ? 'Abrir planilha' : 'Ver concursos'}</ButtonLink>}
+                acao={<AcaoTerciaria to={emAndamento.length === 1 ? concursoPath(emAndamento[0].id) : '/concursos?situacao=em_andamento'}>{emAndamento.length === 1 ? 'Abrir planilha' : 'Ver concursos'}</AcaoTerciaria>}
               />
             )}
             {nav?.avisos?.pwaPendente && (
@@ -680,7 +681,7 @@ export const Home: React.FC = () => {
 
   // Médicos Geral: "Últimos atestados" logo após os contadores e antes de "Próximos serviços" (celular e desktop).
   const cardMeusAtestados = podePericiaMenor && ehMedicoGeral && meusAtestados.length > 0 ? (
-        <Secao id="home-meus-atestados" titulo="Últimos atestados" acao={<ButtonLink to="/pericia-menor/historico" variant="ghost" size="sm">Ver atestados</ButtonLink>}>
+        <Secao id="home-meus-atestados" titulo="Últimos atestados" acao={<AcaoTerciaria to="/pericia-menor/historico">Ver atestados</AcaoTerciaria>}>
           <ul>
             {meusAtestados.slice(0, 6).map(p => {
               const vigente = statusPericia(p) === 'vigente';

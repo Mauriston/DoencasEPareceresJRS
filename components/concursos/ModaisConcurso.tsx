@@ -39,7 +39,7 @@ export const ModalKpiBarChart: React.FC<ModalKpiBarChartProps> = ({ titulo, corB
             <li key={item.concursoId}>
               <button type="button" onClick={() => { onSelecionarConcurso(item.concursoId); onClose(); }} className="w-full text-left group rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
                 <span className="flex items-center justify-between mb-1">
-                  <span className="text-sm font-bold text-navy group-hover:underline truncate pr-2">{item.concursoNome}</span>
+                  <span className="text-sm font-bold text-navy truncate pr-2">{item.concursoNome}</span>
                   <span className="text-sm font-extrabold text-ink tabular-nums shrink-0">{item.quantidade}</span>
                 </span>
                 <span className="block h-3 bg-thead rounded-full overflow-hidden">
@@ -150,8 +150,8 @@ export const ModalRegistrarMensagemArquivo: React.FC<ModalRegistrarMensagemArqui
               </label>
               <BotaoDigitalizar fullWidth nomeBase="mensagem" titulo="Digitalizar a mensagem" onPdf={escolherArquivo} />
               <div className="pt-2 flex items-center justify-end space-x-2">
-                <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-lg border border-line text-sm font-bold text-ink hover:bg-thead transition-colors">Cancelar</button>
-                <button type="button" disabled={!file || processando} onClick={handleProcessar} className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-lg text-sm font-bold transition-colors disabled:opacity-50">Processar mensagem</button>
+                <Button variant="secondary" type="button" onClick={onClose}>Cancelar</Button>
+                <Button type="button" disabled={!file || processando} onClick={handleProcessar}>Processar mensagem</Button>
               </div>
             </>
           )}
@@ -185,10 +185,10 @@ export const ModalRegistrarMensagemArquivo: React.FC<ModalRegistrarMensagemArqui
                 </select>
               </div>
               <div className="pt-2 flex items-center justify-end space-x-2">
-                <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-lg border border-line text-sm font-bold text-ink hover:bg-thead transition-colors">Cancelar</button>
-                <button type="button" disabled={processando} onClick={handleConfirmar} className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-lg text-sm font-bold transition-colors disabled:opacity-50">
+                <Button variant="secondary" type="button" onClick={onClose}>Cancelar</Button>
+                <Button type="button" disabled={processando} onClick={handleConfirmar}>
                   {processando ? 'Arquivando...' : 'Arquivar Mensagem'}
-                </button>
+                </Button>
               </div>
             </>
           )}
@@ -199,7 +199,7 @@ export const ModalRegistrarMensagemArquivo: React.FC<ModalRegistrarMensagemArqui
                 <p className="text-sm font-bold text-green-800">Mensagem arquivada com sucesso.</p>
               </div>
               <div className="pt-2 flex items-center justify-end">
-                <button type="button" onClick={onClose} className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-lg text-sm font-bold transition-colors ">Concluir</button>
+                <Button type="button" onClick={onClose}>Concluir</Button>
               </div>
             </>
           )}
@@ -413,7 +413,7 @@ export const ModalDefinirPeriodoAgendamento: React.FC<ModalDefinirPeriodoAgendam
                 <p className="text-sm font-bold text-green-800">{editando ? 'Período atualizado com sucesso. O calendário de reagendamento já reflete o novo período.' : 'Período definido com sucesso. O calendário de reagendamento já está liberado.'}</p>
               </div>
               <div className="pt-2 flex items-center justify-end">
-                <button type="button" onClick={() => onClose(true)} className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-xl text-sm font-bold transition-colors ">Concluir</button>
+                <Button type="button" onClick={() => onClose(true)}>Concluir</Button>
               </div>
             </>
           ) : (
@@ -439,10 +439,10 @@ export const ModalDefinirPeriodoAgendamento: React.FC<ModalDefinirPeriodoAgendam
                 </div>
               </div>
               <div className="pt-2 flex items-center justify-end space-x-2">
-                <button type="button" onClick={() => onClose()} className="px-4 py-2.5 rounded-xl border border-line text-sm font-bold text-ink hover:bg-thead transition-colors">Cancelar</button>
-                <button type="button" disabled={processando} onClick={handleConfirmar} className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-lg text-sm font-bold transition-colors disabled:opacity-50">
+                <Button variant="secondary" type="button" onClick={() => onClose()}>Cancelar</Button>
+                <Button type="button" disabled={processando} onClick={handleConfirmar}>
                   {processando ? 'Salvando...' : 'Confirmar'}
-                </button>
+                </Button>
               </div>
             </>
           )}
@@ -523,7 +523,7 @@ export const ModalAdicionarCandidato: React.FC<ModalAdicionarCandidatoProps> = (
                 <p className="text-sm font-bold text-green-800">Candidato "{nome.trim().toUpperCase()}" adicionado com sucesso.</p>
               </div>
               <div className="pt-2 flex items-center justify-end">
-                <button type="button" onClick={() => onClose(true)} className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-xl text-sm font-bold transition-colors ">Concluir</button>
+                <Button type="button" onClick={() => onClose(true)}>Concluir</Button>
               </div>
             </>
           ) : (
@@ -568,10 +568,10 @@ export const ModalAdicionarCandidato: React.FC<ModalAdicionarCandidatoProps> = (
                 )}
               </div>
               <div className="pt-2 flex items-center justify-end space-x-2">
-                <button type="button" onClick={() => onClose()} className="px-4 py-2.5 rounded-xl border border-line text-sm font-bold text-ink hover:bg-thead transition-colors">Cancelar</button>
-                <button type="button" disabled={salvando} onClick={handleSalvar} className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-lg text-sm font-bold transition-colors disabled:opacity-50">
+                <Button variant="secondary" type="button" onClick={() => onClose()}>Cancelar</Button>
+                <Button type="button" disabled={salvando} onClick={handleSalvar}>
                   {salvando ? 'Adicionando...' : 'Adicionar candidato'}
-                </button>
+                </Button>
               </div>
             </>
           )}

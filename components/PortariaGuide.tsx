@@ -315,7 +315,7 @@ export const PortariaGuide: React.FC<PortariaGuideProps> = ({ publico = false })
                 <CampoBusca valor={termo} onChange={setTermo} placeholder="Buscar no texto" autoFocus onEnter={s => (s ? busca.anterior() : busca.proxima())} />
               </div>
               <ContadorBusca {...busca} termo={termo} />
-              <IconButton icon="close" label="Fechar a busca" variant="secondary" className="!w-9 !h-9 border-line" onClick={() => { setBuscaMobile(false); setTermo(''); }} />
+              <IconButton icon="close" label="Fechar a busca" variant="ghost" onClick={() => { setBuscaMobile(false); setTermo(''); }} />
             </div>
           ) : (
             <div className="flex items-center gap-1.5">
@@ -330,9 +330,9 @@ export const PortariaGuide: React.FC<PortariaGuideProps> = ({ publico = false })
                 {ativoDoenca && <span className="text-xs text-ink-3 tabular-nums shrink-0">{ativoDoenca.n}/{DOENCAS_PORTARIA.length}</span>}
                 <span className="material-symbols-outlined text-[22px] text-ink-3 shrink-0" aria-hidden="true">expand_more</span>
               </button>
-              <IconButton icon="chevron_left" label={anterior ? `Anterior: ${rotuloDe(anterior)}` : 'Anterior'} variant="secondary" className="!w-10 !h-10 !rounded-full border-line" disabled={!anterior} onClick={() => anterior && irPara(anterior)} />
-              <IconButton icon="chevron_right" label={proxima ? `Próxima: ${rotuloDe(proxima)}` : 'Próxima'} variant="secondary" className="!w-10 !h-10 !rounded-full border-line" disabled={!proxima} onClick={() => irPara(proxima ?? ANCORAS[0])} />
-              <IconButton icon="search" label="Buscar no texto" variant="secondary" className="!w-10 !h-10 !rounded-full border-line" onClick={() => setBuscaMobile(true)} />
+              <IconButton icon="chevron_left" label={anterior ? `Anterior: ${rotuloDe(anterior)}` : 'Anterior'} variant="ghost" disabled={!anterior} onClick={() => anterior && irPara(anterior)} />
+              <IconButton icon="chevron_right" label={proxima ? `Próxima: ${rotuloDe(proxima)}` : 'Próxima'} variant="ghost" disabled={!proxima} onClick={() => irPara(proxima ?? ANCORAS[0])} />
+              <IconButton icon="search" label="Buscar no texto" variant="ghost" onClick={() => setBuscaMobile(true)} />
             </div>
           )}
         </div>

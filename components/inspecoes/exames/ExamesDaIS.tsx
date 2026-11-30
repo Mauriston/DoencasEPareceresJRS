@@ -7,6 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Dialog, ConfirmDialog } from '../../ui/Dialog';
 import { Button } from '../../ui/Button';
+import { MenuAcoes } from '../../ui/MenuAcoes';
 import { StatusTag } from '../../ui/StatusTag';
 import { cardConclusaoClass } from '../entrevista/SecaoEntrevista';
 import { copiarTexto } from '../CampoCopiavel';
@@ -87,8 +88,12 @@ export const ExamesDaIS: React.FC<Props> = ({ isId, podeApagar, onAviso }) => {
           title={aberto.item.titulo} icon={ICONE_TIPO[aberto.item.tipo]} size="lg" onClose={() => setAberto(null)}
           footer={(
             <>
-              {podeApagar && <Button variant="secondary" icon="delete" onClick={() => setApagando(aberto.exame)}>Apagar</Button>}
-              <Button variant="secondary" icon="picture_as_pdf" loading={abrindoPdf} onClick={() => void abrirPdf(aberto.exame)}>Abrir PDF</Button>
+              <div className="md:mr-auto">
+                <MenuAcoes rotulo="Mais ações" itens={[
+                  { rotulo: abrindoPdf ? 'Abrindo PDF…' : 'Abrir PDF', icone: 'picture_as_pdf', desabilitado: abrindoPdf, onClick: () => void abrirPdf(aberto.exame) },
+                  ...(podeApagar ? [{ rotulo: 'Apagar', icone: 'delete', perigo: true, onClick: () => setApagando(aberto.exame) }] : []),
+                ]} />
+              </div>
               <BotaoCopiar rotulo="Copiar" texto={textoParaCopiar(aberto.item)} onErro={erroCopiar} />
             </>
           )}

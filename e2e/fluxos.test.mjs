@@ -530,12 +530,23 @@ test('o SDK do service worker e a fonte de ícones são autohospedados (sem CDN)
   await p.context().close();
 });
 
+// O menu ⋮ fecha em qualquer scroll da página; se o painel ainda estiver assentando, reabre até o item aparecer.
+async function abrirMenuAcoes(regiao, p, item) {
+  const alvo = p.getByRole('menuitem', { name: item, exact: true });
+  for (let i = 0; i < 5; i++) {
+    await regiao.getByRole('button', { name: 'Mais ações' }).click();
+    try { await alvo.waitFor({ timeout: 2000 }); await alvo.dispatchEvent('click'); return; } catch { /* fechou: tenta de novo */ }
+  }
+  throw new Error(`Menu ⋮ não mostrou "${item}"`);
+}
+
 test('Perícia Menor: o perito responsável edita com Justificativa (mínimo de 10 caracteres)', async () => {
   const p = await novaPagina();
   await entrar(p, MEDICO);
   await p.goto(`${BASE}#/pericia-menor/historico?sel=${PERICIA_E2E.id}`);
   const painel = p.getByRole('region', { name: `Perícia menor de ${INSPECIONADO.nome}` });
-  await painel.getByRole('button', { name: 'Editar', exact: true }).click();
+  // Editar e Excluir ficam no ⋮ do painel (BT1); a primária é "Nova perícia para ele".
+  await abrirMenuAcoes(painel, p, 'Editar');
   const form = p.getByRole('dialog', { name: 'Editar perícia menor' });
   await form.getByLabel(/Justificativa da alteração/).fill('curto');
   await form.getByRole('button', { name: 'Salvar alterações' }).click();
@@ -553,7 +564,7 @@ test('Perícia Menor: o perito responsável exclui com Justificativa (mínimo de
   await entrar(p, MEDICO);
   await p.goto(`${BASE}#/pericia-menor/historico?sel=${PERICIA_E2E.id}`);
   const painel = p.getByRole('region', { name: `Perícia menor de ${INSPECIONADO.nome}` });
-  await painel.getByRole('button', { name: 'Excluir', exact: true }).click();
+  await abrirMenuAcoes(painel, p, 'Excluir');
   const dialogo = p.getByRole('dialog', { name: /Excluir perícia menor/ });
   await dialogo.getByLabel(/Justificativa/).fill('curto');
   await dialogo.getByRole('button', { name: 'Excluir', exact: true }).click();

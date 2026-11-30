@@ -3,7 +3,7 @@
 // Acesso · Atividade. Ativar/desativar só daqui, com confirmação e o impacto (IS marcadas com o perito nos
 // próximos 7 dias). No celular o mesmo conteúdo abre num Drawer (decidido por UsuariosManagement).
 import React, { useEffect, useState } from 'react';
-import { Button } from '../ui/Button';
+import { SheetRodape } from '../ui/SheetRodape';
 import { StatusTag } from '../ui/StatusTag';
 import { listarAcoesPor, type RegistroAcao } from '../../services/auditoriaAcoes';
 import { contarISAgendadasDoPerito } from '../../services/administracao';
@@ -132,11 +132,17 @@ export const DetalheUsuario: React.FC<Props> = ({ usuario: u, usuarios, impacto,
         </p>
       )}
 
-      <div className="mt-4 pt-3 border-t border-line flex flex-wrap justify-end gap-2">
-        <Button size="sm" variant="ghost" icon="lock_reset" onClick={onRedefinirSenha}>Redefinir senha</Button>
-        {!u.ativo && <Button size="sm" variant="destructive" icon="delete" onClick={onExcluir}>Excluir</Button>}
-        <Button size="sm" variant={u.ativo ? 'destructive' : 'secondary'} icon={u.ativo ? 'block' : 'check_circle'} onClick={onAlternarAtivo}>{u.ativo ? 'Desativar' : 'Ativar'}</Button>
-        <Button size="sm" variant="secondary" icon="edit" onClick={onEditar}>Editar</Button>
+      {/* Rodapé único (BT1/BT2): ⋮ com Redefinir senha, Ativar/Desativar e Excluir (vinho; só inativo) — cada um confirma em
+          UsuariosManagement — e a primária "Editar" à direita. Nunca dois destrutivos lado a lado. */}
+      <div className="mt-4 pt-3 border-t border-line">
+        <SheetRodape
+          primaria={{ rotulo: 'Editar', icone: 'edit', onClick: onEditar }}
+          secundarias={[
+            { rotulo: 'Redefinir senha', icone: 'lock_reset', onClick: onRedefinirSenha },
+            { rotulo: u.ativo ? 'Desativar' : 'Ativar', icone: u.ativo ? 'block' : 'check_circle', perigo: u.ativo, onClick: onAlternarAtivo },
+            ...(!u.ativo ? [{ rotulo: 'Excluir', icone: 'delete', perigo: true, onClick: onExcluir }] : []),
+          ]}
+        />
       </div>
     </div>
   );

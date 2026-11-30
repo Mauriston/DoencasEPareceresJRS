@@ -8,13 +8,14 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Secao } from './Secao';
-import { Button, ButtonLink } from '../ui/Button';
+import { Button } from '../ui/Button';
 import { StatusTag, type StatusTone } from '../ui/StatusTag';
 import { concursoPath } from '../../config/routes';
 import type { InspecaoRecord } from '../../services/firestoreInspecoes';
 import type { DiaConcurso } from '../../services/agendaConcursos';
 import { eventosDoDia, type EventoAgenda } from '../../utils/agendaHome';
 import { TURNOS, dataBr, duracaoDaIS, hhmmDe, minutosDe, nomeDiaCurto } from '../../utils/inspecoes';
+import { AcaoTerciaria } from '../ui/AcaoTerciaria';
 
 interface Props {
   dia: string;
@@ -64,7 +65,7 @@ export const AgendaDoDia: React.FC<Props> = ({ dia, hoje, inspecoes, diasConcurs
       acao={(
         <>
           {!ehHoje && <Button variant="ghost" size="sm" icon="today" onClick={onHoje}>Hoje</Button>}
-          <ButtonLink to="/inspecoes?visao=calendario" variant="ghost" size="sm">Abrir calendário</ButtonLink>
+          <AcaoTerciaria to="/inspecoes?visao=calendario">Abrir calendário</AcaoTerciaria>
         </>
       )}
     >

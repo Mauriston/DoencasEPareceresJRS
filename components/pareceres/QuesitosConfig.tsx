@@ -2,7 +2,9 @@
 // Configuração (só Admin) dos modelos de quesitos por especialidade: editar a lista,
 // criar especialidades novas e apagar. É a fonte das sugestões do "Novo parecer".
 import React, { useEffect, useState } from 'react';
-import { Dialog } from '../ui/Dialog';
+import { createPortal } from 'react-dom';
+import { Dialog, ConfirmDialog } from '../ui/Dialog';
+import { SheetRodape } from '../ui/SheetRodape';
 import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
 import { ListaQuesitos } from './QuesitosEditor';
@@ -71,11 +73,11 @@ export const QuesitosConfig: React.FC<{ onClose: () => void; onAviso: (msg: stri
       onClose={onClose}
       footer={(
         <>
-          {existente && (confirmaApagar
-            ? <Button variant="ghost" icon="delete" className="!text-wine sm:mr-auto" onClick={apagar}>Confirmar: apagar {nome}</Button>
-            : <Button variant="ghost" icon="delete" className="!text-wine sm:mr-auto" onClick={() => setConfirmaApagar(true)}>Apagar especialidade</Button>)}
-          <Button variant="secondary" onClick={onClose}>Fechar</Button>
-          <Button icon="save" loading={salvando} disabled={!selecionada} onClick={salvar}>Salvar quesitos</Button>
+          <Button variant="secondary" className="max-md:hidden" onClick={onClose}>Fechar</Button>
+          <SheetRodape
+            primaria={{ rotulo: 'Salvar quesitos', icone: 'save', loading: salvando, disabled: !selecionada, onClick: salvar }}
+            secundarias={existente ? [{ rotulo: 'Apagar especialidade', icone: 'delete', perigo: true, onClick: () => setConfirmaApagar(true) }] : []}
+          />
         </>
       )}
     >
@@ -103,6 +105,14 @@ export const QuesitosConfig: React.FC<{ onClose: () => void; onAviso: (msg: stri
           </div>
           {selecionada && <ListaQuesitos lista={lista} onChange={setLista} />}
         </div>
+      )}
+      {confirmaApagar && createPortal(
+        <ConfirmDialog
+          title={`Apagar ${nome || 'a especialidade'}?`} destructive confirmLabel="Apagar"
+          message="Os quesitos sugeridos desta especialidade serão removidos. Esta ação não pode ser desfeita."
+          onConfirm={() => { setConfirmaApagar(false); void apagar(); }} onCancel={() => setConfirmaApagar(false)}
+        />,
+        document.body,
       )}
     </Dialog>
   );
