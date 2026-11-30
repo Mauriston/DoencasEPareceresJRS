@@ -333,7 +333,7 @@ export type DadosImportacaoIS = Pick<InspecaoDoc,
  * vazio não apaga o que já estava gravado (as fotos só acrescentam). O horário só é reservado quando
  * `reservarSlot` (entrevista de hoje em diante); mudando a data, o horário antigo é liberado.
  */
-export const importarInspecao = async (id: string, dados: DadosImportacaoIS, atual: InspecaoRecord | null, reservarSlot: boolean): Promise<InspecaoRecord> => {
+export const importarInspecao = async (id: string, dados: DadosImportacaoIS, atual: InspecaoRecord | null, reservarSlot: boolean, opcoes: { semNotificacao?: boolean } = {}): Promise<InspecaoRecord> => {
   const slotNovo = reservarSlot && dados.dataEntrevista && dados.peritoUid
     ? { peritoUid: dados.peritoUid, dataEntrevista: dados.dataEntrevista, grupoFinalidade: dados.grupoFinalidade } : null;
   if (!atual) {
@@ -341,7 +341,7 @@ export const importarInspecao = async (id: string, dados: DadosImportacaoIS, atu
     await gravarComSlot(id, { ...completo, ...marcaFinalizacao(dados.status) }, slotNovo, null, true);
     aposFinalizar(id, dados.status);
     registrarEventoInspecionado(dados.inspecionadoId, 'is.cadastrar', `IS ${id}`);
-    notificarAcao('is.importada', id);
+    if (!opcoes.semNotificacao) notificarAcao('is.importada', id);
     return { ...completo, id, criadoEm: null };
   }
   const { criadoPor: _c, ...resto } = dados;
@@ -354,6 +354,36 @@ export const importarInspecao = async (id: string, dados: DadosImportacaoIS, atu
   aposFinalizar(id, dados.status);
   notificarAcao('is.editada', id);
   return { ...atual, ...(patch as Partial<InspecaoDoc>) };
+};
+
+/**
+ * Importação em lote (CSV, Admin): grava cada proposta de utils/importacaoLoteIS.ts em sequência, sem push por IS.
+ * O horário (dataEntrevista com hora) é reservado; se outra IS o tomou no meio-tempo, regrava só com a data
+ * (relatado em `semHorario`). Erro numa IS não interrompe o lote.
+ */
+export const importarLoteIS = async (
+  propostas: { is: string; dados: DadosImportacaoIS }[],
+  onProgresso?: (feitas: number, total: number) => void,
+): Promise<{ gravadas: string[]; semHorario: string[]; falhas: { is: string; erro: string }[] }> => {
+  const gravadas: string[] = []; const semHorario: string[] = []; const falhas: { is: string; erro: string }[] = [];
+  for (const [i, p] of propostas.entries()) {
+    try {
+      const comHora = p.dados.dataEntrevista.includes('T');
+      try {
+        await importarInspecao(p.is, p.dados, null, comHora, { semNotificacao: true });
+      } catch (e: any) {
+        if (!comHora || !/hor[aá]rio acabou de ser ocupado/i.test(String(e?.message))) throw e;
+        const data = p.dados.dataEntrevista.slice(0, 10);
+        await importarInspecao(p.is, { ...p.dados, dataEntrevista: data, emailsDispensados: { agendamento: data } }, null, false, { semNotificacao: true });
+        semHorario.push(p.is);
+      }
+      gravadas.push(p.is);
+    } catch (e: any) {
+      falhas.push({ is: p.is, erro: e?.message || 'Não foi possível gravar.' });
+    }
+    onProgresso?.(i + 1, propostas.length);
+  }
+  return { gravadas, semHorario, falhas };
 };
 
 /** Cancela a IS (situação Finalizada) e libera o horário reservado. */
