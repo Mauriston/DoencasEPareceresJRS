@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  JANELAS_JRS_ATENDE_MPI, bloqueiosParaAmp, candidatosAgendaDoAmp, dataNaJanelaJrsMpi, peritoAtendeAmpNaData, perfilAtendeAmp,
+  JANELAS_JRS_ATENDE_MPI, bloqueiosParaAmp, candidatosAgendaDoAmp, candidatosAgendaNaData, dataNaJanelaJrsMpi, peritoAtendeAmpNaData, perfilAtendeAmp,
 } from '../agendaJrsMpi';
 import { bloqueioAtinge, type BloqueioAgenda } from '../inspecoes';
 
@@ -37,6 +37,14 @@ describe('candidatos de cada AMP', () => {
   });
 });
 
+describe('candidatos numa data conhecida', () => {
+  it('dentro da janela: MPI primeiro e JRS depois; fora: só o MPI; IS da JRS: só a JRS', () => {
+    expect(candidatosAgendaNaData(PERITOS, 'MPI', '2026-12-03').map(p => p.uid)).toEqual(['mpi1', 'mpi2', 'adm', 'jrs']);
+    expect(candidatosAgendaNaData(PERITOS, 'MPI', '2026-12-08').map(p => p.uid)).toEqual(['mpi1', 'mpi2']);
+    expect(candidatosAgendaNaData(PERITOS, 'JRS', '2026-12-03').map(p => p.uid)).toEqual(['adm', 'jrs']);
+  });
+});
+
 describe('bloqueiosParaAmp (derivados, só em memória)', () => {
   const real: BloqueioAgenda = { id: 'b1', data: '2026-12-03', turno: 'manha', peritoUid: 'jrs', motivo: 'congresso' };
   const bloqueado = (bl: BloqueioAgenda[], uid: string, data: string, hhmm = '09:00') => bl.some(b => bloqueioAtinge(b, uid, data, hhmm));
@@ -61,5 +69,22 @@ describe('bloqueiosParaAmp (derivados, só em memória)', () => {
     const original = [real];
     bloqueiosParaAmp(original, PERITOS, 'MPI');
     expect(original).toEqual([real]);
+  });
+});
+
+import { diasDisponiveisDoMes } from '../disponibilidadeAgenda';
+
+describe('integração com a disponibilidade do calendário (IS do MPI em dezembro/2026)', () => {
+  const TODOS = Object.fromEntries([1, 2, 3, 4, 5].map(d => [String(d), { manha: true, tarde: true }]));
+  const config = { jrs: TODOS, mpi1: TODOS };
+  const dias = (uid: string, bloqueios: BloqueioAgenda[]) =>
+    [...diasDisponiveisDoMes('2026-12', PERITOS.filter(p => p.uid === uid), { config, bloqueios, ocupados: new Set() })].sort();
+
+  it('médico da JRS só tem dias para o MPI de 01/12 a 04/12 (agenda cheia segunda a sexta)', () => {
+    expect(dias('jrs', bloqueiosParaAmp([], PERITOS, 'MPI'))).toEqual(['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04']);
+  });
+  it('médico do MPI segue com o mês todo; IS da JRS não muda', () => {
+    expect(dias('mpi1', bloqueiosParaAmp([], PERITOS, 'MPI')).length).toBeGreaterThan(15);
+    expect(dias('jrs', bloqueiosParaAmp([], PERITOS, 'JRS')).length).toBeGreaterThan(15);
   });
 });

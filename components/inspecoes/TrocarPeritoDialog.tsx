@@ -13,6 +13,7 @@ import { agendarInspecao, atualizarInspecao, type InspecaoRecord } from '../../s
 import { sincronizarAgendaIS } from '../../services/agendaGoogleIS';
 import { avisarAgendamento } from '../../services/emailAgendamentoIS';
 import { peritosDoAmp, type PeritoIS } from '../../services/peritosIS';
+import { candidatosAgendaNaData } from '../../utils/agendaJrsMpi';
 import {
   ocupadosDe, duracaoDaIS, peritoAtendeNoTurno, turnoDoSlot, TURNOS, dataBr, dataDeEntrevista, horaDeEntrevista, nomeDiaSemana, dataHoraBr,
   type BloqueioAgenda, type ConfigAgenda,
@@ -38,7 +39,7 @@ export const TrocarPeritoDialog: React.FC<Props> = ({ inspecao, dataHora, modo =
   const rotuloTurno = TURNOS.find(t => t.id === turno)?.rotulo.toLowerCase() ?? 'turno';
 
   const ocupados = useMemo(() => ocupadosDe(inspecoes, inspecao.id), [inspecoes, inspecao.id]);
-  const candidatos = useMemo(() => peritosDoAmp(peritos, inspecao.amp).filter(p =>
+  const candidatos = useMemo(() => (dataHora ? candidatosAgendaNaData<PeritoIS>(peritos, inspecao.amp, data) : peritosDoAmp(peritos, inspecao.amp)).filter(p =>
     p.uid !== inspecao.peritoUid && (!dataHora || estadoDoSlot(p.uid, data, hora, !!turno && peritoAtendeNoTurno(config, p.uid, data, turno), bloqueios, ocupados, duracaoDaIS(inspecao)) === 'livre')),
   [peritos, inspecao, dataHora, data, hora, turno, config, bloqueios, ocupados]);
 

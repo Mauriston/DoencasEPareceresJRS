@@ -12,7 +12,8 @@ import { slotsLivresDoDia } from '../../utils/disponibilidadeAgenda';
 import { agendarInspecao, type InspecaoRecord } from '../../services/firestoreInspecoes';
 import { sincronizarAgendaIS } from '../../services/agendaGoogleIS';
 import { avisarAgendamento } from '../../services/emailAgendamentoIS';
-import { peritosDoAmp, type PeritoIS } from '../../services/peritosIS';
+import type { PeritoIS } from '../../services/peritosIS';
+import { bloqueiosParaAmp, candidatosAgendaDoAmp } from '../../utils/agendaJrsMpi';
 import { ocupadosDe, duracaoDaIS, dataBr, dataHoraBr, type BloqueioAgenda, type ConfigAgenda } from '../../utils/inspecoes';
 
 interface Props {
@@ -31,8 +32,10 @@ interface Props {
   peritoInicial?: string;
 }
 
-export const AgendarDialog: React.FC<Props> = ({ inspecao, peritos, config, bloqueios, inspecoes, onClose, onAgendada, dataInicial, horaInicial, peritoInicial }) => {
-  const candidatos = useMemo(() => peritosDoAmp(peritos, inspecao.amp), [peritos, inspecao.amp]);
+export const AgendarDialog: React.FC<Props> = ({ inspecao, peritos, config, bloqueios: bloqueiosReais, inspecoes, onClose, onAgendada, dataInicial, horaInicial, peritoInicial }) => {
+  // IS do MPI: na janela de dezembro os médicos da JRS também entram (depois dos do MPI); fora dela ficam bloqueados.
+  const candidatos = useMemo(() => candidatosAgendaDoAmp(peritos, inspecao.amp), [peritos, inspecao.amp]);
+  const bloqueios = useMemo(() => bloqueiosParaAmp(bloqueiosReais, peritos, inspecao.amp), [bloqueiosReais, peritos, inspecao.amp]);
   const [peritoUid, setPeritoUid] = useState('');
   const [data, setData] = useState(dataInicial ?? '');
   const [hora, setHora] = useState('');

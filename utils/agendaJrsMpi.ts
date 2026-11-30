@@ -26,6 +26,10 @@ export const candidatosAgendaDoAmp = <P extends { perfil: string }>(peritos: P[]
   return [...doAmp, ...peritos.filter(p => perfilAtendeAmp(p.perfil, 'JRS') && !doAmp.includes(p))];
 };
 
+/** Candidatos do AMP numa data já conhecida (dentro da janela, MPI e depois JRS; fora dela, só os do AMP). */
+export const candidatosAgendaNaData = <P extends { perfil: string }>(peritos: P[], amp: AmpAgenda, data: string): P[] =>
+  candidatosAgendaDoAmp(peritos, amp).filter(p => peritoAtendeAmpNaData(p.perfil, amp, data));
+
 /** O perfil pode atender IS do AMP nesta data (competência, ou médico da JRS na janela do MPI). */
 export const peritoAtendeAmpNaData = (perfil: string, amp: AmpAgenda, data: string): boolean =>
   perfilAtendeAmp(perfil, amp) || (amp === 'MPI' && perfilAtendeAmp(perfil, 'JRS') && dataNaJanelaJrsMpi(data));

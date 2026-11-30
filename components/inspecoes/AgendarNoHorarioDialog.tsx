@@ -16,7 +16,8 @@ import { estadoDoSlot, slotsLivresDoDia, SeletorHorario } from './SeletorHorario
 import { agendarInspecao, type InspecaoRecord } from '../../services/firestoreInspecoes';
 import { sincronizarAgendaIS } from '../../services/agendaGoogleIS';
 import { avisarAgendamento } from '../../services/emailAgendamentoIS';
-import { peritosDoAmp, type PeritoIS } from '../../services/peritosIS';
+import type { PeritoIS } from '../../services/peritosIS';
+import { candidatosAgendaNaData } from '../../utils/agendaJrsMpi';
 import { normalizarBusca } from '../../utils/corposQuadros';
 import {
   STATUS_IS, aguardaAgendamento, statusEfetivoIS, ocupadosDe, duracaoDaIS, peritoAtendeNoTurno, turnoDoSlot, dataBr, dataDeEntrevista, horaDeEntrevista, nomeDiaSemana, dataHoraBr,
@@ -72,11 +73,11 @@ export const AgendarNoHorarioDialog: React.FC<Props> = ({ dataHora, peritoFiltro
   }, [abertas, busca]);
 
   // Peritos que podem atender esta IS neste horário (e o filtrado no calendário, se houver).
-  const candidatos = useMemo(() => (escolhida ? peritosDoAmp(peritos, escolhida.amp).filter(p => (!peritoFiltro || p.uid === peritoFiltro) && livre(p)) : []), [escolhida, peritos, peritoFiltro, config, bloqueios, ocupados]); // eslint-disable-line react-hooks/exhaustive-deps
+  const candidatos = useMemo(() => (escolhida ? candidatosAgendaNaData<PeritoIS>(peritos, escolhida.amp, data).filter(p => (!peritoFiltro || p.uid === peritoFiltro) && livre(p)) : []), [escolhida, peritos, peritoFiltro, config, bloqueios, ocupados]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const escolher = (is: InspecaoRecord) => {
     setEscolhida(is); setErro(''); setHoraEscolhida('');
-    const possiveis = peritosDoAmp(peritos, is.amp).filter(p => (!peritoFiltro || p.uid === peritoFiltro) && livre(p, is));
+    const possiveis = candidatosAgendaNaData<PeritoIS>(peritos, is.amp, data).filter(p => (!peritoFiltro || p.uid === peritoFiltro) && livre(p, is));
     setPeritoUid(possiveis.length === 1 ? possiveis[0].uid : possiveis.find(p => p.uid === is.peritoUid)?.uid ?? '');
   };
 
