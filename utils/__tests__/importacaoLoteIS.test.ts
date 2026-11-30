@@ -77,3 +77,88 @@ describe('peritoDoAmp', () => {
     expect(peritoDoAmp('MPI/HNRE CT', PERITOS)).toBeNull();
   });
 });
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { proporLote, type ContextoLote, type LinhaLoteIS } from '../importacaoLoteIS';
+import { agendamentoPendente } from '../emailAgendamentoIS';
+import { aberturaPendente } from '../pendenciasHomeIS';
+import type { GrupoFinalidadeIS } from '../corposQuadros';
+import type { ConfigAgenda } from '../inspecoes';
+import type { MilitarRecord } from '../../services/firestoreMilitares';
+
+const grupos = (JSON.parse(fs.readFileSync(path.join(__dirname, '../../public/finalidadesIS.json'), 'utf8')) as { grupos: GrupoFinalidadeIS[] }).grupos;
+const TODOS_OS_DIAS = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [String(d), { manha: true, tarde: true }]));
+const militar = (nip: string, extra: object = {}) => ({ id: nip, nip, nome: 'FULANO', pgq: 'CT (Md)', om: 'HNRe', temporario: false, inspecionado: `CT (Md) ${nip} FULANO`, ...extra }) as unknown as MilitarRecord;
+const ctxLote = (p: Partial<ContextoLote> = {}): ContextoLote => ({
+  grupos, formas: F, militares: [militar('26211521'), militar('05034507')], peritos: PERITOS,
+  existentes: new Set<string>(), config: { a: TODOS_OS_DIAS, b: TODOS_OS_DIAS } as ConfigAgenda, bloqueios: [], ocupados: new Set<string>(), usuario: 'ADMIN', ...p,
+});
+const linha = (p: Partial<LinhaLoteIS> = {}): LinhaLoteIS => ({
+  linha: 2, is: '1248200', finalidade: 'Controle trienal', nome: 'FULANO', nip: '26211521', amp: 'MPI/HNRE CASSUNDE', situacao: 'TIS Assinado',
+  inicio: '2026-10-19', laudo: '2026-10-27', tis: '026.000.56199', ...p,
+});
+
+describe('proporLote', () => {
+  it('linha válida: finalizada, laudo apto, datas replicadas e 1º slot livre', () => {
+    const [r] = proporLote([linha()], ctxLote());
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.dados).toMatchObject({
+      status: 'tis_assinado', tis: '026.000.56199', ds1a: '', amp: 'MPI', peritoUid: 'a', inspecionadoId: '26211521',
+      dataAbertura: '2026-10-19', dataLaudo: '2026-10-27', dataConclusao: '2026-10-27', dataEntrevista: '2026-10-27T07:30',
+      finalidade: 'Controle trienal', importadaEmLote: true, criadoPor: 'ADMIN',
+    });
+    expect(r.dados.laudo).toMatch(/^Apto/);
+    expect(r.dados.emailsDispensados).toEqual({ agendamento: '2026-10-27T07:30' });
+  });
+  it('não gera pendência de abertura nem de agendamento', () => {
+    const [r] = proporLote([linha()], ctxLote());
+    if (!r.ok) throw new Error('esperava ok');
+    const doc = { ...r.dados, situacao: 'finalizada' };
+    expect(agendamentoPendente(doc, '2026-10-01')).toBe(false);
+    expect(aberturaPendente(doc)).toBe(false);
+  });
+  it('duas IS do mesmo perito e dia não dividem o slot', () => {
+    const rs = proporLote([linha(), linha({ is: '1248201', nip: '05034507' })], ctxLote());
+    const horas = rs.map(r => (r.ok ? r.dados.dataEntrevista : ''));
+    expect(horas[0]).toBe('2026-10-27T07:30');
+    expect(horas[1]).toBe('2026-10-27T07:50');
+  });
+  it('perito sem turno configurado no dia ainda recebe slot livre (data não precisa ser dia de atendimento)', () => {
+    const [r] = proporLote([linha()], ctxLote({ config: {} }));
+    expect(r.ok && r.dados.dataEntrevista).toBe('2026-10-27T07:30');
+  });
+  it('fim de semana: importa sem horário, com aviso', () => {
+    const [r] = proporLote([linha({ laudo: '2026-10-25' })], ctxLote());
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.dados.dataEntrevista).toBe('2026-10-25');
+    expect(r.avisos).toContain('sem horário');
+  });
+  it('motivos de linha ignorada', () => {
+    const rs = proporLote([
+      linha({ is: '9' }),
+      linha({ is: '10', nip: '99999999' }),
+      linha({ is: '11', finalidade: 'Finalidade que não existe' }),
+      linha({ is: '12', amp: 'MPI/HNRE FULANO' }),
+      linha({ is: '13', laudo: '' }),
+      linha({ is: '14', inicio: '' }),
+    ], ctxLote({ existentes: new Set(['9']) }));
+    expect(rs.map(r => (r.ok === true ? 'ok' : (r as { motivo: string }).motivo))).toEqual([
+      'IS já cadastrada', 'Inspecionado (NIP) não cadastrado', 'Finalidade não reconhecida', 'Perito não identificado', 'Data do laudo inválida', 'Data de início inválida',
+    ]);
+  });
+  it('repetir o mesmo número no lote: só a primeira entra', () => {
+    const rs = proporLote([linha(), linha({ linha: 3 })], ctxLote());
+    expect(rs[0].ok).toBe(true);
+    expect(rs[1].ok === true ? '' : (rs[1] as { motivo: string }).motivo).toBe('IS já cadastrada');
+  });
+  it('finalidade sem laudo apto simples: importa sem laudo e avisa', () => {
+    const [r] = proporLote([linha({ finalidade: 'Finalidade que não existe' })], ctxLote());
+    expect(r.ok).toBe(false);
+    const [s] = proporLote([linha({ finalidade: 'Controle trienal' })], ctxLote({ formas: { ...F, regras: {} } as FormasConclusao }));
+    expect(s.ok && s.dados.laudo).toBe('');
+    expect(s.ok && s.avisos).toContain('sem laudo padrão');
+  });
+});

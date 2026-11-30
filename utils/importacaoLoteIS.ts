@@ -4,9 +4,14 @@
 // no primeiro slot livre do perito). A gravação fica em services/firestoreInspecoes.ts (importarLoteIS).
 // Design: docs/superpowers/specs/2026-11-30-importacao-lote-is-csv-design.md. Testes: utils/__tests__/importacaoLoteIS.test.ts.
 import { normalizarNip } from './dados';
-import { dataDoSinais, numeroDaIs } from './importacaoIS';
-import { normalizarBusca } from './corposQuadros';
+import { acharFinalidade, ampDaJunta, dataDoSinais, numeroDaIs } from './importacaoIS';
+import { normalizarBusca, type GrupoFinalidadeIS } from './corposQuadros';
 import { regraDaIS, type FormasConclusao, type TipoServico } from './validacaoLaudo';
+import { tipoServicoDoCadastro, vinculoDoCadastro } from './contextoLaudo';
+import { chavesOcupadas, duracaoDoGrupo, type BloqueioAgenda, type ConfigAgenda } from './inspecoes';
+import { slotsLivresDoDia } from './disponibilidadeAgenda';
+import type { MilitarRecord } from '../services/firestoreMilitares';
+import type { AmpIS, DadosImportacaoIS } from '../services/firestoreInspecoes';
 import type { PeritoIS } from '../services/peritosIS';
 
 export interface LinhaLoteIS {
@@ -97,4 +102,79 @@ export const peritoDoAmp = (amp: string, peritos: PeritoIS[]): PeritoIS | null =
     return alvo.every(a => w.some(x => x.startsWith(a)));
   });
   return casam.length === 1 ? casam[0] : null;
+};
+
+// ---------------------------------------------------------------------------
+// Proposta por linha
+// ---------------------------------------------------------------------------
+
+export interface ContextoLote {
+  grupos: GrupoFinalidadeIS[];
+  formas: FormasConclusao;
+  militares: MilitarRecord[];
+  peritos: PeritoIS[];
+  /** Ids (nº) das IS já cadastradas. */
+  existentes: Set<string>;
+  config: ConfigAgenda;
+  bloqueios: BloqueioAgenda[];
+  /** Slots já ocupados por outras IS (ocupadosDe). */
+  ocupados: Set<string>;
+  /** Login do Admin que importa (criadoPor). */
+  usuario: string;
+}
+
+export type ResultadoLinha =
+  | { linha: LinhaLoteIS; ok: true; dados: DadosImportacaoIS; avisos: string[] }
+  | { linha: LinhaLoteIS; ok: false; motivo: string };
+
+const TURNOS_TODOS_OS_DIAS = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [String(d), { manha: true, tarde: true }]));
+
+/**
+ * Propõe a gravação de cada linha, em ordem. A entrevista ocupa o 1º slot livre do perito na Data Laudo (retroativo);
+ * se o perito não atende naquele dia, vale qualquer turno útil livre (a data não precisa ser dia de atendimento dele).
+ * Os slots tomados por linhas anteriores do lote contam como ocupados.
+ */
+export const proporLote = (linhas: LinhaLoteIS[], ctx: ContextoLote): ResultadoLinha[] => {
+  const ocupados = new Set(ctx.ocupados);
+  const existentes = new Set(ctx.existentes);
+  return linhas.map((l): ResultadoLinha => {
+    const recusa = (motivo: string): ResultadoLinha => ({ linha: l, ok: false, motivo });
+    if (!l.is) return recusa('Nº da IS ausente');
+    if (existentes.has(l.is)) return recusa('IS já cadastrada');
+    const militar = ctx.militares.find(m => m.id === l.nip);
+    if (!militar) return recusa('Inspecionado (NIP) não cadastrado');
+    const achada = acharFinalidade(l.finalidade, ctx.grupos);
+    if (!achada) return recusa('Finalidade não reconhecida');
+    const perito = peritoDoAmp(l.amp, ctx.peritos);
+    if (!perito) return recusa('Perito não identificado');
+    if (!l.laudo) return recusa('Data do laudo inválida');
+    if (!l.inicio) return recusa('Data de início inválida');
+
+    const avisos: string[] = [];
+    const laudo = laudoAptoPadrao(ctx.formas, achada.finalidade, vinculoDoCadastro(militar), tipoServicoDoCadastro(militar)) ?? '';
+    if (!laudo) avisos.push('sem laudo padrão');
+
+    const duracao = duracaoDoGrupo(achada.grupo);
+    const livres = (config: ConfigAgenda) => slotsLivresDoDia(perito.uid, l.laudo, config, ctx.bloqueios, ocupados, duracao);
+    const hora = livres(ctx.config)[0] ?? livres({ [perito.uid]: TURNOS_TODOS_OS_DIAS })[0];
+    let dataEntrevista = l.laudo;
+    if (hora) {
+      dataEntrevista = `${l.laudo}T${hora}`;
+      chavesOcupadas(perito.uid, dataEntrevista, duracao).forEach(k => ocupados.add(k));
+    } else avisos.push('sem horário');
+
+    existentes.add(l.is);
+    return {
+      linha: l, ok: true, avisos,
+      dados: {
+        dataAbertura: l.inicio, dataEntrevista, finalidade: achada.finalidade, grupoFinalidade: achada.grupo,
+        amp: (ampDaJunta(l.amp) || achada.amp) as AmpIS,
+        peritoUid: perito.uid, peritoNome: perito.usuario, peritoGmail: perito.gmail,
+        inspecionadoId: militar.id, inspecionado: militar.inspecionado,
+        laudo, dataLaudo: l.laudo, dataConclusao: l.laudo, restricoes: '', tis: l.tis, ds1a: '',
+        status: 'tis_assinado', criadoPor: ctx.usuario,
+        importadaEmLote: true, emailsDispensados: { agendamento: dataEntrevista },
+      } as DadosImportacaoIS,
+    };
+  });
 };

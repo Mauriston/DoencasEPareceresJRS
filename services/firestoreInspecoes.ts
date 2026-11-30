@@ -95,6 +95,8 @@ export interface InspecaoDoc {
   emailNacEnviadoPor?: string;
   /** E-mails tirados da lista de pendências sem envio ("Limpar", só Admin — utils/emailsDispensados.ts). */
   emailsDispensados?: EmailsDispensados | null;
+  /** IS finalizada importada em lote por CSV (Admin; utils/importacaoLoteIS.ts). */
+  importadaEmLote?: boolean;
   // ----- Guias de exames (só finalidades com exames mínimos no Anexo O; utils/guiasExames.ts) -----
   /** Guias em PDF geradas no servidor (servidor/documentos/guiasExames/; Storage inspecoes/{id}/guias/guias-exames.pdf). */
   guiasExames?: GuiasExamesIS | null;
@@ -324,7 +326,7 @@ export const agendarInspecao = async (atual: InspecaoRecord, novo: Agendamento):
 export type DadosImportacaoIS = Pick<InspecaoDoc,
   'dataAbertura' | 'dataEntrevista' | 'finalidade' | 'grupoFinalidade' | 'amp' | 'peritoUid' | 'peritoNome' | 'peritoGmail'
   | 'inspecionadoId' | 'inspecionado' | 'laudo' | 'dataLaudo' | 'restricoes' | 'tis' | 'ds1a' | 'status' | 'criadoPor'
-  | 'cid' | 'cidCodigo' | 'dataConclusao' | 'finalidades' | 'laudosFinalidades'>;
+  | 'cid' | 'cidCodigo' | 'dataConclusao' | 'finalidades' | 'laudosFinalidades'> & Partial<Pick<InspecaoDoc, 'importadaEmLote' | 'emailsDispensados'>>;
 
 /**
  * Cria a IS (`atual` nulo) ou atualiza a já cadastrada com o que veio das fotos. Na atualização, campo
