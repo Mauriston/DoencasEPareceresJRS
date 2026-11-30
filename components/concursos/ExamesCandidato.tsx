@@ -22,12 +22,13 @@ import { FilterChip } from '../ui/FilterChip';
 import { GradePainel } from '../ui/Grade';
 import { abrirPdf } from '../../services/abrirPdf';
 import { getDriveEmbedUrl } from '../../utils/googleDrive';
-import { AbasSublinhadas } from '../periciaMenor/partes';
+import { AbasSublinhadas } from '../ui/AbasSublinhadas';
 import {
   listarCandidatos, listarExamesCandidato, salvarExamesCandidato,
   type CandidatoRecord, type ConcursoRecord, type ExamesEnvioRecord,
 } from '../../services/firestoreConcursos';
 import { anoDoConcurso, enviarExamesCandidatoParaDrive, urlDownload, urlVisualizacao, type PastaConcurso } from '../../services/driveConcursos';
+import { TextLink } from '../ui/TextLink';
 import {
   ehExameBlocoUnico, ehExameDeValores, linhaEmissor, textoCopiaExame, textoItem,
   type ExameCandidato, type ExamesExtraidos,
@@ -222,10 +223,7 @@ export const EnviarExamesModal: React.FC<EnviarExamesModalProps> = ({ alvo = nul
               </ul>
             </div>
           )}
-          <a href={urlVisualizacao(resultado.url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold text-blue-700 underline underline-offset-2 hover:text-navy">
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">open_in_new</span>
-            Abrir o PDF no Drive
-          </a>
+          <TextLink href={urlVisualizacao(resultado.url)} className="inline-flex min-h-[44px] items-center">Abrir o PDF no Drive</TextLink>
         </>
       )}
     </div>

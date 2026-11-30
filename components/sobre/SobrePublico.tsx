@@ -16,6 +16,7 @@ import { LinhaArea, IconeSecao } from './LinhaArea';
 import { TambemNoApp } from './TambemNoApp';
 import { EmailsApp } from './EmailsApp';
 import { rolarPara } from './Indice';
+import { TextLink } from '../ui/TextLink';
 
 const TITULO = 'O app da Junta Regular de Saúde do HNRe';
 const DESCRICAO = 'Inspeções de Saúde, perícias menores, concursos e pareceres num só lugar — com a IA lendo os documentos e o app conferindo prazos e limites.';
@@ -90,9 +91,9 @@ const Rodape: React.FC = () => (
     </p>
     <p className="text-xs text-ink-3">
       Consultas públicas:{' '}
-      <Link to={PUBLICO_DOENCAS} className="font-bold text-blue underline underline-offset-2 hover:text-navy">Doenças previstas em lei</Link>
+      <TextLink to={PUBLICO_DOENCAS}>Doenças previstas em lei</TextLink>
       {' · '}
-      <Link to={PUBLICO_PORTARIA} className="font-bold text-blue underline underline-offset-2 hover:text-navy">Portaria GM-MD nº 3.551/2021</Link>
+      <TextLink to={PUBLICO_PORTARIA}>Portaria GM-MD nº 3.551/2021</TextLink>
     </p>
   </div>
 );
@@ -108,7 +109,7 @@ const SobrePublico: React.FC = () => {
         <header className="flex flex-col gap-6">
           <div className="flex flex-col gap-3 max-w-[820px]">
             <h1 className="text-h1 md:text-display text-navy">{TITULO}</h1>
-            <p className="text-base md:text-[17px] text-ink">{DESCRICAO}</p>
+            <p className="text-base text-ink">{DESCRICAO}</p>
           </div>
           <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4" aria-label="Para quem, onde e acesso">
             {FAIXA.map(f => (
@@ -162,9 +163,9 @@ const SobrePublico: React.FC = () => {
             <p>Presidente da Junta Regular de Saúde do Hospital Naval de Recife (JRS/HNRe) e desenvolvedor do app</p>
             <p className="mt-2">
               Junta Regular de Saúde do HNRe ·{' '}
-              <a href="tel:+558130369073" className="font-bold text-blue underline underline-offset-2 hover:text-navy">(81) 3036-9073</a>
+              <TextLink href="tel:+558130369073">(81) 3036-9073</TextLink>
               {' · '}
-              <a href="mailto:hnre.jrs@marinha.mil.br" className="font-bold text-blue underline underline-offset-2 hover:text-navy">hnre.jrs@marinha.mil.br</a>
+              <TextLink href="mailto:hnre.jrs@marinha.mil.br">hnre.jrs@marinha.mil.br</TextLink>
             </p>
           </div>
         </section>

@@ -9,6 +9,9 @@ import { FabAcoes } from '../ui/Fab';
 import { MenuAcoes } from '../ui/MenuAcoes';
 import { FilterChip } from '../ui/FilterChip';
 import { SearchField } from '../ui/Field';
+import { BarraFiltros } from '../ui/BarraFiltros';
+import { FiltroPopover } from '../ui/FiltroPopover';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { canUseFeature } from '../../config/permissions';
 import { SolicitarParecerModal, SolicitarExamesModal } from '../SolicitacaoModais';
 import { CandidatoDetalhe } from './CandidatoDetalhe';
@@ -240,14 +243,14 @@ export const ConcursoDetalhe: React.FC<ConcursoDetalheProps> = (props) => {
         ]} />
       )}
 
-      <div ref={scrollContainerRef} style={{ '--toolbar-h': `${toolbarAltura}px` } as React.CSSProperties} className={`${embutido ? 'pb-6' : 'pb-28 md:pb-10'} w-full flex-1`}>
-        <Container size="data" className={embutido ? "pt-2" : "pt-6 md:pt-8"}>
+      <div ref={scrollContainerRef} style={{ '--toolbar-h': `${toolbarAltura}px` } as React.CSSProperties} className={`${embutido ? 'pb-4 md:pb-6' : 'pb-4 md:pb-10'} w-full flex-1`}>
+        <Container size="data" className={embutido ? "pt-2" : "pt-4 md:pt-8"}>
           {/* F49: título à esquerda, andamento escrito. P2: embutido (páginas do dia e de atrasadas) o concurso é
               uma seção h2 — o h1 é o PageHeader da rota. A situação só aparece quando não é "Em andamento" (C3). */}
           {embutido ? (
             <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="text-h2 text-navy">{concurso?.nome || 'Concurso'}</h2>
+                <h2 className="text-titulo md:text-h2 text-navy">{concurso?.nome || 'Concurso'}</h2>
                 <div className="text-sm text-ink-3 mt-1">{descricao}</div>
               </div>
               <div className="flex flex-row flex-wrap items-center gap-2 shrink-0">{acoesCabecalho}</div>
@@ -267,6 +270,7 @@ export const ConcursoDetalhe: React.FC<ConcursoDetalheProps> = (props) => {
             rola, e a toolbar nunca sai da caixa do <main>. */}
         <div ref={toolbarRef} className={`${embutido ? '' : 'md:sticky md:top-0 md:z-topbar '}bg-canvas py-2`}>
         <Container size="data">
+        {isDesktop ? (
         <div className="bg-white p-2 rounded-xl border border-line">
         <div className="flex flex-col md:flex-row md:flex-wrap md:items-center gap-2 md:gap-3">
           <div className="relative md:w-72 md:shrink-0">
@@ -319,6 +323,41 @@ export const ConcursoDetalhe: React.FC<ConcursoDetalheProps> = (props) => {
           </div>
         </div>
         </div>
+        ) : (
+          /* CG2/NV3: celular = busca (SearchField 44) → uma linha de chips (resultado + data), sem card em volta. */
+          <BarraFiltros
+            busca={search} onBusca={setSearch} rotuloBusca="Buscar candidato" placeholder="Buscar por matrícula ou nome"
+            rotuloFiltros="Filtros dos candidatos"
+            filtros={(
+              <>
+                {chipFilters.map(chip => (
+                  <FilterChip key={chip.key} ativo={statusKpiFilter === chip.filterValue} onAlternar={() => toggleStatusKpiFilter(chip.filterValue)} className="shrink-0">
+                    {chip.label}
+                    <span className="min-w-5 h-5 px-1.5 rounded-full text-xs font-bold tabular-nums inline-flex items-center justify-center bg-line text-ink">{chip.value}</span>
+                  </FilterChip>
+                ))}
+                <FiltroPopover variante="chip" nome="Data" icone="event" resumo={dateFilterLabel} ativo={dateFilterMode !== 'todos'}>
+                  {fechar => (
+                    <fieldset>
+                      <legend className="sr-only">Data</legend>
+                      {([
+                        { m: 'todos', t: 'Todas as datas', f: () => { setDateFilterMode('todos'); setDateFilterCustom(null); } },
+                        { m: 'hoje', t: 'Hoje', f: () => setDateFilterMode('hoje') },
+                        { m: 'semana', t: 'Esta semana', f: () => setDateFilterMode('semana') },
+                        { m: 'personalizado', t: 'Escolher data…', f: () => { setShowDateCalendar(true); loadDatasAgendamento(); } },
+                      ] as const).map(o => (
+                        <label key={o.m} className="flex items-center gap-3 min-h-10 px-3 cursor-pointer hover:bg-thead">
+                          <input type="radio" name="concurso-data" className="w-5 h-5 shrink-0 accent-navy" checked={dateFilterMode === o.m} onChange={() => { o.f(); fechar(); }} />
+                          <span className={`text-sm ${dateFilterMode === o.m ? 'font-bold text-navy' : 'font-semibold text-ink'}`}>{o.t}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  )}
+                </FiltroPopover>
+              </>
+            )}
+          />
+        )}
         </Container>
         </div>
 
@@ -333,24 +372,22 @@ export const ConcursoDetalhe: React.FC<ConcursoDetalheProps> = (props) => {
           </Dialog>
         )}
 
-        <div className="bg-white rounded-xl border border-line overflow-clip">
+        <div className="md:bg-white md:rounded-xl md:border md:border-line md:overflow-clip">
           {loading ? (
-            <div className="p-12 text-center text-ink-3 flex flex-col items-center space-y-2">
+            <div className="p-12 text-center text-ink-3 flex flex-col items-center space-y-2 max-md:bg-white max-md:rounded-xl max-md:border max-md:border-line">
               <span className="material-symbols-outlined animate-spin text-[32px] text-navy">progress_activity</span>
               <p className="text-xs font-semibold">Carregando candidatos...</p>
             </div>
           ) : loadError ? (
-            <div className="p-12 text-center text-ink-3 flex flex-col items-center space-y-2">
+            <div className="p-12 text-center text-ink-3 flex flex-col items-center space-y-2 max-md:bg-white max-md:rounded-xl max-md:border max-md:border-line">
               <span className="material-symbols-outlined text-[36px] text-wine-500">error</span>
               <p className="text-sm font-bold text-ink">Não foi possível carregar os candidatos</p>
               <p className="text-xs text-ink-3 max-w-sm">{loadError}</p>
               <Button size="sm" icon="refresh" onClick={carregarTudo} className="mt-2">Tentar novamente</Button>
             </div>
           ) : filteredCandidatos.length === 0 ? (
-            <div className="p-12 text-center text-ink-3 flex flex-col items-center space-y-2">
-              <span className="material-symbols-outlined text-[36px] text-ink-5">person_off</span>
-              <p className="text-sm font-bold text-ink">Nenhum candidato encontrado</p>
-              <p className="text-xs text-ink-3">Tente ajustar seus termos de pesquisa ou filtros.</p>
+            <div className="max-md:bg-white max-md:rounded-xl max-md:border max-md:border-line">
+              <EmptyState icon="person_off" title="Nenhum candidato encontrado" description="Ajuste a busca ou os filtros para ver outros candidatos." />
             </div>
           ) : (
             <>

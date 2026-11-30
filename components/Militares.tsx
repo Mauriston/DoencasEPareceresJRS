@@ -15,8 +15,10 @@ import { EmptyState } from './ui/EmptyState';
 import { Toast } from './ui/Toast';
 import { Autocomplete, type OpcaoAutocomplete } from './ui/Autocomplete';
 import { MenuAcoes } from './ui/MenuAcoes';
-import { FiltroPopover } from './inspecoes/FiltroPopover';
-import { AbasSublinhadas } from './periciaMenor/partes';
+import { FiltroPopover } from './ui/FiltroPopover';
+import { AbasSublinhadas } from './ui/AbasSublinhadas';
+import { BarraFiltros } from './ui/BarraFiltros';
+import { Lista, LinhaLista } from './ui/Lista';
 import { CadastroInspecionado } from './militares/CadastroInspecionado';
 import { ImportarInspecionadosCsv } from './militares/ImportarInspecionadosCsv';
 import { MilitarDetalhe } from './militares/MilitarDetalhe';
@@ -144,6 +146,7 @@ export const Militares: React.FC = () => {
   const itensDe = (m: MilitarRecord) => [
     { rotulo: 'Ver prévia', icone: 'badge', onClick: () => setDetalhe(m) },
     ...(ehAdmin ? [
+      { rotulo: m.ativo ? 'Inativar' : 'Ativar', icone: m.ativo ? 'person_off' : 'how_to_reg', onClick: () => alternarAtivo(m) },
       { rotulo: 'Editar', icone: 'edit', onClick: () => setEditando(m) },
       { rotulo: 'Apagar', icone: 'delete', perigo: true, onClick: () => setApagando(m) },
     ] : []),
@@ -163,40 +166,40 @@ export const Militares: React.FC = () => {
   return (
     <div className="flex flex-col flex-1">
       <Toast message={toast?.msg ?? null} tone={toast?.tone} />
-      <Container size="data" className={`pt-0 md:pt-8 ${podeCadastrar ? 'pb-28 md:pb-10' : 'pb-10'} flex flex-col gap-4`}>
+      <Container size="data" className={`pt-0 md:pt-8 pb-4 md:pb-10 flex flex-col gap-4`}>
         <PageHeader
           title="Inspecionados"
           description="Cadastro de militares da ativa, servidores civis, dependentes e pensionistas. Edite os dados e defina quem está ativo no appweb."
           // Importação em lote por CSV: exclusiva do Admin. "Cadastrar novo" é a primária: entra por último no
           // desktop e vira o FAB no celular (PageHeader `fab`), como em Pareceres — sem lotar a topbar.
           secundarias={[{ id: 'csv', rotulo: 'Importar CSV', icone: 'upload_file', onClick: () => setImportando(true), disabled: lista === null, permitido: ehAdmin }]}
-          fab={podeCadastrar ? { icon: 'person_add', label: 'Cadastrar novo', onClick: () => setNovo(true) } : undefined}
+          fab={podeCadastrar ? { icon: 'add', label: 'Cadastrar novo', onClick: () => setNovo(true) } : undefined}
         />
 
         {/* Situação do cadastro em abas sublinhadas (G2 — mesmo padrão de Inspeções, Concursos e Perícia Menor):
             ouro = ativa, contagem em pílula. Abaixo, busca + filtros em chip (tipo com opções = FiltroPopover; HNRe
             liga/desliga = FilterChip); no celular os chips rolam numa linha (M3). A lista é o painel das abas. */}
-        <section aria-label="Lista de inspecionados" className="bg-white border-y border-line md:border md:rounded-xl overflow-clip -mx-4 md:mx-0">
+        <section aria-label="Lista de inspecionados" className="flex flex-col gap-4 md:gap-0 md:bg-white md:border md:border-line md:rounded-xl md:overflow-clip">
           <AbasSublinhadas<Filtro>
-            rotulo="Situação do cadastro" idBase="militares-situacao" ativa={filtro} onChange={setFiltro} className="px-4"
+            rotulo="Situação do cadastro" idBase="militares-situacao" ativa={filtro} onChange={setFiltro} className="-mx-4 px-4 bg-white md:mx-0"
             abas={[
               { id: 'ativos', rotulo: 'Ativos', contagem: totais.ativos },
               { id: 'inativos', rotulo: 'Inativos', contagem: totais.inativos },
               { id: 'todos', rotulo: 'Todos', contagem: totais.todos },
             ]}
           />
-          <div className="p-4 flex flex-col md:flex-row md:items-center gap-2">
-            <SearchField
-              value={busca} onChange={setBusca} label="Buscar inspecionado" placeholder="Buscar por nome, NIP, posto, OM ou e-mail…" autoComplete="off"
-              className="md:flex-1 md:min-w-[14rem] md:max-w-md"
-            />
-            <div className="flex items-center gap-2 overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 md:overflow-visible md:flex-wrap [scrollbar-width:none]">
+          {/* Busca (44) → uma linha de chips roláveis → lista com "N itens" (CG2/CG3). */}
+          <BarraFiltros
+            className="md:p-4 md:flex-row md:items-center md:gap-2"
+            busca={busca} onBusca={setBusca} rotuloBusca="Buscar inspecionado" placeholder="Buscar por nome, NIP, posto, OM ou e-mail…"
+            rotuloFiltros="Filtros dos inspecionados"
+            filtros={<>
               <FiltroPopover variante="chip" nome="Tipo de inspecionado" icone="badge" resumo={filtroTipo === 'todos' ? 'Todos os tipos' : ROTULO_TIPO_PLURAL[filtroTipo]} ativo={filtroTipo !== 'todos'}>
                 {fechar => (
                   <fieldset>
                     <legend className="sr-only">Tipo de inspecionado</legend>
                     {opcoesTipo.map(({ valor, rotulo, n }) => (
-                      <label key={valor} className="flex items-center gap-3 min-h-10 px-3 cursor-pointer hover:bg-thead">
+                      <label key={valor} className="flex items-center gap-3 min-h-[44px] px-3 cursor-pointer hover:bg-thead">
                         <input type="radio" name="militares-tipo" className="w-5 h-5 shrink-0 accent-navy" checked={filtroTipo === valor} onChange={() => { setFiltroTipo(valor); fechar(); }} />
                         <span className={`flex-1 text-sm ${filtroTipo === valor ? 'font-bold text-navy' : 'font-semibold text-ink'}`}>{rotulo}</span>
                         <span className="text-xs text-ink-3 tabular-nums">{n}</span>
@@ -205,11 +208,11 @@ export const Militares: React.FC = () => {
                   </fieldset>
                 )}
               </FiltroPopover>
-              <FilterChip ativo={soHnre} icon="local_hospital" onAlternar={() => setSoHnre(v => !v)} className="shrink-0">Somente HNRe</FilterChip>
-            </div>
-          </div>
+              <FilterChip ativo={soHnre} icon="local_hospital" onAlternar={() => setSoHnre(v => !v)}>Somente HNRe</FilterChip>
+            </>}
+          />
 
-          <div id="militares-situacao-painel" role="tabpanel" aria-labelledby={`militares-situacao-aba-${filtro}`} className="border-t border-line">
+          <div id="militares-situacao-painel" role="tabpanel" aria-labelledby={`militares-situacao-aba-${filtro}`} className="md:border-t md:border-line">
           {erroCarga ? (
             <p role="alert" className="p-6 text-sm font-semibold text-wine">{erroCarga}</p>
           ) : lista === null ? (
@@ -218,34 +221,35 @@ export const Militares: React.FC = () => {
             <EmptyState icon="military_tech" title="Nenhum inspecionado encontrado" description="Ajuste a busca ou o filtro de situação." />
           ) : (
             <>
-              {/* Mobile: duas linhas por militar */}
-              {selecionavel && <label className="md:hidden flex items-center gap-2 px-4 py-1 border-b border-line text-xs font-semibold text-ink-3 min-h-[44px]">
-                <input type="checkbox" checked={todosMarcados} onChange={alternarTodos} className="w-5 h-5 accent-navy" />
-                Selecionar todos ({filtrada.length})
-              </label>}
-              <ul className="md:hidden divide-y divide-line">
-                {visiveis.map(m => (
-                  <li key={m.id} className={`px-4 py-3 ${selecionados.has(m.id) ? 'bg-thead' : ''}`}>
-                    <div className="flex items-start justify-between gap-2">
-                      {selecionavel && <label className="shrink-0 -ml-2 w-11 h-11 flex items-center justify-center"><input type="checkbox" checked={selecionados.has(m.id)} onChange={() => alternarSelecao(m.id)} aria-label={`Selecionar ${m.nome}`} className="w-5 h-5 accent-navy" /></label>}
-                      <button type="button" onClick={() => abrirFicha(m)} className="min-w-0 flex-1 text-left" aria-label={`Abrir a ficha de ${m.nome}`}>
-                        <span className="block text-sm font-bold text-navy break-words">{m.nome}</span>
-                        <span className="block text-xs text-ink-3">{formatNip(m.nip)} · {m.pgq}</span>
-                        {soHnre && m.servico_label && <span className="block text-xs text-ink-3">{m.servico_label}</span>}
-                        {tipoDoInspecionado(m) === 'dependente' && m.titularNome && <span className="block text-xs text-ink-3">Titular: {m.titularNome}</span>}
-                      </button>
-                      {ehAdmin ? (
-                        <button type="button" onClick={() => alternarAtivo(m)} aria-label={`${m.ativo ? 'Inativar' : 'Ativar'} ${m.nome}`} className="shrink-0 min-h-[44px] flex items-center">
-                          <StatusTag tone={m.ativo ? 'success' : 'muted'}>{m.ativo ? 'Ativo' : 'Inativo'}</StatusTag>
-                        </button>
-                      ) : (
-                        <span className="shrink-0 min-h-[44px] flex items-center"><StatusTag tone={m.ativo ? 'success' : 'muted'}>{m.ativo ? 'Ativo' : 'Inativo'}</StatusTag></span>
-                      )}
-                      <div className="shrink-0 -mr-2"><MenuAcoes rotulo={`Ações para ${m.nome}`} itens={itensDe(m)} /></div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              {/* Mobile: Lista/LinhaLista — a linha abre a ficha (›); estado (StatusTag) no alto à direita; ⋮ (prévia, editar,
+                  ativar/inativar, apagar) e a caixa de seleção em lote ficam ao lado, fora do botão da linha. */}
+              <div className="md:hidden">
+                {selecionavel && <label className="flex items-center gap-2 px-4 py-1 mb-2 text-xs font-semibold text-ink-3 min-h-[44px]">
+                  <input type="checkbox" checked={todosMarcados} onChange={alternarTodos} className="w-5 h-5 accent-navy" />
+                  Selecionar todos ({filtrada.length})
+                </label>}
+                <Lista
+                  total={filtrada.length} singular="inspecionado" plural="inspecionados" rotulo="Inspecionados"
+                  rodape={filtrada.length > visiveis.length ? <Button variant="secondary" onClick={() => setLimite(l => l + PAGINA)}>Mostrar mais</Button> : undefined}
+                >
+                  {visiveis.map(m => (
+                    <LinhaLista
+                      key={m.id} nomePessoa titulo={m.nome} ariaLabel={`Abrir a ficha de ${m.nome}`} onAbrir={() => abrirFicha(m)}
+                      className={selecionados.has(m.id) ? 'bg-thead' : ''}
+                      meta={<>
+                        <span className="block">{formatNip(m.nip)} · {m.pgq}</span>
+                        {soHnre && m.servico_label && <span className="block">{m.servico_label}</span>}
+                        {tipoDoInspecionado(m) === 'dependente' && m.titularNome && <span className="block">Titular: {m.titularNome}</span>}
+                      </>}
+                      tag={<StatusTag tone={m.ativo ? 'success' : 'muted'}>{m.ativo ? 'Ativo' : 'Inativo'}</StatusTag>}
+                      acaoExtra={<div className="flex items-center">
+                        {selecionavel && <label className="w-11 h-11 flex items-center justify-center"><input type="checkbox" checked={selecionados.has(m.id)} onChange={() => alternarSelecao(m.id)} aria-label={`Selecionar ${m.nome}`} className="w-5 h-5 accent-navy" /></label>}
+                        <MenuAcoes rotulo={`Ações para ${m.nome}`} itens={itensDe(m)} />
+                      </div>}
+                    />
+                  ))}
+                </Lista>
+              </div>
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-thead text-ink-3 text-xs border-b border-line">
@@ -288,7 +292,7 @@ export const Militares: React.FC = () => {
                   </tbody>
                 </table>
               </div>
-              <div className="px-4 py-3 border-t border-line flex items-center justify-between gap-3 text-xs text-ink-3" role="status">
+              <div className="hidden md:flex px-4 py-3 border-t border-line items-center justify-between gap-3 text-xs text-ink-3" role="status">
                 <span>{visiveis.length} de {filtrada.length} inspecionado{filtrada.length !== 1 ? 's' : ''}</span>
                 {filtrada.length > visiveis.length && <Button variant="secondary" onClick={() => setLimite(l => l + PAGINA)}>Mostrar mais</Button>}
               </div>
@@ -530,6 +534,7 @@ const PromocaoEmLote: React.FC<{ militares: MilitarRecord[]; postos: CorposQuadr
         <p>Novo posto/graduação para os <strong>{militares.length}</strong> militares selecionados. O quadro e a especialidade de cada um são mantidos; o INSPECIONADO é recalculado.</p>
         <Field label="Novo posto/graduação" required>
           {a => (
+            /* ds-ok: select — campo de formulário, não barra de filtros */
             <select {...a} value={novoPosto} onChange={e => setNovoPosto(e.target.value)} className={`${a.className}`}>
               <option value="">Escolha…</option>
               {['Oficial', 'Praça', 'Servidor Civil'].map(cat => (

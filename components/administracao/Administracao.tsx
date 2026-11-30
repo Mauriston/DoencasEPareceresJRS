@@ -34,6 +34,7 @@ import { TIPOS_MODELO_MSG } from '../../utils/modelosMinutaMSG';
 import { CATALOGO_MINUTAS_MSG } from '../../utils/catalogoMinutasMSG';
 import { PermissoesChat } from '../chat/PermissoesChat';
 import { dataHoraCurta, plural, semAcessoHa, ultimoAcessoRelativo } from '../../utils/administracao';
+import { TextLink } from '../ui/TextLink';
 
 interface SecaoDef { id: SecaoAdministracao; rotulo: string; icone: string; descricao: string }
 
@@ -61,7 +62,7 @@ const Atalhos: React.FC = () => (
     {ATALHOS.map((a, i) => (
       <React.Fragment key={a.to}>
         {i > 0 && ', '}
-        <Link to={a.to} className="text-blue underline underline-offset-2 hover:text-navy">{a.rotulo}</Link>
+        <TextLink to={a.to}>{a.rotulo}</TextLink>
       </React.Fragment>
     ))}
     .

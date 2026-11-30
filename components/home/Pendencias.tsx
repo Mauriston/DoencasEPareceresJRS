@@ -32,8 +32,8 @@ const Linha: React.FC<{ p: Pendencia }> = ({ p }) => {
         <span className="material-symbols-outlined text-[20px] text-navy" aria-hidden="true">{p.icone}</span>
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-bold text-navy truncate">{p.titulo}</span>
-        <span className="block text-xs text-ink-3 truncate">{p.detalhe}{p.prazo ? <span className="sm:hidden"> · {p.prazo.texto}</span> : null}</span>
+        <span className="block text-sm font-bold text-navy line-clamp-2 break-words">{p.titulo}</span>
+        <span className="block text-xs text-ink-3 line-clamp-2 break-words">{p.detalhe}{p.prazo ? <span className="sm:hidden"> · {p.prazo.texto}</span> : null}</span>
       </span>
       {p.prazo && (
         <span className="hidden sm:flex w-36 shrink-0 flex-col gap-1">

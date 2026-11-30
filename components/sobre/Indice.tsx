@@ -1,7 +1,8 @@
 // Ficheiro: components/sobre/Indice.tsx
-// Índice em chips da página "Sobre o app" (auditoria v3, 6c/6d): leva direto à seção da área. No celular os
-// chips rolam de lado. São botões (não âncoras "#id"): no HashRouter o "#" é a rota.
-import React from 'react';
+// Índice em abas da página "Sobre o app" (auditoria v3, 6c/6d; v3.2 CG1: abas sublinhadas, sem ícone): leva direto à seção da área. No celular as
+// abas rolam de lado com esmaecido. São botões (não âncoras "#id"): no HashRouter o "#" é a rota.
+import React, { useState } from 'react';
+import { AbasSublinhadas } from '../ui/AbasSublinhadas';
 
 /** Rola até a seção `id` e põe o foco no título dela (`${id}-titulo`, com tabIndex -1). */
 export const rolarPara = (id: string) => {
@@ -14,21 +15,16 @@ export const rolarPara = (id: string) => {
 
 export interface ItemIndice { id: string; rotulo: string; icone?: string }
 
-export const IndiceChips: React.FC<{ itens: ItemIndice[]; rotulo: string; className?: string }> = ({ itens, rotulo, className = '' }) => (
-  <nav aria-label={rotulo} className={`-mx-4 px-4 md:mx-0 md:px-0 overflow-x-auto ${className}`}>
-    <ul className="flex gap-2 w-max md:w-auto md:flex-wrap">
-      {itens.map(i => (
-        <li key={i.id}>
-          <button
-            type="button"
-            onClick={() => rolarPara(i.id)}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-line bg-white text-sm font-bold text-navy whitespace-nowrap hover:bg-thead transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-          >
-            {i.icone && <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{i.icone}</span>}
-            {i.rotulo}
-          </button>
-        </li>
-      ))}
-    </ul>
-  </nav>
-);
+export const IndiceChips: React.FC<{ itens: ItemIndice[]; rotulo: string; className?: string }> = ({ itens, rotulo, className = '' }) => {
+  const [ativa, setAtiva] = useState(itens[0]?.id ?? '');
+  return (
+    <AbasSublinhadas
+      abas={itens.map(i => ({ id: i.id, rotulo: i.rotulo }))}
+      ativa={ativa}
+      onChange={id => { setAtiva(id); rolarPara(id); }}
+      rotulo={rotulo}
+      idBase="sobre-indice"
+      className={className}
+    />
+  );
+};

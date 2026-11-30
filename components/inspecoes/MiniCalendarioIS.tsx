@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 import type { InspecaoRecord } from '../../services/firestoreInspecoes';
 import { tituloDiaConcurso, type DiaConcurso } from '../../services/agendaConcursos';
 import { concursoPath } from '../../config/routes';
+import { TextLink } from '../ui/TextLink';
 import {
   hojeISO, nomeMes, nomeDiaSemana, dataBr, dataDeEntrevista, horaDeEntrevista,
 } from '../../utils/inspecoes';
@@ -111,7 +112,7 @@ export const MiniCalendarioIS: React.FC<Props> = ({ inspecoes, diasConcursos = [
               return (
                 <li key={c.chave}>
                   {concursosClicaveis
-                    ? <Link to={concursoPath(c.concursoId)} className="flex items-center gap-2 min-h-[32px] text-sm hover:underline">{corpo}</Link>
+                    ? <Link to={concursoPath(c.concursoId)} className="flex items-center gap-2 min-h-[32px] text-sm">{corpo}</Link>
                     : <span className="flex items-center gap-2 min-h-[32px] text-sm">{corpo}</span>}
                 </li>
               );
@@ -124,7 +125,7 @@ export const MiniCalendarioIS: React.FC<Props> = ({ inspecoes, diasConcursos = [
           <ul className="space-y-1">
             {doDia.slice(0, 5).map(i => (
               <li key={i.id}>
-                <Link to="/inspecoes" className="flex items-center gap-2 min-h-[32px] text-sm hover:underline">
+                <Link to="/inspecoes" className="flex items-center gap-2 min-h-[32px] text-sm">
                   <span className={`w-2 h-2 rounded-full shrink-0 ${i.amp === 'JRS' ? 'bg-navy' : 'bg-gold'}`} aria-hidden="true" />
                   <span className="tabular-nums font-bold text-navy shrink-0">{horaDeEntrevista(i.dataEntrevista)}</span>
                   <span className="truncate text-ink">{nomeCurto(i.inspecionado)}</span>
@@ -134,7 +135,7 @@ export const MiniCalendarioIS: React.FC<Props> = ({ inspecoes, diasConcursos = [
             {doDia.length > 5 && <li className="text-xs text-ink-3">+{doDia.length - 5} mais</li>}
           </ul>
         )}
-        <Link to="/inspecoes" className="inline-flex items-center min-h-[44px] text-sm font-bold text-blue underline underline-offset-2 hover:text-navy">Abrir calendário completo</Link>
+        <TextLink to="/inspecoes">Abrir calendário completo</TextLink>
       </div>}
     </div>
   );

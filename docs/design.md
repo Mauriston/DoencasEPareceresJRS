@@ -117,6 +117,32 @@ Os e-mails automáticos seguem os templates do Claude Design (`servidor/email/te
 - **Portaria (10):** leitor com `GradeIndice` (índice com âncoras e busca no texto), capítulos na ordem, h2/h3 reais, `blockquote` para citações, tabelas com o estilo do DS; no celular, índice em `Drawer` e um só flutuante.
 - **Rótulos (G6):** caixa de frase em botões, abas, menus e tags ("Em andamento", "Em breve", "Reabrir concurso", "Enviar e-mail", "Gerar parecer", "Adicionar candidato", "Minuta de resultados"); plurais reais com `plural()` (`utils/administracao.ts`) em vez de "candidato(s)". Nomes de página continuam com inicial maiúscula ("Abrir Inspeções").
 
+### 0.4.5 Botões no celular (auditoria v3.2, BT1–BT6)
+
+- **Destrutivo** (excluir, limpar, desativar, apagar): só no `⋮` (`MenuAcoes`, item vinho) + `ConfirmDialog` (vinho cheio à direita, Cancelar secundário). Nunca na barra/flutuante, nunca empilhado com a primária, nunca dois lado a lado. `Button variant="destructive"` agora é vinho cheio e só serve à confirmação.
+- **Um só rodapé de sheet** (BT2): `Dialog`/`Drawer` têm rodapé de LINHA ÚNICA (secundária à esquerda + primária à direita; no celular a última ocupa o resto). Para ⋮ + primária use `SheetRodape`; `AcoesRodape` no celular vira `SheetRodape` (a principal + demais no ⋮; sem flutuante estendido dentro de sheet). `BarraAcoesFicha` manda as destrutivas para o ⋮.
+- **Primária desabilitada** mostra o motivo acima (`SheetRodape motivo`, `AcoesRodape motivo`, Mensagens "Adicione 2 imagens…").
+- **Terciário** = `AcaoTerciaria` ("Rótulo ›", ghost sm; `CardHeader acao` usa o mesmo). **Link** = `TextLink`, só em frase. Nenhuma classe `underline` fora de `TextLink` (trava em `scripts/verificar-ds.mjs`), nenhum `<button>` navy cheio à mão fora de `components/ui`.
+- **IconButton** padrão `ghost` (topbar e linhas); `secondary` só isolado. **Flutuante**: "+" quando é criar; outra ação = pílula estendida com rótulo (`AcaoFab.estendido` / `PageHeaderFab.estendido`), fixa acima da barra.
+
+### 0.4.6 Regras do celular (auditoria v3.2, seções 1.1 a 1.5; só abaixo de `md`)
+
+**Shell (1.1)**
+- Topbar: `‹` + título curto em caixa de frase + no máximo 2 `IconButton` ghost 44, na ordem busca · ⋮. Nunca botão com texto. h1 18/800. Início é a única sem `‹`.
+- Barra inferior: 5 posições fixas (4 destinos do perfil + Menu), largura constante com ou sem flutuante (56 px reservados). Página fora da barra acende o Menu com "Menu · <página>"; `rotuloCurto` ≤ 10 caracteres por destino (`config/barraInferior.ts`). Rótulo ativo 14/700.
+- Flutuante: "+" quando é criar; outra ação = pílula estendida com rótulo. Sem ícones próprios sem rótulo.
+- Busca: a lupa da topbar é só a busca global; a busca da página é sempre `SearchField` cheio no topo da lista (nas normas, abre pelo ⋮).
+
+**Botões (1.2)** — ver §0.4.5. Primário uma por região; secundário no card (até 2, nunca largura total empilhado); terciário `AcaoTerciaria`/`CardHeader acao`; ghost de ícone 44; `TextLink` só em texto corrido; destrutivo só no ⋮ + `ConfirmDialog`.
+
+**Escala tipográfica (1.3)**: h1 da topbar 18/800 · h2 de seção e título de sheet 18/800 (`text-titulo`) · h3 de card 16/700 · item de lista 14/700 · corpo 14/400 (leitura de normas 16/400 entrelinha 1,6) · meta 12/500 `text-ink-3` · KPI 24/800 com rótulo 12/600 em cima (até 2 linhas) · `.md-content h1` 22/800 · eixo de gráfico 12/500 · rótulo da barra 14/700. Sem sobrelinha (`eyebrow`). Caixa alta só em nome de pessoa em lista e cabeçalho de tabela.
+
+**Grid (1.4)**: margem 16, card e sheet com padding 16 (20 a partir de `md`), linha de lista 12×16 com alvo ≥ 44, 16 entre cards e 24 entre seções, faixas laterais com sangria `-mx-4 px-4` e `scroll-padding-inline` 16, folga inferior só no wrapper do `App.tsx` (`--tabbar-folga`; as páginas usam `pb-4 md:pb-10`), um nível de card.
+
+**Componentes (1.5)**: `AbasSublinhadas` (3 abas dividem a largura; 4+ rolam com esmaecido e aba ativa visível; `Segmented` só para vista/valor) · `BarraFiltros` (busca → uma linha de chips → "N itens"; `FiltroPopover`/`FilterChip`; sem `<select>` nativo) · `Lista`/`LinhaLista` · `AgendaDia`/`LinhaAgenda` · `KpiMini`/`KpiGrade` (2 colunas) · `CardHeader` · `StatusTag` (estado: ponto + texto) × `TagAtributo` (atributo: chip neutro) · `EmptyState` (dica descreve o verbo, nunca o nome de um botão) · `SheetRodape` · `TextLink` · `IconButton` padrão `ghost`.
+
+**Trava** (`scripts/verificar-ds.mjs`): `underline` fora de `TextLink`; `<button>` navy cheio fora de `ui/`; `<IconButton>` sem `variant`; `eyebrow=`; `<select>` em tela com barra de filtros (exceção: comentário `ds-ok: select`); `text-[Npx]` fora de 12/14/16/18/22/24 (ícones ficam de fora).
+
 ### 0.5 Notificações do sistema
 
 O push usa o nome do app instalado (**JRS/HNRe App**), o tipo do aviso como título e o brasão do HNRe (`public/icons/notificacao-192.png`); no Android, o ícone monocromático `public/icons/badge-96.png` vai à barra de status.

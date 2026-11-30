@@ -1,5 +1,5 @@
 // Ficheiro: components/ui/Card.tsx
-// Card do DS (auditoria v3, O1): superfície branca, borda line, raio 14, padding 20,
+// Card do DS (auditoria v3, O1): superfície branca, borda line, raio 14, padding 16 no celular e 20 a partir de md,
 // sem sombra. Título opcional h3 16/700 (text-h3) com ações à direita. No tema escuro
 // a superfície vira --surface automaticamente (bg-white → surface).
 import React from 'react';
@@ -9,11 +9,11 @@ export type CardPadding = 'none' | 'sm' | 'md';
 const PADDING: Record<CardPadding, string> = {
   none: 'overflow-clip',
   sm: 'p-4',
-  md: 'p-5',
+  md: 'p-4 md:p-5',
 };
 
 interface CardProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
-  /** 'md' = 20 px (padrão) · 'sm' = 16 px · 'none' = sem padding (lista/tabela de borda a borda). */
+  /** 'md' = 16 px no celular · 20 px a partir de md (padrão) · 'sm' = 16 px · 'none' = sem padding (lista/tabela de borda a borda). */
   padding?: CardPadding;
   /** @deprecated use padding="none". */
   flush?: boolean;
@@ -35,7 +35,7 @@ export const Card: React.FC<CardProps> = ({
   const Titulo = titleAs;
   const temCabecalho = title !== undefined || actions !== undefined;
   const cabecalho = temCabecalho && (
-    <div className={`flex items-start justify-between gap-3 ${pad === 'none' ? 'px-5 pt-4 pb-3' : 'mb-4'}`}>
+    <div className={`flex items-start justify-between gap-3 ${pad === 'none' ? 'px-4 md:px-5 pt-4 pb-3' : 'mb-4'}`}>
       {title !== undefined ? (
         <Titulo id={tituloId} className={`${titleAs === 'h2' ? 'text-h2' : 'text-h3'} font-bold text-navy min-w-0`}>{title}</Titulo>
       ) : <span />}

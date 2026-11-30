@@ -21,6 +21,10 @@ import { FilterChip } from './ui/FilterChip';
 import { IconButton } from './ui/IconButton';
 import { MenuAcoes } from './ui/MenuAcoes';
 import { StatusTag } from './ui/StatusTag';
+import { TagAtributo } from './ui/TagAtributo';
+import { Lista, LinhaLista } from './ui/Lista';
+import { BarraFiltros } from './ui/BarraFiltros';
+import { FiltroPopover } from './ui/FiltroPopover';
 import { Toast } from './ui/Toast';
 import { NoCorpo } from './administracao/NoCorpo';
 import { DetalheUsuario, ultimoAcessoDe, useImpactoPerito } from './usuarios/DetalheUsuario';
@@ -266,7 +270,7 @@ export const UsuariosManagement: React.FC<Props> = ({ usuarios: users, setUsuari
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Avatar u={u} />
                       <div className="min-w-0">
-                        <button type="button" className="block max-w-full text-left font-bold text-navy truncate hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold" aria-current={ativo ? 'true' : undefined} onClick={e => { e.stopPropagation(); setSelecionadoId(u.id); }} title={u.nome}>
+                        <button type="button" className="block max-w-full text-left font-bold text-navy truncate focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold" aria-current={ativo ? 'true' : undefined} onClick={e => { e.stopPropagation(); setSelecionadoId(u.id); }} title={u.nome}>
                           {u.usuario}
                         </button>
                         <span className="block text-xs text-ink-3 truncate">{u.cargo || formatNip(u.nip)}<span className="@[34rem]:hidden"> · {rotuloPerfil(u.perfil)}</span></span>
@@ -275,7 +279,7 @@ export const UsuariosManagement: React.FC<Props> = ({ usuarios: users, setUsuari
                   </td>
                   <td className="px-3 py-2.5 text-ink hidden @[34rem]:table-cell whitespace-nowrap">{rotuloPerfil(u.perfil).replace(/^User /, '')}</td>
                   <td className="px-3 py-2.5 text-ink-3 hidden @[28rem]:table-cell whitespace-nowrap tabular-nums" title={acesso ? acesso.toLocaleString('pt-BR') : undefined}>{ultimoAcessoRelativo(acesso)}</td>
-                  <td className="px-3 py-2.5">{u.ativo ? <span className="text-ink">Ativo</span> : <StatusTag tone="muted">Inativo</StatusTag>}</td>
+                  <td className="px-3 py-2.5">{u.ativo ? <StatusTag tone="success">Ativo</StatusTag> : <StatusTag tone="muted">Inativo</StatusTag>}</td>
                   <td className="px-2 py-2.5 text-right" onClick={e => e.stopPropagation()}>
                     <MenuAcoes rotulo={`Ações de ${u.usuario}`} itens={itensMenu(u)} size="sm" />
                   </td>
@@ -288,17 +292,76 @@ export const UsuariosManagement: React.FC<Props> = ({ usuarios: users, setUsuari
     </Card>
   );
 
+  // CG3: no celular não há cabeçalho de tabela — UMA Lista (usuário no título, perfil como atributo, situação como estado).
+  const lista = loading ? (
+    <Card padding="none"><p className="p-10 text-center text-sm text-ink-3">Carregando usuários…</p></Card>
+  ) : loadError ? (
+    <Card padding="none"><EmptyState icon="error" title="Não foi possível carregar os usuários" action={<Button variant="secondary" icon="refresh" onClick={recarregar}>Tentar novamente</Button>} /></Card>
+  ) : filtrados.length === 0 ? (
+    <Card padding="none"><EmptyState icon="person_off" title="Nenhum usuário encontrado" description="Ajuste a busca ou os filtros." /></Card>
+  ) : (
+    <Lista rotulo="Usuários" total={filtrados.length} singular="usuário" plural="usuários">
+      {filtrados.map(u => (
+        <LinhaLista
+          key={u.id}
+          titulo={u.usuario}
+          ariaLabel={`Ver detalhes de ${u.usuario}`}
+          meta={(
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              {u.cargo || u.nip ? <span>{u.cargo || formatNip(u.nip)}</span> : null}
+              <TagAtributo>{rotuloPerfil(u.perfil).replace(/^User /, '')}</TagAtributo>
+              <span className="tabular-nums">Acesso: {ultimoAcessoRelativo(ultimoAcessoDe(u))}</span>
+            </span>
+          )}
+          tag={u.ativo ? <StatusTag tone="success">Ativo</StatusTag> : <StatusTag tone="muted">Inativo</StatusTag>}
+          onAbrir={() => setSelecionadoId(u.id)}
+        />
+      ))}
+    </Lista>
+  );
+
+  const rotuloSituacao = (k: Exclude<Situacao, ''>) => (situacao === k ? '' : k);
+  const barraMobile = (
+    <BarraFiltros
+      className="mb-4"
+      busca={busca} onBusca={setBusca} rotuloBusca="Buscar usuário" placeholder="Nome, NIP ou e-mail"
+      rotuloFiltros="Filtros dos usuários"
+      filtros={(
+        <>
+          <FilterChip ativo={situacao === 'ativos'} onAlternar={() => setFiltro('situacao', rotuloSituacao('ativos'))}>Ativos <span className="tabular-nums">{contagem.ativos}</span></FilterChip>
+          <FilterChip ativo={situacao === 'inativos'} onAlternar={() => setFiltro('situacao', rotuloSituacao('inativos'))}>Inativos <span className="tabular-nums">{contagem.inativos}</span></FilterChip>
+          <FilterChip ativo={situacao === 'sem-acesso-30'} onAlternar={() => setFiltro('situacao', rotuloSituacao('sem-acesso-30'))} title="Ativos que não abrem o app há 30 dias ou mais">Sem acesso há 30 dias <span className="tabular-nums">{contagem.semAcesso}</span></FilterChip>
+          <FiltroPopover variante="chip" nome="Perfil" icone="badge" resumo={perfilFiltro ? rotuloPerfil(perfilFiltro) : 'Perfil'} ativo={!!perfilFiltro}>
+            {fechar => (
+              <fieldset>
+                <legend className="sr-only">Perfil</legend>
+                {[{ v: '', t: 'Todos os perfis' }, ...PERFIS.map(p => ({ v: p as string, t: rotuloPerfil(p) }))].map(o => (
+                  <label key={o.v || 'todos'} className="flex items-center gap-3 min-h-10 px-3 cursor-pointer hover:bg-thead">
+                    <input type="radio" name="usuarios-perfil" className="w-5 h-5 shrink-0 accent-navy" checked={perfilFiltro === o.v} onChange={() => { setFiltro('perfil', o.v); fechar(); }} />
+                    <span className={`text-sm ${perfilFiltro === o.v ? 'font-bold text-navy' : 'font-semibold text-ink'}`}>{o.t}</span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
+          </FiltroPopover>
+        </>
+      )}
+    />
+  );
+
   return (
     <div>
       <NoCorpo>
         <Toast message={toast?.msg ?? null} tone={toast?.tone} />
-        <FabAcoes acoes={[{ id: 'adicionar', rotulo: 'Adicionar usuário', icone: 'person_add', onClick: () => setForm({ editando: null }) }]} />
+        <FabAcoes acoes={[{ id: 'adicionar', rotulo: 'Adicionar usuário', icone: 'person_add', estendido: true, onClick: () => setForm({ editando: null }) }]} />
       </NoCorpo>
 
+      {!isDesktop ? barraMobile : (
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <FilterChip ativo={situacao === 'ativos'} onAlternar={() => setFiltro('situacao', situacao === 'ativos' ? '' : 'ativos')}>Ativos <span className="tabular-nums">{contagem.ativos}</span></FilterChip>
         <FilterChip ativo={situacao === 'inativos'} onAlternar={() => setFiltro('situacao', situacao === 'inativos' ? '' : 'inativos')}>Inativos <span className="tabular-nums">{contagem.inativos}</span></FilterChip>
         <FilterChip ativo={situacao === 'sem-acesso-30'} onAlternar={() => setFiltro('situacao', situacao === 'sem-acesso-30' ? '' : 'sem-acesso-30')} title="Ativos que não abrem o app há 30 dias ou mais">Sem acesso há 30 dias <span className="tabular-nums">{contagem.semAcesso}</span></FilterChip>
+        {/* ds-ok: select — filtro só do desktop (celular usa FiltroPopover) */}
         <select aria-label="Perfil" value={perfilFiltro} onChange={e => setFiltro('perfil', e.target.value)} className={`${controlClass} w-auto`}>
           <option value="">Perfil: todos</option>
           {PERFIS.map(p => <option key={p} value={p}>{rotuloPerfil(p)}</option>)}
@@ -306,11 +369,12 @@ export const UsuariosManagement: React.FC<Props> = ({ usuarios: users, setUsuari
         <SearchField value={busca} onChange={setBusca} label="Buscar usuário" placeholder="Nome, NIP ou e-mail" className="flex-1 min-w-[12rem]" />
         <span className="hidden md:inline-flex"><Button icon="person_add" onClick={() => setForm({ editando: null })}>Adicionar usuário</Button></span>
       </div>
+      )}
       <p className="sr-only" aria-live="polite">{plural(filtrados.length, 'usuário', 'usuários')}</p>
 
       <div className="@container">
         <div className={`grid gap-4 items-start ${selecionado && isDesktop ? '@[52rem]:grid-cols-[minmax(0,1fr)_21rem]' : ''}`}>
-          <div className={`min-w-0 @container ${selecionado && isDesktop ? 'order-2 @[52rem]:order-none' : ''}`}>{tabela}</div>
+          <div className={`min-w-0 @container ${selecionado && isDesktop ? 'order-2 @[52rem]:order-none' : ''}`}>{isDesktop ? tabela : lista}</div>
           {selecionado && isDesktop && (
             <Card as="section" aria-label={`Detalhe de ${selecionado.usuario}`} className="order-1 @[52rem]:order-none @[52rem]:sticky @[52rem]:top-4">
               {cabecalhoDetalhe}

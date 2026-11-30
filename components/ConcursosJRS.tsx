@@ -30,7 +30,7 @@ const Carregando: React.FC = () => (
 
 /** P2: a rota tem o seu h1 (PageHeader) e cada concurso entra como seção h2 (ConcursoDetalhe embutido). */
 const CabecalhoRota: React.FC<{ title: string; description?: string }> = ({ title, description }) => (
-  <Container size="data" className="pt-6 md:pt-8">
+  <Container size="data" className="pt-4 md:pt-8">
     <PageHeader title={title} description={description} />
   </Container>
 );
@@ -48,7 +48,7 @@ const ConcursosDia: React.FC<{ data: string }> = ({ data }) => {
         description={concursosAtivos === null ? undefined : doDia.length === 0 ? isoParaBR(data) : `${isoParaBR(data)} · ${doDia.length} concurso${doDia.length === 1 ? '' : 's'} · ${totalDia} candidato${totalDia === 1 ? '' : 's'}`}
       />
       {concursosAtivos === null ? <Carregando /> : doDia.length === 0 ? (
-        <Container size="data" className="pt-6">
+        <Container size="data" className="pt-4 md:pt-6">
           <Card padding="none">
             <EmptyState icon="event_busy" title={`Nenhum concurso agendado em ${isoParaBR(data)}`} description="Volte à lista e escolha um dia em Próximos dias." />
           </Card>
@@ -78,7 +78,7 @@ const ConcursosAtrasadas: React.FC = () => {
         description={concursosAtivos === null ? undefined : 'Candidatos agendados até ontem e ainda não finalizados.'}
       />
       {concursosAtivos === null ? <Carregando /> : concursoIds.length === 0 ? (
-        <Container size="data" className="pt-6">
+        <Container size="data" className="pt-4 md:pt-6">
           <Card padding="none">
             <EmptyState icon="event_available" title="Nenhuma IS atrasada" description="Todas as IS de concurso agendadas até ontem já foram finalizadas." />
           </Card>

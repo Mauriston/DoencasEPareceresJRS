@@ -9,6 +9,7 @@ import { Dialog } from '../ui/Dialog';
 import { Button } from '../ui/Button';
 import { LimparPendencias } from './LimparPendencias';
 import type { InspecaoRecord } from '../../services/firestoreInspecoes';
+import { TextLink } from '../ui/TextLink';
 
 interface Props {
   titulo: string;
@@ -58,9 +59,9 @@ export const EscolherISDialog: React.FC<Props> = ({ titulo, icone, descricao, va
             {onLimpar && (
               <div className="flex items-center justify-between gap-2 mb-1">
                 <p className="text-xs font-semibold text-ink-3">{escolhidas.length} de {pendentes.length} marcada{pendentes.length !== 1 ? 's' : ''}</p>
-                <button type="button" onClick={alternarTodas} className="min-h-[44px] px-2 text-sm font-bold text-blue underline underline-offset-2 hover:text-navy">
+                <TextLink onClick={alternarTodas}>
                   {todas ? 'Desmarcar todas' : 'Marcar todas'}
-                </button>
+                </TextLink>
               </div>
             )}
             <ScrollFade asChild shrink={0} blur={0}><ul className="max-h-80 overflow-y-auto rounded-xl border border-line divide-y divide-line">

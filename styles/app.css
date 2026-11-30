@@ -74,6 +74,12 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* Celular (auditoria v3.2, TP1/1.3): h1 da norma 22/800 e h2 18/800 (o h1 da topbar é 18/800); desktop inalterado. */
+@media (max-width: 767.98px) {
+  .md-content h1 { font-size: 1.375rem; font-weight: 800; }
+  .md-content h2 { font-size: 1.125rem; font-weight: 800; }
+}
+
 .md-content h3 {
   font-size: 1rem;
   margin: 1.25rem 0 0.5rem;
@@ -476,14 +482,6 @@ th[role="button"],
   .animate-pulse, .animate-ping { animation: none; }
   .animate-spin { animation-duration: 2.5s; }
 }
-
-/* AcoesRodape no mobile (components/ui/AcoesRodape.tsx): as ações viram um FAB flutuante.
-   A barra de rodapé que só abriga o FAB perde borda e altura, e o corpo rolável do sheet
-   (marcado com data-sheet-corpo) ganha folga embaixo para o FAB não cobrir o fim do conteúdo. */
-[data-sheet-rodape]:has([data-acoes-fab]) { padding: 0; border: 0; min-height: 0; }
-[data-sheet-corpo]:has([data-acoes-fab]),
-[data-sheet-corpo]:has(~ [data-acoes-fab]),
-[data-sheet-corpo]:has(~ * [data-acoes-fab]) { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
 
 /* Topbar do celular: com ações visíveis da página no slot (os wrappers só de desktop levam `hidden`),
    o sino de notificações sai — as notificações continuam no menu do usuário (rodapé do drawer). */

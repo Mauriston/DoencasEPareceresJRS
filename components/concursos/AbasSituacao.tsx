@@ -1,6 +1,6 @@
 // Ficheiro: components/concursos/AbasSituacao.tsx
 // Vista da lista de concursos (cards × tabela) só com ícones (auditoria v3, G2/C2). As abas de situação
-// que moravam aqui passaram a usar o componente único `AbasSublinhadas` (periciaMenor/partes.tsx),
+// que moravam aqui passaram a usar o componente único `AbasSublinhadas` (ui/AbasSublinhadas.tsx),
 // o mesmo de Inspeções, Perícia Menor, Inspecionados e Pareceres.
 import React, { useRef } from 'react';
 

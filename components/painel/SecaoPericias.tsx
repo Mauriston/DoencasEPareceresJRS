@@ -11,7 +11,7 @@ import { GradePainel } from '../ui/Grade';
 import { GraficoColunasEmpilhadas, type SerieGrafico } from './graficos';
 import { Bloco, CabecalhoSecao, fmtNum, fmtPct, KpiDelta, Legenda, LinhaKpis, ListaBarras } from './partes';
 import { destaqueDaJanela } from './periodo';
-import { AbasSublinhadas } from '../periciaMenor/partes';
+import { AbasSublinhadas } from '../ui/AbasSublinhadas';
 
 const LISTA = '/pericia-menor/historico';
 

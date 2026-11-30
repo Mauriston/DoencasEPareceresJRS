@@ -1,7 +1,8 @@
 // Ficheiro: components/ui/Drawer.tsx
 // Painel de formulário que se adapta à tela: barra lateral à direita no
 // desktop (≥ md) e bottom sheet no mobile. Mesmo contrato do Dialog (título,
-// ícone, corpo, rodapé de ações); fecha com Esc e ao tocar fora.
+// ícone, corpo, rodapé de ações); fecha com Esc e ao tocar fora. Padding 16 no celular, 20 a partir de md; título 18/800
+// no celular (20 no desktop). Rodapé: UMA linha (BT2) — <SheetRodape> (⋮ + primária) ou, no máximo, "Cancelar" secundário + primária; o corpo rola acima dele.
 import React, { useEffect, useId, useRef } from 'react';
 import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { useEscapeEmpilhado } from '../../hooks/useEscapeEmpilhado';
@@ -51,10 +52,10 @@ export const Drawer: React.FC<DrawerProps> = ({ title, icon, onClose, children, 
         }`}
       >
         {!isDesktop && <div className="pt-2.5 pb-1 flex justify-center shrink-0 bg-white" aria-hidden="true"><span className="w-10 h-1 rounded-full bg-line" /></div>}
-        <div className="px-5 py-3 bg-white border-b border-line flex items-center justify-between gap-2 shrink-0">
+        <div className="px-4 md:px-5 py-3 bg-white border-b border-line flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             {icon && <span className="material-symbols-outlined text-[24px] text-navy shrink-0" aria-hidden="true">{icon}</span>}
-            <h2 id={titleId} className="font-heading font-extrabold text-h2 text-navy truncate min-w-0">{title}</h2>
+            <h2 id={titleId} className="font-heading font-extrabold text-[1.125rem] leading-snug md:text-h2 text-navy line-clamp-2 min-w-0">{title}</h2>
             {tituloExtra && <div className="shrink-0 flex items-center">{tituloExtra}</div>}
           </div>
           <div className="flex items-center gap-1 shrink-0">
@@ -66,8 +67,8 @@ export const Drawer: React.FC<DrawerProps> = ({ title, icon, onClose, children, 
             )}
           </div>
         </div>
-        <div data-sheet-corpo="" className="p-5 overflow-y-auto flex-1 text-sm text-ink">{children}</div>
-        {footer && <div data-sheet-rodape="" className="px-5 py-3 border-t border-line flex flex-col-reverse sm:flex-row sm:flex-wrap sm:justify-end gap-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>}
+        <div data-sheet-corpo="" className="p-4 md:p-5 overflow-y-auto flex-1 text-sm text-ink">{children}</div>
+        {footer && <div data-sheet-rodape="" className="px-4 md:px-5 py-3 border-t border-line flex flex-row items-center justify-end gap-2 shrink-0 max-md:[&>:last-child]:flex-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>}
       </SheetArrastavel>
     </div>
   );

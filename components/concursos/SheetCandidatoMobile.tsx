@@ -1,6 +1,7 @@
 // Ficheiro: components/concursos/SheetCandidatoMobile.tsx
 // Sheet do candidato no celular: Status/Observações editáveis conforme perfil, triagem, Nº TIS
-// somente leitura, os documentos gerados e as ações cabíveis (termos, reagendar, exames) num FAB menu.
+// somente leitura, os documentos gerados e as ações cabíveis no rodapé único (SheetRodape: ⋮ com as de apoio e a destrutiva
+// "Limpar" — que confirma com ConfirmDialog — e a principal à direita).
 import { CidPicker } from '../CidInaptidaoModal';
 import { IdmPicker } from '../MotivoIdmModal';
 import React from 'react';
@@ -24,7 +25,7 @@ export const SheetCandidatoMobile: React.FC<{ s: EstadoConcursoDetalhe }> = ({ s
     handleStatusChange, handleMotivoSelecionado, handleMotivoFechado, handleObservacoesBlur,
     handleOpenReagendamento,
   } = s;
-  // Ações cabíveis ao candidato, na ordem de antes; no celular viram o FAB menu do sheet.
+  // Ações cabíveis ao candidato, na ordem de antes; no celular viram o rodapé do sheet (a principal + ⋮).
   const acoesDoCandidato = (c: typeof candidatos[number], podeGerarTermo: boolean): AcaoRodape[] => {
     const acoes: AcaoRodape[] = [];
     if (!c.termoRecursoUrl && podeGerarTermo) {
@@ -146,7 +147,7 @@ export const SheetCandidatoMobile: React.FC<{ s: EstadoConcursoDetalhe }> = ({ s
                   <p className="text-sm font-semibold text-ink">{c.numTIS || '-'}</p>
                 </div>
 
-                {/* Documentos já gerados: abrem numa nova janela (as ações ficam no FAB). */}
+                {/* Documentos já gerados: abrem numa nova janela (as ações ficam no rodapé). */}
                 {(c.termoRecursoUrl || c.termoCientificacaoUrl || c.solicitacoesParecer.length > 0 || c.solicitacoesExames.length > 0) && (
                   <div className="pt-2 space-y-2">
                     {c.termoRecursoUrl && (
@@ -174,7 +175,11 @@ export const SheetCandidatoMobile: React.FC<{ s: EstadoConcursoDetalhe }> = ({ s
                 )}
                 </div>
               )}
-              {!motivoNoSheet && <AcoesRodape acoes={acoesDoCandidato(c, podeGerarTermo)} />}
+              {!motivoNoSheet && (
+                <div className="shrink-0 bg-white border-t border-line px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                  <AcoesRodape acoes={acoesDoCandidato(c, podeGerarTermo)} />
+                </div>
+              )}
             </SheetArrastavel>
           </div>
         );

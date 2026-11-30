@@ -15,10 +15,13 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Drawer } from '../ui/Drawer';
 import { Button, buttonClass } from '../ui/Button';
+import { SheetRodape } from '../ui/SheetRodape';
+import type { ItemMenu } from '../ui/MenuAcoes';
 import { IconButton } from '../ui/IconButton';
 import { LinkPdf } from '../ui/LinkPdf';
-import { StatusTag } from '../ui/StatusTag';
-import { AbasSublinhadas, BarraDias, CidCodigo, SaldoAcumulado, TagEspecialidade, TagTipoPericia, TextoContagem, classeContagem } from './partes';
+import { TagAtributo } from '../ui/TagAtributo';
+import { AbasSublinhadas } from '../ui/AbasSublinhadas';
+import { BarraDias, CidCodigo, SaldoAcumulado, TagEspecialidade, TagTipoPericia, TextoContagem, classeContagem } from './partes';
 import { dataBR, type PericiaMenorRecord } from '../../services/firestorePericiasMenores';
 import { extrairNomeInspecionado, formatNip } from '../../utils/format';
 import { medicoDaPericia } from '../../utils/periciaMenorLista';
@@ -29,6 +32,7 @@ import {
 import type { TermosPericia } from '../../config/termosPericia';
 import type { AcaoRodape } from '../ui/AcoesRodape';
 import { CascaPainelFicha } from '../ficha/CascaPainelFicha';
+import { TextLink } from '../ui/TextLink';
 
 export type AbaPericia = 'esta' | 'historico';
 export type ModoPainel = 'lateral' | 'flutuante' | 'sheet' | 'inline';
@@ -99,7 +103,7 @@ const EstaPericia: React.FC<{ p: PericiaMenorRecord; historico: PericiaMenorReco
         <p className="text-xs font-semibold text-ink-3">Dispensas</p>
         {(p.dispensas ?? []).length > 0 ? (
           <ul className="flex flex-wrap gap-1.5" aria-label="Dispensas">
-            {p.dispensas.map(d => <li key={d}><StatusTag tone="navyOutline" dot={false}>{d}</StatusTag></li>)}
+            {p.dispensas.map(d => <li key={d}><TagAtributo>{d}</TagAtributo></li>)}
           </ul>
         ) : <p className="text-sm text-ink-3">Sem dispensas registradas</p>}
         {p.vdf && <p className="text-xs font-semibold text-navy pt-1">Encaminhado para IS de VDF</p>}
@@ -128,7 +132,7 @@ const EstaPericia: React.FC<{ p: PericiaMenorRecord; historico: PericiaMenorReco
         >
           <span className="material-symbols-outlined text-[26px] text-navy shrink-0" aria-hidden="true">picture_as_pdf</span>
           <span className="min-w-0 flex-1 text-sm font-bold text-navy">Atestado de {diaMes(p.dataAtestado)}</span>
-          <span className="text-sm font-bold text-blue underline underline-offset-2">Abrir</span>
+          <span className="text-sm font-bold text-blue">Abrir</span>
         </LinkPdf>
       )}
 
@@ -198,7 +202,7 @@ const Historico: React.FC<{ p: PericiaMenorRecord; historico: PericiaMenorRecord
           <li key={h.id}><LinhaRegistroPericia p={h} hoje={hoje} cidAbrev={cidAbrev} atual={h.id === p.id} onAbrir={() => onSelecionar(h.id)} /></li>
         ))}
       </ul>
-      {fichaHref && <Link to={fichaHref} className="inline-flex items-center gap-1 text-sm font-bold text-blue underline underline-offset-2 hover:text-navy">Abrir ficha do inspecionado</Link>}
+      {fichaHref && <TextLink to={fichaHref}>Abrir ficha do inspecionado</TextLink>}
     </div>
   );
 };
@@ -237,11 +241,15 @@ export const PericiaMenorPainel: React.FC<Props> = ({ pericia: p, historico, hoj
         : <Historico p={p} historico={historico} hoje={hoje} cidAbrev={cidAbrev} termos={termos} fichaHref={fichaHref} onSelecionar={id => { onSelecionar(id); onAba('esta'); }} />}
     </div>
   );
-  const botaoNova = onNova ? <Button icon="add" fullWidth onClick={onNova}>{atestado ? 'Novo atestado para ele' : 'Nova perícia para ele'}</Button> : null;
-  const botaoExcluir = onExcluir ? <Button variant="destructive" icon="delete" fullWidth onClick={onExcluir}>Excluir</Button> : null;
-  const botaoEditar = onEditar ? <Button variant="secondary" icon="edit" fullWidth onClick={onEditar}>Editar</Button> : null;
-  const nova = botaoNova || botaoExcluir || botaoEditar
-    ? <div className="flex flex-col-reverse sm:flex-row gap-2 w-full">{botaoExcluir}{botaoEditar}{botaoNova}</div> : null;
+  // Rodapé único (BT1/BT2): "Nova perícia para ele" é a primária; Editar e Excluir (vinho, confirma no ExcluirPericiaDialog) vão para o ⋮.
+  // Sem permissão para criar, não há primária: só o ⋮.
+  const rotuloNova = atestado ? 'Novo atestado para ele' : 'Nova perícia para ele';
+  const itensMenu: ItemMenu[] = [
+    ...(onEditar ? [{ rotulo: 'Editar', icone: 'edit', onClick: onEditar }] : []),
+    ...(onExcluir ? [{ rotulo: 'Excluir', icone: 'delete', perigo: true, onClick: onExcluir }] : []),
+  ];
+  const primaria = onNova ? { rotulo: rotuloNova, icone: 'add', onClick: onNova } : undefined;
+  const nova = primaria || itensMenu.length ? <SheetRodape primaria={primaria} secundarias={itensMenu} /> : null;
   const linha2 = linhaIdentificacao(p);
 
   if (modo === 'sheet') {
@@ -250,7 +258,7 @@ export const PericiaMenorPainel: React.FC<Props> = ({ pericia: p, historico, hoj
         <div className="-mt-2">
           <div className="flex items-center justify-between gap-2 mb-3">
             <p className="text-xs text-ink-3 tabular-nums">{linha2}</p>
-            {fichaHref && <Link to={fichaHref} className="shrink-0 text-xs font-bold text-blue underline underline-offset-2">Abrir ficha</Link>}
+            {fichaHref && <TextLink to={fichaHref}>Abrir ficha</TextLink>}
           </div>
           {abas}
           {corpo}
@@ -280,7 +288,7 @@ export const PericiaMenorPainel: React.FC<Props> = ({ pericia: p, historico, hoj
         <div className="mt-3">{abas}</div>
       </div>
       <div className="px-5 pb-5 overflow-y-auto flex-1 min-h-0">{corpo}</div>
-      {nova && <div className="px-5 py-3 border-t border-line shrink-0">{nova}</div>}
+      {nova && <div className="px-5 py-3 border-t border-line shrink-0 flex">{nova}</div>}
     </>
   );
   const rotulo = `${atestado ? 'Atestado' : 'Perícia menor'} de ${nome}`;

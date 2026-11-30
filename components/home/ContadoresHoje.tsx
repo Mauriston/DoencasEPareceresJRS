@@ -4,12 +4,12 @@
 // lista; a faixa só monta os que o perfil pode abrir, na ordem de prioridade recebida, e no máximo 4.
 // Regras: valor 0 continua visível (a faixa não muda de posição de um dia para o outro); vinho só quando o
 // contador é de atraso e o valor é maior que 0; as colunas acompanham a quantidade (4, 3, 2 ou 1 card ocupando a
-// largura toda, sem card vazio). Sem nenhum contador possível, a faixa não aparece. A seta (arrow_forward) aparece
-// em todos os tamanhos — no celular, à direita do rótulo — para indicar que o card abre outra página.
+// largura toda, sem card vazio). Sem nenhum contador possível, a faixa não aparece. Cada contador é um KpiMini-link.
 // Valores numéricos contam até o valor (CountingNumber, Animate UI, spring) e, ao mudar, seguem de onde estão;
 // com prefers-reduced-motion mostram o valor na hora, e o aria-label do link já leva o valor final.
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { KpiMini } from '../ui/KpiMini';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { CountingNumber } from '@animate-ui/react/primitives/texts/counting-number';
 
 export interface ContadorHoje {
@@ -36,11 +36,12 @@ export const contadoresDaFaixa = (todos: ContadorHoje[]): ContadorHoje[] => todo
 const COLUNAS: Record<number, string> = {
   1: 'grid-cols-1',
   2: 'grid-cols-2',
-  3: 'grid-cols-3',
+  3: 'grid-cols-2 md:grid-cols-3',
   4: 'grid-cols-2 md:grid-cols-4',
 };
 
 export const ContadoresHoje: React.FC<{ contadores: ContadorHoje[] }> = ({ contadores }) => {
+  const desktop = useIsDesktop();
   if (contadores.length === 0) return null;
   return (
     <section aria-label="Hoje">
@@ -49,20 +50,15 @@ export const ContadoresHoje: React.FC<{ contadores: ContadorHoje[] }> = ({ conta
           const vinho = !!c.atraso && typeof c.valor === 'number' && c.valor > 0;
           return (
             <li key={c.id} className="min-w-0">
-              <Link
-                to={c.to}
-                aria-label={`${c.valor} · ${c.rotulo}${c.dica ? `. ${c.dica}` : ''}`}
-                className="group flex flex-col-reverse md:flex-col gap-1 h-full bg-white border border-line rounded-xl px-4 py-3 md:py-3.5 hover:border-navy transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-              >
-                <span className="flex items-center justify-between gap-2 min-w-0">
-                  <span className="text-xs font-semibold text-ink-3 leading-tight">{c.rotulo}</span>
-                  <span className="material-symbols-outlined text-[18px] text-ink-4 group-hover:text-navy shrink-0" aria-hidden="true">arrow_forward</span>
-                </span>
-                <span className="flex flex-col gap-1">
-                  <span className={`text-kpi md:text-[1.75rem] font-extrabold tabular-nums leading-none ${vinho ? 'text-wine' : 'text-navy'}`}>{typeof c.valor === 'number' ? <CountingNumber number={c.valor} aria-hidden="true" /> : c.valor}</span>
-                  {c.dica && <span className={`hidden md:block text-xs truncate ${c.dicaAtraso ? 'text-wine font-semibold' : 'text-ink-3'}`}>{c.dica}</span>}
-                </span>
-              </Link>
+              {/* KpiMini do DS (rótulo em cima, até 2 linhas; número 24/800). A dica só aparece no desktop. */}
+              <KpiMini
+                to={c.to} className="h-full"
+                ariaLabel={`${c.valor} · ${c.rotulo}${c.dica ? `. ${c.dica}` : ''}`}
+                label={c.rotulo}
+                value={typeof c.valor === 'number' ? <CountingNumber number={c.valor} aria-hidden="true" /> : c.valor}
+                valueClass={vinho ? 'text-wine' : 'text-navy'}
+                hint={desktop ? c.dica : undefined}
+              />
             </li>
           );
         })}

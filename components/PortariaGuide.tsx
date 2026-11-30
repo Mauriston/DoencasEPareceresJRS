@@ -20,7 +20,7 @@ import { Button, ButtonLink } from './ui/Button';
 import { IconButton } from './ui/IconButton';
 import { MenuAcoes, type ItemMenu } from './ui/MenuAcoes';
 import { Drawer } from './ui/Drawer';
-import { StatusTag } from './ui/StatusTag';
+import { TagAtributo } from './ui/TagAtributo';
 import { MarkdownContent } from './MarkdownContent';
 import { useBackToTop } from '../hooks/useBackToTop';
 import { useStoragePdf } from '../hooks/useStoragePdf';
@@ -30,6 +30,7 @@ import { canAccessPage } from '../config/permissions';
 import { doencaPath, pathForView, PUBLICO_DOENCAS, PUBLICO_PORTARIA } from '../config/routes';
 import { getMainScroller } from '../utils/dom';
 import { idItem, type OpcoesNorma } from '../utils/normaMarkdown';
+import { SearchField } from './ui/Field';
 import { CampoBusca, ContadorBusca, useBuscaNoTexto } from './normas/BuscaNoTexto';
 import { DestaquesNorma } from './normas/DestaquesNorma';
 import {
@@ -131,15 +132,15 @@ const CabecalhoDoenca: React.FC<{
   <header className="flex flex-col gap-2 pb-3 mb-5 border-b border-line">
     <p className="text-sm font-semibold text-ink-3">Capítulo III · Doença {n} de {DOENCAS_PORTARIA.length}</p>
     <div className="flex items-start justify-between gap-3">
-      <h2 id={`${doenca.secao}-titulo`} className="text-h1 font-extrabold text-navy leading-tight">{doenca.nome}</h2>
+      <h2 id={`${doenca.secao}-titulo`} className="text-titulo md:text-h1 font-extrabold text-navy leading-tight">{doenca.nome}</h2>
       <div className="hidden md:flex gap-1 shrink-0">
         <Button variant="ghost" icon={copiado ? 'done' : 'link'} onClick={onCopiar}>{copiado ? 'Link copiado' : 'Copiar link'}</Button>
         {criteriosPath && <ButtonLink to={criteriosPath} variant="secondary" icon="medical_information">Critérios em Doenças de Lei</ButtonLink>}
       </div>
     </div>
     <div className="flex flex-wrap gap-1.5">
-      <StatusTag tone={doenca.estatuto ? 'navyOutline' : 'muted'} dot={false}>Estatuto dos Militares: {doenca.estatuto ? 'sim' : 'não'}</StatusTag>
-      <StatusTag tone={doenca.ir ? 'navyOutline' : 'muted'} dot={false}>Isenção de IR: {doenca.ir ? 'sim' : 'não'}</StatusTag>
+      <TagAtributo>Estatuto dos Militares: {doenca.estatuto ? 'sim' : 'não'}</TagAtributo>
+      <TagAtributo>Isenção de IR: {doenca.ir ? 'sim' : 'não'}</TagAtributo>
     </div>
   </header>
 );
@@ -285,6 +286,7 @@ export const PortariaGuide: React.FC<PortariaGuideProps> = ({ publico = false })
   const irIndice = (id: string) => { setIndiceAberto(false); setFiltroDoenca(''); irPara(id); };
 
   const itensMenu: ItemMenu[] = [
+    { rotulo: 'Buscar no texto', icone: 'search', onClick: () => setBuscaMobile(true) },
     { rotulo: copiado !== null ? 'Link copiado' : 'Copiar link desta seção', icone: copiado !== null ? 'done' : 'link', onClick: () => { void copiarLink(ativo); } },
     ...(ativoDoenca && criteriosDe(ativoDoenca.doenca)
       ? [{ rotulo: 'Critérios em Doenças de Lei', icone: 'medical_information', onClick: () => navigate(criteriosDe(ativoDoenca.doenca)!) }]
@@ -294,9 +296,10 @@ export const PortariaGuide: React.FC<PortariaGuideProps> = ({ publico = false })
 
   return (
     <div className="flex flex-col flex-1 relative">
-      <Container size="data" className="pt-6 md:py-8 pb-24 md:pb-10">
+      <Container size="data" className="pt-4 md:py-8 pb-4 md:pb-10">
         <PageHeader
           title="Portaria GM-MD nº 3.551/2021"
+          tituloTopbar="Portaria 3.551"
           description={descricaoDou}
           actions={(
             <>
@@ -310,11 +313,12 @@ export const PortariaGuide: React.FC<PortariaGuideProps> = ({ publico = false })
         <div className="md:hidden sticky top-0 z-sticky -mx-4 px-3 py-2 bg-white border-b border-line">
           {buscaMobile ? (
             <div className="flex items-center gap-1.5">
-              <div className="flex-1 min-w-0">
-                <CampoBusca valor={termo} onChange={setTermo} placeholder="Buscar no texto" autoFocus onEnter={s => (s ? busca.anterior() : busca.proxima())} />
-              </div>
+              <SearchField
+                value={termo} onChange={setTermo} label="Buscar no texto" autoFocus className="flex-1 min-w-0"
+                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (e.shiftKey) busca.anterior(); else busca.proxima(); } }}
+              />
               <ContadorBusca {...busca} termo={termo} />
-              <IconButton icon="close" label="Fechar a busca" variant="secondary" className="!w-9 !h-9 border-line" onClick={() => { setBuscaMobile(false); setTermo(''); }} />
+              <IconButton icon="close" label="Fechar a busca" variant="ghost" onClick={() => { setBuscaMobile(false); setTermo(''); }} />
             </div>
           ) : (
             <div className="flex items-center gap-1.5">
@@ -322,16 +326,15 @@ export const PortariaGuide: React.FC<PortariaGuideProps> = ({ publico = false })
                 type="button"
                 onClick={() => setIndiceAberto(true)}
                 aria-haspopup="dialog"
-                className="flex-1 min-w-0 h-10 flex items-center gap-2 pl-3 pr-1.5 rounded-full border border-line text-left"
+                className="flex-1 min-w-0 h-11 flex items-center gap-2 pl-3 pr-1.5 rounded-full border border-line text-left"
               >
                 <span className="material-symbols-outlined text-[20px] text-navy shrink-0" aria-hidden="true">toc</span>
                 <span className="flex-1 min-w-0 truncate text-sm font-bold text-navy">{ativo ? rotuloDe(ativo) : 'Índice'}</span>
                 {ativoDoenca && <span className="text-xs text-ink-3 tabular-nums shrink-0">{ativoDoenca.n}/{DOENCAS_PORTARIA.length}</span>}
                 <span className="material-symbols-outlined text-[22px] text-ink-3 shrink-0" aria-hidden="true">expand_more</span>
               </button>
-              <IconButton icon="chevron_left" label={anterior ? `Anterior: ${rotuloDe(anterior)}` : 'Anterior'} variant="secondary" className="!w-10 !h-10 !rounded-full border-line" disabled={!anterior} onClick={() => anterior && irPara(anterior)} />
-              <IconButton icon="chevron_right" label={proxima ? `Próxima: ${rotuloDe(proxima)}` : 'Próxima'} variant="secondary" className="!w-10 !h-10 !rounded-full border-line" disabled={!proxima} onClick={() => irPara(proxima ?? ANCORAS[0])} />
-              <IconButton icon="search" label="Buscar no texto" variant="secondary" className="!w-10 !h-10 !rounded-full border-line" onClick={() => setBuscaMobile(true)} />
+              <IconButton icon="chevron_left" label={anterior ? `Anterior: ${rotuloDe(anterior)}` : 'Anterior'} variant="ghost" disabled={!anterior} onClick={() => anterior && irPara(anterior)} />
+              <IconButton icon="chevron_right" label={proxima ? `Próxima: ${rotuloDe(proxima)}` : 'Próxima'} variant="ghost" disabled={!proxima} onClick={() => irPara(proxima ?? ANCORAS[0])} />
             </div>
           )}
         </div>
@@ -359,7 +362,7 @@ export const PortariaGuide: React.FC<PortariaGuideProps> = ({ publico = false })
               </section>
 
               <div id="capitulo-iii" className="portaria-capitulo mt-10 mb-6 pt-6 border-t border-line">
-                <h2 className="text-h2 font-bold text-navy">Capítulo III</h2>
+                <h2 className="text-titulo md:text-h2 md:font-bold text-navy">Capítulo III</h2>
                 <p className="text-sm text-ink-3 mt-1">Doenças especificadas em lei — as 17, na ordem do quadro sinóptico.</p>
               </div>
 
@@ -396,6 +399,7 @@ export const PortariaGuide: React.FC<PortariaGuideProps> = ({ publico = false })
       {/* Único botão flutuante: voltar ao topo (acima da barra inferior e da área segura). */}
       {showScrollTop && (
         <IconButton
+          variant="primary"
           icon="arrow_upward"
           label="Voltar ao topo"
           onClick={irAoTopo}

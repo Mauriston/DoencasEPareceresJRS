@@ -27,7 +27,7 @@ export const Secao: React.FC<SecaoProps> = ({ id, titulo, badge, badgeRotulo = '
     <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2 min-h-[52px]">
       <h2 id={id} className="text-h3 font-bold text-navy flex items-center gap-2 min-w-0">
         {link ? (
-          <Link to={link} className="inline-flex items-center gap-1 hover:underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold rounded">
+          <Link to={link} className="inline-flex items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold rounded">
             {titulo}
             <span className="material-symbols-outlined text-[20px] text-ink-4" aria-hidden="true">chevron_right</span>
           </Link>

@@ -66,6 +66,7 @@ import { observarEscalaAPartirDe, type EscalaDia } from '../services/firestoreEs
 import { saudacaoInicio } from '../utils/saudacaoInicio';
 import { Avatar } from './shell/UserMenu';
 import { chaveNome, ehRetem, nomeExibicao, servicosDoUsuario, servicosNoMes, type FuncaoEscala } from '../utils/escalaSpa';
+import { AcaoTerciaria } from './ui/AcaoTerciaria';
 
 const SEMANA_ABR = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'];
 /** Ícone e cor de cada função da Escala de Serviço no card "Próximos serviços". */
@@ -129,8 +130,8 @@ const LinhaDocumentoGerado: React.FC<{ d: ItemDocumento; onAbrir: (d: ItemDocume
   >
     <span className="material-symbols-outlined text-[24px] text-navy shrink-0" aria-hidden="true">{ICONE_DOCUMENTO[d.tipo] || 'description'}</span>
     <span className="min-w-0 flex-1">
-      <span className="block text-sm font-bold text-navy truncate">{d.titulo}</span>
-      <span className="block text-xs text-ink-3 truncate">{d.detalhe}{d.remetente ? ` · ${d.remetente}` : ''}</span>
+      <span className="block text-sm font-bold text-navy line-clamp-2 break-words">{d.titulo}</span>
+      <span className="block text-xs text-ink-3 line-clamp-2 break-words">{d.detalhe}{d.remetente ? ` · ${d.remetente}` : ''}</span>
     </span>
     <span className="text-xs text-ink-3 shrink-0 tabular-nums">{d.criadoEm ? d.criadoEm.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'agora'}</span>
     <span className="material-symbols-outlined text-[20px] text-ink-4 shrink-0" aria-hidden="true">{d.origemIS ? 'open_in_new' : 'print'}</span>
@@ -533,15 +534,15 @@ export const Home: React.FC = () => {
   const cardFerias = (classe: string) => (mostraFerias && ferias.length > 0 ? (
     <Secao
       id={`home-ferias${classe ? '-apoio' : ''}`} titulo="Próximas férias" className={classe}
-      acao={<ButtonLink to="/ferias" variant="ghost" size="sm">Ver férias</ButtonLink>}
+      acao={<AcaoTerciaria to="/ferias">Ver férias</AcaoTerciaria>}
     >
       <ul>
         {ferias.slice(0, 6).map(({ a: f, st }) => (
           <li key={f.id} className="flex items-center gap-3 px-4 min-h-[56px] py-2 border-t border-line">
             <span className="material-symbols-outlined text-[22px] text-navy shrink-0" aria-hidden="true">beach_access</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold text-navy truncate">{f.usuario}</span>
-              <span className="block text-xs text-ink-3 truncate tabular-nums">{dataBr(f.dataInicio).slice(0, 5)} a {dataBr(f.dataFim).slice(0, 5)} · {plural(f.duracaoDias, 'dia', 'dias')}{f.referencia ? ` · ref. ${f.referencia}` : ''}</span>
+              <span className="block text-sm font-bold text-navy line-clamp-2 break-words">{f.usuario}</span>
+              <span className="block text-xs text-ink-3 line-clamp-2 break-words tabular-nums">{dataBr(f.dataInicio).slice(0, 5)} a {dataBr(f.dataFim).slice(0, 5)} · {plural(f.duracaoDias, 'dia', 'dias')}{f.referencia ? ` · ref. ${f.referencia}` : ''}</span>
             </span>
             <StatusTag tone={st === 'em_gozo' ? 'attention' : 'navyOutline'} className="shrink-0">{st === 'em_gozo' ? 'Em gozo' : 'Confirmada'}</StatusTag>
           </li>
@@ -572,7 +573,7 @@ export const Home: React.FC = () => {
       {ehSecretaria && (
         <Secao
           id="home-documentos" titulo="Últimos documentos gerados" badge={documentos.length}
-          acao={documentos.length > MAX_DOCUMENTOS ? <Button variant="ghost" size="sm" onClick={() => setTodosDocumentos(true)}>Ver todos</Button> : undefined}
+          acao={documentos.length > MAX_DOCUMENTOS ? <AcaoTerciaria onClick={() => setTodosDocumentos(true)}>Ver todos</AcaoTerciaria> : undefined}
         >
           {documentos.length === 0 ? (
             <EmptyState icon="print" title="Nada para imprimir" description="Termos e solicitações enviados para impressão aparecem aqui até serem abertos; tudo sai da lista 24 h depois de gerado." />
@@ -613,7 +614,7 @@ export const Home: React.FC = () => {
   const cardEscala = (
     <>
       {mostraEscala && (
-        <Secao id="home-escala" titulo="Próximos serviços" acao={<ButtonLink to={pathForView('escala')} variant="ghost" size="sm">Ver escala</ButtonLink>}>
+        <Secao id="home-escala" titulo="Próximos serviços" acao={<AcaoTerciaria to={pathForView('escala')}>Ver escala</AcaoTerciaria>}>
           {diasServico.length === 0 && (
             <p className="px-4 py-4 text-sm text-ink-3 border-t border-line">Nenhum serviço seu nos próximos 2 meses{escala.length === 0 ? ' — a escala ainda não foi publicada' : ''}.</p>
           )}
@@ -655,21 +656,21 @@ export const Home: React.FC = () => {
         <Secao id="home-avisos" titulo="Avisos">
           <ul>
             {avisoSenha && (
-              <LinhaAviso icone="key" titulo="Senha temporária" texto="Altere a senha inicial por uma só sua." acao={<ButtonLink to="/perfil" variant="ghost" size="sm">Alterar senha</ButtonLink>} />
+              <LinhaAviso icone="key" titulo="Senha temporária" texto="Altere a senha inicial por uma só sua." acao={<AcaoTerciaria to="/perfil">Alterar senha</AcaoTerciaria>} />
             )}
             {avisoConcurso && (
               <LinhaAviso
                 icone="fact_check"
                 titulo={emAndamento.length === 1 ? emAndamento[0].nome : `${emAndamento.length} concursos em andamento`}
                 texto={emAndamento.length === 1 ? 'Concurso em andamento · planilha de candidatos' : 'Planilhas de candidatos'}
-                acao={<ButtonLink to={emAndamento.length === 1 ? concursoPath(emAndamento[0].id) : '/concursos?situacao=em_andamento'} variant="ghost" size="sm">{emAndamento.length === 1 ? 'Abrir planilha' : 'Ver concursos'}</ButtonLink>}
+                acao={<AcaoTerciaria to={emAndamento.length === 1 ? concursoPath(emAndamento[0].id) : '/concursos?situacao=em_andamento'}>{emAndamento.length === 1 ? 'Abrir planilha' : 'Ver concursos'}</AcaoTerciaria>}
               />
             )}
             {nav?.avisos?.pwaPendente && (
               <LinhaAviso
                 icone="install_mobile" titulo="Use no celular"
                 texto={isDesktop ? 'Abra o QR code e instale o app na tela inicial.' : 'Instale o app na tela inicial do aparelho.'}
-                acao={<Button variant="ghost" size="sm" onClick={() => nav?.abrirInstalacaoApp()}>{isDesktop ? 'Mostrar QR code' : 'Ver como instalar'}</Button>}
+                acao={<AcaoTerciaria onClick={() => nav?.abrirInstalacaoApp()} className="-ml-3">{isDesktop ? 'Mostrar QR code' : 'Ver como instalar'}</AcaoTerciaria>}
               />
             )}
           </ul>
@@ -680,7 +681,7 @@ export const Home: React.FC = () => {
 
   // Médicos Geral: "Últimos atestados" logo após os contadores e antes de "Próximos serviços" (celular e desktop).
   const cardMeusAtestados = podePericiaMenor && ehMedicoGeral && meusAtestados.length > 0 ? (
-        <Secao id="home-meus-atestados" titulo="Últimos atestados" acao={<ButtonLink to="/pericia-menor/historico" variant="ghost" size="sm">Ver atestados</ButtonLink>}>
+        <Secao id="home-meus-atestados" titulo="Últimos atestados" acao={<AcaoTerciaria to="/pericia-menor/historico">Ver atestados</AcaoTerciaria>}>
           <ul>
             {meusAtestados.slice(0, 6).map(p => {
               const vigente = statusPericia(p) === 'vigente';
@@ -689,8 +690,8 @@ export const Home: React.FC = () => {
                 <>
                   <span className="material-symbols-outlined text-[22px] text-navy shrink-0" aria-hidden="true">personal_injury</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold text-navy truncate">{nome}</span>
-                    <span className="block text-xs text-ink-3 truncate tabular-nums">{dataBR(p.dataAtestado)} · {plural(p.tempoHomologado, 'dia', 'dias')} · {p.cid}{vigente ? ` · até ${dataBR(p.dataTermino)}` : ''}</span>
+                    <span className="block text-sm font-bold text-navy line-clamp-2 break-words">{nome}</span>
+                    <span className="block text-xs text-ink-3 line-clamp-2 break-words tabular-nums">{dataBR(p.dataAtestado)} · {plural(p.tempoHomologado, 'dia', 'dias')} · {p.cid}{vigente ? ` · até ${dataBR(p.dataTermino)}` : ''}</span>
                   </span>
                   {/* G1: vigente é neutro; concluída em verde. */}
                   <StatusTag tone={vigente ? 'neutral' : 'success'} className="shrink-0">{vigente ? 'Vigente' : 'Concluída'}</StatusTag>
@@ -715,7 +716,7 @@ export const Home: React.FC = () => {
   // serviços e avisos no apoio. Se o container ainda empilhar (< @split), as férias sobem para logo após a agenda.
   // Médicos Geral: "Próximos serviços" logo abaixo dos contadores (é o que ele mais consulta); nos demais, no apoio.
   const principal = (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {cardMeusAtestados}
       {ehMedicoGeral && cardEscala}
       {podeInspecoes && agenda(false)}
@@ -726,7 +727,7 @@ export const Home: React.FC = () => {
   );
 
   const apoio = (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {podeInspecoes && calendario(false)}
       {cardFerias('hidden @split:block')}
       {!ehMedicoGeral && cardEscala}
@@ -737,7 +738,7 @@ export const Home: React.FC = () => {
   // Celular (< md): uma coluna — Pendências, Avisos, o calendário com a agenda do dia num só card (o dia
   // escolhido no calendário filtra a agenda logo abaixo), cards de perfil e serviços, e as férias por último.
   const colunaCelular = (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {cardMeusAtestados}
       {ehMedicoGeral && cardEscala}
       {cardPendencias}
@@ -757,7 +758,7 @@ export const Home: React.FC = () => {
   );
 
   return (
-    <Container size="data" className={`py-6 md:py-8 pt-4 md:pt-8 ${permitidas.length ? 'pb-28 md:pb-10' : 'pb-10'}`}>
+    <Container size="data" className={`py-6 md:py-8 pt-4 md:pt-8 pb-4 md:pb-10`}>
       {/* Celular (Médicos Geral): avatar (foto ou silhueta; leva ao perfil) e "PAES, bom dia!" acima da data. */}
       {ehMedicoGeral && !isDesktop && (
         <div className="flex items-center gap-3 mb-3">
@@ -770,7 +771,8 @@ export const Home: React.FC = () => {
       <PageHeader
         title={`${saudacao()}${primeiroNome(authUser?.nome) ? `, ${primeiroNome(authUser?.nome)}` : ''}`}
         tituloTopbar="Início"
-        eyebrow={dataPorExtenso()}
+        description={<span className="font-medium">{dataPorExtenso()}</span>}
+        descricaoNoCelular
         actions={isDesktop ? acoesDesktop : undefined}
       />
 

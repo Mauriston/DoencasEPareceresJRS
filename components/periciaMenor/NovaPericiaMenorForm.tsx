@@ -37,6 +37,7 @@ import { carregarCid, normalizarBusca, omEhHnre, type CidItem } from '../../util
 import { dataCivilISO, diasInteiro, hojeISO, normalizarTexto } from '../../utils/dados';
 import { MAX_DIAS_PERICIA, MAX_DIAS_ACUMULADOS, limitarDias, saldoAcumulado, type PeritoPericiaMenor } from '../../utils/periciaMenorRegras';
 import { extrairNomeInspecionado, formatNip } from '../../utils/format';
+import { TextLink } from '../ui/TextLink';
 
 interface Props {
   /** "Nova perícia menor" ou "Novo atestado" (perfil user_medicos_geral). */
@@ -438,10 +439,7 @@ export const NovaPericiaMenorForm: React.FC<Props> = ({ titulo = 'Nova perícia 
                 onSelecionar={o => { const m = militares.find(x => x.id === o.chave); if (m) selecionarMilitar(m); }}
               />
               {buscaSemResultado && (
-                <button type="button" onClick={() => setCadastrando(true)} className="mt-1 min-h-[44px] inline-flex items-center gap-1 text-sm font-bold text-navy underline underline-offset-2 hover:text-navy-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold rounded">
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
-                  Militar não encontrado? Cadastrar novo militar
-                </button>
+                <TextLink onClick={() => setCadastrando(true)} className="mt-1">Militar não encontrado? Cadastrar novo militar</TextLink>
               )}
               {/* Histórico recente do inspecionado: logo abaixo do Nome, em vermelho. */}
               {msgAcumulado && (
@@ -455,10 +453,7 @@ export const NovaPericiaMenorForm: React.FC<Props> = ({ titulo = 'Nova perícia 
                   {a => <input {...a} type="text" readOnly disabled value={militar?.servico_label || ''} placeholder="Sem serviço cadastrado" />}
                 </Field>
                 {!militar?.servico_label && (
-                  <button type="button" onClick={() => setEditandoServico(true)} className="mt-1 min-h-[44px] inline-flex items-center gap-1 text-sm font-bold text-navy underline underline-offset-2 hover:text-navy-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold rounded">
-                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">apartment</span>
-                    Cadastrar Serviço
-                  </button>
+                  <TextLink onClick={() => setEditandoServico(true)} className="mt-1">Cadastrar Serviço</TextLink>
                 )}
               </div>
             )}

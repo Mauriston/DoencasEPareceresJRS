@@ -34,14 +34,14 @@ export const Sobre: React.FC = () => {
   ];
 
   return (
-    <Container size="data" className="py-6 md:py-8 pt-4 md:pt-8 pb-10">
+    <Container size="data" className="pt-4 md:pt-8 pb-4 md:pb-10">
       <PageHeader
         title="Sobre o app"
         description="O que o app faz, área por área, com as telas reais. Toque em uma área para ir direto a ela."
       />
-      <IndiceChips itens={indice} rotulo="Áreas desta página" className="mb-8 md:mb-10" />
+      <IndiceChips itens={indice} rotulo="Áreas desta página" className="mb-6 md:mb-10" />
 
-      <div className="flex flex-col gap-16">
+      <div className="flex flex-col gap-6 md:gap-16">
         {destaques.map(({ area, pagina }, i) => (
           <LinhaArea
             key={area.id}

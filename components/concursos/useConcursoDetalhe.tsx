@@ -365,6 +365,7 @@ export const useConcursoDetalhe = ({ concursoId, onVoltar, dataFixa, embutido = 
       title: 'Limpar IS',
       message: `Limpar toda a IS de ${c.nome}? O Status volta a "Sem status", Observações, Nº TIS, laudo e triagem são apagados e os documentos gerados (termos, pareceres e pedidos de exames) deixam de aparecer na IS — os PDFs continuam guardados. Os exames entregues pelo candidato (PDF e transcrição) são mantidos. Esta ação não pode ser desfeita.`,
       confirmLabel: 'Limpar IS',
+      destrutivo: true,
       onConfirm: async () => {
         setConfirmDialog(null);
         try {

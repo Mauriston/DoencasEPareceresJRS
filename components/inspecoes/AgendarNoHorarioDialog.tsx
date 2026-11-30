@@ -11,7 +11,7 @@ import { Segmented } from '../ui/Segmented';
 import { AvatarRadioGroup } from '../ui/AvatarRadioGroup';
 import { opcaoAvatarDoPerito } from './InspecaoForm';
 import { StatusTag } from '../ui/StatusTag';
-import { controlClass } from '../ui/Field';
+import { SearchField } from '../ui/Field';
 import { estadoDoSlot, slotsLivresDoDia, SeletorHorario } from './SeletorHorario';
 import { agendarInspecao, type InspecaoRecord } from '../../services/firestoreInspecoes';
 import { sincronizarAgendaIS } from '../../services/agendaGoogleIS';
@@ -134,7 +134,7 @@ export const AgendarNoHorarioDialog: React.FC<Props> = ({ dataHora, peritoFiltro
               <p className="text-ink-3">Não há IS aberta aguardando agendamento.{cadastrar ? ' Use "Nova IS" para cadastrar uma.' : ''}</p>
             ) : (
               <>
-                <input type="search" aria-label="Buscar IS aberta" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar por nº, inspecionado ou finalidade…" className={controlClass} autoComplete="off" />
+                <SearchField label="Buscar IS aberta" value={busca} onChange={setBusca} placeholder="Buscar por nº, inspecionado ou finalidade…" autoComplete="off" />
                 <ScrollFade asChild shrink={0} blur={0}><ul className="border border-line rounded-xl divide-y divide-line max-h-60 overflow-y-auto" aria-label="IS abertas">
                   {filtradas.length === 0 && <li className="px-3 py-3 text-ink-3">Nenhuma IS encontrada.</li>}
                   {filtradas.map(is => {

@@ -11,13 +11,18 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNav } from '../../context/NavContext';
 import { canAccessPage, canUseFeature } from '../../config/permissions';
 import { hojeISO } from '../../utils/inspecoes';
-import { janelaDoPeriodo, inicioDaLeitura, PERIODOS_PAINEL, type PeriodoPainel, type RecortePericias } from '../../utils/painel';
+import {
+  janelaDoPeriodo, inicioDaLeitura, PERIODOS_PAINEL, aplicarRecorteIS, aplicarRecortePericias, recorteInicialIS, resumoIS, resumoPericias, resumoConcursos, resumoUso,
+  type PeriodoPainel, type RecortePericias,
+} from '../../utils/painel';
 import { usePainel, type SecaoPainel } from '../../hooks/usePainel';
 import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { Container, PageHeader } from '../ui/Page';
 import { Segmented } from '../ui/Segmented';
+import { AbasSublinhadas, type AbaSublinhada } from '../ui/AbasSublinhadas';
 import { Button } from '../ui/Button';
 import { IconButton } from '../ui/IconButton';
+import { MenuAcoes } from '../ui/MenuAcoes';
 import { EmptyState } from '../ui/EmptyState';
 import { Carregando, ErroSecao, fmtQuando } from './partes';
 import { SecaoInspecoes } from './SecaoInspecoes';
@@ -36,19 +41,6 @@ const PERIODO_KEY = 'jrs_painel_periodo';
 const lerPeriodo = (): PeriodoPainel => {
   try { const v = localStorage.getItem(PERIODO_KEY); return PERIODOS_PAINEL.some(p => p.id === v) ? (v as PeriodoPainel) : '3m'; } catch { return '3m'; }
 };
-
-/** Abas sublinhadas (ouro = ativa) do celular: uma por seção. */
-const AbasSecoes: React.FC<{ secoes: SecaoPainel[]; ativa: SecaoPainel; onChange: (s: SecaoPainel) => void }> = ({ secoes, ativa, onChange }) => (
-  <div role="tablist" aria-label="Seções do Painel" className="flex gap-4 overflow-x-auto border-b border-line -mx-4 px-4 mb-4">
-    {secoes.map(s => (
-      <button key={s} type="button" role="tab" id={`painel-aba-${s}`} aria-selected={s === ativa} aria-controls="painel-secao"
-        onClick={() => onChange(s)}
-        className={`shrink-0 h-11 text-sm font-bold border-b-2 -mb-px ${s === ativa ? 'border-gold text-navy' : 'border-transparent text-ink-3'}`}>
-        {DEF_SECOES[s].rotulo}
-      </button>
-    ))}
-  </div>
-);
 
 export const Painel: React.FC = () => {
   const { authUser } = useNav();
@@ -86,7 +78,7 @@ export const Painel: React.FC = () => {
 
   if (!secoes.length) {
     return (
-      <div className="py-6 md:py-8 pt-4 md:pt-8 pb-10">
+      <div className="py-6 md:py-8 pt-4 md:pt-8 pb-4 md:pb-10">
         <Container size="data">
           <PageHeader title="Painel" />
           <EmptyState icon="monitoring" title="Nenhuma seção disponível" description="O seu perfil não tem acesso às áreas acompanhadas pelo Painel." />
@@ -107,22 +99,38 @@ export const Painel: React.FC = () => {
     }
   };
 
+  // Contagem de cada aba: o número-chave da seção no período (abertas · perícias · concursos em andamento · usuários ativos).
+  const contagens = useMemo(() => {
+    const c: Partial<Record<SecaoPainel, number>> = {};
+    const d = dados;
+    if (d.inspecoes.dados) c.inspecoes = resumoIS(aplicarRecorteIS(d.inspecoes.dados, recorteInicialIS(perfil), uid), janela, hoje).abertas.atual;
+    if (d.pericias.dados && recortePericias) c.pericias = resumoPericias(aplicarRecortePericias(d.pericias.dados, recortePericias, uid), janela, hoje).pericias.atual;
+    if (d.concursos.dados) c.concursos = resumoConcursos(d.concursos.dados, janela).emAndamento.length;
+    if (d.uso.dados) c.uso = resumoUso(d.uso.dados.dias, d.uso.dados.usuarios, janela, hoje).ativos.atual;
+    return c;
+  }, [dados, janela, hoje, perfil, uid, recortePericias]);
+  const abasSecoes: AbaSublinhada<SecaoPainel>[] = secoes.map(s => ({ id: s, rotulo: DEF_SECOES[s].rotulo, contagem: contagens[s] }));
+
   const carregando = secoes.some(s => dados[s].carregando);
   const filtroPeriodo = (
     <Segmented ariaLabel="Período" value={periodo} onChange={setPeriodo}
       options={PERIODOS_PAINEL.map(p => ({ value: p.id, label: desktop ? p.rotulo : p.curto }))} />
   );
-  const legendaPeriodo = <span className="text-xs text-ink-3">{janela.rotulo} · comparação com {janela.rotuloAnterior}</span>;
+  const legendaPeriodo = <span className="text-xs font-medium text-ink-3">{janela.rotulo} · comparação com {janela.rotuloAnterior}</span>;
 
   return (
-    <div className="py-6 md:py-8 pt-4 md:pt-8 pb-10 print:py-0">
+    <div className={`py-6 md:py-8 ${secoes.length > 1 ? 'pt-0' : 'pt-4'} md:pt-8 pb-4 md:pb-10 print:py-0`}>
       <Container size="data">
         <PageHeader
           title="Painel"
           description={`Tendências do período · ${dados.atualizadoEm ? `atualizado ${fmtQuando(dados.atualizadoEm)}` : 'carregando…'}`}
           actions={(
             <>
-              <IconButton icon="refresh" label="Atualizar" variant="ghost" onClick={dados.atualizar} disabled={carregando} />
+              {/* Celular (NV2): "atualizar" vai para o ⋮; desktop mantém o botão de ícone. */}
+              <IconButton icon="refresh" label="Atualizar" variant="ghost" onClick={dados.atualizar} disabled={carregando} className="hidden md:inline-flex" />
+              <div className="md:hidden">
+                <MenuAcoes rotulo="Mais ações do Painel" itens={[{ rotulo: 'Atualizar', icone: 'refresh', onClick: dados.atualizar, desabilitado: carregando }]} />
+              </div>
               {desktop && <Button variant="secondary" icon="print" onClick={() => window.print()}>Imprimir</Button>}
             </>
           )}
@@ -160,12 +168,17 @@ export const Painel: React.FC = () => {
           </>
         ) : (
           <>
-            {secoes.length > 1 && <AbasSecoes secoes={secoes} ativa={aba} onChange={setAba} />}
+            {secoes.length > 1 && (
+              <AbasSublinhadas<SecaoPainel>
+                rotulo="Seções do Painel" idBase="painel" ativa={aba} onChange={setAba} abas={abasSecoes}
+                className="-mx-4 px-4 bg-white mb-4"
+              />
+            )}
             <div className="flex flex-col gap-2 mb-4">
               {filtroPeriodo}
               {legendaPeriodo}
             </div>
-            <section id="painel-secao" role={secoes.length > 1 ? 'tabpanel' : undefined} aria-labelledby={secoes.length > 1 ? `painel-aba-${aba}` : undefined}>
+            <section id="painel-painel" role={secoes.length > 1 ? 'tabpanel' : undefined} aria-labelledby={secoes.length > 1 ? `painel-aba-${aba}` : undefined}>
               {conteudo(aba)}
             </section>
           </>

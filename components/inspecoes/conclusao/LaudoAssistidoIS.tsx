@@ -9,6 +9,7 @@ import { observarMilitar, type MilitarRecord } from '../../../services/firestore
 import { observarInspecoesDoInspecionado, type InspecaoRecord } from '../../../services/firestoreInspecoes';
 import { derivarContexto, type ContextoLaudo } from '../../../utils/contextoLaudo';
 import { carregarFormasConclusao, linkItemDgpm, validarLaudo, type AchadoLaudo, type FormasConclusao } from '../../../utils/validacaoLaudo';
+import { TextLink } from '../../ui/TextLink';
 
 interface Props {
   isNumero: number;
@@ -25,7 +26,7 @@ const FonteDgpm: React.FC<{ fonte: string }> = ({ fonte }) => {
   return (
     <span className="text-ink-3"> (DGPM-406, {partes.map((p, i) => {
       const to = linkItemDgpm(p);
-      return to ? <Link key={i} to={to} className="underline decoration-dotted underline-offset-2 hover:text-navy" title={`Abrir a DGPM-406 no item ${p.trim()}`}>{p}</Link> : <React.Fragment key={i}>{p}</React.Fragment>;
+      return to ? <TextLink key={i} to={to} title={`Abrir a DGPM-406 no item ${p.trim()}`}>{p}</TextLink> : <React.Fragment key={i}>{p}</React.Fragment>;
     })})</span>
   );
 };

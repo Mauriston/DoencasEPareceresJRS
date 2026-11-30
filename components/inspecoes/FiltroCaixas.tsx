@@ -3,7 +3,7 @@
 // popover com caixas de seleção, a opção "Todas"/"Todos" (marca/desmarca tudo) e contadores ao lado de cada opção.
 // Usado pelos filtros de Tipo e Status da página Férias.
 import React from 'react';
-import { FiltroPopover } from './FiltroPopover';
+import { FiltroPopover } from '../ui/FiltroPopover';
 
 const Opcao: React.FC<{ rotulo: string; marcado: boolean; misto?: boolean; contador?: number; forte?: boolean; onChange: () => void }> = ({ rotulo, marcado, misto, contador, forte, onChange }) => (
   <label className="flex items-center gap-3 min-h-[44px] px-3 cursor-pointer hover:bg-thead">
@@ -31,15 +31,17 @@ interface Props<T extends string> {
   /** Resumo com 2+ marcadas (sem todas): ex.: n => `${n} situações`. */
   resumoVarios: (n: number) => string;
   className?: string;
+  /** 'chip' = filtro em chip da BarraFiltros (ativo quando nem tudo está marcado). */
+  variante?: 'campo' | 'chip';
 }
 
-export function FiltroCaixas<T extends string>({ nome, icone, opcoes, value, onChange, contadores, rotuloTodas = 'Todas', rotuloNenhum = 'Nenhuma', resumoVarios, className }: Props<T>) {
+export function FiltroCaixas<T extends string>({ nome, icone, opcoes, value, onChange, contadores, rotuloTodas = 'Todas', rotuloNenhum = 'Nenhuma', resumoVarios, className, variante }: Props<T>) {
   const todas = value.length === opcoes.length;
   const resumo = value.length === 0 ? rotuloNenhum : todas ? rotuloTodas : value.length === 1 ? (opcoes.find(o => o.id === value[0])?.rotulo ?? '') : resumoVarios(value.length);
   // Mantém a ordem das opções.
   const alternar = (id: T) => onChange(value.includes(id) ? value.filter(v => v !== id) : opcoes.map(o => o.id).filter(o => o === id || value.includes(o)));
   return (
-    <FiltroPopover nome={nome} icone={icone} resumo={resumo} className={className}>
+    <FiltroPopover nome={nome} icone={icone} resumo={resumo} className={className} variante={variante} ativo={!todas}>
       {() => (
         <fieldset>
           <legend className="sr-only">{nome}</legend>

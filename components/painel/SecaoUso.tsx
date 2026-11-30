@@ -10,7 +10,8 @@ import { PAGE_DEFS, ROLES } from '../../config/permissions';
 import { administracaoPath } from '../../config/routes';
 import { GradePainel } from '../ui/Grade';
 import { GraficoLinhas, MapaCalor, type SerieGrafico } from './graficos';
-import { AcaoTexto, baixarCsv, Bloco, CabecalhoSecao, fmtNum, fmtPct, fmtQuando, KpiDelta, Legenda, LinhaKpis, ListaBarras, SemDados } from './partes';
+import { baixarCsv, Bloco, CabecalhoSecao, fmtNum, fmtPct, fmtQuando, KpiDelta, Legenda, LinhaKpis, ListaBarras, SemDados } from './partes';
+import { Button } from '../ui/Button';
 
 const SERIES: SerieGrafico[] = [
   { nome: 'Acessos', traco: 'stroke-navy', preenchimento: 'fill-navy' },
@@ -89,7 +90,7 @@ export const SecaoUso: React.FC<Props> = ({ dias, usuarios, janela, hoje, deskto
       <div className="@container">
         <div className="grid grid-cols-1 @split:grid-cols-12 gap-6 items-start">
           {desktop && (
-            <Bloco className="@split:col-span-7" titulo="Quem mais acessa" acoes={r.usuarios.length > 0 && <AcaoTexto icone="download" onClick={exportar}>Exportar CSV</AcaoTexto>}>
+            <Bloco className="@split:col-span-7" titulo="Quem mais acessa" acoes={r.usuarios.length > 0 && <Button variant="ghost" size="sm" icon="download" onClick={exportar}>Exportar CSV</Button>}>
               {topUsuarios.length ? (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
@@ -126,10 +127,10 @@ export const SecaoUso: React.FC<Props> = ({ dias, usuarios, janela, hoje, deskto
       <div className="@container">
         <div className="grid grid-cols-1 @split:grid-cols-12 gap-6 items-start">
           <Bloco className="@split:col-span-7" titulo={desktop ? 'E-mails enviados e guias geradas' : 'E-mails e guias'}
-            acoes={(r.emails.atual > 0 || r.guias.atual > 0) && <AcaoTexto icone="download" onClick={exportarEnvios}>Exportar CSV</AcaoTexto>}>
+            acoes={(r.emails.atual > 0 || r.guias.atual > 0) && <Button variant="ghost" size="sm" icon="download" onClick={exportarEnvios}>Exportar CSV</Button>}>
             <div className="grid grid-cols-2 gap-3">
-              <KpiDelta label="E-mails enviados" value={fmtNum(r.emails.atual)} variacao={variacao(r.emails.atual, r.emails.anterior)} vs={vs} hint={desktop ? 'todos os tipos, pelo app' : undefined} />
-              <KpiDelta label="Guias geradas" value={fmtNum(r.guias.atual)} variacao={variacao(r.guias.atual, r.guias.anterior)} vs={vs} hint={desktop ? 'PDFs de guias de exames' : undefined} />
+              <KpiDelta plano label="E-mails enviados" value={fmtNum(r.emails.atual)} variacao={variacao(r.emails.atual, r.emails.anterior)} vs={vs} hint={desktop ? 'todos os tipos, pelo app' : undefined} />
+              <KpiDelta plano label="Guias geradas" value={fmtNum(r.guias.atual)} variacao={variacao(r.guias.atual, r.guias.anterior)} vs={vs} hint={desktop ? 'PDFs de guias de exames' : undefined} />
             </div>
             <Legenda itens={[{ nome: 'E-mails', classe: 'bg-navy' }, { nome: 'Guias', classe: 'bg-blue-400', forma: 'tracejada' }]} />
             <GraficoLinhas titulo="E-mails enviados e guias geradas por dia, últimos 28 dias" pontos={r.envios28} series={SERIES_ENVIOS} cadaRotulo={4} altura={desktop ? 160 : 140} />

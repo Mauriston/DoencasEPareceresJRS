@@ -21,7 +21,7 @@
 // Guias de exames (finalidades com exames mínimos — guias/GuiasExamesCard): PDF, entrega ao inspecionado e envio por e-mail.
 // Exames: PDFs enviados pelo rodapé ("Exames", até a IS ser finalizada); a IA identifica o documento e o
 // laudo fica na íntegra para copiar (exames/ExamesDaIS).
-// Rodapé (AcoesRodape: linha no desktop, FAB no mobile): Reabrir IS · Minuta MSG · Parecer · Exames · Gravar entrevista · Concluir IS (cada um
+// Rodapé (AcoesRodape: linha no desktop; no mobile SheetRodape — primária + ⋮): Reabrir IS · Minuta MSG · Parecer · Exames · Gravar entrevista · Concluir IS (cada um
 // só quando cabe). Fecha no X ou fora.
 // casca="inline" (Ficha do inspecionado): o mesmo conteúdo no painel principal da página (CascaPainelFicha), sem
 // Drawer nem "Fechar"; as ações vão para a barra inferior da aba, depois das `acoesExtras` da página (botões ou
@@ -64,6 +64,7 @@ import { marcarConcluido, observarPareceresDaIS, statusEfetivo, type ParecerReco
 import { carregarCid, carregarRestricoesIS, type CidItem } from '../../utils/corposQuadros';
 import { acharCidDoSinais, type PreenchimentoPrints } from '../../utils/importacaoIS';
 import { ROTULO_AFASTAMENTO_IS, type AfastamentoIS } from '../../utils/afastamentosIS';
+import { AcaoTerciaria } from '../ui/AcaoTerciaria';
 import {
   STATUS_IS, statusEfetivoIS, dataBr, formatTis, tisValido, prefixoAnoTis, hojeISO, dataDeEntrevista,
 } from '../../utils/inspecoes';
@@ -762,7 +763,7 @@ export const InspecaoDetalhe: React.FC<Props> = ({ inspecao: is, om, permissoes,
       onClose={onClose}
       tituloExtra={chipStatus}
       acoesTopo={is.inspecionadoId && podeAbrirFicha(nav?.authUser?.perfil)
-        ? <ButtonLink to={fichaPath(is.inspecionadoId)} variant="ghost" size="sm" icon="id_card" aria-label={`Abrir ficha de ${is.inspecionado || 'inspecionado'}`}>Abrir ficha</ButtonLink>
+        ? <AcaoTerciaria to={fichaPath(is.inspecionadoId)} ariaLabel={`Abrir ficha de ${is.inspecionado || 'inspecionado'}`} className="">Abrir ficha</AcaoTerciaria>
         : undefined}
       footer={acoes.length > 0 ? <AcoesRodape acoes={acoes} /> : undefined}
     >

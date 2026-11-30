@@ -1,7 +1,7 @@
 // Ficheiro: components/ui/Button.tsx
 // Botão único do app (DS JRS/HNRe): navy é a ação primária (uma por região), o
-// contorno navy é a secundária, o contorno vinho é a destrutiva (sempre separada
-// da primária, à esquerda) e o ghost serve para ações de baixa ênfase. Rótulo
+// contorno navy é a secundária, o vinho cheio é a destrutiva SÓ da confirmação (ConfirmDialog; a ação
+// destrutiva em si mora no ⋮ do MenuAcoes, nunca ao lado da primária) e o ghost serve para ações de baixa ênfase. Rótulo
 // sempre escrito (o ícone só complementa).
 //
 // Tamanhos (auditoria v3, B3/G4): md = 40 px (padrão no desktop) · sm = 32 px
@@ -20,7 +20,7 @@ export type ButtonSize = 'md' | 'sm';
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-navy text-white border border-navy hover:bg-navy-hover active:bg-navy-pressed',
   secondary: 'bg-white text-navy border border-navy hover:bg-thead',
-  destructive: 'bg-white text-wine border border-wine hover:bg-wine/10',
+  destructive: 'bg-wine text-white border border-wine hover:bg-wine-dark',
   ghost: 'bg-transparent text-navy border border-transparent hover:bg-thead',
 };
 

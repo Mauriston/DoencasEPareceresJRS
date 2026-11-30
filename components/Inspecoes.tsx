@@ -21,18 +21,17 @@ import { retomarAfastamentosPendentes } from '../services/afastamentosIS';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Container, PageHeader } from './ui/Page';
 import { Button } from './ui/Button';
-import { IconButton } from './ui/IconButton';
 import { EmptyState } from './ui/EmptyState';
 import { Toast } from './ui/Toast';
 import { ConfirmDialog } from './ui/Dialog';
-import { SearchField } from './ui/Field';
 import { FilterChip } from './ui/FilterChip';
 import { FabAcoes } from './ui/Fab';
 import { MenuAcoes, type ItemMenu } from './ui/MenuAcoes';
 import { TabelaAgendaIS, type AvisoDiaIS } from './inspecoes/TabelaAgendaIS';
 import { FiltroPeriodo, type FiltroPeriodoValor } from './inspecoes/FiltroPeriodo';
-import { FiltroPopover } from './inspecoes/FiltroPopover';
-import { AbasSublinhadas } from './periciaMenor/partes';
+import { FiltroPopover } from './ui/FiltroPopover';
+import { BarraFiltros } from './ui/BarraFiltros';
+import { AbasSublinhadas } from './ui/AbasSublinhadas';
 import { agruparAtivasIS, agruparFinalizadasIS, ordenarFinalizadasIS, type GrupoIS } from './inspecoes/listaIS';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { InspecaoForm, type DadosInspecionadoIS } from './inspecoes/InspecaoForm';
@@ -197,7 +196,6 @@ export const Inspecoes: React.FC = () => {
     return dia ? periodoDoDia(dia, hojeISO()) : situacaoParam === 'hoje' ? { id: 'hoje' } : null;
   });
   const [busca, setBusca] = useState('');
-  const [buscaAberta, setBuscaAberta] = useState(false);
   const [limiteFinalizadas, setLimiteFinalizadas] = useState(PAGINA_FINALIZADAS);
   /** Muda vários parâmetros da URL numa chamada só (null remove). */
   const mudarURL = (mudancas: Record<string, string | null>) => {
@@ -614,7 +612,7 @@ export const Inspecoes: React.FC = () => {
   return (
     <div className="flex flex-col flex-1">
       <Toast message={toast?.msg ?? null} tone={toast?.tone} />
-      <Container size="data" className={`pt-0 md:pt-8 ${podeCadastrar || podeBloquear ? 'pb-28 md:pb-10' : 'pb-10'} flex flex-col gap-4`}>
+      <Container size="data" className={`pt-0 md:pt-8 pb-4 md:pb-10 flex flex-col gap-4`}>
         <PageHeader
           title="Inspeções de Saúde"
           description="Cadastro, agenda e prazos das IS (exceto concursos)."
@@ -678,35 +676,30 @@ export const Inspecoes: React.FC = () => {
               {desktop && <div className="flex items-center gap-1 pb-1.5"><AlternarVisao value={visao} onChange={setVisao} /></div>}
             </div>
 
-            {/* Busca e filtros em chips — no celular, uma linha só com rolagem lateral (M3); a busca abre pelo ícone. */}
-            <div className="py-3 md:px-4 flex flex-col md:flex-row md:items-center gap-2">
-              <SearchField
-                value={busca} onChange={setBusca} label="Buscar IS" placeholder="Nº da IS, inspecionado, NIP ou finalidade" autoComplete="off"
-                className={`${buscaAberta || busca ? '' : 'hidden'} md:block md:flex-1 md:min-w-[14rem] md:max-w-md`}
-              />
-              <div className="flex items-center gap-2 overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 md:overflow-visible md:flex-wrap [scrollbar-width:none]">
-                <IconButton
-                  icon={buscaAberta ? 'search_off' : 'search'} label={buscaAberta ? 'Fechar a busca' : 'Buscar'} variant="secondary"
-                  className="md:hidden shrink-0" aria-expanded={buscaAberta} onClick={() => setBuscaAberta(a => !a)}
-                />
+            {/* Busca (SearchField cheio, 44) → UMA linha de chips roláveis (BarraFiltros); sem lupa contornada (NV3). */}
+            <BarraFiltros
+              className="py-4 md:py-3 md:px-4 md:flex-row md:items-center md:gap-2"
+              busca={busca} onBusca={setBusca} rotuloBusca="Buscar IS" placeholder="Nº da IS, inspecionado, NIP ou finalidade"
+              rotuloFiltros="Filtros das IS"
+              filtros={<>
                 {(contagens.atrasadas > 0 || situacao === 'atrasadas') && (
-                  <FilterChip ativo={situacao === 'atrasadas'} icon="warning" onAlternar={() => alternarSituacao('atrasadas')} className="shrink-0">
+                  <FilterChip ativo={situacao === 'atrasadas'} icon="warning" onAlternar={() => alternarSituacao('atrasadas')}>
                     Atrasadas {badge(contagens.atrasadas, true)}
                   </FilterChip>
                 )}
                 {situacao && ROTULO_SITUACAO_URL[situacao] && (
-                  <FilterChip ativo icon={ROTULO_SITUACAO_URL[situacao]!.icone} onAlternar={() => mudarURL({ situacao: null })} className="shrink-0">
+                  <FilterChip ativo icon={ROTULO_SITUACAO_URL[situacao]!.icone} onAlternar={() => mudarURL({ situacao: null })}>
                     {ROTULO_SITUACAO_URL[situacao]!.rotulo}
                   </FilterChip>
                 )}
                 {ampParam && (
-                  <FilterChip ativo icon="groups" onAlternar={() => mudarURL({ amp: null })} className="shrink-0">Médicos {ampParam}</FilterChip>
+                  <FilterChip ativo icon="groups" onAlternar={() => mudarURL({ amp: null })}>Médicos {ampParam}</FilterChip>
                 )}
-                <FilterChip ativo={situacao === 'sem_agendamento'} icon="event_busy" onAlternar={() => alternarSituacao('sem_agendamento')} className="shrink-0">
+                <FilterChip ativo={situacao === 'sem_agendamento'} icon="event_busy" onAlternar={() => alternarSituacao('sem_agendamento')}>
                   Sem agendamento {badge(contagens.semAgendamento)}
                 </FilterChip>
                 {(souPerito || minhas) && (
-                  <FilterChip ativo={minhas} icon="person" onAlternar={() => mudarURL({ minhas: minhas ? null : '1', perito: null })} className="shrink-0">Minhas</FilterChip>
+                  <FilterChip ativo={minhas} icon="person" onAlternar={() => mudarURL({ minhas: minhas ? null : '1', perito: null })}>Minhas</FilterChip>
                 )}
                 <FiltroPopover variante="chip" nome="Perito" icone="stethoscope" resumo={nomePeritoFiltro || 'Perito'} ativo={!!peritoParam}>
                   {fechar => (
@@ -725,8 +718,8 @@ export const Inspecoes: React.FC = () => {
                   )}
                 </FiltroPopover>
                 <FiltroPeriodo variante="chip" value={periodo} onChange={setPeriodo} onLimpar={() => setPeriodo(null)} />
-              </div>
-            </div>
+              </>}
+            />
 
             <div id="inspecoes-painel" role="tabpanel" aria-labelledby={`inspecoes-aba-${aba}`}>{conteudoLista}</div>
           </section>

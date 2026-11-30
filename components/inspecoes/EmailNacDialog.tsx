@@ -11,6 +11,7 @@ import { LimparPendencias } from './LimparPendencias';
 import type { InspecaoRecord } from '../../services/firestoreInspecoes';
 import { enviarEmailNac } from '../../services/emailNac';
 import { dataBrNac, periodoNac } from '../../utils/emailNac';
+import { TextLink } from '../ui/TextLink';
 
 interface Props {
   /** IS pendentes (utils/emailNac.ts: pendentesNac), da mais antiga para a mais recente. */
@@ -74,9 +75,9 @@ export const EmailNacDialog: React.FC<Props> = ({ pendentes, onClose, onEnviado,
                 {escolhidas.length} de {pendentes.length} marcada{pendentes.length !== 1 ? 's' : ''}
                 {escolhidas.length > 0 && periodo.inicio ? ` · período ${periodo.inicio} a ${periodo.fim}` : ''}
               </p>
-              <button type="button" onClick={alternarTodas} className="min-h-[44px] px-2 text-sm font-bold text-blue underline underline-offset-2 hover:text-navy">
+              <TextLink onClick={alternarTodas}>
                 {todas ? 'Desmarcar todas' : 'Marcar todas'}
-              </button>
+              </TextLink>
             </div>
             <ScrollFade asChild shrink={0} blur={0}><ul className="max-h-72 overflow-y-auto rounded-xl border border-line divide-y divide-line">
               {pendentes.map(i => (

@@ -12,14 +12,17 @@ import { useSearchParams } from 'react-router-dom';
 import { Container, PageHeader } from './ui/Page';
 import { Button, ButtonLink } from './ui/Button';
 import { IconButton } from './ui/IconButton';
+import { MenuAcoes } from './ui/MenuAcoes';
 import { Drawer } from './ui/Drawer';
 import { MarkdownContent } from './MarkdownContent';
+import { SearchField } from './ui/Field';
 import { CampoBusca, ContadorBusca, useBuscaNoTexto } from './normas/BuscaNoTexto';
 import { DestaquesNorma } from './normas/DestaquesNorma';
 import { acharOcorrencias } from '../utils/normaMarkdown';
 import { useStoragePdf } from '../hooks/useStoragePdf';
 import { getMainScroller } from '../utils/dom';
 import { anexoPdfPath, getStoragePdfUrl, NORMA_COMPLETA_PDF_PATH } from '../services/firebaseStorageNormas';
+import { TextLink } from './ui/TextLink';
 
 interface Chapter {
   id: string;
@@ -206,16 +209,31 @@ export const DGPM406Guide: React.FC = () => {
 
   return (
     <div className="flex flex-col flex-1 relative">
-      <Container size="data" className="pt-6 md:py-8 pb-10">
+      <Container size="data" className="pt-4 md:py-8 pb-4 md:pb-10">
         <PageHeader
           title="DGPM-406"
           description="Normas Reguladoras para Inspeções de Saúde na Marinha · 9ª Revisão · capítulos e anexos"
-          actions={pdfUrl ? (
-            <ButtonLink href={pdfUrl} target="_blank" rel="noopener noreferrer" variant="primary" icon="picture_as_pdf">
-              DGPM-406 completa<span className="sr-only"> (abre o PDF em nova aba)</span>
-            </ButtonLink>
-          ) : (
-            <Button variant="primary" icon="picture_as_pdf" loading={!pdfFalhou} disabled title={pdfFalhou ? 'PDF indisponível' : undefined}>DGPM-406 completa</Button>
+          actions={(
+            <>
+              {/* Desktop: botão no cabeçalho. Celular (NV2): nada com texto na topbar — "DGPM-406 completa" vai para o ⋮. */}
+              {pdfUrl ? (
+                <ButtonLink href={pdfUrl} target="_blank" rel="noopener noreferrer" variant="primary" icon="picture_as_pdf" className="hidden md:inline-flex">
+                  DGPM-406 completa<span className="sr-only"> (abre o PDF em nova aba)</span>
+                </ButtonLink>
+              ) : (
+                <Button variant="primary" icon="picture_as_pdf" loading={!pdfFalhou} disabled title={pdfFalhou ? 'PDF indisponível' : undefined} className="hidden md:inline-flex">DGPM-406 completa</Button>
+              )}
+              <div className="md:hidden">
+                <MenuAcoes rotulo="Mais ações da DGPM-406" itens={[
+                  { rotulo: 'Buscar no texto', icone: 'search', onClick: () => setBuscaMobile(true) },
+                  {
+                    rotulo: 'DGPM-406 completa (PDF)', icone: 'picture_as_pdf',
+                    desabilitado: !pdfUrl, dica: !pdfUrl ? (pdfFalhou ? 'PDF indisponível' : 'Carregando o PDF…') : undefined,
+                    onClick: () => { if (pdfUrl) window.open(pdfUrl, '_blank', 'noopener,noreferrer'); },
+                  },
+                ]} />
+              </div>
+            </>
           )}
         />
 
@@ -224,16 +242,17 @@ export const DGPM406Guide: React.FC = () => {
           {buscaMobile ? (
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center gap-1.5">
-                <div className="flex-1 min-w-0">
-                  <CampoBusca valor={termo} onChange={setTermo} placeholder="Buscar no texto" autoFocus onEnter={s => (s ? busca.anterior() : busca.proxima())} />
-                </div>
+                <SearchField
+                  value={termo} onChange={setTermo} label="Buscar no texto" autoFocus className="flex-1 min-w-0"
+                  onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (e.shiftKey) busca.anterior(); else busca.proxima(); } }}
+                />
                 <ContadorBusca {...busca} termo={termo} />
-                <IconButton icon="close" label="Fechar a busca" variant="secondary" className="!w-9 !h-9 border-line" onClick={() => { setBuscaMobile(false); setTermo(''); }} />
+                <IconButton icon="close" label="Fechar a busca" variant="ghost" onClick={() => { setBuscaMobile(false); setTermo(''); }} />
               </div>
               {contagens && (
-                <button type="button" onClick={() => setIndiceAberto(true)} className="text-xs text-navy font-bold underline self-start min-h-9">
+                <TextLink onClick={() => setIndiceAberto(true)}>
                   Ver ocorrências por capítulo/anexo ({Object.values(contagens).reduce((a: number, b: number) => a + b, 0)})
-                </button>
+                </TextLink>
               )}
             </div>
           ) : (
@@ -242,15 +261,12 @@ export const DGPM406Guide: React.FC = () => {
               type="button"
               onClick={() => setIndiceAberto(true)}
               aria-haspopup="dialog"
-              className="flex-1 min-w-0 h-10 flex items-center gap-2 pl-3 pr-1.5 rounded-full border border-line text-left"
+              className="flex-1 min-w-0 h-11 flex items-center gap-2 pl-3 pr-1.5 rounded-full border border-line text-left"
             >
               <span className="material-symbols-outlined text-[20px] text-navy shrink-0" aria-hidden="true">toc</span>
               <span className="flex-1 min-w-0 truncate text-sm font-bold text-navy">{item.rotulo} · {item.titulo}</span>
               <span className="material-symbols-outlined text-[22px] text-ink-3 shrink-0" aria-hidden="true">expand_more</span>
             </button>
-            <IconButton icon="chevron_left" label={anterior ? `Anterior: ${anterior.rotulo}` : 'Anterior'} variant="secondary" className="!w-10 !h-10 !rounded-full border-line" disabled={!anterior} onClick={() => anterior && irPara(anterior.id)} />
-            <IconButton icon="chevron_right" label={proximo ? `Próximo: ${proximo.rotulo}` : 'Próximo'} variant="secondary" className="!w-10 !h-10 !rounded-full border-line" disabled={!proximo} onClick={() => proximo && irPara(proximo.id)} />
-            <IconButton icon="search" label="Buscar no texto" variant="secondary" className="!w-10 !h-10 !rounded-full border-line" onClick={() => setBuscaMobile(true)} />
           </div>
           )}
         </div>
@@ -276,7 +292,7 @@ export const DGPM406Guide: React.FC = () => {
                 <MarkdownContent key={item.id} markdown={item.markdown} className="!max-w-none" />
               ) : (
                 <div className="flex flex-col items-start gap-3">
-                  <h2 className="text-h1 font-extrabold text-navy leading-tight">{item.rotulo} — {item.titulo}</h2>
+                  <h2 className="text-titulo md:text-h1 font-extrabold text-navy leading-tight">{item.rotulo} — {item.titulo}</h2>
                   <p className="text-sm text-ink-3">O texto deste anexo ainda não está disponível na página. Abra o PDF do anexo.</p>
                   {item.codigoAnexo && (
                     <Button variant="secondary" icon="picture_as_pdf" loading={baixandoPdf} onClick={() => openPdf(anexoPdfPath(item.codigoAnexo!), `${item.rotulo} — ${item.titulo}`)}>
@@ -285,6 +301,12 @@ export const DGPM406Guide: React.FC = () => {
                   )}
                 </div>
               )}
+            </div>
+            {/* Celular (BT6): anterior/próximo no fim do capítulo, não na barra. */}
+            <div className="md:hidden mt-8 pt-4 border-t border-line flex items-center justify-between gap-2">
+              <IconButton icon="chevron_left" label={anterior ? `Anterior: ${anterior.rotulo}` : 'Anterior'} variant="ghost" disabled={!anterior} onClick={() => anterior && irPara(anterior.id)} />
+              <span className="text-xs font-medium text-ink-3 text-center">{item.rotulo}</span>
+              <IconButton icon="chevron_right" label={proximo ? `Próximo: ${proximo.rotulo}` : 'Próximo'} variant="ghost" disabled={!proximo} onClick={() => proximo && irPara(proximo.id)} />
             </div>
           </div>
         </div>

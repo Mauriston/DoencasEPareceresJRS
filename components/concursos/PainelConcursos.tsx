@@ -14,6 +14,8 @@ import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { MenuAcoes, type ItemMenu } from '../ui/MenuAcoes';
 import { isoParaBR } from './compartilhado';
+import { AcaoTerciaria } from '../ui/AcaoTerciaria';
+import { KpiMini } from '../ui/KpiMini';
 
 /** Resumo dos candidatos de um concurso (só os finalizados entram em aptos/inaptos/faltas/IDM). */
 export interface ResumoConcurso {
@@ -77,32 +79,21 @@ export const KpisContexto: React.FC<KpisContextoProps> = ({ contexto, soma, onAb
     { k: 'idm', label: 'IDM', value: formatarPct(soma.idm, fin), hint: plural(soma.idm, 'candidato', 'candidatos'), cor: 'text-ink-3' },
   ] : [];
   return (
-    <div className="px-4 pt-3 pb-4 space-y-3">
-      <p className="eyebrow text-blue-700">{contexto}</p>
+    <div className="p-4 space-y-3">
+      {/* TP2: o resumo do filtro é uma linha de descrição (14/500 ink-3), não sobrelinha em caixa alta. */}
+      <p className="text-sm font-medium text-ink-3">{contexto}</p>
       {soma && soma.total > 0 && (
         <div className="@container">
-          {/* Celular: faixa rolável (nada some — C1/M5); a partir de @2xl, 5 colunas. */}
-          <ul className="flex gap-3 overflow-x-auto -mx-4 px-4 pb-1 snap-x @2xl:grid @2xl:grid-cols-5 @2xl:overflow-visible @2xl:mx-0 @2xl:px-0 @2xl:pb-0" aria-label="Indicadores do filtro">
-            {kpis.map(kpi => {
+          {/* CG4: KpiMini em grade — 2 colunas no celular (o 1º ocupa a linha toda), 5 colunas quando cabe; nunca faixa lateral. */}
+          <ul className="grid grid-cols-2 gap-3 @2xl:grid-cols-5" aria-label="Indicadores do filtro">
+            {kpis.map((kpi, i) => {
               const ranking = onAbrirRanking && (kpi.k === 'inapto' || kpi.k === 'faltou' || kpi.k === 'idm') && (soma as any)[kpi.k] > 0;
-              const corpo = (
-                <>
-                  <span className="block text-xs font-semibold text-ink-3">{kpi.label}</span>
-                  <span className={`block mt-0.5 text-kpi tabular-nums ${kpi.cor}`}>{kpi.value}</span>
-                  <span className="block text-xs text-ink-3">{kpi.hint}</span>
-                </>
-              );
-              const base = 'block w-full h-full text-left rounded-lg border border-line px-3 py-2.5';
               return (
-                <li key={kpi.k} className="shrink-0 min-w-[8.5rem] snap-start @2xl:min-w-0">
-                  {ranking ? (
-                    <button
-                      type="button"
-                      onClick={() => onAbrirRanking!(kpi.k as 'inapto' | 'faltou' | 'idm')}
-                      aria-label={`${kpi.label}: ${kpi.value}, ${kpi.hint}. Ver concursos com mais ${kpi.label.toLowerCase()}`}
-                      className={`${base} hover:border-navy transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold`}
-                    >{corpo}</button>
-                  ) : <div className={base}>{corpo}</div>}
+                <li key={kpi.k} className={`min-w-0 ${i === 0 ? 'col-span-2 @2xl:col-span-1' : ''}`}>
+                  <KpiMini
+                    label={kpi.label} value={kpi.value} hint={kpi.hint} valueClass={kpi.cor}
+                    onClick={ranking ? () => onAbrirRanking!(kpi.k as 'inapto' | 'faltou' | 'idm') : undefined}
+                  />
                 </li>
               );
             })}
@@ -141,10 +132,10 @@ export const BarraResultado: React.FC<{ resumo: ResumoConcurso }> = ({ resumo })
           return n > 0 ? <span key={s.k} className={`h-full ${s.cor}`} style={{ width: `${(n / resumo.total) * 100}%` }} /> : null;
         })}
       </div>
-      <dl className="grid grid-cols-5 gap-1">
+      <dl className="grid grid-cols-3 sm:grid-cols-5 gap-x-2 gap-y-2">
         {SEGMENTOS.map(s => (
           <div key={s.k} className="min-w-0">
-            <dt className="flex items-center gap-1 text-xs font-semibold text-ink-3 truncate">
+            <dt className="flex items-center gap-1 text-xs font-semibold text-ink-3">
               <span className={`w-2 h-2 rounded-sm shrink-0 ${s.cor} ${s.k === 'pendentes' ? 'ring-1 ring-inset ring-ink-5' : ''}`} aria-hidden="true" />
               {s.label}
             </dt>
@@ -182,7 +173,7 @@ export const CardConcurso: React.FC<CardConcursoProps> = ({ concurso: c, resumo,
             type="button"
             onClick={onAbrirPlanilha}
             title={c.nome}
-            className="text-left line-clamp-2 [text-wrap:pretty] hover:underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            className="text-left line-clamp-2 [text-wrap:pretty] rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           >{c.nome}</button>
         </h3>
       </div>
@@ -206,7 +197,7 @@ export const CardConcurso: React.FC<CardConcursoProps> = ({ concurso: c, resumo,
       </span>
       {onAbrirConcurso
         ? <Button variant="secondary" size="sm" icon="play_circle" onClick={onAbrirConcurso}>Abrir concurso</Button>
-        : <Button variant="secondary" size="sm" onClick={onAbrirPlanilha} aria-label={`Abrir a planilha de ${c.nome}`}>Abrir planilha</Button>}
+        : <AcaoTerciaria onClick={onAbrirPlanilha} ariaLabel={`Abrir a planilha de ${c.nome}`}>Abrir planilha</AcaoTerciaria>}
     </div>
   </Card>
 );
@@ -230,9 +221,9 @@ export const ProximosDias: React.FC<ProximosDiasProps> = ({ dias, onSelecionarDi
   const proximos = [...porData.entries()].sort(([a], [b]) => a.localeCompare(b)).slice(0, limite);
   const nomeCurto = (nome: string) => nome.split(/\s+[—–-]\s+/)[0];
   return (
-    <Card padding="none" as="section" title="Próximos dias" titleAs="h2" actions={<Button variant="ghost" size="sm" onClick={onVerMes}>Ver mês</Button>}>
+    <Card padding="none" as="section" title="Próximos dias" actions={<AcaoTerciaria onClick={onVerMes}>Ver mês</AcaoTerciaria>}>
       {proximos.length === 0 ? (
-        <p className="px-5 pb-4 text-sm text-ink-3">Nenhum dia de concurso agendado a partir de hoje.</p>
+        <p className="px-4 pb-4 text-sm text-ink-3">Nenhum dia de concurso agendado a partir de hoje.</p>
       ) : (
         <ul>
           {proximos.map(([data, doDia]) => {
@@ -253,7 +244,7 @@ export const ProximosDias: React.FC<ProximosDiasProps> = ({ dias, onSelecionarDi
                     <span className="block text-h2 font-extrabold tabular-nums">{Number(data.slice(8, 10))}</span>
                   </span>
                   <span className="min-w-0" aria-hidden="true">
-                    <span className="block text-sm font-bold text-navy truncate" title={titulo}>{titulo}</span>
+                    <span className="block text-sm font-bold text-navy line-clamp-2 break-words" title={titulo}>{titulo}</span>
                     <span className="block text-xs text-ink-3">{ehHoje ? `Hoje · ${sub}` : sub}</span>
                   </span>
                   <span className="text-sm font-extrabold text-navy tabular-nums" aria-hidden="true">{total}</span>

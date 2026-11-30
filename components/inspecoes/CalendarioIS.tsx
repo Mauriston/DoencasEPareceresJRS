@@ -35,6 +35,7 @@ import {
   type BloqueioAgenda, type ConfigAgenda, type Turno,
 } from '../../utils/inspecoes';
 import { podeArrastarIS, abertasNaoAgendadas, semanasUteisDoMes, nomeCurtoInspecionado } from '../../utils/calendarioIS';
+import { TextLink } from '../ui/TextLink';
 
 type Modo = 'dia' | 'semana' | 'mes';
 
@@ -636,7 +637,7 @@ const VisaoMes: React.FC<{
                         </button>
                       );
                     })}
-                    {lista.length > 3 && <button type="button" onClick={() => onDia(d)} className="text-xs font-bold text-navy underline px-1">+{lista.length - 3} mais</button>}
+                    {lista.length > 3 && <TextLink onClick={() => onDia(d)}>+{lista.length - 3} mais</TextLink>}
                   </div>
                 </div>
               );

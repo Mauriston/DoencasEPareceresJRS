@@ -46,7 +46,7 @@ import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { FabAcoes } from '../ui/Fab';
 import { MenuAcoes, type ItemMenu } from '../ui/MenuAcoes';
-import { AbasSublinhadas } from '../periciaMenor/partes';
+import { AbasSublinhadas } from '../ui/AbasSublinhadas';
 import { StatusTag } from '../ui/StatusTag';
 import { EmptyState } from '../ui/EmptyState';
 import { AccessDenied } from '../ui/AccessDenied';
@@ -129,6 +129,7 @@ import { categoriaDoItem, classeDoExame, ROTULO_CATEGORIA, ROTULO_CLASSE, ROTULO
 import { aguardaAgendamento, dataHoraBr, situacaoDoStatus } from '../../utils/inspecoes';
 import { extrairNomeInspecionado, formatCelular, formatCpf, formatDataBr, formatNip, idadeEmAnos } from '../../utils/format';
 import { hojeISO } from '../../utils/dados';
+import { TextLink } from '../ui/TextLink';
 
 const TOM_PARECER = { solicitado: 'navyOutline', atrasado: 'danger', concluido: 'success' } as const;
 const ROTULO_PARECER = { solicitado: 'Solicitado', atrasado: 'Atrasado', concluido: 'Concluído' } as const;
@@ -327,7 +328,8 @@ export const FichaInspecionado: React.FC = () => {
   const posto = militar?.pgq || postoDoInspecionado(textoRegistro, extrairNomeInspecionado(textoRegistro));
   const om = militar?.om || pericias[0]?.om || '';
   useBreadcrumbs(nome ? [{ label: nome }] : null);
-  const tituloNaTopbar = useTituloPagina(nome);
+  // NV2: a topbar do celular mostra o tipo da página ('Inspecionado'); o nome vai para o cabeçalho do conteúdo (18/800, 2 linhas).
+  const tituloNaTopbar = useTituloPagina('Inspecionado');
   // Celular: o ⋮ vai para a topbar (slot #topbar-acoes, no lugar do sino) e o menu do Claude vira itens do FAB.
   const [slotTopbar, setSlotTopbar] = useState<HTMLElement | null>(null);
   useEffect(() => { setSlotTopbar(document.getElementById(TOPBAR_ACOES_ID)); }, []);
@@ -513,7 +515,7 @@ export const FichaInspecionado: React.FC = () => {
   const idade = idadeEmAnos(militar?.dataNascimento);
   const linhaId = [posto, formatNip(nip), om, tipo === 'dependente' ? 'dependente' : tipo === 'pensionista' ? 'pensionista' : null, idade !== null ? `${idade} anos` : null].filter(Boolean).join(' · ');
   const titular = tipo === 'dependente' && militar?.titularId ? (
-    <> · titular <Link to={fichaPath(militar.titularId)} className="font-bold text-blue underline underline-offset-2">{militar.titularNome || formatNip(militar.titularId)}</Link></>
+    <> · titular <TextLink to={fichaPath(militar.titularId)}>{militar.titularNome || formatNip(militar.titularId)}</TextLink></>
   ) : null;
 
   const dadosCadastro: DadoCadastro[] = secoes.cadastro && militar ? [
@@ -833,24 +835,33 @@ export const FichaInspecionado: React.FC = () => {
   return (
     <div className="flex flex-col flex-1">
       <Toast message={toast?.msg ?? null} tone={toast?.tone} />
+      {/* Celular (NV2): cabeçalho do conteúdo — nome 18/800 em até 2 linhas + identificação. Parágrafo, não título: o h1 é o da topbar. */}
+      <div className="md:hidden bg-white border-b border-line">
+        <Container size="data">
+          <div className="py-3 min-w-0">
+            <p className="text-titulo text-navy leading-tight line-clamp-2 break-words">{nome}</p>
+            <div className="text-xs font-medium text-ink-3 mt-1 tabular-nums"><span>{linhaId}</span>{titular}</div>
+          </div>
+        </Container>
+      </div>
       {opcoesAbas.length > 0 && (
         // Abas sublinhadas (ouro = ativa), sem contagens: faixa branca da MESMA largura da topbar, colada nela como uma 2ª
         // linha (header navigation), fora do Container (que limita a largura); o conteúdo interno alinha com a página.
         <div className="sticky top-0 z-sticky bg-white border-b border-line print:static">
           <Container size="data">
             <AbasSublinhadas<AbaFicha>
-              rotulo="Registros do inspecionado" idBase="ficha-guia" ativa={aba ?? 'is'} onChange={trocarAba} distribuir="nunca"
+              rotulo="Registros do inspecionado" idBase="ficha-guia" ativa={aba ?? 'is'} onChange={trocarAba} distribuir="nunca" className="-mx-4 px-4 md:mx-0 md:px-0"
               abas={opcoesAbas}
             />
           </Container>
         </div>
       )}
-      <Container size="data" className="pt-0 md:pt-8 pb-28 md:pb-10 flex flex-col gap-4 md:gap-6">
+      <Container size="data" className="pt-0 md:pt-8 pb-4 md:pb-10 flex flex-col gap-4 md:gap-6">
         <div className="hidden md:flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className={`${tituloNaTopbar ? 'hidden md:block ' : ''}text-h1 font-extrabold text-navy leading-tight`}>
               <button type="button" onClick={() => setVerCadastro(true)} aria-haspopup="dialog" title="Ver dados cadastrais"
-                className="text-left inline-flex items-center gap-1 rounded-lg hover:underline underline-offset-4 decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue">
+                className="text-left inline-flex items-center gap-1 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue">
                 <span className="break-words">{nome}</span>
                 <span className="material-symbols-outlined text-[24px] text-ink-3 shrink-0" aria-hidden="true">expand_more</span>
               </button>

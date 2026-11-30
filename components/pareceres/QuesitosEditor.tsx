@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { Dialog } from '../ui/Dialog';
 import { Button } from '../ui/Button';
+import { SheetRodape } from '../ui/SheetRodape';
 import { IconButton } from '../ui/IconButton';
 import { controlClass } from '../ui/Field';
 
@@ -62,9 +63,11 @@ export const QuesitosEditor: React.FC<Props> = ({ titulo, inicial, modelo, onCan
       onClose={onCancelar}
       footer={(
         <>
-          {modelo && <Button variant="ghost" icon="restart_alt" onClick={() => setLista(modelo.length ? modelo.slice() : [''])} className="sm:mr-auto">Restaurar sugestão</Button>}
-          <Button variant="secondary" onClick={onCancelar}>Cancelar</Button>
-          <Button icon="check" onClick={() => onSalvar(lista.map(q => q.trim()).filter(Boolean))}>{salvarLabel}</Button>
+          <Button variant="secondary" className="max-md:hidden" onClick={onCancelar}>Cancelar</Button>
+          <SheetRodape
+            primaria={{ rotulo: salvarLabel, icone: 'check', onClick: () => onSalvar(lista.map(q => q.trim()).filter(Boolean)) }}
+            secundarias={modelo ? [{ rotulo: 'Restaurar sugestão', icone: 'restart_alt', onClick: () => setLista(modelo.length ? modelo.slice() : ['']) }] : []}
+          />
         </>
       )}
     >

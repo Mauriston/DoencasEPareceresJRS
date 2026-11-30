@@ -88,7 +88,7 @@ export const ExamesGuide: React.FC = () => {
 
   return (
     <div className="flex flex-col flex-1">
-      <Container size="reading" className="py-6 md:py-8 pt-4 md:pt-8 pb-10 space-y-6">
+      <Container size="reading" className="pt-4 md:pt-8 pb-4 md:pb-10 flex flex-col gap-4 md:gap-6">
         <PageHeader title="Exames mínimos" description="Exames mínimos por finalidade de IS observando o sexo e a idade, de acordo com o Anexo O da DGPM-406." />
 
         <Card id="exames-config-card" className="flex flex-col gap-4">
@@ -135,7 +135,6 @@ export const ExamesGuide: React.FC = () => {
         {camposPreenchidos && (
         <Card
           id="exams-card"
-          titleAs="h2"
           title="Relação de exames mínimos"
           actions={<span className="text-sm bg-navy/5 text-navy px-2.5 py-1 rounded-full font-bold tabular-nums">{totalExames} {totalExames === 1 ? 'exame' : 'exames'}</span>}
         >

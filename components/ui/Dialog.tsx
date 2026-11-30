@@ -24,6 +24,8 @@ interface DialogProps {
   forma?: 'auto' | 'centro';
 }
 
+// Rodapé de linha ÚNICA (BT2): secundária à esquerda, primária à direita (no celular a última ocupa o resto da linha).
+const CLASSE_RODAPE = 'px-5 py-3 border-t border-line flex flex-row items-center justify-end gap-2 shrink-0 max-md:[&>:last-child]:flex-1';
 const LARGURA = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-2xl', xl: 'max-w-4xl' };
 
 export const Dialog: React.FC<DialogProps> = ({ title, icon, onClose, travado = false, size = 'sm', children, footer, forma = 'auto' }) => {
@@ -68,7 +70,7 @@ const DialogCentral: React.FC<Omit<DialogProps, 'forma'>> = ({ title, icon, onCl
           )}
         </div>
         <div className="p-5 overflow-y-auto flex-1 text-sm text-ink">{children}</div>
-        {footer && <div className="px-5 py-3 border-t border-line flex flex-col-reverse sm:flex-row sm:justify-end gap-2 shrink-0">{footer}</div>}
+        {footer && <div className={CLASSE_RODAPE}>{footer}</div>}
       </div>
     </div>
   );
@@ -79,7 +81,7 @@ interface ConfirmDialogProps {
   message: React.ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
-  /** Ação destrutiva: o botão de confirmação fica contornado em vinho. */
+  /** Ação destrutiva: o botão de confirmação fica vinho cheio, à direita; Cancelar é secundário. */
   destructive?: boolean;
   onConfirm: () => void;
   onCancel: () => void;

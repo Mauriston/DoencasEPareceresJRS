@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { importarConcursoDeCsv, definirPeriodoAgendamento, type ConcursoRecord } from '../../services/firestoreConcursos';
 import { parseChaveData, interpretarCsvCandidatosDataBase, type CandidatoImportadoCsv } from '../../utils/concursosUtils';
 import { controlClass } from '../ui/Field';
+import { Button } from '../ui/Button';
 
 // =========================================================================
 // MODAL "IMPORTAR CONCURSO (CSV)" — cria um concurso direto de um CSV no
@@ -90,7 +91,7 @@ export const ModalImportarCsv: React.FC<ModalImportarCsvProps> = ({ onClose }) =
                 <p className="text-sm font-bold text-green-800">Concurso "{nomeConcurso}" importado com sucesso ({candidatos.length} candidato{candidatos.length === 1 ? '' : 's'}).</p>
               </div>
               <div className="pt-2 flex items-center justify-end">
-                <button type="button" onClick={() => onClose(concursoIdCriado)} className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-xl text-sm font-bold transition-colors ">Ver concurso</button>
+                <Button type="button" onClick={() => onClose(concursoIdCriado)}>Ver concurso</Button>
               </div>
             </>
           ) : (
@@ -149,15 +150,10 @@ export const ModalImportarCsv: React.FC<ModalImportarCsvProps> = ({ onClose }) =
               </div>
 
               <div className="pt-2 flex items-center justify-end space-x-2">
-                <button type="button" onClick={() => onClose()} className="px-4 py-2.5 rounded-xl border border-line text-sm font-bold text-ink hover:bg-thead transition-colors">Cancelar</button>
-                <button
-                  type="button"
-                  disabled={processando || candidatos.length === 0}
-                  onClick={handleImportar}
-                  className="px-5 py-2.5 bg-navy hover:bg-navy-hover text-white rounded-lg text-sm font-bold transition-colors disabled:opacity-50"
-                >
+                <Button variant="secondary" type="button" onClick={() => onClose()}>Cancelar</Button>
+                <Button type="button" disabled={processando || candidatos.length === 0} onClick={handleImportar}>
                   {processando ? 'Importando...' : 'Importar concurso'}
-                </button>
+                </Button>
               </div>
             </>
           )}

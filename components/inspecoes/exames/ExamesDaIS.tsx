@@ -7,7 +7,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Dialog, ConfirmDialog } from '../../ui/Dialog';
 import { Button } from '../../ui/Button';
-import { StatusTag } from '../../ui/StatusTag';
+import { MenuAcoes } from '../../ui/MenuAcoes';
+import { TagAtributo } from '../../ui/TagAtributo';
 import { cardConclusaoClass } from '../entrevista/SecaoEntrevista';
 import { copiarTexto } from '../CampoCopiavel';
 import { apagarExameIS, observarExamesDaIS, urlDoExame, type ExameISRecord } from '../../../services/examesIS';
@@ -87,15 +88,19 @@ export const ExamesDaIS: React.FC<Props> = ({ isId, podeApagar, onAviso }) => {
           title={aberto.item.titulo} icon={ICONE_TIPO[aberto.item.tipo]} size="lg" onClose={() => setAberto(null)}
           footer={(
             <>
-              {podeApagar && <Button variant="secondary" icon="delete" onClick={() => setApagando(aberto.exame)}>Apagar</Button>}
-              <Button variant="secondary" icon="picture_as_pdf" loading={abrindoPdf} onClick={() => void abrirPdf(aberto.exame)}>Abrir PDF</Button>
+              <div className="md:mr-auto">
+                <MenuAcoes rotulo="Mais ações" itens={[
+                  { rotulo: abrindoPdf ? 'Abrindo PDF…' : 'Abrir PDF', icone: 'picture_as_pdf', desabilitado: abrindoPdf, onClick: () => void abrirPdf(aberto.exame) },
+                  ...(podeApagar ? [{ rotulo: 'Apagar', icone: 'delete', perigo: true, onClick: () => setApagando(aberto.exame) }] : []),
+                ]} />
+              </div>
               <BotaoCopiar rotulo="Copiar" texto={textoParaCopiar(aberto.item)} onErro={erroCopiar} />
             </>
           )}
         >
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-xs text-ink-3">
-              <StatusTag tone="navyOutline" dot={false}>{ROTULO_TIPO[aberto.item.tipo]}</StatusTag>
+              <TagAtributo>{ROTULO_TIPO[aberto.item.tipo]}</TagAtributo>
               {aberto.item.data && <span>{dataBr(aberto.item.data)}</span>}
               {aberto.item.emissor && <span>· {aberto.item.emissor}</span>}
             </div>

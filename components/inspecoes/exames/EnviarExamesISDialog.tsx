@@ -97,7 +97,7 @@ export const EnviarExamesISDialog: React.FC<Props> = ({ isId, usuario, onClose }
                   {e.etapa === 'erro' && <span className="block text-xs font-semibold text-wine" role="alert">{e.erro}</span>}
                   {rotulo[e.etapa] && <span className="block text-xs text-ink-3">{rotulo[e.etapa]}</span>}
                 </span>
-                {e.etapa === 'erro' && <IconButton icon="refresh" label="Tentar de novo" variant="secondary" onClick={() => tentarDeNovo(e)} />}
+                {e.etapa === 'erro' && <IconButton icon="refresh" label="Tentar de novo" variant="ghost" onClick={() => tentarDeNovo(e)} />}
               </li>
             ))}
           </ul>

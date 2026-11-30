@@ -4,6 +4,7 @@
 // Agora a mensagem aparece, com a opção de recarregar — e o texto do erro
 // pode ser copiado para o diagnóstico.
 import React from 'react';
+import { Button } from './ui/Button';
 
 interface Estado { erro: Error | null; copiado: boolean }
 
@@ -40,8 +41,8 @@ export class ErroFatal extends React.Component<{ children: React.ReactNode }, Es
           <p className="text-sm text-ink">Recarregue a página. Se o problema continuar, copie o detalhe do erro e envie ao administrador.</p>
           <pre className="text-xs text-wine-800 bg-wine-50 border border-line rounded-lg p-3 whitespace-pre-wrap break-words max-h-48 overflow-y-auto">{erro.name}: {erro.message}</pre>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => location.reload()} className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-navy text-white text-sm font-bold">Recarregar</button>
-            <button type="button" onClick={this.copiar} className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border border-navy text-navy text-sm font-bold">{copiado ? 'Copiado' : 'Copiar detalhe do erro'}</button>
+            <Button onClick={() => location.reload()}>Recarregar</Button>
+            <Button variant="secondary" onClick={this.copiar}>{copiado ? 'Copiado' : 'Copiar detalhe do erro'}</Button>
           </div>
         </div>
       </div>

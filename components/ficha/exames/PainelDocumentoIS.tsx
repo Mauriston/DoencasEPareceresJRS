@@ -11,6 +11,7 @@ import React, { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { buttonClass } from '../../ui/Button';
 import { StatusTag } from '../../ui/StatusTag';
+import { TagAtributo } from '../../ui/TagAtributo';
 import { CascaPainelFicha, type AcaoBarraFicha } from '../CascaPainelFicha';
 import { BotaoCopiar } from '../../ui/BotaoCopiar';
 import { EnviarDocumentoSecretariaDialog } from './EnviarDocumentoSecretariaDialog';
@@ -68,7 +69,7 @@ const AlertaReferencia: React.FC<{ v: ValorExame }> = ({ v }) => {
 /** Aviso de validade do exame mínimo (norma: laboratoriais 90 dias, toxicológico 60, RX/ergométrico/eco/EEG 1 ano). */
 const AvisoValidade: React.FC<{ a: AvaliacaoValidade }> = ({ a }) => {
   if (a.situacao === 'valido') {
-    return <p className="text-xs text-ink-3"><StatusTag tone="success" dot={false}>Dentro da validade</StatusTag> <span className="ml-1">válido até {dataBR(a.validoAte || '')} · {a.regra.descricao}.</span></p>;
+    return <p className="text-xs text-ink-3"><StatusTag tone="success">Dentro da validade</StatusTag> <span className="ml-1">válido até {dataBR(a.validoAte || '')} · {a.regra.descricao}.</span></p>;
   }
   if (a.situacao === 'vencido') {
     return (
@@ -80,7 +81,7 @@ const AvisoValidade: React.FC<{ a: AvaliacaoValidade }> = ({ a }) => {
   }
   return (
     <p className="text-xs text-ink-3">
-      <StatusTag tone="attention" dot={false}>Conferir validade</StatusTag>{' '}
+      <StatusTag tone="attention">Conferir validade</StatusTag>{' '}
       <span className="ml-1">{a.situacao === 'sem_data' ? 'Data do laudo não identificada.' : 'Data do laudo posterior à data da IS.'} {a.regra.descricao}.</span>
     </p>
   );
@@ -149,11 +150,11 @@ export const PainelDocumentoIS: React.FC<Props> = ({ aba, exame: e, podeZimbra, 
   acoes.push({
     id: 'imprimir',
     node: url ? (
-      <a href={url} target="_blank" rel="noopener noreferrer" className={`${buttonClass('primary')} w-full sm:w-auto`}>
+      <a href={url} target="_blank" rel="noopener noreferrer" className={`${buttonClass('primary')}`}>
         <span className="material-symbols-outlined text-[20px]" aria-hidden="true">print</span>Imprimir
       </a>
     ) : (
-      <span aria-disabled="true" className={`${buttonClass('primary')} w-full sm:w-auto opacity-60`}>
+      <span aria-disabled="true" className={`${buttonClass('primary')} opacity-60`}>
         <span className="material-symbols-outlined text-[20px]" aria-hidden="true">print</span>Imprimir
       </span>
     ),
@@ -162,14 +163,14 @@ export const PainelDocumentoIS: React.FC<Props> = ({ aba, exame: e, podeZimbra, 
   return (
     <CascaPainelFicha
       titulo={titulo} icone={aba === 'exames' ? 'lab_profile' : 'note_alt'}
-      tituloExtra={<StatusTag tone="navyOutline" dot={false}>{ROTULO_CLASSE[classeDoExame(e)]}</StatusTag>}
+      tituloExtra={<TagAtributo>{ROTULO_CLASSE[classeDoExame(e)]}</TagAtributo>}
       subtitulo={[`IS ${e.is}`, data ? dataBR(data) : '', e.enviadoPor?.usuario ? `enviado por ${e.enviadoPor.usuario}` : ''].filter(Boolean).join(' · ')}
       acoes={acoes}
     >
       <div className="space-y-3">
         {minimos.length > 0 && (
           <p className="flex flex-wrap items-center gap-1.5 text-xs text-ink-3">
-            Exame mínimo:{minimos.map(m => <StatusTag key={m} tone="success" dot={false}>{m}</StatusTag>)}
+            Exame mínimo:{minimos.map(m => <TagAtributo key={m}>{m}</TagAtributo>)}
           </p>
         )}
         <div className="relative rounded-lg border border-line bg-surface-2">

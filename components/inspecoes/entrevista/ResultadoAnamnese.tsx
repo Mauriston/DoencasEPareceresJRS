@@ -4,6 +4,7 @@
 import React from 'react';
 import type { AnamneseEntrevista } from '../../../config/entrevistas';
 import { ROTULO_FONTE, formatarTempo, nomeDoFalante, normalizarAnamnese, TITULO_CONDUTA_PERITO, tituloSecaoFinalidade } from '../../../utils/entrevistas';
+import { TextLink } from '../../ui/TextLink';
 
 interface Props {
   anamnese: AnamneseEntrevista;
@@ -28,7 +29,7 @@ const Tempo: React.FC<{ seg?: number; onOuvir?: (seg: number) => void }> = ({ se
   if (typeof seg !== 'number') return null;
   const t = formatarTempo(seg);
   return onOuvir
-    ? <button type="button" onClick={() => onOuvir(seg)} className="tabular-nums text-xs font-bold text-navy underline min-h-[24px]" aria-label={`Ouvir a partir de ${t}`}>{t}</button>
+    ? <TextLink onClick={() => onOuvir(seg)} aria-label={`Ouvir a partir de ${t}`}>{t}</TextLink>
     : <span className="tabular-nums text-xs text-ink-3">{t}</span>;
 };
 

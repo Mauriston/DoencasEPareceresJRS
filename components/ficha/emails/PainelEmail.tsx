@@ -8,7 +8,7 @@
 //   a borda inferior). HTML omitido por tamanho: o texto simples. Registro antigo (sem conteúdo): só os
 //   metadados e a nota. Sem barra de ações.
 import React, { useEffect, useMemo, useState } from 'react';
-import { StatusTag } from '../../ui/StatusTag';
+import { TagAtributo } from '../../ui/TagAtributo';
 import { CascaPainelFicha } from '../CascaPainelFicha';
 import { lerCorpoEmail } from '../../../services/emailsEnviados';
 import { htmlSeguroParaIframe, type CorpoEmailEnviado, type ItemEmailFicha } from '../../../utils/emailsEnviados';
@@ -57,7 +57,7 @@ export const PainelEmail: React.FC<{ item: ItemEmailFicha }> = ({ item }) => {
   return (
     <CascaPainelFicha
       titulo={item.rotulo} icone="mail"
-      tituloExtra={item.legado ? <StatusTag tone="muted" dot={false}>Registro antigo</StatusTag> : undefined}
+      tituloExtra={item.legado ? <TagAtributo>Registro antigo</TagAtributo> : undefined}
       subtitulo={[quando, por].filter(Boolean).join(' · ')}
     >
       <div className="space-y-4">

@@ -11,9 +11,10 @@ import { Button } from './ui/Button';
 import { Card } from './ui/Card';
 import { Field, controlClass } from './ui/Field';
 import { ChoiceGroup } from './ui/ChoiceGroup';
-import { Segmented } from './ui/Segmented';
+import { AbasSublinhadas } from './ui/AbasSublinhadas';
 import { EmptyState } from './ui/EmptyState';
 import { StatusTag } from './ui/StatusTag';
+import { TagAtributo } from './ui/TagAtributo';
 import { Toast } from './ui/Toast';
 import { useNav } from '../context/NavContext';
 import { PAGE_DEFS, canAccessPage } from '../config/permissions';
@@ -190,7 +191,7 @@ const ItemFeedback: React.FC<{ f: FeedbackRecord; avisar: (m: string, t?: 'succe
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-sm font-bold text-ink">{f.usuario || 'Usuário'}</span>
             <span className="text-xs text-ink-3">{dataDe(f)}</span>
-            {f.tipo === 'problema' && f.paginaRotulo && <StatusTag tone="navyOutline">{f.paginaRotulo}</StatusTag>}
+            {f.tipo === 'problema' && f.paginaRotulo && <TagAtributo>{f.paginaRotulo}</TagAtributo>}
             {f.tipo === 'problema' && f.impacto && (
               <StatusTag tone={f.impacto === 'alto' ? 'danger' : f.impacto === 'medio' ? 'attention' : 'neutral'}>Impacto {rotuloImpacto(f.impacto).toLowerCase()}</StatusTag>
             )}
@@ -222,10 +223,10 @@ const ListaFeedbacks: React.FC<{ avisar: (m: string, t?: 'success' | 'error') =>
   const concluidos = daAba.length - daAba.filter(f => !feedbackConcluido(f)).length;
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
-        <Segmented ariaLabel="Tipo de feedback" value={aba} onChange={setAba} papel="tab" idBase="feedback"
-          options={TIPOS_FEEDBACK.map(t => ({ value: t.value, label: t.value === 'problema' ? 'Problemas' : t.value === 'sugestao' ? 'Sugestões' : 'Elogios', icon: t.icon, badge: pendentes(t.value) || undefined, badgeTone: t.value === 'problema' ? 'alerta' : 'neutro' }))} />
+        <AbasSublinhadas rotulo="Tipo de feedback" ativa={aba} onChange={setAba} idBase="feedback" className="sm:min-w-[22rem]"
+          abas={TIPOS_FEEDBACK.map(t => ({ id: t.value, rotulo: t.value === 'problema' ? 'Problemas' : t.value === 'sugestao' ? 'Sugestões' : 'Elogios', contagem: pendentes(t.value) || undefined, alerta: t.value === 'problema' }))} />
         <label className="flex items-center gap-2 min-h-[44px] cursor-pointer text-sm text-ink-3">
           <input type="checkbox" className="w-5 h-5 shrink-0 accent-navy" checked={mostrarConcluidos} onChange={e => setMostrarConcluidos(e.target.checked)} />
           Mostrar {aba === 'problema' ? 'solucionados' : 'lidos'}{concluidos ? ` (${concluidos})` : ''}
@@ -253,7 +254,7 @@ export const Feedback: React.FC = () => {
   const admin = useNav()?.authUser?.perfil === 'admin';
   const { aviso, avisar } = useAviso();
   return (
-    <Container size={admin ? 'data' : 'form'} className="py-6 md:py-8 pt-4 md:pt-8 pb-10">
+    <Container size={admin ? 'data' : 'form'} className="pt-4 md:pt-8 pb-4 md:pb-10">
       <PageHeader
         title="Feedback"
         description={admin

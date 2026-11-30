@@ -21,6 +21,10 @@ import { SearchField } from './ui/Field';
 import { Dialog } from './ui/Dialog';
 import { StatusTag, type StatusTone } from './ui/StatusTag';
 import { controlClass, controlErrorClass } from './ui/Field';
+import { TextLink } from './ui/TextLink';
+import { Lista, LinhaLista } from './ui/Lista';
+import { useIsDesktop } from '../hooks/useIsDesktop';
+import { AcaoTerciaria } from './ui/AcaoTerciaria';
 
 const cdrData = [
   { id: 'M', nome: 'Memória', sigla: '(M)', opcoes: [
@@ -457,11 +461,11 @@ const ChildPughCalculator: React.FC = () => {
           <Card padding="none" key={cat.id} role="radiogroup" aria-labelledby={`cp-${cat.id}`}>
             <h2 id={`cp-${cat.id}`} className="text-h3 font-bold text-navy px-4 pt-4 pb-2">
               {cat.id === 'encef' ? (
-                <button type="button" onClick={() => setIsEncefOpen(true)} className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold rounded">
+                <TextLink onClick={() => setIsEncefOpen(true)}>
                   {cat.nome}
                   <span className="material-symbols-outlined text-[18px]" aria-hidden="true">info</span>
                   <span className="sr-only">(ver graus de encefalopatia)</span>
-                </button>
+                </TextLink>
               ) : cat.nome}
             </h2>
             <div className="flex flex-col">
@@ -591,6 +595,7 @@ interface DiseaseGuideProps {
 export const DiseaseGuide: React.FC<DiseaseGuideProps> = ({ publico = false }) => {
   // Os três níveis são rotas: /beneficios/doencas · /:doencaId · /:doencaId/:diagnosticoIdx
   const navigate = useNavigate();
+  const isDesktop = useIsDesktop();
   const nav = useContext(NavContext);
   const { doencaId, diagnosticoIdx } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -713,9 +718,17 @@ export const DiseaseGuide: React.FC<DiseaseGuideProps> = ({ publico = false }) =
   if (selectedDisease && !selectedDiagnosis) {
     return (
       <div className="flex flex-col flex-1 relative">
-        <Container size="reading" className="py-6 md:py-8 pt-4 md:pt-8 pb-10 space-y-6">
+        <Container size="reading" className="pt-4 md:pt-8 pb-4 md:pb-10 flex flex-col gap-4 md:gap-6">
           <PageHeader title={selectedDisease.name} description="Selecione o diagnóstico pericial associado" />
 
+          {/* CG3: no celular os diagnósticos são linhas de UMA lista; a partir de md seguem como cards. */}
+          {!isDesktop ? (
+            <Lista rotulo="Diagnósticos" total={selectedDisease.diagnoses.length}>
+              {selectedDisease.diagnoses.map((diagnosis, idx) => (
+                <LinhaLista key={idx} titulo={diagnosis.name} onAbrir={() => navigate(dPath(selectedDisease.id, idx))} />
+              ))}
+            </Lista>
+          ) : (
           <div className="grid grid-cols-1 gap-4">
             {selectedDisease.diagnoses.map((diagnosis, idx) => (
               <Link
@@ -733,6 +746,7 @@ export const DiseaseGuide: React.FC<DiseaseGuideProps> = ({ publico = false }) =
               </Link>
             ))}
           </div>
+          )}
         </Container>
       </div>
     );
@@ -747,14 +761,14 @@ export const DiseaseGuide: React.FC<DiseaseGuideProps> = ({ publico = false }) =
     const totalDocs = documentos.length;
     return (
       <div className="flex flex-col flex-1 relative">
-        <Container size="data" className="@container py-6 md:py-8 pt-4 md:pt-8 pb-6 md:pb-10">
+        <Container size="data" className="@container pt-4 md:pt-8 pb-4 md:pb-10">
           <PageHeader
             title={selectedDisease.name}
             description={selectedDisease.diagnoses.length > 1 ? `Diagnóstico pericial: ${selectedDiagnosis.name}` : undefined}
           />
 
-          <div className="@split:grid @split:grid-cols-12 @split:gap-6 @split:items-start space-y-6 @split:space-y-0">
-            <div className="@split:col-span-8 space-y-6 min-w-0">
+          <div className="@split:grid @split:grid-cols-12 @split:gap-6 @split:items-start space-y-4 @split:space-y-0">
+            <div className="@split:col-span-8 space-y-4 md:space-y-6 min-w-0">
               <Card as="section" titleAs="h2" title="Definição">
                 <p className="text-base text-ink leading-relaxed">{selectedDisease.definition}</p>
               </Card>
@@ -869,9 +883,7 @@ export const DiseaseGuide: React.FC<DiseaseGuideProps> = ({ publico = false }) =
                 {!publico && <Button icon="download" fullWidth onClick={handleDownloadPDF}>Baixar PDF</Button>}
                 {!publico && <Button variant="secondary" icon={isCopied ? 'done_all' : 'content_copy'} disabled={isCopied} fullWidth onClick={handleCopy}>{isCopied ? 'Copiado' : 'Copiar texto'}</Button>}
                 {podeVerPortaria && (
-                  <ButtonLink to={portariaPath} variant="ghost" icon="article" fullWidth className="whitespace-normal text-center">
-                    Ler a Portaria GM-MD nº 3.551/2021
-                  </ButtonLink>
+                  <AcaoTerciaria to={portariaPath} className="self-start">Ler a Portaria GM-MD nº 3.551/2021</AcaoTerciaria>
                 )}
               </div>
             </aside>
@@ -895,7 +907,7 @@ export const DiseaseGuide: React.FC<DiseaseGuideProps> = ({ publico = false }) =
   const tituloTipo: Record<string, string> = { disease: 'Doenças', diagnosis: 'Diagnósticos', criterion: 'Critérios' };
   return (
     <div className="flex flex-col flex-1">
-      <Container size="data" className="py-6 md:py-8 pt-4 md:pt-8 pb-10 space-y-6">
+      <Container size="data" className="pt-4 md:pt-8 pb-4 md:pb-10 flex flex-col gap-4 md:gap-6">
         <PageHeader title="Doenças previstas em lei" description="Verifique as definições, os critérios clínicos e os documentos necessários para o enquadramento." />
 
         <SearchField
@@ -908,7 +920,7 @@ export const DiseaseGuide: React.FC<DiseaseGuideProps> = ({ publico = false }) =
         />
 
         {consultaAtiva ? (
-          <div className="space-y-5" role="region" aria-label="Resultados da busca" aria-live="polite">
+          <div className="space-y-4 md:space-y-5" role="region" aria-label="Resultados da busca" aria-live="polite">
             {searchResults.length === 0 ? (
               <Card padding="none"><EmptyState icon="search_off" title="Nenhum resultado" description={`Nada encontrado para “${searchQuery}”.`} /></Card>
             ) : (['disease', 'diagnosis', 'criterion'] as const).map(tipo => {
@@ -916,22 +928,24 @@ export const DiseaseGuide: React.FC<DiseaseGuideProps> = ({ publico = false }) =
               if (itens.length === 0) return null;
               return (
                 <section key={tipo}>
-                  <h2 className="eyebrow mb-2">{tituloTipo[tipo]} ({searchResults.filter(r => r.type === tipo).length})</h2>
-                  <ul className="bg-white border border-line rounded-xl divide-y divide-line overflow-clip">
+                  <h2 className="text-sm font-bold text-ink-3 mb-2">{tituloTipo[tipo]} ({searchResults.filter(r => r.type === tipo).length})</h2>
+                  <Lista rotulo={tituloTipo[tipo]}>
                     {itens.map(r => (
-                      <li key={r.id}>
-                        <button type="button" onClick={() => handleSearchResultClick(r)} className="w-full text-left px-4 min-h-[52px] py-2.5 hover:bg-thead transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold">
-                          <span className="block text-sm font-bold text-navy">{r.name}</span>
-                          {r.sub && <span className="block text-xs text-ink-3 mt-0.5">{r.sub}</span>}
-                        </button>
-                      </li>
+                      <LinhaLista key={r.id} titulo={r.name} meta={r.sub || undefined} onAbrir={() => handleSearchResultClick(r)} />
                     ))}
-                  </ul>
+                  </Lista>
                 </section>
               );
             })}
           </div>
         ) : (
+          !isDesktop ? (
+            <Lista rotulo="Doenças previstas em lei" total={DISEASES.length} singular="doença" plural="doenças">
+              {DISEASES.map(disease => (
+                <LinhaLista key={disease.id} titulo={disease.name.toLowerCase().includes("paget") ? "Doença de Paget" : disease.name} onAbrir={() => navigate(dPath(disease.id))} />
+              ))}
+            </Lista>
+          ) : (
           <GradeCards colunas={3}>
             {DISEASES.map((disease) => (
               <Link key={disease.id} to={dPath(disease.id)} className="bg-white rounded-xl border border-line hover:border-navy transition-colors p-4 flex items-center justify-between gap-2 min-h-[64px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
@@ -945,6 +959,7 @@ export const DiseaseGuide: React.FC<DiseaseGuideProps> = ({ publico = false }) =
               </Link>
             ))}
           </GradeCards>
+          )
         )}
       </Container>
     </div>

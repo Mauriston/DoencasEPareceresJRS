@@ -1,8 +1,11 @@
 // Ficheiro: components/inspecoes/LimparPendencias.tsx
-// Botão "Limpar" dos modais de e-mails pendentes (só Admin): tira as IS marcadas da lista de pendências sem enviar o
-// e-mail (services/firestoreInspecoes.ts → dispensarEmailsPendentes). Pede confirmação no próprio botão (2 cliques).
+// "Limpar pendências" dos modais de e-mails pendentes (só Admin): tira as IS marcadas da lista de pendências sem enviar o
+// e-mail (services/firestoreInspecoes.ts → dispensarEmailsPendentes). Destrutivo → vai no ⋮ do rodapé (item vinho, BT1) e
+// confirma com ConfirmDialog (vinho cheio à direita, Cancelar secundário).
 import React, { useEffect, useState } from 'react';
-import { Button } from '../ui/Button';
+import { createPortal } from 'react-dom';
+import { ConfirmDialog } from '../ui/Dialog';
+import { MenuAcoes } from '../ui/MenuAcoes';
 
 interface Props {
   /** Quantas IS estão marcadas. */
@@ -18,17 +21,24 @@ export const LimparPendencias: React.FC<Props> = ({ quantidade, onLimpar, disabl
   const [confirmando, setConfirmando] = useState(false);
   const [limpando, setLimpando] = useState(false);
   useEffect(() => { if (!quantidade) setConfirmando(false); }, [quantidade]);
-  const clicar = async () => {
-    if (!confirmando) { setConfirmando(true); return; }
+  const limpar = async () => {
     setLimpando(true);
-    try { await onLimpar(); setConfirmando(false); } catch (e: any) { onErro(e?.message || 'Não foi possível limpar as pendências.'); } finally { setLimpando(false); }
+    try { await onLimpar(); } catch (e: any) { onErro(e?.message || 'Não foi possível limpar as pendências.'); } finally { setLimpando(false); setConfirmando(false); }
   };
   return (
-    <Button
-      variant="destructive" className="sm:mr-auto" icon="playlist_remove" loading={limpando} disabled={disabled || !quantidade} onClick={clicar}
-      title="Tira as IS marcadas da lista de pendências, sem enviar o e-mail"
-    >
-      {confirmando ? `Confirmar limpeza (${quantidade})` : quantidade ? `Limpar (${quantidade})` : 'Limpar'}
-    </Button>
+    <div className="md:mr-auto">
+      <MenuAcoes rotulo="Mais ações" itens={[{
+        rotulo: quantidade ? `Limpar pendências (${quantidade})` : 'Limpar pendências', icone: 'playlist_remove', perigo: true,
+        desabilitado: disabled || !quantidade || limpando, dica: quantidade ? undefined : 'Marque ao menos uma IS.', onClick: () => setConfirmando(true),
+      }]} />
+      {confirmando && createPortal(
+        <ConfirmDialog
+          title={`Limpar ${quantidade === 1 ? '1 pendência' : `${quantidade} pendências`}?`} destructive confirmLabel="Limpar"
+          message="As IS marcadas saem da lista de pendências sem que o e-mail seja enviado."
+          onConfirm={() => { void limpar(); }} onCancel={() => { if (!limpando) setConfirmando(false); }}
+        />,
+        document.body,
+      )}
+    </div>
   );
 };

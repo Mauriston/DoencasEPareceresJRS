@@ -2,6 +2,7 @@
 // Lista do Chat: conversas (mais recentes primeiro, com não lidas e prévia) e, abaixo, os demais contatos que
 // podem receber chat. Cada linha tem a bolinha verde de quem está online. Busca por nome.
 import React, { useMemo, useState } from 'react';
+import { SearchField } from '../ui/Field';
 import { Avatar } from '../shell/UserMenu';
 import { BolinhaOnline, useChat } from './ChatContext';
 import { idConversa, naoLidasDe, outroParticipante } from '../../utils/chat';
@@ -72,14 +73,7 @@ export const ListaContatos: React.FC<{ uid: string; selecionada: string | null; 
   return (
     <div className="flex flex-col min-h-0 h-full">
       <div className="p-3 border-b border-line">
-        <label htmlFor="chat-busca" className="sr-only">Buscar contato</label>
-        <div className="relative">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-ink-3" aria-hidden="true">search</span>
-          <input
-            id="chat-busca" type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar contato"
-            className="w-full h-11 pl-10 pr-3 rounded-lg border border-line bg-white text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-gold"
-          />
-        </div>
+        <SearchField id="chat-busca" value={busca} onChange={setBusca} label="Buscar contato" />
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto p-2">
         {comConversa.length > 0 && (

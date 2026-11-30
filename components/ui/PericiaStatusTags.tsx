@@ -3,6 +3,7 @@
 // uma letra — "V", "C", "R" —, ilegíveis e dependentes só da cor).
 import React from 'react';
 import { StatusTag } from './StatusTag';
+import { TagAtributo } from './TagAtributo';
 import { statusPericia, type PericiaMenorDoc } from '../../services/firestorePericiasMenores';
 
 interface RegistroPericia {
@@ -26,11 +27,11 @@ export const registroPericia = (p: Pick<PericiaMenorDoc, 'dataTermino' | 'dispen
 };
 
 export const PericiaStatusTags: React.FC<{ registro: RegistroPericia; mostrarVdf?: boolean }> = ({ registro, mostrarVdf = false }) => (
-  <div className="flex gap-1.5 flex-wrap">
+  <div className="flex gap-x-3 gap-y-1.5 flex-wrap items-center">
     {registro.vigente && <StatusTag tone="danger">Vigente</StatusTag>}
     {registro.concluido && !registro.vigente && <StatusTag tone="success">Concluída</StatusTag>}
-    {mostrarVdf && registro.vdf && <StatusTag tone="navyOutline" dot={false} title="Verificação de Deficiência Funcional">VDF</StatusTag>}
-    {isAfastamentoLts(registro) && <StatusTag tone="danger" title="Dispensa de todas as atividades">Dispensa</StatusTag>}
-    {isRestricaoPericia(registro) && <StatusTag tone="attention">Restrições</StatusTag>}
+    {mostrarVdf && registro.vdf && <TagAtributo title="Verificação de Deficiência Funcional">VDF</TagAtributo>}
+    {isAfastamentoLts(registro) && <TagAtributo title="Dispensa de todas as atividades">Dispensa</TagAtributo>}
+    {isRestricaoPericia(registro) && <TagAtributo>Restrições</TagAtributo>}
   </div>
 );

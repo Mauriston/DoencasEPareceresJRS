@@ -114,7 +114,7 @@ export const InformacoesAdicionais: React.FC<Props> = ({ valor, onChange, medico
 
   return (
     <div>
-      <button type="button" onClick={() => setAberto(v => !v)} aria-expanded={aberto} className="min-h-[44px] inline-flex items-center gap-1 text-sm font-bold text-navy hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold rounded">
+      <button type="button" onClick={() => setAberto(v => !v)} aria-expanded={aberto} className="min-h-[44px] inline-flex items-center gap-1 text-sm font-bold text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold rounded">
         <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{aberto ? 'expand_less' : 'add'}</span>
         {aberto ? 'Menos informações' : '+ informações'}
       </button>

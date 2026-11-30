@@ -28,7 +28,7 @@ const VoltarPublico: React.FC = () => {
       <div className="mx-auto w-full max-w-data">
         <Link
           to={pathname.slice(0, pathname.lastIndexOf('/'))}
-          className="inline-flex items-center gap-1 min-h-[44px] text-sm font-bold text-navy hover:underline"
+          className="inline-flex items-center gap-1 min-h-[44px] text-sm font-bold text-navy"
         >
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
           Voltar

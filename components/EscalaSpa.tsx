@@ -21,7 +21,7 @@ import { useIsDesktop } from '../hooks/useIsDesktop';
 import { observarEscalaPeriodo, type EscalaDia } from '../services/firestoreEscala';
 import { chaveDia, chaveNome, corDoDia, faceInicial, feriados, nomeExibicao, type CorDia } from '../utils/escalaSpa';
 import { ImportarEscalaCsv, baixarModeloEscala } from './escala/ImportarEscalaCsv';
-import { AbasSublinhadas } from './periciaMenor/partes';
+import { AbasSublinhadas } from './ui/AbasSublinhadas';
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const MES_ABR = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
@@ -109,14 +109,14 @@ export const EscalaSpa: React.FC = () => {
   // ---- Seletor de mês (‹ Mês/Ano ›) ----
   const seletor = (
     <div className="flex items-center gap-2">
-      <IconButton icon="chevron_left" label="Mês anterior" variant="secondary" onClick={() => irPara(mes.y, mes.m - 1)} />
+      <IconButton icon="chevron_left" label="Mês anterior" variant="ghost" onClick={() => irPara(mes.y, mes.m - 1)} />
       <select aria-label="Mês" value={mes.m} onChange={e => irPara(mes.y, Number(e.target.value))} className={`${controlClass} !w-auto font-bold text-navy cursor-pointer`}>
         {MESES.map((nome, i) => <option key={nome} value={i}>{nome}</option>)}
       </select>
       <select aria-label="Ano" value={mes.y} onChange={e => irPara(Number(e.target.value), mes.m)} className={`${controlClass} !w-auto font-bold text-navy cursor-pointer tabular-nums`}>
         {anos.map(a => <option key={a} value={a}>{a}</option>)}
       </select>
-      <IconButton icon="chevron_right" label="Próximo mês" variant="secondary" onClick={() => irPara(mes.y, mes.m + 1)} />
+      <IconButton icon="chevron_right" label="Próximo mês" variant="ghost" onClick={() => irPara(mes.y, mes.m + 1)} />
     </div>
   );
 
@@ -213,7 +213,7 @@ export const EscalaSpa: React.FC = () => {
   const diasVisiveis = filtroDias === 'meus' ? diasDoMes.filter(d => meuDia(porData.get(chaveDia(mes.y, mes.m, d)))) : diasDoMes;
   const totalMeus = diasDoMes.filter(d => meuDia(porData.get(chaveDia(mes.y, mes.m, d)))).length;
   const lista = diasVisiveis.length === 0 ? (
-    <Card padding="none"><EmptyState icon="event_busy" title={`Sem serviços seus em ${MESES[mes.m].toLowerCase()} de ${mes.y}`} description="Toque em “Todos” para ver a escala completa do mês." /></Card>
+    <Card padding="none"><EmptyState icon="event_busy" title={`Sem serviços seus em ${MESES[mes.m].toLowerCase()} de ${mes.y}`} description="Veja a escala completa do mês para conferir os plantões dos colegas." acao={{ rotulo: 'Ver escala completa', onClick: () => setFiltroDias('todos') }} /></Card>
   ) : (
     <ul className="bg-white rounded-xl border border-line divide-y divide-line overflow-clip">
       {diasVisiveis.map(d => {
@@ -249,7 +249,7 @@ export const EscalaSpa: React.FC = () => {
   return (
     <div className="flex flex-col flex-1">
       <Toast message={toast} tone="success" />
-      <Container size="data" className={`pt-0 md:pt-8 ${ehAdmin ? 'pb-28 md:pb-10' : 'pb-10'} flex flex-col gap-6`}>
+      <Container size="data" className={`pt-0 md:pt-8 pb-4 md:pb-10 flex flex-col gap-4 md:gap-6`}>
         <PageHeader
           title="Escala de Serviço"
           description="Supervisão do SPA (24 h, com retém) e plantões de 12 h (dia e noite)."
@@ -281,7 +281,8 @@ export const EscalaSpa: React.FC = () => {
           <Card role="status" className="p-10 text-center text-sm text-ink-3">Carregando a escala…</Card>
         ) : dias.length === 0 ? (
           <Card padding="none">
-            <EmptyState icon="calendar_month" title={`Sem escala para ${MESES[mes.m].toLowerCase()} de ${mes.y}`} description={ehAdmin ? 'Envie o CSV da escala do mês pelo botão "Enviar escala".' : 'A escala deste mês ainda não foi publicada.'} />
+            <EmptyState icon="calendar_month" title={`Sem escala para ${MESES[mes.m].toLowerCase()} de ${mes.y}`} description={ehAdmin ? 'Envie o CSV da escala do mês para publicá-la.' : 'A escala deste mês ainda não foi publicada.'}
+              acao={ehAdmin ? { rotulo: 'Enviar escala', icone: 'upload_file', onClick: () => setImportando(true) } : undefined} />
           </Card>
         ) : isDesktop ? calendario : (
           // Painel das abas "Todos · Meus serviços" (celular): liga o tablist à lista (aria-controls).

@@ -9,9 +9,10 @@ import { Container, PageHeader } from './ui/Page';
 import { abrirPdf } from '../services/abrirPdf';
 import { Card } from './ui/Card';
 import { GradeCards } from './ui/Grade';
+import { EmptyState } from './ui/EmptyState';
 import { IconButton } from './ui/IconButton';
 import { Toast } from './ui/Toast';
-import { Segmented } from './ui/Segmented';
+import { AbasSublinhadas } from './ui/AbasSublinhadas';
 import { LegislacaoDocumento } from './LegislacaoDocumento';
 import { GRUPOS_LEGISLACAO, grupoDaLegislacao, textoDaLegislacao, type GrupoLegislacao } from '../utils/legislacao';
 import { getMainScroller } from '../utils/dom';
@@ -82,7 +83,7 @@ export const LawReference: React.FC<LawReferenceProps> = ({ podeCadastrar = fals
 
   return (
     <div className="flex flex-col flex-1">
-      <Container size="data" className={`py-6 md:py-8 pt-4 md:pt-8 ${podeCadastrar ? 'pb-28 md:pb-10' : 'pb-10'}`}>
+      <Container size="data" className={`pt-4 md:pt-8 pb-4 md:pb-10`}>
         <PageHeader title="Legislação" description="Pesquise as leis que fundamentam as inspeções de saúde."
           fab={podeCadastrar ? { icon: 'add', label: 'Cadastrar lei', onClick: () => setNovo(true) } : undefined}
         />
@@ -90,18 +91,17 @@ export const LawReference: React.FC<LawReferenceProps> = ({ podeCadastrar = fals
         {erro && <p className="text-sm text-ink-3">Não foi possível carregar a legislação.</p>}
         {!erro && itens === null && <p className="text-sm text-ink-3">Carregando…</p>}
 
-        <Segmented
-          papel="tab"
+        <AbasSublinhadas
           idBase="legislacao"
-          ariaLabel="Grupos de legislação"
-          className="mb-6 max-w-full overflow-x-auto"
-          value={grupo}
+          rotulo="Grupos de legislação"
+          className="mb-4 md:mb-6"
+          ativa={grupo}
           onChange={escolherGrupo}
-          options={GRUPOS_LEGISLACAO.map(g => ({ ...g, badge: itens ? contagem[g.value] : undefined, badgeTone: 'neutro' as const }))}
+          abas={GRUPOS_LEGISLACAO.map(g => ({ id: g.value, rotulo: g.label, contagem: itens ? contagem[g.value] : undefined }))}
         />
 
         <div id="legislacao-painel" role="tabpanel" aria-labelledby={`legislacao-aba-${grupo}`}>
-        {itens !== null && visiveis.length === 0 && <p className="text-sm text-ink-3">Nenhuma norma neste grupo.</p>}
+        {itens !== null && visiveis.length === 0 && <Card padding="none"><EmptyState icon="gavel" title="Nenhuma norma neste grupo" description="Escolha outro grupo acima para ver as demais leis." /></Card>}
         <GradeCards colunas={3}>
           {visiveis.map((law) => {
             const isBrasao = law.imageUrl.includes('brasao-da-republica');

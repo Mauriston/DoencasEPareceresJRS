@@ -23,7 +23,7 @@ export const Toast: React.FC<ToastProps> = ({ message, tone = 'success', acao })
       </span>
       <span className="font-semibold py-1.5">{message}</span>
       {acao && (
-        <button type="button" onClick={acao.onClick} className="shrink-0 min-h-[44px] px-3 rounded-lg font-bold text-gold hover:bg-white/10 underline underline-offset-2">
+        <button type="button" onClick={acao.onClick} className="shrink-0 min-h-[44px] px-3 rounded-lg font-bold text-gold hover:bg-white/10">
           {acao.rotulo}
         </button>
       )}

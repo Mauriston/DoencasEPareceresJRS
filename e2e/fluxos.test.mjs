@@ -21,6 +21,14 @@ const novaPagina = async () => {
   return pagina;
 };
 
+// Celular (390 × 844, com toque): a auditoria v3.2 vale só abaixo de md.
+const novaPaginaCelular = async () => {
+  const contexto = await navegador.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'pt-BR' });
+  const pagina = await contexto.newPage();
+  pagina.setDefaultTimeout(20_000);
+  return pagina;
+};
+
 const entrar = async (pagina, usuario) => {
   await pagina.goto(BASE);
   // Splash do 1º acesso (contexto novo = aparelho novo): um toque leva ao formulário.
@@ -436,14 +444,16 @@ test('Ficha do inspecionado: a rota antiga do histórico redireciona e a ficha m
   await p.goto(`${BASE}#/pericia-menor/historico/${INSPECIONADO.nip}`);
   await p.waitForURL(new RegExp(`#/inspecionados/${INSPECIONADO.nip}$`));
   await p.getByRole('heading', { name: INSPECIONADO.nome }).waitFor();
-  // Abas sem contagens (Inspeções de Saúde, Perícia Menor e as novas); "Pedir parecer" e o card Cadastro saíram da ficha.
+  // Abas sem contagens; da 3ª em diante (fbf5ec8) só aparecem COM registro. Com os dados semeados (IS, perícia, parecer e e-mails)
+  // ficam Inspeções de Saúde, Perícia Menor, Afastamentos, Pareceres e Emails; as sem registro ficam ocultas.
   const guias = p.getByRole('tablist', { name: 'Registros do inspecionado' });
   await guias.getByRole('tab', { name: 'Inspeções de Saúde', exact: true }).waitFor();
-  for (const nome of ['Afastamentos', 'Atestados e Laudos', 'Pareceres', 'Exames', 'Guias', 'Emails', 'Mensagens', 'Outros', 'Transcrições']) {
+  for (const nome of ['Afastamentos', 'Pareceres', 'Emails']) {
     await guias.getByRole('tab', { name: nome, exact: true }).waitFor();
   }
-  // "Outros" (documentos gerados das IS) fica habilitada para a equipe, exceto user_medicos_geral.
-  assert.notEqual(await guias.getByRole('tab', { name: 'Outros', exact: true }).getAttribute('aria-disabled'), 'true');
+  for (const nome of ['Atestados e Laudos', 'Exames', 'Guias', 'Outros']) {
+    assert.equal(await guias.getByRole('tab', { name: nome, exact: true }).count(), 0, `aba sem registro fica oculta: ${nome}`);
+  }
   assert.equal(await p.getByRole('button', { name: /Pedir parecer/i }).count(), 0);
   // A aba abre com o registro mais recente no painel principal (sem drawer) e o histórico no painel de apoio.
   await guias.getByRole('tab', { name: 'Perícia Menor', exact: true }).click();
@@ -460,9 +470,6 @@ test('Ficha do inspecionado: a rota antiga do histórico redireciona e a ficha m
   await p.getByRole('heading', { name: 'Afastamentos', exact: true }).waitFor();
   await p.getByRole('complementary', { name: 'Resumo dos afastamentos' }).getByText('Situação atual').waitFor();
   assert.equal(await p.getByRole('toolbar', { name: 'Ações da aba' }).count(), 0);
-  // Guias: sem guias geradas, o painel principal avisa que não há registros.
-  await guias.getByRole('tab', { name: 'Guias', exact: true }).click();
-  await p.getByText('Nenhum registro em Guias').waitFor();
   // Emails: abre o mais recente (com conteúdo) num iframe sandbox, sem rodar o script do e-mail; sem barra de ações.
   await guias.getByRole('tab', { name: 'Emails', exact: true }).click();
   await p.getByRole('heading', { name: 'Resultado da IS' }).waitFor();
@@ -489,13 +496,9 @@ test('Ficha do inspecionado: a rota antiga do histórico redireciona e a ficha m
   // a IS 9001 está "aberta", sem laudo nem TIS → nenhum item → sem o botão); "Enviar PDF ▾" só com data de entrevista;
   // "Concluir IS" só com a Conclusão editável (entrevista agendada); sem os antigos "Parecer" e "Exames".
   for (const nome of ['Gerar Documento', 'Enviar PDF', 'Concluir IS', 'Parecer', 'Exames']) assert.equal(await barra.getByRole('button', { name: nome, exact: true }).count(), 0, nome);
-  // "Abrir IS ▾" no cabeçalho: de outra aba, volta para Inspeções de Saúde e abre o formulário no painel principal.
-  await guias.getByRole('tab', { name: 'Exames', exact: true }).click();
-  await p.getByRole('button', { name: 'Abrir IS', exact: true }).click();
-  await p.getByRole('menuitem', { name: /Manualmente/ }).click();
-  await p.getByRole('heading', { name: 'Cadastrar IS' }).waitFor();
-  assert.equal(await guias.getByRole('tab', { name: 'Inspeções de Saúde', exact: true }).getAttribute('aria-selected'), 'true');
-  assert.equal(await p.getByRole('dialog').count(), 0);
+  // "Abrir IS ▾" no cabeçalho some enquanto há IS aberta ou em andamento (fbf5ec8): aqui há as duas.
+  await guias.getByRole('tab', { name: 'Emails', exact: true }).click();
+  assert.equal(await p.getByRole('button', { name: 'Abrir IS', exact: true }).count(), 0);
   // Registro de eventos é só do Admin.
   assert.equal(await p.getByText('Registro de eventos').count(), 0);
   await p.context().close();
@@ -527,12 +530,23 @@ test('o SDK do service worker e a fonte de ícones são autohospedados (sem CDN)
   await p.context().close();
 });
 
+// O menu ⋮ fecha em qualquer scroll da página; se o painel ainda estiver assentando, reabre até o item aparecer.
+async function abrirMenuAcoes(regiao, p, item) {
+  const alvo = p.getByRole('menuitem', { name: item, exact: true });
+  for (let i = 0; i < 5; i++) {
+    await regiao.getByRole('button', { name: 'Mais ações' }).click();
+    try { await alvo.waitFor({ timeout: 2000 }); await alvo.dispatchEvent('click'); return; } catch { /* fechou: tenta de novo */ }
+  }
+  throw new Error(`Menu ⋮ não mostrou "${item}"`);
+}
+
 test('Perícia Menor: o perito responsável edita com Justificativa (mínimo de 10 caracteres)', async () => {
   const p = await novaPagina();
   await entrar(p, MEDICO);
   await p.goto(`${BASE}#/pericia-menor/historico?sel=${PERICIA_E2E.id}`);
   const painel = p.getByRole('region', { name: `Perícia menor de ${INSPECIONADO.nome}` });
-  await painel.getByRole('button', { name: 'Editar', exact: true }).click();
+  // Editar e Excluir ficam no ⋮ do painel (BT1); a primária é "Nova perícia para ele".
+  await abrirMenuAcoes(painel, p, 'Editar');
   const form = p.getByRole('dialog', { name: 'Editar perícia menor' });
   await form.getByLabel(/Justificativa da alteração/).fill('curto');
   await form.getByRole('button', { name: 'Salvar alterações' }).click();
@@ -550,7 +564,7 @@ test('Perícia Menor: o perito responsável exclui com Justificativa (mínimo de
   await entrar(p, MEDICO);
   await p.goto(`${BASE}#/pericia-menor/historico?sel=${PERICIA_E2E.id}`);
   const painel = p.getByRole('region', { name: `Perícia menor de ${INSPECIONADO.nome}` });
-  await painel.getByRole('button', { name: 'Excluir', exact: true }).click();
+  await abrirMenuAcoes(painel, p, 'Excluir');
   const dialogo = p.getByRole('dialog', { name: /Excluir perícia menor/ });
   await dialogo.getByLabel(/Justificativa/).fill('curto');
   await dialogo.getByRole('button', { name: 'Excluir', exact: true }).click();
@@ -597,5 +611,79 @@ test('Perícia Menor: período personalizado mostra as datas em dd/mm/aaaa', asy
   await grupo.getByText('10/11/2026').waitFor();
   await grupo.getByLabel('Até').fill('2026-11-15');
   await grupo.getByText('15/11/2026').waitFor();
+  await p.context().close();
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Auditoria v3.2 · celular (390 × 844, toque)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Retângulos (x, largura) das colunas da barra inferior: 4 destinos + Menu. */
+const colunasDaBarra = (pagina) => pagina.evaluate(() => {
+  const nav = document.querySelector('nav[aria-label="Navegação principal"]');
+  return [...nav.querySelectorAll('ul > li')].map(li => { const r = li.getBoundingClientRect(); return { x: Math.round(r.x * 10) / 10, w: Math.round(r.width * 10) / 10 }; });
+});
+
+test('NV1 · barra inferior: os alvos ficam na mesma coordenada x com e sem botão flutuante; página fora da barra acende "Menu · página"', async () => {
+  const p = await novaPaginaCelular();
+  await entrar(p, MEDICO);
+  const barra = p.getByRole('navigation', { name: 'Navegação principal' });
+  const medidas = {};
+  // Com flutuante: Inspeções e Perícia Menor ("Abrir IS"/"Registrar"). Sem flutuante: DGPM-406 e Doenças de Lei.
+  for (const rota of ['inspecoes', 'pericia-menor', 'normas/dgpm-406', 'beneficios/doencas']) {
+    await p.goto(`${BASE}#/${rota}`);
+    await barra.waitFor();
+    await p.waitForTimeout(600); // a barra entra em spring
+    medidas[rota] = await colunasDaBarra(p);
+    assert.ok(medidas[rota].length >= 4, `${rota}: destinos + Menu`);
+  }
+  const [ref, ...demais] = Object.values(medidas);
+  for (const m of demais) {
+    assert.equal(m.length, ref.length);
+    m.forEach((c, i) => {
+      assert.ok(Math.abs(c.x - ref[i].x) <= 1, `coluna ${i}: x ${c.x} ≠ ${ref[i].x}`);
+      assert.ok(Math.abs(c.w - ref[i].w) <= 1, `coluna ${i}: largura ${c.w} ≠ ${ref[i].w}`);
+    });
+  }
+  // Página fora da barra: o Menu acende com o nome da página; nenhum 6º destino.
+  await p.goto(`${BASE}#/beneficios/portaria`);
+  await barra.waitFor();
+  await barra.getByRole('button', { name: /^Menu/ }).getByText('Menu · Portaria').waitFor();
+  assert.equal(await barra.getByRole('button', { name: /^Menu/ }).count(), 1);
+  assert.deepEqual((await colunasDaBarra(p)).map(c => c.x), ref.map(c => c.x));
+  await p.context().close();
+});
+
+test('TP1 · o h1 (topbar) é o maior título de Início, Painel, Ficha, Concursos e DGPM-406 no celular', async () => {
+  const p = await novaPaginaCelular();
+  await entrar(p, MEDICO);
+  const medir = () => p.evaluate(() => {
+    const visivel = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden';
+    const tam = (el) => parseFloat(getComputedStyle(el).fontSize);
+    const h1 = [...document.querySelectorAll('h1')].filter(visivel).filter(h => !h.closest('.md-content'));
+    // Títulos da página (fora do texto normativo, que traz o próprio h1 22/800 por regra 1.3).
+    const outros = [...document.querySelectorAll('h2, h3')].filter(visivel).filter(h => !h.closest('.md-content') && !h.closest('[role="dialog"]'));
+    return { h1: h1.map(h => [h.textContent.trim(), tam(h)]), outros: outros.map(h => [h.tagName, h.textContent.trim().slice(0, 40), tam(h)]) };
+  });
+  const telas = [
+    ['Início', '', /^Início$/],
+    ['Painel', 'painel', /^Painel$/],
+    ['Ficha', `inspecionados/${INSPECIONADO.nip}`, /^Inspecionado$/],
+    ['Concursos', 'concursos', /^Concursos$/],
+    ['DGPM-406', 'normas/dgpm-406', /^DGPM-406$/],
+  ];
+  for (const [nome, rota, titulo] of telas) {
+    await p.goto(`${BASE}#/${rota}`);
+    await p.getByRole('heading', { level: 1, name: titulo }).first().waitFor();
+    await p.waitForTimeout(500);
+    const m = await medir();
+    assert.equal(m.h1.length, 1, `${nome}: um h1 visível (${JSON.stringify(m.h1)})`);
+    const tamH1 = m.h1[0][1];
+    assert.equal(tamH1, 18, `${nome}: h1 18px`);
+    for (const [tag, texto, t] of m.outros) {
+      assert.ok(t <= tamH1, `${nome}: ${tag} "${texto}" (${t}px) maior que o h1 (${tamH1}px)`);
+      if (tag === 'H3') assert.ok(t < tamH1, `${nome}: h3 "${texto}" (${t}px) deve ser menor que o h1`);
+    }
+  }
   await p.context().close();
 });

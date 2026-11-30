@@ -10,6 +10,7 @@ import { formatNip } from '../utils/format';
 import { SENHA_INICIAL_PADRAO, linkWhatsappRedefinicao } from '../config/senha';
 import iconeJrs from '../assets/icone-jrs.png';
 import fachadaHnre from '../assets/hnre-fachada.jpg';
+import { TextLink } from './ui/TextLink';
 
 const EASE = 'cubic-bezier(.22,1,.36,1)';
 const BOUNCE = 'cubic-bezier(.34,1.56,.64,1)';
@@ -198,7 +199,7 @@ export const Login: React.FC = () => {
               {ajudaSenha?.tipo === 'redefinir' && (
                 <p role="alert" className="text-xs text-center m-0 bg-white text-wine font-semibold rounded-lg px-3 py-2">
                   Senha errada. Contacte o CT Mauriston{' '}
-                  <a href={linkWhatsappRedefinicao(ajudaSenha.usuario)} target="_blank" rel="noopener noreferrer" className="font-bold text-navy underline underline-offset-2">clicando aqui</a>.
+                  <TextLink href={linkWhatsappRedefinicao(ajudaSenha.usuario)}>clicando aqui</TextLink>.
                 </p>
               )}
 

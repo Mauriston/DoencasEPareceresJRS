@@ -5,7 +5,7 @@
 // com "Imprimir" (abre o PDF numa nova guia). Registros sem transcrição mostram o aviso e o PDF.
 import React from 'react';
 import { buttonClass } from '../../ui/Button';
-import { StatusTag } from '../../ui/StatusTag';
+import { TagAtributo } from '../../ui/TagAtributo';
 import { BotaoCopiar } from '../../ui/BotaoCopiar';
 import { CascaPainelFicha, type AcaoBarraFicha } from '../CascaPainelFicha';
 import { dataBR, type PericiaMenorRecord } from '../../../services/firestorePericiasMenores';
@@ -28,7 +28,7 @@ export const PainelAtestadoPM: React.FC<{ pericia: PericiaMenorRecord }> = ({ pe
   return (
     <CascaPainelFicha
       titulo={titulo} icone="note_alt"
-      tituloExtra={<StatusTag tone="navyOutline" dot={false}>Perícia Menor</StatusTag>}
+      tituloExtra={<TagAtributo>Perícia Menor</TagAtributo>}
       subtitulo={[data ? dataBR(data) : '', emissor].filter(Boolean).join(' | ')}
       acoes={acoes}
     >
