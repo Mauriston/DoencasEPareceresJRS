@@ -18,6 +18,7 @@ import { EnviarDocumentoSecretariaDialog } from './EnviarDocumentoSecretariaDial
 import { apagarExameIS, urlDoExame } from '../../../services/examesIS';
 import { ConfirmDialog } from '../../ui/Dialog';
 import { textoItem } from '../../../utils/examesCandidato';
+import { ehToxicologico } from '../../../utils/examesIS';
 import { classeDoExame, ROTULO_CLASSE, type ItemExame, type ValorExame } from '../../../utils/examesIS';
 import { avaliarValidade, type AvaliacaoValidade } from '../../../utils/validadeExames';
 import { nomeDoItem, textoTranscricao, type AbaDocumentoFicha } from '../../../utils/examesFicha';
@@ -106,6 +107,9 @@ const Documento: React.FC<{ item: ItemExame; varios: boolean; validade?: Avaliac
             </li>
           ))}
         </ul>
+      ) : ehToxicologico(item) && item.texto ? (
+        // Toxicológico transcrito na íntegra (cabeçalho, amostra, janela, tabela…): um único bloco de código monoespaçado.
+        <pre className="text-xs text-ink tabular-nums bg-thead border border-line rounded-lg p-3 overflow-x-auto whitespace-pre leading-relaxed" tabIndex={0} aria-label="Laudo toxicológico transcrito na íntegra">{item.texto}</pre>
       ) : (
         item.texto && <p className="text-sm text-ink whitespace-pre-wrap break-words leading-relaxed">{item.texto}</p>
       )}

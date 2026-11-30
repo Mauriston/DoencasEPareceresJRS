@@ -92,6 +92,31 @@ export interface LeituraExameIA {
 
 const limpo = (v: unknown): string => (typeof v === 'string' ? v.replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim() : '');
 
+/** Exame toxicológico: pelo título ou pelo exame mínimo ("toxicolog", sem acento nem caixa). */
+export const ehToxicologico = (i: { titulo?: string; exameMinimo?: string }): boolean =>
+  /toxicolog/.test(`${i.titulo ?? ''} ${i.exameMinimo ?? ''}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
+
+/**
+ * Exame toxicológico: o laudo INTEIRO num único "texto" (vai para um bloco de código na Ficha). Vale no lugar da regra
+ * que manda desprezar cabeçalho e rodapé e da que pede "valores" nos laboratoriais.
+ */
+export const INSTRUCOES_TOXICOLOGICO = [
+  'EXAME TOXICOLÓGICO (exame_laboratorial com título de exame toxicológico): esta regra vale no lugar da regra que manda',
+  'desprezar cabeçalho e rodapé e da que pede "valores" — NÃO devolva "valores" nele. O "texto" é a transcrição do laudo INTEIRO,',
+  'palavra por palavra, de cima para baixo, página por página, sem resumir nem omitir nada, incluindo:',
+  '- o cabeçalho completo: nome do laboratório, razão social, CNPJ, endereço, CNES, código e revisão do formulário;',
+  '- a identificação do inspecionado, com nome, CPF e RG exatamente como constam, o número do laudo e a O.S.;',
+  '- o laboratório coletor, a data de nascimento, o material, o comprimento da amostra, a data da coleta e a janela de detecção;',
+  '- quem realizou o exame, a data de recebimento da amostra, a data de liberação e a data de realização;',
+  '- o procedimento, o método e o valor de referência (cut off);',
+  '- a tabela inteira por classe de substância (ex.: ANFETAMINAS, CANABINOIDES, COCAINICOS), com cada substância e as colunas',
+  '  RESULTADO, TRIAGEM e CONFIRMAÇÃO, uma substância por linha, alinhadas com espaços em fonte monoespaçada;',
+  '- todas as notas e avisos do rodapé, os textos de validação e autenticidade (inclusive os da página seguinte), o nome, o',
+  '  registro e o código da assinatura e a assinatura digital.',
+  'Mantenha a ordem, as quebras de linha e as linhas em branco do original; trecho ilegível: [ilegível]. Não invente nada.',
+  '"data" é a data da COLETA e "emissor" é o laboratório. Texto puro, sem markdown.',
+].join('\n');
+
 const chaveNome = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 /** O exame mínimo indicado pela IA, só se for um nome da lista (comparação sem acento/caixa; devolve o da lista). */
@@ -132,7 +157,8 @@ export const itensDaLeitura = (l: LeituraExameIA, examesMinimos: ReadonlyArray<s
     };
     const minimo = exameMinimoValido(d?.exameMinimo, examesMinimos);
     if (minimo) item.exameMinimo = minimo;
-    const valores = tipo === 'exame_laboratorial' ? valoresDaLeitura(d?.valores) : [];
+    // Toxicológico com o laudo na íntegra: a tela mostra o bloco único do texto, sem a grade de substâncias.
+    const valores = tipo === 'exame_laboratorial' && !(ehToxicologico(item) && item.texto) ? valoresDaLeitura(d?.valores) : [];
     if (valores.length) item.valores = valores;
     const especialidade = limpo(d?.especialidade).replace(/\s+/g, ' ');
     if (especialidade) item.especialidade = especialidade;

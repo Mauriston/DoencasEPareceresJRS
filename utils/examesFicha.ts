@@ -12,7 +12,7 @@
 // Testadas em utils/__tests__/examesFicha.test.ts.
 import { examesDasGuias, idadeEm, type SexoGuia } from './guiasExames';
 import { textoCopiaExame, type ExameCandidato } from './examesCandidato';
-import type { ClasseExame, ItemExame } from './examesIS';
+import { ehToxicologico, type ClasseExame, type ItemExame } from './examesIS';
 
 /** Abas da Ficha que recebem PDFs ("Criar novo") e a classe gravada em cada uma. */
 export type AbaDocumentoFicha = 'exames' | 'atestados';
@@ -130,6 +130,8 @@ export const exameCandidatoDoItem = (item: ItemExame, ordem = 1): ExameCandidato
  * analitos lidos: um "Analito: valor" por linha (padrão dos concursos), também sob o título.
  */
 export const textoTranscricaoItem = (item: ItemExame): string => {
+  // Toxicológico com o laudo na íntegra (sem grade de analitos): um único bloco de código, como transcrito.
+  if (ehToxicologico(item) && item.texto.trim() && !item.valores?.length) return ['```', item.texto.trim(), '```'].join('\n');
   const e = exameCandidatoDoItem(item);
   const corpo = textoCopiaExame(e);
   return e.categoria === 'outro' ? corpo : [`# ${e.nome}`, corpo].join('\n\n');

@@ -6,7 +6,7 @@ import { GRUPO_BENEFICIOS, GRUPO_VERIFICACOES } from './inspecoes';
 import { normalizarTexto } from './destinatariosIS';
 import { ehVerificacaoOuTermino, laudoIncapazDefinitivoSAM } from './minutaMensagemResultado';
 
-export const TIPOS_DOCUMENTO_IS = ['solicitacaoExames', 'declaracaoComparecimento', 'termoRecurso', 'papeletaDispensa', 'laudoPericial'] as const;
+export const TIPOS_DOCUMENTO_IS = ['solicitacaoExames', 'declaracaoComparecimento', 'termoRecurso', 'termoCursoFormacao', 'papeletaDispensa', 'laudoPericial'] as const;
 export type TipoDocumentoIS = typeof TIPOS_DOCUMENTO_IS[number];
 export const ehTipoDocumentoIS = (v: unknown): v is TipoDocumentoIS => (TIPOS_DOCUMENTO_IS as readonly unknown[]).includes(v);
 
@@ -14,6 +14,7 @@ export const ROTULO_DOCUMENTO_IS: Record<TipoDocumentoIS, string> = {
   solicitacaoExames: 'Solicitação de Exames',
   declaracaoComparecimento: 'Declaração de Comparecimento',
   termoRecurso: 'Termo de Recurso',
+  termoCursoFormacao: 'Termo de Cientificação de Recurso',
   papeletaDispensa: 'Papeleta de Dispensa',
   laudoPericial: 'Laudo Pericial',
 };
@@ -23,6 +24,7 @@ export const PERFIS_DOCUMENTO_IS: Record<TipoDocumentoIS, readonly string[]> = {
   solicitacaoExames: ['admin', 'user_medicos', 'user_medicos_mpi'],
   declaracaoComparecimento: ['admin', 'user_medicos', 'user_medicos_mpi', 'user_secretaria'],
   termoRecurso: ['admin', 'user_medicos', 'user_medicos_mpi', 'user_secretaria'],
+  termoCursoFormacao: ['admin', 'user_medicos', 'user_medicos_mpi', 'user_secretaria'],
   papeletaDispensa: ['admin', 'user_medicos'],
   laudoPericial: ['admin', 'user_medicos', 'user_medicos_mpi', 'user_secretaria'],
 };
@@ -32,7 +34,7 @@ export const PERFIS_VER_DOCUMENTOS_IS: readonly string[] = ['admin', 'user_medic
 export const podeVerDocumentosIS = (perfil: string | undefined | null): boolean => PERFIS_VER_DOCUMENTOS_IS.includes(String(perfil ?? ''));
 
 /** Depois da IS finalizada, só estes aparecem no menu. */
-export const TIPOS_APOS_FINALIZADA: readonly TipoDocumentoIS[] = ['termoRecurso', 'laudoPericial'];
+export const TIPOS_APOS_FINALIZADA: readonly TipoDocumentoIS[] = ['termoRecurso', 'termoCursoFormacao', 'laudoPericial'];
 
 /** O mínimo da IS que as regras usam. */
 export interface ISParaDocumento {
@@ -95,6 +97,15 @@ export const termoRecursoCabe = (is: ISParaDocumento): boolean => {
   return false;
 };
 
+/** IS para conclusão de Curso de Formação (finalidade própria do grupo "Outros"). */
+export const ehCursoFormacao = (is: ISParaDocumento) => /^is para conclusao de curso de formacao\b/.test(normalizarTexto(is.finalidade || ''));
+/** Laudo de inapto. */
+export const laudoInapto = (laudo: string | undefined) => /^\s*inapto\b/.test(normalizarTexto(laudo || ''));
+
+/** Termo de Cientificação de Recurso (Curso de Formação): IS com N.º do TIS e laudo inapto (recurso com contraprova). */
+export const termoCursoFormacaoCabe = (is: ISParaDocumento): boolean =>
+  ehCursoFormacao(is) && !!(is.tis || '').trim() && laudoInapto(is.laudo);
+
 /** O item aparece no menu? Oculto (nunca "desabilitado") quando a regra não se cumpre. */
 export const documentoISVisivel = (tipo: TipoDocumentoIS, perfil: string | undefined | null, is: ISParaDocumento): boolean => {
   if (!PERFIS_DOCUMENTO_IS[tipo].includes(String(perfil ?? ''))) return false;
@@ -105,6 +116,7 @@ export const documentoISVisivel = (tipo: TipoDocumentoIS, perfil: string | undef
     case 'solicitacaoExames': return andamento && semLaudo;
     case 'papeletaDispensa': return andamento && semLaudo && is.amp === 'JRS' && ehVdfOuTermino(is);
     case 'termoRecurso': return termoRecursoCabe(is);
+    case 'termoCursoFormacao': return termoCursoFormacaoCabe(is);
     // Só finalizada e enquanto a tag de pendência existir; ao registrar o Laudo Pericial o servidor remove a tag.
     case 'laudoPericial': return isFinalizada(is) && ehIsencaoIR(is) && temTagLaudoPericialPendente(is);
     default: return false;
@@ -118,6 +130,10 @@ export const motivoDocumentoISIndisponivel = (tipo: TipoDocumentoIS, is: ISParaD
     case 'declaracaoComparecimento':
     case 'termoRecurso':
       return ehGrupoVerificacoes(is) || ehGrupoBeneficios(is) ? null : 'Só em IS de Verificações e Términos ou Benefícios';
+    case 'termoCursoFormacao':
+      if (!ehCursoFormacao(is)) return 'Só em IS para conclusão de Curso de Formação';
+      if (!(is.tis || '').trim()) return 'Só com o Nº do TIS';
+      return laudoInapto(is.laudo) ? null : 'Só com laudo inapto';
     case 'papeletaDispensa':
       if (isFinalizada(is)) return 'IS finalizada';
       return ehVdfOuTermino(is) ? null : 'Só em IS de VDF ou Término de Incapacidade';
