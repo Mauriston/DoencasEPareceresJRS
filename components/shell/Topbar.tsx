@@ -1,5 +1,5 @@
 // Ficheiro: components/shell/Topbar.tsx
-// Topbar clara e única do app: trilha de navegação · busca global · menu do usuário.
+// Topbar clara e única do app: trilha de navegação · busca global (só desktop; no celular ela mora no topo do menu) · menu do usuário.
 // Desktop: a trilha completa; o título (h1) mora no PageHeader da página.
 // Celular (auditoria v3, M9/4b): "‹" para o pai + o título da página como h1 (registrado pelo
 // PageHeader via useTituloPagina — ver TituloPagina.tsx) · busca (ícone) · as ações da página
