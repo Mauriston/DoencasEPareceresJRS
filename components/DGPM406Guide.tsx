@@ -15,6 +15,7 @@ import { IconButton } from './ui/IconButton';
 import { MenuAcoes } from './ui/MenuAcoes';
 import { Drawer } from './ui/Drawer';
 import { MarkdownContent } from './MarkdownContent';
+import { SearchField } from './ui/Field';
 import { CampoBusca, ContadorBusca, useBuscaNoTexto } from './normas/BuscaNoTexto';
 import { DestaquesNorma } from './normas/DestaquesNorma';
 import { acharOcorrencias } from '../utils/normaMarkdown';
@@ -208,7 +209,7 @@ export const DGPM406Guide: React.FC = () => {
 
   return (
     <div className="flex flex-col flex-1 relative">
-      <Container size="data" className="pt-6 md:py-8 pb-10">
+      <Container size="data" className="pt-4 md:py-8 pb-4 md:pb-10">
         <PageHeader
           title="DGPM-406"
           description="Normas Reguladoras para Inspeções de Saúde na Marinha · 9ª Revisão · capítulos e anexos"
@@ -224,6 +225,7 @@ export const DGPM406Guide: React.FC = () => {
               )}
               <div className="md:hidden">
                 <MenuAcoes rotulo="Mais ações da DGPM-406" itens={[
+                  { rotulo: 'Buscar no texto', icone: 'search', onClick: () => setBuscaMobile(true) },
                   {
                     rotulo: 'DGPM-406 completa (PDF)', icone: 'picture_as_pdf',
                     desabilitado: !pdfUrl, dica: !pdfUrl ? (pdfFalhou ? 'PDF indisponível' : 'Carregando o PDF…') : undefined,
@@ -240,9 +242,10 @@ export const DGPM406Guide: React.FC = () => {
           {buscaMobile ? (
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center gap-1.5">
-                <div className="flex-1 min-w-0">
-                  <CampoBusca valor={termo} onChange={setTermo} placeholder="Buscar no texto" autoFocus onEnter={s => (s ? busca.anterior() : busca.proxima())} />
-                </div>
+                <SearchField
+                  value={termo} onChange={setTermo} label="Buscar no texto" autoFocus className="flex-1 min-w-0"
+                  onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (e.shiftKey) busca.anterior(); else busca.proxima(); } }}
+                />
                 <ContadorBusca {...busca} termo={termo} />
                 <IconButton icon="close" label="Fechar a busca" variant="ghost" onClick={() => { setBuscaMobile(false); setTermo(''); }} />
               </div>
@@ -258,15 +261,12 @@ export const DGPM406Guide: React.FC = () => {
               type="button"
               onClick={() => setIndiceAberto(true)}
               aria-haspopup="dialog"
-              className="flex-1 min-w-0 h-10 flex items-center gap-2 pl-3 pr-1.5 rounded-full border border-line text-left"
+              className="flex-1 min-w-0 h-11 flex items-center gap-2 pl-3 pr-1.5 rounded-full border border-line text-left"
             >
               <span className="material-symbols-outlined text-[20px] text-navy shrink-0" aria-hidden="true">toc</span>
               <span className="flex-1 min-w-0 truncate text-sm font-bold text-navy">{item.rotulo} · {item.titulo}</span>
               <span className="material-symbols-outlined text-[22px] text-ink-3 shrink-0" aria-hidden="true">expand_more</span>
             </button>
-            <IconButton icon="chevron_left" label={anterior ? `Anterior: ${anterior.rotulo}` : 'Anterior'} variant="ghost" disabled={!anterior} onClick={() => anterior && irPara(anterior.id)} />
-            <IconButton icon="chevron_right" label={proximo ? `Próximo: ${proximo.rotulo}` : 'Próximo'} variant="ghost" disabled={!proximo} onClick={() => proximo && irPara(proximo.id)} />
-            <IconButton icon="search" label="Buscar no texto" variant="ghost" onClick={() => setBuscaMobile(true)} />
           </div>
           )}
         </div>
@@ -301,6 +301,12 @@ export const DGPM406Guide: React.FC = () => {
                   )}
                 </div>
               )}
+            </div>
+            {/* Celular (BT6): anterior/próximo no fim do capítulo, não na barra. */}
+            <div className="md:hidden mt-8 pt-4 border-t border-line flex items-center justify-between gap-2">
+              <IconButton icon="chevron_left" label={anterior ? `Anterior: ${anterior.rotulo}` : 'Anterior'} variant="ghost" disabled={!anterior} onClick={() => anterior && irPara(anterior.id)} />
+              <span className="text-xs font-medium text-ink-3 text-center">{item.rotulo}</span>
+              <IconButton icon="chevron_right" label={proximo ? `Próximo: ${proximo.rotulo}` : 'Próximo'} variant="ghost" disabled={!proximo} onClick={() => proximo && irPara(proximo.id)} />
             </div>
           </div>
         </div>

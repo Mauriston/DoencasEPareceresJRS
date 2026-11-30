@@ -15,6 +15,7 @@ import { Button } from '../ui/Button';
 import { AcoesRodape } from '../ui/AcoesRodape';
 import { Field } from '../ui/Field';
 import { StatusTag } from '../ui/StatusTag';
+import { TagAtributo } from '../ui/TagAtributo';
 import { AvatarRadioGroup } from '../ui/AvatarRadioGroup';
 import { MultiSelectCombobox } from '../ui/MultiSelectCombobox';
 import { MilitarCadastroForm } from '../militares/MilitarCadastroForm';
@@ -492,7 +493,7 @@ const CartaoIS: React.FC<CartaoProps> = ({ item, atual, militar, peritos, config
           <span className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-bold text-ink">IS {item.numero}</span>
             {item.gravada ? <StatusTag tone="success">Gravada</StatusTag> : <StatusTag tone={st.tom}>{st.rotulo}</StatusTag>}
-            {!item.gravada && atual && <StatusTag tone="neutral" dot={false}>Atualizar</StatusTag>}
+            {!item.gravada && atual && <TagAtributo>Atualizar</TagAtributo>}
           </span>
           <span className="block text-sm font-bold text-navy break-words">
             {militar ? militar.inspecionado : item.militarId ? 'Carregando…' : <span className="text-wine">Inspecionado não cadastrado</span>}

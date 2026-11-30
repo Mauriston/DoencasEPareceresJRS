@@ -44,7 +44,7 @@ export const CardAniversariantes: React.FC<{ hoje: string }> = ({ hoje }) => {
                   {a.data.slice(8, 10)}/{a.data.slice(5, 7)}
                 </span>
                 <span className="flex-1 min-w-0">
-                  <span className="block truncate text-sm font-bold text-navy">{a.pessoa.usuario}</span>
+                  <span className="block line-clamp-2 break-words text-sm font-bold text-navy">{a.pessoa.usuario}</span>
                   <span className="block text-xs text-ink-3">{quando(a.data, a.dias)} · {a.idade} anos</span>
                 </span>
                 {ehHoje && (link ? (

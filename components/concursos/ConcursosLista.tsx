@@ -29,6 +29,8 @@ import { ModalAdicionarCandidato, ModalDefinirPeriodoAgendamento, ModalKpiBarCha
 import { MenuAcoesConcurso, MenuAcoesConcursoProps, itensMenuAcoesConcurso } from './MenuAcoesConcurso';
 import { VistaIcones } from './AbasSituacao';
 import { AbasSublinhadas } from '../ui/AbasSublinhadas';
+import { BarraFiltros } from '../ui/BarraFiltros';
+import { FiltroPopover } from '../ui/FiltroPopover';
 import { CardConcurso, KpisContexto, ProximosDias, periodoCurto, plural, type ResumoConcurso } from './PainelConcursos';
 
 export interface ConcursosListaProps {
@@ -349,12 +351,12 @@ export const ConcursosLista: React.FC<ConcursosListaProps> = ({ concursos, loadi
     <div className="space-y-6 @split:sticky @split:top-4">
       <ProximosDias dias={diasConcursos} onSelecionarDia={d => navLista?.navigate(concursosDiaPath(d))} onVerMes={() => setCalendarioAberto(true)} />
       {emBreveApoio.length > 0 && (
-        <Card padding="none" as="section" title="Em breve" titleAs="h2">
+        <Card padding="none" as="section" title="Em breve">
           <ul>
             {emBreveApoio.map(c => (
               <li key={c.id} className="flex items-center gap-3 px-4 py-2.5 border-t border-line">
                 <div className="flex-1 min-w-0">
-                  <button type="button" onClick={() => onSelecionar(c.id)} title={c.nome} className="block max-w-full text-left text-sm font-bold text-navy truncate rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">{c.nome}</button>
+                  <button type="button" onClick={() => onSelecionar(c.id)} title={c.nome} className="block max-w-full text-left text-sm font-bold text-navy line-clamp-2 break-words rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">{c.nome}</button>
                   <span className="block text-xs text-ink-3">{c.periodoInicioISO ? `Inicia ${isoParaBR(c.periodoInicioISO)}` : periodoCurto(c)} · {plural(c.totalCandidatos, 'candidato', 'candidatos')}</span>
                 </div>
                 {podeAbrirEncerrar && (
@@ -518,7 +520,8 @@ export const ConcursosLista: React.FC<ConcursosListaProps> = ({ concursos, loadi
         />
       )}
 
-      <Container size="data" className={`pt-0 md:pt-8 flex flex-col gap-6 ${podeRegistrarMensagem || podeImportarCsv || mostrarEnviarExames ? 'pb-28 md:pb-10' : 'pb-10'}`}>
+      {/* GR1/GR2: topo 0 (há abas), gap-6 entre seções; a folga da barra inferior vem do wrapper da página (App.tsx). */}
+      <Container size="data" className="pt-0 md:pt-8 flex flex-col gap-6 pb-4 md:pb-10">
         <PageHeader
           title="Concursos"
           description="Planilhas de controle dos candidatos de cada concurso."
@@ -552,25 +555,50 @@ export const ConcursosLista: React.FC<ConcursosListaProps> = ({ concursos, loadi
                   linha={false}
                   className="-mb-px -mx-4 px-4 @split:mx-0 @split:px-0"
                 />
-                <div className="flex items-center gap-2 py-2 @split:py-0 @split:mb-1.5">
-                  <SearchField value={busca} onChange={setBusca} label="Buscar concurso" placeholder="Buscar concurso…" autoComplete="off" className="flex-1 min-w-0 @split:w-60 @split:flex-none" />
-                  <div className="w-36 shrink-0">
-                    <select aria-label="Filtrar por ano" value={anoFiltro} onChange={e => atualizarFiltro('ano', e.target.value)} className={controlClass}>
-                      <option value="">Todos os anos</option>
-                      {anosDisponiveis.map(a => <option key={a} value={a}>{a}</option>)}
-                    </select>
+                {isDesktop ? (
+                  <div className="flex items-center gap-2 py-2 @split:py-0 @split:mb-1.5">
+                    <SearchField value={busca} onChange={setBusca} label="Buscar concurso" placeholder="Buscar concurso…" autoComplete="off" className="flex-1 min-w-0 @split:w-60 @split:flex-none" />
+                    <div className="w-36 shrink-0">
+                      <select aria-label="Filtrar por ano" value={anoFiltro} onChange={e => atualizarFiltro('ano', e.target.value)} className={controlClass}>
+                        <option value="">Todos os anos</option>
+                        {anosDisponiveis.map(a => <option key={a} value={a}>{a}</option>)}
+                      </select>
+                    </div>
+                    {podeVisualizarTabela && (
+                      <VistaIcones
+                        ariaLabel="Vista da lista"
+                        className="shrink-0"
+                        value={viewMode}
+                        onChange={definirViewMode}
+                        opcoes={[{ value: 'cards', icone: 'grid_view', rotulo: 'Cards' }, { value: 'tabela', icone: 'table_rows', rotulo: 'Tabela' }]}
+                      />
+                    )}
                   </div>
-                  {podeVisualizarTabela && isDesktop && (
-                    <VistaIcones
-                      ariaLabel="Vista da lista"
-                      className="shrink-0"
-                      value={viewMode}
-                      onChange={definirViewMode}
-                      opcoes={[{ value: 'cards', icone: 'grid_view', rotulo: 'Cards' }, { value: 'tabela', icone: 'table_rows', rotulo: 'Tabela' }]}
-                    />
-                  )}
-                </div>
+                ) : null}
               </div>
+              {/* CG2: celular = busca (44) → uma linha de chips (sem <select> nativo). */}
+              {!isDesktop && (
+                <BarraFiltros
+                  className="px-4 pt-3"
+                  busca={busca} onBusca={setBusca} rotuloBusca="Buscar concurso" placeholder="Buscar concurso…"
+                  rotuloFiltros="Filtros dos concursos"
+                  filtros={(
+                    <FiltroPopover variante="chip" nome="Ano" icone="calendar_month" resumo={anoFiltro || 'Todos os anos'} ativo={!!anoFiltro}>
+                      {fechar => (
+                        <fieldset>
+                          <legend className="sr-only">Ano</legend>
+                          {[{ v: '', t: 'Todos os anos' }, ...anosDisponiveis.map(a => ({ v: a, t: a }))].map(o => (
+                            <label key={o.v || 'todos'} className="flex items-center gap-3 min-h-10 px-3 cursor-pointer hover:bg-thead">
+                              <input type="radio" name="concursos-ano" className="w-5 h-5 shrink-0 accent-navy" checked={anoFiltro === o.v} onChange={() => { atualizarFiltro('ano', o.v); fechar(); }} />
+                              <span className={`text-sm ${anoFiltro === o.v ? 'font-bold text-navy' : 'font-semibold text-ink'}`}>{o.t}</span>
+                            </label>
+                          ))}
+                        </fieldset>
+                      )}
+                    </FiltroPopover>
+                  )}
+                />
+              )}
               <KpisContexto contexto={contextoTexto} soma={statusAtivo === 'em_breve' ? null : somaContexto} onAbrirRanking={abrirRanking} />
             </Card>
 

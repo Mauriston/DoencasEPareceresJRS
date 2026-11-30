@@ -16,6 +16,8 @@ import { EmptyState } from './ui/EmptyState';
 import { StatusTag } from './ui/StatusTag';
 import { MenuAcoes } from './ui/MenuAcoes';
 import { AbasSublinhadas } from './ui/AbasSublinhadas';
+import { BarraFiltros } from './ui/BarraFiltros';
+import { rotuloItens } from '../utils/abasUi';
 import { FiltroCaixas } from './inspecoes/FiltroCaixas';
 import { FiltroPeriodo } from './inspecoes/FiltroPeriodo';
 import { Avatar } from './shell/UserMenu';
@@ -96,7 +98,7 @@ export const Ferias: React.FC = () => {
     usuario: (a: AfastamentoRecord) => (
       <span className="flex items-center gap-2 min-w-0">
         <Avatar nome={a.usuario} imageProfile={fotos.get(a.usuarioUid)} size={32} tone="light" />
-        <span className="min-w-0 font-bold text-navy truncate">{a.usuario}</span>
+        <span className="min-w-0 font-bold text-navy line-clamp-2 break-words">{a.usuario}</span>
       </span>
     ),
     tipo: (a: AfastamentoRecord) => <StatusTag tone={TOM_TIPO[a.tipo]}>{rotuloTipo(a.tipo)}</StatusTag>,
@@ -130,7 +132,7 @@ export const Ferias: React.FC = () => {
   return (
     <div className="flex flex-col flex-1">
       <Toast message={toast?.msg ?? null} tone={toast?.tone} />
-      <Container size="data" className={`pt-0 md:pt-8 ${ehAdmin ? 'pb-28 md:pb-10' : 'pb-10'} flex flex-col gap-4 md:gap-6`}>
+      <Container size="data" className={`pt-0 md:pt-8 pb-4 md:pb-10 flex flex-col gap-4 md:gap-6`}>
         <PageHeader
           title="Férias"
           description="Férias e afastamentos (Férias, LTS e LIC Adm) dos usuários da JRS."
@@ -144,22 +146,27 @@ export const Ferias: React.FC = () => {
           abas={[{ id: 'tabela', rotulo: 'Tabela' }, { id: 'timeline', rotulo: 'Timeline' }]}
         />
 
-        <Card padding="sm" className="flex flex-wrap items-center gap-4">
-          <FiltroPeriodo
-            value={fPeriodo ? { id: fPeriodo } : null} onChange={v => setFPeriodo(v.id as PeriodoFerias)} onLimpar={() => setFPeriodo('')}
-            opcoes={['semestre', 'ano']} className="flex-1 min-w-[11rem] sm:flex-none sm:w-56"
-          />
-          <FiltroCaixas<TipoAfastamento>
-            nome="Tipo" icone="category" rotuloTodas="Todos" rotuloNenhum="Nenhum" resumoVarios={n => `${n} tipos`}
-            opcoes={TIPOS_AFASTAMENTO.map(t => ({ id: t.id, rotulo: t.curto }))} value={fTipos} onChange={setFTipos} contadores={contTipos}
-            className="flex-1 min-w-[9rem] sm:flex-none sm:w-48"
-          />
-          <FiltroCaixas<StatusAfastamento>
-            nome="Status" icone="filter_list" rotuloTodas="Todos" rotuloNenhum="Nenhum" resumoVarios={n => `${n} status`}
-            opcoes={STATUS_AFASTAMENTO} value={fStatus} onChange={setFStatus} contadores={contStatus}
-            className="flex-1 min-w-[9rem] sm:flex-none sm:w-52"
-          />
-        </Card>
+        {/* Filtros fora de card (GR3), no padrão da BarraFiltros: uma linha de chips; "N itens" no pé. */}
+        <BarraFiltros
+          rotuloFiltros="Filtros de férias e afastamentos"
+          filtros={(
+            <>
+              <FiltroPeriodo
+                variante="chip" value={fPeriodo ? { id: fPeriodo } : null} onChange={v => setFPeriodo(v.id as PeriodoFerias)} onLimpar={() => setFPeriodo('')}
+                opcoes={['semestre', 'ano']}
+              />
+              <FiltroCaixas<TipoAfastamento>
+                variante="chip" nome="Tipo" icone="category" rotuloTodas="Todos" rotuloNenhum="Nenhum" resumoVarios={n => `${n} tipos`}
+                opcoes={TIPOS_AFASTAMENTO.map(t => ({ id: t.id, rotulo: t.curto }))} value={fTipos} onChange={setFTipos} contadores={contTipos}
+              />
+              <FiltroCaixas<StatusAfastamento>
+                variante="chip" nome="Status" icone="filter_list" rotuloTodas="Todos" rotuloNenhum="Nenhum" resumoVarios={n => `${n} status`}
+                opcoes={STATUS_AFASTAMENTO} value={fStatus} onChange={setFStatus} contadores={contStatus}
+              />
+            </>
+          )}
+          resumo={lista !== null ? <span className="tabular-nums">{rotuloItens(filtrados.length)}</span> : undefined}
+        />
 
         {erroCarga && <p role="alert" className="text-sm font-semibold text-wine">{erroCarga}</p>}
         {lista === null && !erroCarga && <p className="text-sm text-ink-3">Carregando…</p>}
@@ -169,7 +176,8 @@ export const Ferias: React.FC = () => {
         )}
 
         {lista !== null && visao === 'tabela' && (ordenados.length === 0 ? (
-          <EmptyState icon="beach_access" title="Nenhuma férias ou afastamento" description={lista.length ? 'Nada com os filtros escolhidos.' : (ehAdmin ? 'Registre em "Registrar afastamento".' : 'Nada registrado ainda.')} />
+          <EmptyState icon="beach_access" title="Nenhuma férias ou afastamento" description={lista.length ? 'Nada com os filtros escolhidos.' : (ehAdmin ? 'Registre o primeiro afastamento para ele aparecer aqui.' : 'Nada registrado ainda.')}
+            acao={ehAdmin && !lista.length ? { rotulo: 'Registrar afastamento', icone: 'add', onClick: () => setForm({}) } : undefined} />
         ) : (
           <>
             {/* Desktop: tabela. As células vêm de COLUNAS (definição única, auditoria v3 M10),

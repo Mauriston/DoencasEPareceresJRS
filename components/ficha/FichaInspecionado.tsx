@@ -850,13 +850,13 @@ export const FichaInspecionado: React.FC = () => {
         <div className="sticky top-0 z-sticky bg-white border-b border-line print:static">
           <Container size="data">
             <AbasSublinhadas<AbaFicha>
-              rotulo="Registros do inspecionado" idBase="ficha-guia" ativa={aba ?? 'is'} onChange={trocarAba} distribuir="nunca"
+              rotulo="Registros do inspecionado" idBase="ficha-guia" ativa={aba ?? 'is'} onChange={trocarAba} distribuir="nunca" className="-mx-4 px-4 md:mx-0 md:px-0"
               abas={opcoesAbas}
             />
           </Container>
         </div>
       )}
-      <Container size="data" className="pt-0 md:pt-8 pb-28 md:pb-10 flex flex-col gap-4 md:gap-6">
+      <Container size="data" className="pt-0 md:pt-8 pb-4 md:pb-10 flex flex-col gap-4 md:gap-6">
         <div className="hidden md:flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className={`${tituloNaTopbar ? 'hidden md:block ' : ''}text-h1 font-extrabold text-navy leading-tight`}>

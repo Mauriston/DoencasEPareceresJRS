@@ -10,6 +10,7 @@ import { Card } from './ui/Card';
 import { GradeCards } from './ui/Grade';
 import { Dialog } from './ui/Dialog';
 import { Button } from './ui/Button';
+import { EmptyState } from './ui/EmptyState';
 import { Field } from './ui/Field';
 import { IconButton } from './ui/IconButton';
 import { Toast } from './ui/Toast';
@@ -118,7 +119,7 @@ export const Videos: React.FC = () => {
 
   return (
     <div className="flex flex-col flex-1 relative">
-      <Container size="data" className={`py-6 md:py-8 pt-4 md:pt-8 ${ehAdmin ? 'pb-28 md:pb-10' : 'pb-10'} space-y-6`}>
+      <Container size="data" className={`pt-4 md:pt-8 pb-4 md:pb-10 flex flex-col gap-4 md:gap-6`}>
         <PageHeader
           title="Vídeos" description="Vídeos sobre os processos das IS."
           fab={ehAdmin ? { icon: 'add_link', label: 'Adicionar link', estendido: true, onClick: () => setNovo(true) } : undefined}
@@ -130,9 +131,9 @@ export const Videos: React.FC = () => {
             <p className="text-sm font-semibold text-ink-3 font-body">Carregando os vídeos…</p>
           </div>
         ) : erro ? (
-          <div className="text-center py-16 text-ink-3">Não foi possível carregar os vídeos. Verifique a conexão e tente novamente.</div>
+          <EmptyState icon="cloud_off" title="Não foi possível carregar os vídeos" description="Verifique a conexão e tente novamente." />
         ) : videos!.length === 0 ? (
-          <div className="text-center py-16 text-ink-3">Nenhum vídeo disponível no momento.</div>
+          <EmptyState icon="smart_display" title="Nenhum vídeo disponível" description={ehAdmin ? 'Adicione o link de um vídeo sobre os processos das IS para ele aparecer aqui.' : 'Quando houver vídeos sobre os processos das IS, eles aparecem aqui.'} acao={ehAdmin ? { rotulo: 'Adicionar link', icone: 'add_link', onClick: () => setNovo(true) } : undefined} />
         ) : (
           <GradeCards>
             {videos!.map(video => (

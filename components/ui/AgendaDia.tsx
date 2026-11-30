@@ -65,10 +65,12 @@ interface LinhaAgendaProps {
   /** ⋮ só quando a linha não abre nada. */
   acoes?: ItemMenu[];
   rotuloAcoes?: string;
+  /** Ação de ícone ao lado da linha que abre o detalhe (ex.: ⋮ com ações) — fica fora do botão da linha. */
+  acaoExtra?: React.ReactNode;
   ariaLabel?: string;
 }
 
-export const LinhaAgenda: React.FC<LinhaAgendaProps> = ({ hora, nome, nomePessoa = true, meta, status, onAbrir, acoes, rotuloAcoes, ariaLabel }) => {
+export const LinhaAgenda: React.FC<LinhaAgendaProps> = ({ hora, nome, nomePessoa = true, meta, status, onAbrir, acoes, rotuloAcoes, acaoExtra, ariaLabel }) => {
   const corpo = (
     <>
       <span className="w-[52px] shrink-0 text-sm font-bold text-navy tabular-nums leading-snug">{hora}</span>
@@ -82,11 +84,12 @@ export const LinhaAgenda: React.FC<LinhaAgendaProps> = ({ hora, nome, nomePessoa
   const rotulo = ariaLabel ?? (typeof nome === 'string' ? nome : undefined);
   if (onAbrir) {
     return (
-      <li>
-        <button type="button" onClick={onAbrir} aria-label={rotulo} className="w-full min-h-11 flex items-start gap-3 px-4 py-3 text-left hover:bg-thead focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold">
+      <li className={acaoExtra ? 'flex items-start pr-2' : undefined}>
+        <button type="button" onClick={onAbrir} aria-label={rotulo} className="w-full min-w-0 min-h-11 flex items-start gap-3 px-4 py-3 text-left hover:bg-thead focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold">
           {corpo}
           <span className="material-symbols-outlined text-[20px] text-ink-4 shrink-0 -mr-1 self-center" aria-hidden="true">chevron_right</span>
         </button>
+        {acaoExtra && <div className="shrink-0 pt-1">{acaoExtra}</div>}
       </li>
     );
   }

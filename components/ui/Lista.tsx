@@ -50,12 +50,14 @@ interface LinhaListaProps {
   /** Ações da linha (⋮). Só aparece quando a linha não abre nada (`onAbrir` ausente). */
   acoes?: ItemMenu[];
   rotuloAcoes?: string;
+  /** Ação de ícone ao lado da linha que abre o detalhe (ex.: imprimir) — fica fora do botão da linha. */
+  acaoExtra?: React.ReactNode;
   /** Rótulo acessível do botão da linha (padrão: o texto do título quando for string). */
   ariaLabel?: string;
   className?: string;
 }
 
-export const LinhaLista: React.FC<LinhaListaProps> = ({ titulo, nomePessoa = false, meta, tag, onAbrir, acoes, rotuloAcoes, ariaLabel, className = '' }) => {
+export const LinhaLista: React.FC<LinhaListaProps> = ({ titulo, nomePessoa = false, meta, tag, onAbrir, acoes, rotuloAcoes, acaoExtra, ariaLabel, className = '' }) => {
   const corpo = (
     <>
       <span className="min-w-0 flex-1">
@@ -68,14 +70,15 @@ export const LinhaLista: React.FC<LinhaListaProps> = ({ titulo, nomePessoa = fal
   const rotulo = ariaLabel ?? (typeof titulo === 'string' ? titulo : undefined);
   if (onAbrir) {
     return (
-      <li className={className}>
+      <li className={`${acaoExtra ? 'flex items-center pr-2' : ''} ${className}`}>
         <button
           type="button" onClick={onAbrir} aria-label={rotulo}
-          className="w-full min-h-11 flex items-center gap-3 px-4 py-3 text-left hover:bg-thead focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold"
+          className="w-full min-w-0 min-h-11 flex items-center gap-3 px-4 py-3 text-left hover:bg-thead focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold"
         >
           {corpo}
           <span className="material-symbols-outlined text-[20px] text-ink-4 shrink-0 -mr-1" aria-hidden="true">chevron_right</span>
         </button>
+        {acaoExtra && <div className="shrink-0">{acaoExtra}</div>}
       </li>
     );
   }

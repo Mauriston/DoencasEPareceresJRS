@@ -9,7 +9,7 @@
 import React, { useId, useState } from 'react';
 import { ImagemSobre } from './Imagem';
 import type { AreaSobre, TextoAreaSobre } from '../../config/sobre';
-import { Button } from '../ui/Button';
+import { AcaoTerciaria } from '../ui/AcaoTerciaria';
 
 const DESKTOP = { w: 1280, h: 800 };
 const CELULAR = { w: 390, h: 844 };
@@ -86,16 +86,14 @@ export const LinhaArea: React.FC<LinhaAreaProps> = ({ area, texto, indice, acao,
             ))}
           </ul>
           {verTudo !== null && (
-            <Button
-              variant="ghost" size="sm"
-              aria-expanded={tudo}
-              aria-controls={idLista}
+            <AcaoTerciaria
+              ariaExpanded={tudo}
+              ariaControls={idLista}
               onClick={() => setTudo(v => !v)}
               className={`self-start -ml-3 ${verTudo}`}
             >
               {tudo ? 'Ver menos' : `Ver tudo (${n})`}
-              <span className="material-symbols-outlined text-[18px] -mr-1" aria-hidden="true">{tudo ? 'expand_less' : 'chevron_right'}</span>
-            </Button>
+            </AcaoTerciaria>
           )}
           {acao && <div className="self-start">{acao}</div>}
         </div>

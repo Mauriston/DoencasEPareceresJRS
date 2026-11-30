@@ -83,8 +83,8 @@ export const AgendaDoDia: React.FC<Props> = ({ dia, hoje, inspecoes, diasConcurs
                 </span>
                 <span className={`w-1 self-stretch rounded-sm shrink-0 ${l.barra}`} aria-hidden="true" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold text-navy truncate">{l.e.titulo}</span>
-                  <span className="block text-xs text-ink-3 truncate">{l.e.detalhe}</span>
+                  <span className="block text-sm font-bold text-navy line-clamp-2 break-words">{l.e.titulo}</span>
+                  <span className="block text-xs text-ink-3 line-clamp-2 break-words">{l.e.detalhe}</span>
                 </span>
                 <StatusTag tone={tomDaTag(l.e.tag.tom)} className="shrink-0 hidden sm:inline-flex">{l.e.tag.rotulo}</StatusTag>
                 {l.to && <span className="material-symbols-outlined text-[20px] text-ink-4 shrink-0" aria-hidden="true">chevron_right</span>}

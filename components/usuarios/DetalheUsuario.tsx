@@ -4,7 +4,7 @@
 // próximos 7 dias). No celular o mesmo conteúdo abre num Drawer (decidido por UsuariosManagement).
 import React, { useEffect, useState } from 'react';
 import { SheetRodape } from '../ui/SheetRodape';
-import { StatusTag } from '../ui/StatusTag';
+import { TagAtributo } from '../ui/TagAtributo';
 import { listarAcoesPor, type RegistroAcao } from '../../services/auditoriaAcoes';
 import { contarISAgendadasDoPerito } from '../../services/administracao';
 import type { UsuarioRecord } from '../../services/firestoreUsuarios';
@@ -102,7 +102,7 @@ export const DetalheUsuario: React.FC<Props> = ({ usuario: u, usuarios, impacto,
             <Dado rotulo="Senha">{u.senhaTemporaria ? 'Ainda com a senha inicial' : 'Trocada pelo usuário'}</Dado>
             <Dado rotulo="Perfil">{PERFIL_DESCRICAO[u.perfil] || rotuloPerfil(u.perfil)}</Dado>
             <Dado rotulo={`Páginas que acessa (${paginas.length})`}>
-              <span className="flex flex-wrap gap-1 mt-1">{paginas.map(p => <StatusTag key={p} tone="muted" dot={false}>{p}</StatusTag>)}</span>
+              <span className="flex flex-wrap gap-1 mt-1">{paginas.map(p => <TagAtributo key={p}>{p}</TagAtributo>)}</span>
             </Dado>
           </dl>
         )}

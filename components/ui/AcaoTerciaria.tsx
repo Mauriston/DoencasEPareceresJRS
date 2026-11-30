@@ -11,9 +11,12 @@ interface Props {
   onClick?: () => void;
   ariaLabel?: string;
   className?: string;
+  /** Quando o terciário abre/fecha algo na própria página (ex.: "Ver tudo (N)"). */
+  ariaExpanded?: boolean;
+  ariaControls?: string;
 }
 
-export const AcaoTerciaria: React.FC<Props> = ({ children, to, onClick, ariaLabel, className = '-mr-3' }) => {
+export const AcaoTerciaria: React.FC<Props> = ({ children, to, onClick, ariaLabel, className = '-mr-3', ariaExpanded, ariaControls }) => {
   const conteudo = (
     <>
       {children}
@@ -23,5 +26,5 @@ export const AcaoTerciaria: React.FC<Props> = ({ children, to, onClick, ariaLabe
   const classe = `shrink-0 ${className}`;
   return to
     ? <ButtonLink to={to} variant="ghost" size="sm" aria-label={ariaLabel} className={classe}>{conteudo}</ButtonLink>
-    : <Button variant="ghost" size="sm" onClick={onClick} aria-label={ariaLabel} className={classe}>{conteudo}</Button>;
+    : <Button variant="ghost" size="sm" onClick={onClick} aria-label={ariaLabel} aria-expanded={ariaExpanded} aria-controls={ariaControls} className={classe}>{conteudo}</Button>;
 };

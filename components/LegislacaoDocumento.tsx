@@ -98,7 +98,7 @@ export const LegislacaoDocumento: React.FC<LegislacaoDocumentoProps> = ({ law, m
 
   return (
     <div className="flex flex-col flex-1">
-      <Container size="data" className="pt-4 md:pt-8 pb-10">
+      <Container size="data" className="pt-4 md:pt-8 pb-4 md:pb-10">
         <PageHeader
           title={law.legislacao}
           description={law.titulo}

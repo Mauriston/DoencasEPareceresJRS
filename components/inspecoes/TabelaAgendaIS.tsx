@@ -11,6 +11,7 @@
 import React from 'react';
 import { MenuAcoes, type ItemMenu } from '../ui/MenuAcoes';
 import { StatusTag } from '../ui/StatusTag';
+import { AgendaDia, LinhaAgenda } from '../ui/AgendaDia';
 import type { InspecaoRecord } from '../../services/firestoreInspecoes';
 import { copiarTexto } from './CampoCopiavel';
 import { etapaIS, prazoIS, quandoIS, statusListaIS, TOTAL_ETAPAS_IS, type GrupoIS, type TipoGrupoIS } from './listaIS';
@@ -67,13 +68,6 @@ const PrazoEtapa: React.FC<{ is: InspecaoRecord; hoje: string }> = ({ is, hoje }
     </span>
   );
 };
-
-/** Dia do mês grande (hoje em círculo navy) — cabeçalho do cartão do dia no celular. */
-const NumeroDia: React.FC<{ data: string; hoje: string }> = ({ data, hoje }) => (
-  <span className={`inline-flex items-center justify-center shrink-0 w-10 h-10 rounded-full font-heading font-bold leading-none text-h2 tabular-nums ${data === hoje ? 'bg-navy text-white' : 'text-navy'}`}>
-    {Number(data.slice(8, 10))}
-  </span>
-);
 
 const ICONE_GRUPO: Record<Exclude<TipoGrupoIS, 'dia'>, string> = { aguardando: 'pending_actions', abertas: 'event_busy', mes: 'event_available' };
 
@@ -182,78 +176,51 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
       </table>
       {rodape && <div className="hidden md:block border-t border-line px-4 py-2">{rodape}</div>}
 
-      {/* Celular: um cartão por grupo, com os avisos do dia e os horários livres (quem agenda). */}
-      <div className="md:hidden space-y-3">
+      {/* Celular: AgendaDia/LinhaAgenda — faixa do dia (círculo + resumo), avisos do dia, hora à esquerda, status abaixo do
+          nome, ⋮ ao lado; para quem agenda, linhas tracejadas "HH:MM livre · Agendar" entre as IS do dia. */}
+      <div className="md:hidden flex flex-col gap-4">
         {grupos.map(g => {
           const avisos = g.data && avisosDe ? avisosDe(g.data) : [];
           const livres = g.data && livresDe ? livresDe(g) : null;
           return (
-            <section key={g.chave} aria-label={g.titulo} className="bg-white rounded-xl border border-line overflow-clip">
-              <h2 className="flex items-center gap-3 px-3 py-2 bg-thead border-b border-line">
-                {g.data
-                  ? <NumeroDia data={g.data} hoje={hoje} />
-                  : <span className="material-symbols-outlined text-[24px] text-ink-3 w-10 text-center" aria-hidden="true">{ICONE_GRUPO[g.tipo as Exclude<TipoGrupoIS, 'dia'>]}</span>}
-                <span className="min-w-0 leading-tight">
-                  <span className="block text-sm font-bold text-navy first-letter:uppercase">{g.titulo}</span>
-                  <span className="block text-xs text-ink-3">{g.dica}</span>
-                </span>
-              </h2>
-              {avisos.map(a => (
-                <p key={a.chave} className="flex items-center gap-2 px-3 py-2 border-b border-line text-xs font-semibold text-ink-3">
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{a.icone}</span>
-                  <span className="min-w-0">{a.texto}</span>
-                </p>
-              ))}
-              <ul className="p-1.5 space-y-0.5">
-                {g.itens.map(is => {
-                  const st = statusListaIS(is, hoje);
-                  const itens = itensDe(is);
-                  const q = quandoIS(is, g.tipo, hoje);
-                  const prazo = prazoIS(is, hoje);
-                  const livre = livres?.get(is.id);
-                  return (
-                    <React.Fragment key={is.id}>
-                      <li className="flex items-start rounded-lg hover:bg-thead">
-                        <button type="button" onClick={() => onAbrir(is)} className="flex-1 min-w-0 flex items-start gap-3 text-left px-2 py-2">
-                          <span className="w-14 shrink-0 leading-tight">
-                            {g.tipo === 'dia'
-                              ? <span className="block text-sm font-bold text-navy tabular-nums">{q.linha1}</span>
-                              : prazo
-                                ? <span className={`block text-xs font-bold tabular-nums ${prazo.atrasada ? 'text-wine' : 'text-navy'}`}>{q.linha2}</span>
-                                : (
-                                  <>
-                                    <span className="block text-xs font-bold text-navy tabular-nums">{q.linha1}</span>
-                                    {q.linha2 && <span className="block text-xs text-ink-3 tabular-nums">{q.linha2}</span>}
-                                  </>
-                                )}
-                          </span>
-                          <span className="min-w-0 flex-1 leading-tight">
-                            <span className="block text-sm font-semibold text-navy truncate">{nomeDe(is)}</span>
-                            <span className="block text-xs text-ink-3 truncate">
-                              {is.finalidade}{is.peritoNome ? ` · ${is.peritoNome}` : ''}
-                              {prazo && <span className={prazo.atrasada ? 'font-semibold text-wine' : ''}> · {prazo.texto}</span>}
-                            </span>
-                            <StatusTag tone={st.tom} className="mt-1">{st.rotulo}</StatusTag>
-                          </span>
+            <AgendaDia
+              key={g.chave} titulo={g.titulo} resumo={g.dica} data={g.data || undefined} hoje={g.data === hoje}
+              icone={g.data ? undefined : ICONE_GRUPO[g.tipo as Exclude<TipoGrupoIS, 'dia'>]} avisos={avisos}
+            >
+              {g.itens.map(is => {
+                const st = statusListaIS(is, hoje);
+                const itens = itensDe(is);
+                const q = quandoIS(is, g.tipo, hoje);
+                const prazo = prazoIS(is, hoje);
+                const livre = livres?.get(is.id);
+                const hora = g.tipo === 'dia'
+                  ? q.linha1
+                  : prazo
+                    ? <span className={prazo.atrasada ? 'text-wine' : ''}>{q.linha2}</span>
+                    : <>{q.linha1}{q.linha2 && <span className="block text-xs font-medium text-ink-3">{q.linha2}</span>}</>;
+                return (
+                  <React.Fragment key={is.id}>
+                    <LinhaAgenda
+                      hora={hora} nome={nomeDe(is)} onAbrir={() => onAbrir(is)} ariaLabel={`Abrir IS ${is.is}`}
+                      meta={<>{[is.finalidade, is.peritoNome].filter(Boolean).join(' · ')}{prazo && <span className={prazo.atrasada ? 'font-semibold text-wine' : ''}> · {prazo.texto}</span>}</>}
+                      status={<StatusTag tone={st.tom}>{st.rotulo}</StatusTag>}
+                      acaoExtra={itens.length > 0 ? <MenuAcoes rotulo={`Ações da IS ${is.is}`} itens={itens} /> : undefined}
+                    />
+                    {livre && onAgendarHorario && g.data && (
+                      <li className="px-4 py-2">
+                        <button
+                          type="button" onClick={() => onAgendarHorario(`${g.data}T${livre}`)}
+                          className="w-full min-h-11 flex items-center gap-2 px-3 rounded-lg border border-dashed border-line text-sm font-semibold text-navy hover:bg-thead focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
+                        >
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                          <span className="tabular-nums">{livre}</span> livre · Agendar
                         </button>
-                        <div className="shrink-0 w-11 pt-1">{itens.length > 0 && <MenuAcoes rotulo={`Ações da IS ${is.is}`} itens={itens} />}</div>
                       </li>
-                      {livre && onAgendarHorario && g.data && (
-                        <li>
-                          <button
-                            type="button" onClick={() => onAgendarHorario(`${g.data}T${livre}`)}
-                            className="w-full min-h-10 flex items-center gap-2 px-2 rounded-lg border border-dashed border-line text-sm font-semibold text-navy hover:bg-thead focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
-                          >
-                            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
-                            <span className="tabular-nums">{livre}</span> livre · Agendar
-                          </button>
-                        </li>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-              </ul>
-            </section>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </AgendaDia>
           );
         })}
         {rodape && <div className="px-1">{rodape}</div>}

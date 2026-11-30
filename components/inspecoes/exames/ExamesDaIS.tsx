@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { Dialog, ConfirmDialog } from '../../ui/Dialog';
 import { Button } from '../../ui/Button';
 import { MenuAcoes } from '../../ui/MenuAcoes';
-import { StatusTag } from '../../ui/StatusTag';
+import { TagAtributo } from '../../ui/TagAtributo';
 import { cardConclusaoClass } from '../entrevista/SecaoEntrevista';
 import { copiarTexto } from '../CampoCopiavel';
 import { apagarExameIS, observarExamesDaIS, urlDoExame, type ExameISRecord } from '../../../services/examesIS';
@@ -100,7 +100,7 @@ export const ExamesDaIS: React.FC<Props> = ({ isId, podeApagar, onAviso }) => {
         >
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-xs text-ink-3">
-              <StatusTag tone="navyOutline" dot={false}>{ROTULO_TIPO[aberto.item.tipo]}</StatusTag>
+              <TagAtributo>{ROTULO_TIPO[aberto.item.tipo]}</TagAtributo>
               {aberto.item.data && <span>{dataBr(aberto.item.data)}</span>}
               {aberto.item.emissor && <span>· {aberto.item.emissor}</span>}
             </div>

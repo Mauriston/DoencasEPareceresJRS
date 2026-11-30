@@ -19,7 +19,7 @@ import { SheetRodape } from '../ui/SheetRodape';
 import type { ItemMenu } from '../ui/MenuAcoes';
 import { IconButton } from '../ui/IconButton';
 import { LinkPdf } from '../ui/LinkPdf';
-import { StatusTag } from '../ui/StatusTag';
+import { TagAtributo } from '../ui/TagAtributo';
 import { AbasSublinhadas } from '../ui/AbasSublinhadas';
 import { BarraDias, CidCodigo, SaldoAcumulado, TagEspecialidade, TagTipoPericia, TextoContagem, classeContagem } from './partes';
 import { dataBR, type PericiaMenorRecord } from '../../services/firestorePericiasMenores';
@@ -103,7 +103,7 @@ const EstaPericia: React.FC<{ p: PericiaMenorRecord; historico: PericiaMenorReco
         <p className="text-xs font-semibold text-ink-3">Dispensas</p>
         {(p.dispensas ?? []).length > 0 ? (
           <ul className="flex flex-wrap gap-1.5" aria-label="Dispensas">
-            {p.dispensas.map(d => <li key={d}><StatusTag tone="navyOutline" dot={false}>{d}</StatusTag></li>)}
+            {p.dispensas.map(d => <li key={d}><TagAtributo>{d}</TagAtributo></li>)}
           </ul>
         ) : <p className="text-sm text-ink-3">Sem dispensas registradas</p>}
         {p.vdf && <p className="text-xs font-semibold text-navy pt-1">Encaminhado para IS de VDF</p>}

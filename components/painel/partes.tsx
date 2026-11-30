@@ -8,6 +8,7 @@ import { ButtonLink } from '../ui/Button';
 import type { Variacao } from '../../utils/painel';
 import { TextLink } from '../ui/TextLink';
 import { AcaoTerciaria } from '../ui/AcaoTerciaria';
+import { KpiMini } from '../ui/KpiMini';
 
 // ---------------------------------------------------------------------------
 // Formatação (pt-BR, algarismos tabulares nas colunas)
@@ -51,29 +52,29 @@ interface KpiDeltaProps {
   to?: string;
   /** Some no celular (o celular mostra 4 KPIs em 2 × 2). */
   soDesktop?: boolean;
+  /** KPI dentro de um card: fundo thead, sem borda (nunca card dentro de card). */
+  plano?: boolean;
 }
 
-export const KpiDelta: React.FC<KpiDeltaProps> = ({ label, value, variacao, vs, hint, to, soDesktop }) => {
-  const corpo = (
-    <>
-      <span className="text-xs font-semibold text-ink-3 truncate">{label}</span>
-      <span className="flex items-baseline gap-2 flex-wrap">
-        <span className="text-kpi font-extrabold text-navy">{value}</span>
-        {variacao && (
-          <span className={`inline-flex items-center gap-0.5 text-xs font-bold ${TOM_DELTA[variacao.tom]}`}>
-            <span className="material-symbols-outlined text-[14px]" aria-hidden="true">{ICONE_DELTA[variacao.direcao]}</span>
-            <span aria-hidden="true">{variacao.direcao === 'igual' ? '' : variacao.texto}</span>
-            <span className="sr-only">{`${LEITURA_DELTA[variacao.direcao]} ${variacao.direcao === 'igual' ? '' : variacao.texto} ${vs ?? ''}`}</span>
-          </span>
-        )}
-      </span>
-      {(hint || (variacao && vs)) && <span className="text-xs text-ink-3 truncate">{hint ?? vs}</span>}
-    </>
+export const KpiDelta: React.FC<KpiDeltaProps> = ({ label, value, variacao, vs, hint, to, soDesktop, plano }) => {
+  // KpiMini do DS: rótulo em cima (até 2 linhas, sem reticências), número 24/800 e, ao lado, a variação.
+  const numero = (
+    <span className="inline-flex items-baseline gap-2 flex-wrap">
+      <span>{value}</span>
+      {variacao && (
+        <span className={`inline-flex items-center gap-0.5 text-xs font-bold ${TOM_DELTA[variacao.tom]}`}>
+          <span className="material-symbols-outlined text-[14px]" aria-hidden="true">{ICONE_DELTA[variacao.direcao]}</span>
+          <span aria-hidden="true">{variacao.direcao === 'igual' ? '' : variacao.texto}</span>
+          <span className="sr-only">{`${LEITURA_DELTA[variacao.direcao]} ${variacao.direcao === 'igual' ? '' : variacao.texto} ${vs ?? ''}`}</span>
+        </span>
+      )}
+    </span>
   );
-  const base = `min-w-0 flex flex-col gap-1 rounded-xl border border-line bg-white px-4 py-3.5 ${soDesktop ? 'hidden @split:flex' : ''}`;
-  return to ? (
-    <Link to={to} className={`${base} hover:border-navy transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold`}>{corpo}</Link>
-  ) : <div className={base}>{corpo}</div>;
+  return (
+    <div className={`min-w-0 ${soDesktop ? 'hidden @split:block' : ''}`}>
+      <KpiMini label={label} value={numero} hint={hint ?? (variacao ? vs : undefined)} to={to} plano={plano} className="h-full" />
+    </div>
+  );
 };
 
 /** Linha de KPIs: 2 × 2 no celular, 5 colunas na grade larga. */
@@ -202,10 +203,10 @@ export const ListaBarras: React.FC<ListaBarrasProps> = ({ itens, limite = 6, num
         {visiveis.map((i, k) => {
           const linha = (
             <>
-              <span className="min-w-0 truncate text-ink" title={i.rotulo}>
+              <span className="min-w-0 line-clamp-2 break-words text-ink" title={i.rotulo}>
                 {numerada && <span className="text-ink-3 tabular-nums mr-2">{k + 1}</span>}
                 {i.rotulo}
-                {i.detalhe && <span className="block text-xs text-ink-3 truncate">{i.detalhe}</span>}
+                {i.detalhe && <span className="block text-xs text-ink-3 line-clamp-2 break-words">{i.detalhe}</span>}
               </span>
               <span className="h-2.5 rounded-full bg-thead overflow-hidden" aria-hidden="true">
                 <span className={`block h-full rounded-full ${i.alerta ? 'bg-wine' : 'bg-navy'}`} style={{ width: `${Math.max(2, (i.valor / max) * 100)}%` }} />

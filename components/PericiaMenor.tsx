@@ -21,7 +21,10 @@ import { Container, PageHeader } from './ui/Page';
 import { EmptyState } from './ui/EmptyState';
 import { Toast } from './ui/Toast';
 import { CampoDataBr } from './ui/CampoDataBr';
-import { SearchField, controlClass } from './ui/Field';
+import { SearchField } from './ui/Field';
+import { BarraFiltros } from './ui/BarraFiltros';
+import { FiltroPopover } from './ui/FiltroPopover';
+import { Lista, LinhaLista } from './ui/Lista';
 import { FilterChip } from './ui/FilterChip';
 import { NovaPericiaMenorForm } from './periciaMenor/NovaPericiaMenorForm';
 import { PericiaMenorPainel, type AbaPericia, type ModoPainel } from './periciaMenor/PericiaMenorPainel';
@@ -57,6 +60,19 @@ const rotuloDias = (p: { tempoHomologado?: number; tempoAtestado?: number }): st
   const n = Number(p.tempoHomologado || p.tempoAtestado || 0);
   return n > 0 ? `${n} dia${n === 1 ? '' : 's'}` : '';
 };
+
+/** Lista de opções (uma escolha) de um FiltroPopover — no lugar do select nativo. */
+const OpcoesFiltro: React.FC<{ nome: string; valor: string; opcoes: { valor: string; rotulo: string }[]; onEscolher: (v: string) => void; fechar: () => void }> = ({ nome, valor, opcoes, onEscolher, fechar }) => (
+  <fieldset>
+    <legend className="sr-only">{nome}</legend>
+    {opcoes.map(o => (
+      <label key={o.valor || 'todos'} className="flex items-center gap-3 min-h-[44px] px-3 cursor-pointer hover:bg-thead">
+        <input type="radio" name={`pm-filtro-${nome}`} className="w-5 h-5 shrink-0 accent-navy" checked={valor === o.valor} onChange={() => { onEscolher(o.valor); fechar(); }} onClick={() => { if (valor === o.valor) fechar(); }} />
+        <span className={`text-sm ${valor === o.valor ? 'font-bold text-navy' : 'font-semibold text-ink'}`}>{o.rotulo}</span>
+      </label>
+    ))}
+  </fieldset>
+);
 
 export const PericiaMenor: React.FC = () => {
   const nav = useNav();
@@ -241,7 +257,7 @@ export const PericiaMenor: React.FC = () => {
   );
 
   const tabela = (
-    <div className="bg-white rounded-xl border border-line overflow-clip">
+    <div className={`overflow-clip ${!erroCarga && lista !== null && filtrada.length > 0 ? 'md:bg-white md:rounded-xl md:border md:border-line' : 'bg-white rounded-xl border border-line'}`}>
       {erroCarga ? (
         <p role="alert" className="p-6 text-sm font-semibold text-wine">{erroCarga}</p>
       ) : lista === null ? (
@@ -250,23 +266,23 @@ export const PericiaMenor: React.FC = () => {
         <EmptyState icon="personal_injury" title={lista.length === 0 ? `Nenhum${atestado ? '' : 'a'} ${t.singular} registrad${atestado ? 'o' : 'a'}` : 'Nenhum resultado'} description={lista.length === 0 ? `Os ${atestado ? 'atestados registrados aparecem' : 'registros de perícias menores aparecem'} aqui.` : 'Ajuste a busca ou os filtros.'} />
       ) : (
         <>
-          {/* Celular: nome em toda a largura; posto · OM · dias e, na linha de baixo, o CID (o término e o histórico
-              ficam no detalhe, ao tocar no card). */}
-          <ul className="md:hidden divide-y divide-line">
-            {filtrada.map(x => (
-              <li key={x.p.id}>
-                <button type="button" onClick={() => abrirRegistro(x.p)} aria-label={`Abrir detalhe ${atestado ? 'do atestado' : 'da perícia'} de ${x.nome}`}
-                  className={`w-full text-left px-4 py-3 flex flex-col gap-0.5 hover:bg-thead ${x.p.id === sel ? 'bg-thead' : ''}`}>
-                  <span className="font-bold text-navy truncate">{x.nome}</span>
-                  <span className="text-xs text-ink-3 min-w-0 break-words">{[postoDoInspecionado(x.p.inspecionado, x.nome), x.p.om, rotuloDias(x.p)].filter(Boolean).join(' · ')}</span>
-                  {(x.cid.codigo || x.cid.descricao) && (
-                    <span className="text-xs text-ink-3 min-w-0 break-words"><CidCodigo codigo={x.cid.codigo} descricao={x.cid.descricao} /></span>
-                  )}
-                  <span className="pt-1 flex flex-wrap items-center gap-1.5"><TagTipoPericia tipo={x.tipo} /><TagEspecialidade especialidade={x.p.especialidade} /></span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {/* Celular: Lista/LinhaLista — nome (até 2 linhas), posto · OM · dias e CID na meta, tipo/especialidade (atributos)
+              no alto à direita; "N itens" no pé. O término e o histórico ficam no detalhe. */}
+          <div className="md:hidden">
+            <Lista total={filtrada.length} singular={atestado ? 'atestado' : 'perícia menor'} plural={atestado ? 'atestados' : 'perícias menores'} rotulo={t.plural}>
+              {filtrada.map(x => (
+                <LinhaLista
+                  key={x.p.id} nomePessoa titulo={x.nome} onAbrir={() => abrirRegistro(x.p)} ariaLabel={`Abrir detalhe ${atestado ? 'do atestado' : 'da perícia'} de ${x.nome}`}
+                  className={x.p.id === sel ? 'bg-thead' : ''}
+                  meta={<>
+                    {[postoDoInspecionado(x.p.inspecionado, x.nome), x.p.om, rotuloDias(x.p)].filter(Boolean).join(' · ')}
+                    {(x.cid.codigo || x.cid.descricao) && <span className="block"><CidCodigo codigo={x.cid.codigo} descricao={x.cid.descricao} /></span>}
+                  </>}
+                  tag={<span className="flex flex-col items-end gap-1"><TagTipoPericia tipo={x.tipo} /><TagEspecialidade especialidade={x.p.especialidade} /></span>}
+                />
+              ))}
+            </Lista>
+          </div>
           {/* Desktop: tabela enxuta — Inspecionado · CID · Tipo · Término · Hist.; data e médico vão para o painel. */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm">
@@ -299,7 +315,7 @@ export const PericiaMenor: React.FC = () => {
               </tbody>
             </table>
           </div>
-          <div className="px-4 py-3 border-t border-line text-xs text-ink-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="hidden md:flex px-4 py-3 border-t border-line text-xs text-ink-3 flex-wrap items-center justify-between gap-2">
             <span role="status">{atestado ? `${filtrada.length} atestado${filtrada.length !== 1 ? 's' : ''}` : `${filtrada.length} perícia${filtrada.length !== 1 ? 's' : ''} menor${filtrada.length !== 1 ? 'es' : ''}`}</span>
             {modo !== 'sheet' && <span className="hidden md:inline">↑ ↓ trocam a perícia no painel · Enter abre · Esc fecha</span>}
           </div>
@@ -325,7 +341,7 @@ export const PericiaMenor: React.FC = () => {
           onExcluida={msg => { setExcluindo(null); selecionar(null, { replace: true }); avisar(msg); }}
         />
       )}
-      <Container size="data" className="pt-0 md:pt-8 pb-10 flex flex-col gap-4">
+      <Container size="data" className="pt-0 md:pt-8 pb-4 md:pb-10 flex flex-col gap-4">
         <PageHeader
           title={t.pagina}
           description={descricao}
@@ -338,8 +354,8 @@ export const PericiaMenor: React.FC = () => {
           </div>
         ) : (
           <>
-            {/* 5c: no desktop, uma faixa branca com as abas à esquerda e os chips + busca à direita; no celular,
-                abas coladas na topbar (largura dividida), chips numa linha rolável e a busca abaixo. */}
+            {/* Celular: abas coladas na topbar, busca (44) → uma linha de chips roláveis (BarraFiltros) → lista com "N itens".
+                Desktop: uma faixa branca com as abas à esquerda e os chips + busca à direita (5c). Zero select nativo. */}
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-2 md:bg-white md:border md:border-line md:rounded-xl md:pl-1 md:pr-3">
               <AbasSublinhadas<FiltroRegistro>
                 rotulo={`Tipo de registro ${atestado ? 'do atestado' : 'da perícia'}`} idBase="pm-registro" ativa={registro}
@@ -351,50 +367,47 @@ export const PericiaMenor: React.FC = () => {
                   { id: 'homologacoes', rotulo: 'Homologações', contagem: totais.homologacoes },
                 ]}
               />
-              <div className="flex flex-col gap-3 md:flex-1 md:min-w-0 md:flex-row md:flex-wrap md:items-center md:justify-end md:gap-2 md:py-1.5">
-              <div className="flex items-center gap-2 overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 md:overflow-visible md:flex-wrap md:justify-end">
-                {/* Situação: um seletor (como o de OM) no lugar dos chips Vigentes/Concluídas — no celular os chips espremiam. */}
-                <label className="sr-only" htmlFor="pm-filtro-situacao">Situação</label>
-                <select id="pm-filtro-situacao" value={situacao === 'todas' ? '' : situacao} onChange={e => definir({ situacao: e.target.value || null }, true)} className={`${controlClass} !w-auto min-w-[8rem] shrink-0`}>
-                  <option value="">Todas</option>
-                  <option value="vigentes">Vigentes</option>
-                  <option value="concluidas">Concluídas</option>
-                </select>
-                {tipo && <FilterChip ativo className="shrink-0" onAlternar={() => definir({ tipo: null }, true)}>{tipo === 'dispensa' ? 'Dispensa total' : 'Restrições'}</FilterChip>}
-                {/* Período: data do atestado ou, na homologação, a data em que foi homologado; "Personalizado" abre De/Até. */}
-                <label className="sr-only" htmlFor="pm-filtro-periodo">Período</label>
-                <select id="pm-filtro-periodo" value={periodo}
-                  onChange={e => definir({ periodo: e.target.value || null, mes: null, ano: null, ...(e.target.value === 'personalizado' ? {} : { de: null, ate: null }) }, true)}
-                  className={`${controlClass} !w-auto min-w-[9rem] shrink-0`}>
-                  {OPCOES_PERIODO.map(o => <option key={o.valor || 'todo'} value={o.valor}>{o.rotulo}</option>)}
-                </select>
-                <label className="sr-only" htmlFor="pm-filtro-om">OM</label>
-                <select id="pm-filtro-om" value={om} onChange={e => definir({ om: e.target.value || null }, true)} className={`${controlClass} !w-auto min-w-[8rem] shrink-0`}>
-                  <option value="">Todas as OM</option>
-                  {om && !oms.includes(om) && <option value={om}>{om}</option>}
-                  {oms.map(o => <option key={o} value={o}>{o}</option>)}
-                </select>
-                <label className="sr-only" htmlFor="pm-filtro-especialidade">Especialidade</label>
-                <select id="pm-filtro-especialidade" value={especialidade} onChange={e => definir({ especialidade: e.target.value || null }, true)} className={`${controlClass} !w-auto min-w-[10rem] shrink-0`}>
-                  <option value="">Todas as especialidades</option>
-                  {ESPECIALIDADES.map(e => <option key={e} value={e}>{e}</option>)}
-                </select>
-                {(podeNovo || minhas) && <FilterChip ativo={minhas} className="shrink-0" icon="person" onAlternar={() => definir({ minhas: minhas ? null : '1' }, true)}>Minhas</FilterChip>}
-              </div>
-              {periodo === 'personalizado' && (
-                <div className="grid grid-cols-2 gap-2 md:flex md:items-end" role="group" aria-label="Período personalizado">
-                  {/* Datas sempre em dd/mm/aaaa (o campo nativo segue o idioma do aparelho). */}
-                  <label className="flex flex-col gap-1 text-xs font-semibold text-ink-3 min-w-0">
-                    De
-                    <CampoDataBr aria-label="De" value={periodoDe} max={periodoAte || undefined} onChange={v => definir({ de: v || null }, true)} className="md:w-[10rem]" />
-                  </label>
-                  <label className="flex flex-col gap-1 text-xs font-semibold text-ink-3 min-w-0">
-                    Até
-                    <CampoDataBr aria-label="Até" value={periodoAte} min={periodoDe || undefined} onChange={v => definir({ ate: v || null }, true)} className="md:w-[10rem]" />
-                  </label>
-                </div>
-              )}
-              <SearchField value={busca} onChange={setBusca} label={`Buscar ${t.singular}`} placeholder="Nome, NIP, OM ou CID" className="md:w-[220px] xl:w-[260px] md:shrink-0" autoComplete="off" />
+              <div className="contents md:flex md:flex-1 md:min-w-0 md:flex-row md:flex-wrap md:items-center md:justify-end md:gap-2 md:py-1.5">
+                <BarraFiltros
+                  className="order-3 md:order-1 md:flex-row md:items-center md:gap-2"
+                  rotuloFiltros="Filtros da lista"
+                  filtros={<>
+                    <FiltroPopover variante="chip" nome="Situação" icone="event_available" resumo={situacao === 'todas' ? 'Todas' : situacao === 'vigentes' ? 'Vigentes' : 'Concluídas'} ativo={situacao !== 'todas'}>
+                      {fechar => <OpcoesFiltro nome="Situação" valor={situacao === 'todas' ? '' : situacao} fechar={fechar} onEscolher={v => definir({ situacao: v || null }, true)}
+                        opcoes={[{ valor: '', rotulo: 'Todas' }, { valor: 'vigentes', rotulo: 'Vigentes' }, { valor: 'concluidas', rotulo: 'Concluídas' }]} />}
+                    </FiltroPopover>
+                    {tipo && <FilterChip ativo onAlternar={() => definir({ tipo: null }, true)}>{tipo === 'dispensa' ? 'Dispensa total' : 'Restrições'}</FilterChip>}
+                    {/* Período: data do atestado ou, na homologação, a data em que foi homologado; "Personalizado" abre De/Até. */}
+                    <FiltroPopover variante="chip" nome="Período" icone="date_range" resumo={OPCOES_PERIODO.find(o => o.valor === periodo)?.rotulo ?? 'Todo o período'} ativo={!!periodo}>
+                      {fechar => <OpcoesFiltro nome="Período" valor={periodo} fechar={fechar}
+                        onEscolher={v => definir({ periodo: v || null, mes: null, ano: null, ...(v === 'personalizado' ? {} : { de: null, ate: null }) }, true)}
+                        opcoes={OPCOES_PERIODO.map(o => ({ valor: o.valor, rotulo: o.rotulo }))} />}
+                    </FiltroPopover>
+                    <FiltroPopover variante="chip" nome="OM" icone="apartment" resumo={om || 'Todas as OM'} ativo={!!om}>
+                      {fechar => <OpcoesFiltro nome="OM" valor={om} fechar={fechar} onEscolher={v => definir({ om: v || null }, true)}
+                        opcoes={[{ valor: '', rotulo: 'Todas as OM' }, ...(om && !oms.includes(om) ? [{ valor: om, rotulo: om }] : []), ...oms.map(o => ({ valor: o, rotulo: o }))]} />}
+                    </FiltroPopover>
+                    <FiltroPopover variante="chip" nome="Especialidade" icone="stethoscope" resumo={especialidade || 'Todas as especialidades'} ativo={!!especialidade}>
+                      {fechar => <OpcoesFiltro nome="Especialidade" valor={especialidade} fechar={fechar} onEscolher={v => definir({ especialidade: v || null }, true)}
+                        opcoes={[{ valor: '', rotulo: 'Todas as especialidades' }, ...ESPECIALIDADES.map(e => ({ valor: e as string, rotulo: e as string }))]} />}
+                    </FiltroPopover>
+                    {(podeNovo || minhas) && <FilterChip ativo={minhas} icon="person" onAlternar={() => definir({ minhas: minhas ? null : '1' }, true)}>Minhas</FilterChip>}
+                  </>}
+                />
+                {periodo === 'personalizado' && (
+                  <div className="order-4 md:order-2 grid grid-cols-2 gap-2 md:flex md:items-end" role="group" aria-label="Período personalizado">
+                    {/* Datas sempre em dd/mm/aaaa (o campo nativo segue o idioma do aparelho). */}
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-ink-3 min-w-0">
+                      De
+                      <CampoDataBr aria-label="De" value={periodoDe} max={periodoAte || undefined} onChange={v => definir({ de: v || null }, true)} className="md:w-[10rem]" />
+                    </label>
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-ink-3 min-w-0">
+                      Até
+                      <CampoDataBr aria-label="Até" value={periodoAte} min={periodoDe || undefined} onChange={v => definir({ ate: v || null }, true)} className="md:w-[10rem]" />
+                    </label>
+                  </div>
+                )}
+                <SearchField value={busca} onChange={setBusca} label={`Buscar ${t.singular}`} placeholder="Nome, NIP, OM ou CID" className="order-2 md:order-3 md:w-[220px] xl:w-[260px] md:shrink-0" autoComplete="off" />
               </div>
             </div>
 

@@ -37,7 +37,7 @@ export const Chat: React.FC = () => {
   }
 
   return (
-    <Container size="data" className="py-6 md:py-8 pb-10 flex flex-col flex-1 min-h-0">
+    <Container size="data" className="pt-4 md:py-8 pb-4 md:pb-10 flex flex-col flex-1 min-h-0">
       <PageHeader title="Chat" description="Converse com os usuários do app. Os anexos ficam disponíveis por 7 dias." />
       <Card padding="none" as="section" aria-label="Chat" className="flex-1 min-h-[480px] md:h-[calc(100dvh-14rem)] overflow-hidden">
         <div className="flex h-full min-h-[480px]">

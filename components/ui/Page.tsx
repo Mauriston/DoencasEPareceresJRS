@@ -138,7 +138,7 @@ interface PageProps extends PageHeaderProps {
 }
 
 export const Page: React.FC<PageProps> = ({ size = 'data', title, description, actions, fab, secundarias, children, ...resto }) => (
-  <div className={`py-6 md:py-8 pt-4 md:pt-8 ${fab || secundarias?.length ? 'pb-28 md:pb-10' : 'pb-10'}`}>
+  <div className="pt-4 md:pt-8 pb-4 md:pb-10">
     <Container size={size}>
       <PageHeader title={title} description={description} actions={actions} fab={fab} secundarias={secundarias} {...resto} />
       {children}

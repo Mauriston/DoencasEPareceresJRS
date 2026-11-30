@@ -149,11 +149,11 @@ export const Mensagens: React.FC = () => {
   return (
     <div className="flex flex-col flex-1 relative">
 
-      <Container size="form" className="py-6 md:py-8 pt-4 md:pt-8 pb-10 space-y-6">
+      <Container size="form" className="pt-4 md:pt-8 pb-4 md:pb-10 flex flex-col gap-4 md:gap-6">
         <PageHeader title="Mensagens" description="Minutas das mensagens de IS auxiliadas por IA." />
 
 
-        <Card as="section" titleAs="h2" title="Imagens da IS" className="space-y-4">
+        <Card as="section" title="Imagens da IS" className="space-y-4">
 
           <p className="text-xs text-ink-3 leading-relaxed">
             Adicione <strong>2 imagens por IS</strong>: a 1ª com os <strong>dados da inspeção</strong> e a 2ª com o <strong>resultado/laudo</strong>.
@@ -187,7 +187,7 @@ export const Mensagens: React.FC = () => {
                 const img2 = images[isIdx * 2 + 1];
                 return (
                   <div key={isIdx} className="bg-paper rounded-lg p-3 border border-line">
-                    <p className="eyebrow mb-2 flex items-center gap-1.5">
+                    <p className="text-sm font-bold text-navy mb-2 flex items-center gap-1.5">
                       <span className="material-symbols-outlined text-[16px]" aria-hidden="true">assignment</span>
                       IS {isIdx + 1}
                       {!img2 && <span className="text-gold-600 font-semibold">· aguardando Img 2</span>}
@@ -265,11 +265,11 @@ export const Mensagens: React.FC = () => {
         )}
 
         {minuta && (
-          <Card as="section" padding="none" titleAs="h2" title="Minuta gerada" className="animate-fade-in">
-            <pre className="px-5 pb-5 text-sm text-navy whitespace-pre-wrap font-body leading-relaxed border-b border-line">{minuta}</pre>
+          <Card as="section" padding="none" title="Minuta gerada" className="animate-fade-in">
+            <pre className="px-4 md:px-5 pb-4 md:pb-5 text-sm text-navy whitespace-pre-wrap font-body leading-relaxed border-b border-line">{minuta}</pre>
 
             {/* Uma primária por região (B4): Abrir no Drive; copiar e nova minuta como secundárias. */}
-            <div className="px-5 py-4 flex flex-wrap gap-2">
+            <div className="px-4 md:px-5 py-4 flex flex-wrap gap-2">
               <Button variant="ghost" icon="refresh" onClick={handleReset}>Nova minuta</Button>
               <span className="flex-1" />
               <Button variant={docUrl ? 'secondary' : 'primary'} icon={copied ? 'check' : 'content_copy'} onClick={handleCopy}>{copied ? 'Copiado' : 'Copiar'}</Button>

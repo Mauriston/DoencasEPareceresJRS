@@ -76,16 +76,16 @@ export const SecaoInspecoes: React.FC<Props> = ({ lista, janela, hoje, uid, perf
           </Bloco>
         )}
       />
-      <Bloco titulo="Realizando exames" acoes={<span className="text-xs text-ink-3">guias entregues ao inspecionado</span>}>
+      <Bloco titulo="Realizando exames" acoes={<span className="text-xs font-medium text-ink-3">guias entregues ao inspecionado</span>}>
         <LinhaKpis>
-          <KpiDelta label="Realizando exames agora" value={fmtNum(ex.agora)} hint={ex.aguardandoEntrega ? `${fmtNum(ex.aguardandoEntrega)} com guias a entregar` : 'aguardando agendamento'} to={LISTA} />
-          <KpiDelta label={desktop ? 'Entraram no período' : 'Entraram'} value={fmtNum(ex.entraram.atual)} variacao={variacao(ex.entraram.atual, ex.entraram.anterior)} vs={vs}
+          <KpiDelta plano label="Realizando exames agora" value={fmtNum(ex.agora)} hint={ex.aguardandoEntrega ? `${fmtNum(ex.aguardandoEntrega)} com guias a entregar` : 'aguardando agendamento'} to={LISTA} />
+          <KpiDelta plano label={desktop ? 'Entraram no período' : 'Entraram'} value={fmtNum(ex.entraram.atual)} variacao={variacao(ex.entraram.atual, ex.entraram.anterior)} vs={vs}
             hint="guias entregues" to={LISTA} />
-          <KpiDelta label={desktop ? 'Abertura → entrega das guias' : 'Até as guias'} value={fmtDias(ex.aberturaAteGuias.atual)}
+          <KpiDelta plano label={desktop ? 'Abertura → entrega das guias' : 'Até as guias'} value={fmtDias(ex.aberturaAteGuias.atual)}
             variacao={variacao(ex.aberturaAteGuias.atual, ex.aberturaAteGuias.anterior, 'abs', 'menor-melhor', 'dias')} vs={vs} hint="tempo médio" />
-          <KpiDelta label={desktop ? 'Entrega das guias → agendamento' : 'Até o agendamento'} value={fmtDias(ex.guiasAteAgendamento.atual)}
+          <KpiDelta plano label={desktop ? 'Entrega das guias → agendamento' : 'Até o agendamento'} value={fmtDias(ex.guiasAteAgendamento.atual)}
             variacao={variacao(ex.guiasAteAgendamento.atual, ex.guiasAteAgendamento.anterior, 'abs', 'menor-melhor', 'dias')} vs={vs} hint="tempo médio até a data agendada" />
-          <KpiDelta label="Entregues por e-mail" value={fmtPct(ex.via.pctEmail.atual)} variacao={variacao(ex.via.pctEmail.atual, ex.via.pctEmail.anterior, 'pp')} vs={vs}
+          <KpiDelta plano label="Entregues por e-mail" value={fmtPct(ex.via.pctEmail.atual)} variacao={variacao(ex.via.pctEmail.atual, ex.via.pctEmail.anterior, 'pp')} vs={vs}
             hint="das guias entregues no período" soDesktop />
         </LinhaKpis>
         {ex.entraram.atual > 0 ? (

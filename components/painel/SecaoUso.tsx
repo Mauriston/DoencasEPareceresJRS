@@ -129,8 +129,8 @@ export const SecaoUso: React.FC<Props> = ({ dias, usuarios, janela, hoje, deskto
           <Bloco className="@split:col-span-7" titulo={desktop ? 'E-mails enviados e guias geradas' : 'E-mails e guias'}
             acoes={(r.emails.atual > 0 || r.guias.atual > 0) && <Button variant="ghost" size="sm" icon="download" onClick={exportarEnvios}>Exportar CSV</Button>}>
             <div className="grid grid-cols-2 gap-3">
-              <KpiDelta label="E-mails enviados" value={fmtNum(r.emails.atual)} variacao={variacao(r.emails.atual, r.emails.anterior)} vs={vs} hint={desktop ? 'todos os tipos, pelo app' : undefined} />
-              <KpiDelta label="Guias geradas" value={fmtNum(r.guias.atual)} variacao={variacao(r.guias.atual, r.guias.anterior)} vs={vs} hint={desktop ? 'PDFs de guias de exames' : undefined} />
+              <KpiDelta plano label="E-mails enviados" value={fmtNum(r.emails.atual)} variacao={variacao(r.emails.atual, r.emails.anterior)} vs={vs} hint={desktop ? 'todos os tipos, pelo app' : undefined} />
+              <KpiDelta plano label="Guias geradas" value={fmtNum(r.guias.atual)} variacao={variacao(r.guias.atual, r.guias.anterior)} vs={vs} hint={desktop ? 'PDFs de guias de exames' : undefined} />
             </div>
             <Legenda itens={[{ nome: 'E-mails', classe: 'bg-navy' }, { nome: 'Guias', classe: 'bg-blue-400', forma: 'tracejada' }]} />
             <GraficoLinhas titulo="E-mails enviados e guias geradas por dia, últimos 28 dias" pontos={r.envios28} series={SERIES_ENVIOS} cadaRotulo={4} altura={desktop ? 160 : 140} />

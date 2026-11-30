@@ -3,17 +3,25 @@
 // linhas, sem reticências (quebra, nunca corta); NÚMERO 24/800 navy embaixo (a cor semântica, quando existe, vai só no
 // número). Sem trilho colorido (exclusivo do IndCard do deck). Use dentro de <KpiGrade> (2 colunas no celular).
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 interface KpiMiniProps {
   label: string;
-  value: string | number;
+  /** Texto/número ou nó (ex.: número + variação do Painel). */
+  value: React.ReactNode;
   /** Cor do número (classe de texto); padrão navy. */
   valueClass?: string;
   onClick?: () => void;
   hint?: string;
+  /** Rota interna: o cartão vira link. */
+  to?: string;
+  ariaLabel?: string;
+  /** Sem borda e gradiente: fundo thead, para KPI dentro de um card (nunca card dentro de card). */
+  plano?: boolean;
+  className?: string;
 }
 
-export const KpiMini: React.FC<KpiMiniProps> = ({ label, value, valueClass = 'text-navy', onClick, hint }) => {
+export const KpiMini: React.FC<KpiMiniProps> = ({ label, value, valueClass = 'text-navy', onClick, hint, to, ariaLabel, plano = false, className = '' }) => {
   const corpo = (
     <>
       <p className="text-xs font-semibold text-ink-3 leading-snug min-h-9 break-words">{label}</p>
@@ -21,7 +29,8 @@ export const KpiMini: React.FC<KpiMiniProps> = ({ label, value, valueClass = 'te
       {hint && <p className="text-xs font-medium text-ink-3 mt-1">{hint}</p>}
     </>
   );
-  const base = 'block w-full min-w-0 text-left rounded-xl border border-line p-4 bg-gradient-to-b from-white to-gold/5';
+  const base = `block w-full min-w-0 text-left rounded-xl p-4 ${plano ? 'bg-thead' : 'border border-line bg-gradient-to-b from-white to-gold/5'} ${className}`;
+  if (to) return <Link to={to} aria-label={ariaLabel} className={`${base} hover:ring-1 hover:ring-navy transition-shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold`}>{corpo}</Link>;
   return onClick ? (
     <button type="button" onClick={onClick} className={`${base} hover:border-navy transition-colors cursor-pointer`}>{corpo}</button>
   ) : (

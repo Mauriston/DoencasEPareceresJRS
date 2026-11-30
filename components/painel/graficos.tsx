@@ -4,7 +4,7 @@
 // colunas de no máximo 24 px com a ponta arredondada e a base reta, 2 px de folga entre segmentos, grade
 // em hairline, legenda sempre que houver 2+ séries e uma tabela equivalente para leitores de tela. As cores
 // vêm das classes do DS (navy e azul de apoio), então o tema escuro troca junto.
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import type { PontoSerie } from '../../utils/painel';
 import { fmtNum } from './partes';
 
@@ -27,8 +27,24 @@ const escala = (max: number): number[] => {
   return [0, passoInteiro, passoInteiro * 2];
 };
 
-const W = 620;
-const ESQ = 34;
+const W_PADRAO = 620;
+const ESQ = 36;
+
+/** Largura real do gráfico: o viewBox acompanha o contêiner (1 unidade = 1 px), então o texto do eixo sai em 12 px de verdade. */
+const useLargura = (): [React.RefObject<HTMLDivElement>, number] => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(W_PADRAO);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const medir = () => { const l = Math.round(el.clientWidth); if (l >= 240) setW(l); };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w];
+};
 const TOPO = 6;
 
 /** Tabela equivalente (sr-only) — leitura do gráfico por leitores de tela. */
@@ -40,7 +56,7 @@ const TabelaOculta: React.FC<{ titulo: string; pontos: PontoSerie[]; series: { n
   </table>
 );
 
-const Dica: React.FC<{ x: number; titulo: string; linhas: { nome: string; valor: number; classe: string }[] }> = ({ x, titulo, linhas }) => (
+const Dica: React.FC<{ W: number; x: number; titulo: string; linhas: { nome: string; valor: number; classe: string }[] }> = ({ W, x, titulo, linhas }) => (
   <div
     className="pointer-events-none absolute top-0 z-10 rounded-lg border border-line bg-white shadow-lg px-3 py-2 text-xs text-ink whitespace-nowrap"
     style={{ left: `${(x / W) * 100}%`, transform: `translateX(${x > W * 0.7 ? '-105%' : '8px'})` }}
@@ -70,6 +86,7 @@ interface GraficoLinhasProps {
 
 export const GraficoLinhas: React.FC<GraficoLinhasProps> = ({ titulo, pontos, series, altura = 180, cadaRotulo = 2, destaque }) => {
   const [hover, setHover] = useState<number | null>(null);
+  const [raiz, W] = useLargura();
   const base = altura - 18;
   const max = Math.max(0, ...pontos.flatMap(p => p.valores));
   const ticks = escala(max);
@@ -79,7 +96,7 @@ export const GraficoLinhas: React.FC<GraficoLinhasProps> = ({ titulo, pontos, se
   const x = (i: number) => ESQ + i * passo;
   const y = (v: number) => base - (v / topoEscala) * (base - TOPO);
   return (
-    <div className="relative">
+    <div className="relative" ref={raiz}>
       <svg viewBox={`0 0 ${W} ${altura}`} className="w-full h-auto block font-sans" role="img" aria-label={titulo} onMouseLeave={() => setHover(null)}>
         {destaque && n > 1 && (
           <rect x={x(destaque[0]) - passo / 2} y={TOPO - 4} width={Math.max(passo, x(destaque[1]) - x(destaque[0]) + passo)} height={base - TOPO + 4} className="fill-thead" rx={4} />
@@ -87,7 +104,7 @@ export const GraficoLinhas: React.FC<GraficoLinhasProps> = ({ titulo, pontos, se
         {ticks.map(t => (
           <g key={t}>
             <line x1={ESQ} x2={W} y1={y(t)} y2={y(t)} className="stroke-line" strokeWidth={1} />
-            <text x={ESQ - 6} y={y(t) + 4} textAnchor="end" fontSize={10} className="fill-ink-3 tabular-nums">{fmtNum(t)}</text>
+            <text x={ESQ - 6} y={y(t) + 4} textAnchor="end" fontSize={12} className="fill-ink-3 tabular-nums font-medium">{fmtNum(t)}</text>
           </g>
         ))}
         {series.map((s, k) => (
@@ -107,7 +124,7 @@ export const GraficoLinhas: React.FC<GraficoLinhasProps> = ({ titulo, pontos, se
           <circle key={s.nome} cx={x(n - 1)} cy={y(pontos[n - 1].valores[k] ?? 0)} r={4} className={`${s.preenchimento} stroke-white`} strokeWidth={2} />
         ))}
         {pontos.map((p, i) => ((i % cadaRotulo === 0 && i < n - 1 - Math.floor(cadaRotulo / 2)) || i === n - 1) && (
-          <text key={p.chave} x={x(i)} y={altura - 3} textAnchor={i === n - 1 ? 'end' : 'middle'} fontSize={10} className="fill-ink-3">{p.rotulo}</text>
+          <text key={p.chave} x={x(i)} y={altura - 3} textAnchor={i === n - 1 ? 'end' : 'middle'} fontSize={12} className="fill-ink-3 font-medium">{p.rotulo}</text>
         ))}
         {hover !== null && (
           <g>
@@ -122,7 +139,7 @@ export const GraficoLinhas: React.FC<GraficoLinhasProps> = ({ titulo, pontos, se
         ))}
       </svg>
       {hover !== null && (
-        <Dica x={x(hover)} titulo={pontos[hover].rotulo} linhas={series.map((s, k) => ({ nome: s.nome, valor: pontos[hover].valores[k] ?? 0, classe: classeBg(s.preenchimento) }))} />
+        <Dica W={W} x={x(hover)} titulo={pontos[hover].rotulo} linhas={series.map((s, k) => ({ nome: s.nome, valor: pontos[hover].valores[k] ?? 0, classe: classeBg(s.preenchimento) }))} />
       )}
       <TabelaOculta titulo={titulo} pontos={pontos} series={series} />
     </div>
@@ -146,6 +163,7 @@ interface GraficoColunasProps {
 
 export const GraficoColunasEmpilhadas: React.FC<GraficoColunasProps> = ({ titulo, pontos, series, altura = 180, destaque }) => {
   const [hover, setHover] = useState<number | null>(null);
+  const [raiz, W] = useLargura();
   const base = altura - 18;
   const totais = pontos.map(p => p.valores.reduce((a, b) => a + b, 0));
   const ticks = escala(Math.max(0, ...totais));
@@ -156,7 +174,7 @@ export const GraficoColunasEmpilhadas: React.FC<GraficoColunasProps> = ({ titulo
   const cx = (i: number) => ESQ + banda * i + banda / 2;
   const alturaDe = (v: number) => (v / topoEscala) * (base - TOPO);
   return (
-    <div className="relative">
+    <div className="relative" ref={raiz}>
       <svg viewBox={`0 0 ${W} ${altura}`} className="w-full h-auto block font-sans" role="img" aria-label={titulo} onMouseLeave={() => setHover(null)}>
         {destaque && (
           <rect x={ESQ + banda * destaque[0]} y={TOPO - 4} width={banda * (destaque[1] - destaque[0] + 1)} height={base - TOPO + 4} className="fill-thead" rx={4} />
@@ -164,7 +182,7 @@ export const GraficoColunasEmpilhadas: React.FC<GraficoColunasProps> = ({ titulo
         {ticks.map(t => (
           <g key={t}>
             <line x1={ESQ} x2={W} y1={base - alturaDe(t)} y2={base - alturaDe(t)} className="stroke-line" strokeWidth={1} />
-            <text x={ESQ - 6} y={base - alturaDe(t) + 4} textAnchor="end" fontSize={10} className="fill-ink-3 tabular-nums">{fmtNum(t)}</text>
+            <text x={ESQ - 6} y={base - alturaDe(t) + 4} textAnchor="end" fontSize={12} className="fill-ink-3 tabular-nums font-medium">{fmtNum(t)}</text>
           </g>
         ))}
         {pontos.map((p, i) => {
@@ -186,15 +204,15 @@ export const GraficoColunasEmpilhadas: React.FC<GraficoColunasProps> = ({ titulo
             </g>
           );
         })}
-        {pontos.map((p, i) => (
-          <text key={p.chave} x={cx(i)} y={altura - 3} textAnchor="middle" fontSize={10} className="fill-ink-3">{p.rotulo}</text>
+        {pontos.map((p, i) => (banda >= 44 || (n - 1 - i) % 2 === 0) && (
+          <text key={p.chave} x={cx(i)} y={altura - 3} textAnchor="middle" fontSize={12} className="fill-ink-3 font-medium">{p.rotulo}</text>
         ))}
         {pontos.map((p, i) => (
           <rect key={p.chave} x={ESQ + banda * i} y={0} width={banda} height={base} fill="transparent" onMouseEnter={() => setHover(i)} onTouchStart={() => setHover(i)} />
         ))}
       </svg>
       {hover !== null && (
-        <Dica x={cx(hover)} titulo={pontos[hover].rotulo} linhas={series.map((s, k) => ({ nome: s.nome, valor: pontos[hover].valores[k] ?? 0, classe: classeBg(s.preenchimento) }))} />
+        <Dica W={W} x={cx(hover)} titulo={pontos[hover].rotulo} linhas={series.map((s, k) => ({ nome: s.nome, valor: pontos[hover].valores[k] ?? 0, classe: classeBg(s.preenchimento) }))} />
       )}
       <TabelaOculta titulo={titulo} pontos={pontos} series={series} />
     </div>

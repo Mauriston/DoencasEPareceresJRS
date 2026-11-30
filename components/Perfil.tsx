@@ -206,7 +206,7 @@ export const Perfil: React.FC = () => {
     <Page size="form" title="Meu perfil" description="Seus dados de contato, foto, aparência e senha de acesso.">
       <Toast message={toast?.msg ?? null} tone={toast?.type === 'error' ? 'error' : 'success'} />
 
-      <div className="space-y-6">
+      <div className="space-y-4 md:space-y-6">
         {/* FOTO DE PERFIL EM DESTAQUE */}
         <Card className="flex flex-col items-center">
           <div className="relative">
