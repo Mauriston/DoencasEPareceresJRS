@@ -313,17 +313,13 @@ export const FichaInspecionado: React.FC = () => {
     carregarCorposQuadros().then(d => setPostos(d.postos)).catch(() => { /* sem hierarquia */ });
   }, [editando]);
 
-  // ---- Aba e registro abertos ----
-  const listaAbas = ABAS_FICHA.map(id => estadoAbas[id]);
-  const aba = abaFichaInicial(
-    { aba: params.get('aba'), is: params.get('is'), sel: params.get('sel'), guia: params.get('guia') },
-    listaAbas, { is: inspecoes.length, pm: pericias.length },
-  );
-  const pedido = params.get('reg') || (aba === 'is' ? params.get('is') : aba === 'pm' ? params.get('sel') : null);
-  const exames = useExamesDasIS(inspecoes, secoes.inspecoes && (aba === 'atestados' || aba === 'exames'));
-  const entrevistas = useEntrevistasDasIS(inspecoes, estadoAbas.transcricoes.habilitada && aba === 'transcricoes');
-  const documentosIS = useDocumentosDasIS(inspecoes, estadoAbas.outros.habilitada && aba === 'outros');
-  const emails = useEmailsDaFicha(nip, inspecoes, estadoAbas.emails.habilitada && aba === 'emails');
+  // ---- Dados das abas ----
+  // As abas a partir da 3ª só aparecem com registro: os ouvintes ficam ativos (por permissão) mesmo com a aba fechada,
+  // para saber se há algo a mostrar.
+  const exames = useExamesDasIS(inspecoes, secoes.inspecoes && (estadoAbas.atestados.habilitada || estadoAbas.exames.habilitada));
+  const entrevistas = useEntrevistasDasIS(inspecoes, estadoAbas.transcricoes.habilitada);
+  const documentosIS = useDocumentosDasIS(inspecoes, estadoAbas.outros.habilitada);
+  const emails = useEmailsDaFicha(nip, inspecoes, estadoAbas.emails.habilitada);
 
   // Cabeçalho mínimo: do cadastro ou, sem cadastro, do texto copiado no registro mais recente.
   const textoRegistro = pericias[0]?.inspecionado || inspecoes[0]?.inspecionado || pareceres[0]?.inspecionado || '';
@@ -463,6 +459,21 @@ export const FichaInspecionado: React.FC = () => {
     })),
   ];
 
+  // ---- Aba e registro abertos ----
+  // Da 3ª aba em diante (Afastamentos…), a aba só é exibida se houver registro relacionado.
+  const temRegistro: Partial<Record<AbaFicha, boolean>> = {
+    afastamentos: (lerIS && inspecoes.some(i => afastamentosDaIS(i as unknown as Record<string, unknown>).length > 0)) || (lerPericias && pericias.length > 0),
+    atestados: itensAtestados.length > 0, pareceres: itensPareceres.length > 0, exames: itensExames.length > 0,
+    guias: itensGuias.length > 0, emails: itensEmails.length > 0, mensagens: itensMensagens.length > 0,
+    outros: itensOutros.length > 0, transcricoes: itensTranscricoes.length > 0,
+  };
+  const listaAbas = ABAS_FICHA.map(id => (id in temRegistro && !temRegistro[id] ? { ...estadoAbas[id], visivel: false, habilitada: false } : estadoAbas[id]));
+  const aba = abaFichaInicial(
+    { aba: params.get('aba'), is: params.get('is'), sel: params.get('sel'), guia: params.get('guia') },
+    listaAbas, { is: inspecoes.length, pm: pericias.length },
+  );
+  const pedido = params.get('reg') || (aba === 'is' ? params.get('is') : aba === 'pm' ? params.get('sel') : null);
+
   if (!podeFicha) return <AccessDenied pagina="Ficha do inspecionado" />;
   if (militar === undefined) {
     return <div className="flex flex-1 items-center justify-center py-20"><span className="w-6 h-6 border-2 border-line border-t-navy rounded-full animate-spin" role="status" aria-label="Carregando ficha" /></div>;
@@ -474,6 +485,8 @@ export const FichaInspecionado: React.FC = () => {
   // Ações gerais da ficha (⋮). As de cada aba vão para a barra inferior do painel principal.
   const podePericia = canUseFeature('pericia-menor.novo', perfil);
   const podeIS = secoes.inspecoes && canUseFeature('inspecoes.cadastrar', perfil);
+  // Com IS aberta (não agendada) ou em andamento, não se abre outra: o botão some.
+  const temISAberta = inspecoes.some(i => i.situacao === 'aberta' || i.situacao === 'andamento');
   const isAssessor: InspecaoRecord[] = podeUsarAssessorIA(perfil) ? isDoAssessor(inspecoes) : [];
   // Menu do Claude: a IS aberta na aba IS (se em andamento) ou a mais recente em andamento.
   const isAlvoClaude = isAssessor.find(i => i.id === params.get('reg')) ?? isAssessor[0];
@@ -856,12 +869,12 @@ export const FichaInspecionado: React.FC = () => {
             )}
             {/* Botões de criação no cabeçalho só a partir de md; no celular viram o FAB padrão (como em Inspeções). */}
             <div className="hidden md:flex items-center gap-2">
-              {podeMinutar && (
+              {podeMinutar && !!alvoMinuta && (
                 <span className="relative inline-flex">
-                  <Button variant="secondary" icon="mail" disabled={!alvoMinuta} onClick={() => alvoMinuta && setMinutando(alvoMinuta)}
-                    title={alvoMinuta ? `Minuta da IS ${alvoMinuta.is}` : 'Nenhuma IS concluída com minuta disponível'}
+                  <Button variant="secondary" icon="mail" onClick={() => setMinutando(alvoMinuta)}
+                    title={`Minuta da IS ${alvoMinuta.is}`}
                     aria-label={msgPendentes.length ? `Minutar MSG (${msgPendentes.length} pendente${msgPendentes.length > 1 ? 's' : ''})` : undefined}>Minutar MSG</Button>
-                  {msgPendentes.length > 0 && alvoMinuta && (
+                  {msgPendentes.length > 0 && (
                     <span aria-hidden="true" className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-wine text-white text-xs font-bold leading-5 text-center ring-2 ring-white">
                       {msgPendentes.length > 99 ? '99+' : msgPendentes.length}
                     </span>
@@ -872,7 +885,7 @@ export const FichaInspecionado: React.FC = () => {
               {podePericia && (
                 <Button variant="secondary" icon="add" onClick={novaPericiaAbrir}>{atestado ? 'Atestado' : 'Perícia Menor'}</Button>
               )}
-              {podeIS && (
+              {podeIS && !temISAberta && (
                 <MenuAcoes rotulo="Abrir IS" botao={{ texto: 'Abrir IS', icone: 'add', primario: true }} itens={[
                   { rotulo: 'Manualmente', icone: 'edit_note', onClick: () => abrirIS('manual') },
                   { rotulo: 'Por print do SINAIS', icone: 'photo_camera', onClick: () => abrirIS('print') },
@@ -897,8 +910,8 @@ export const FichaInspecionado: React.FC = () => {
         {/* FAB do celular (a primeira ação permitida é a principal): Abrir IS · Abrir IS por print · Perícia Menor. */}
         {!isDesktop && (
           <FabAcoes acoes={[
-            { id: 'abrir-is', rotulo: 'Abrir IS', ariaLabel: 'Abrir IS manualmente', icone: 'add', onClick: () => abrirIS('manual'), permitido: podeIS },
-            { id: 'is-print', rotulo: 'Abrir IS', ariaLabel: 'Abrir IS pelo print do SINAIS', icone: 'photo_camera', onClick: () => abrirIS('print'), permitido: podeIS },
+            { id: 'abrir-is', rotulo: 'Abrir IS', ariaLabel: 'Abrir IS manualmente', icone: 'add', onClick: () => abrirIS('manual'), permitido: podeIS && !temISAberta },
+            { id: 'is-print', rotulo: 'Abrir IS', ariaLabel: 'Abrir IS pelo print do SINAIS', icone: 'photo_camera', onClick: () => abrirIS('print'), permitido: podeIS && !temISAberta },
             { id: 'minutar-msg', rotulo: 'Minutar MSG', ariaLabel: 'Minutar MSG', icone: 'mail', onClick: () => alvoMinuta && setMinutando(alvoMinuta), permitido: podeMinutar && !!alvoMinuta },
             { id: 'enviar-emails', rotulo: 'Enviar emails', ariaLabel: `Enviar emails (${qtdEmails} pendentes)`, icone: 'forward_to_inbox', onClick: () => setSheetEmails(true), permitido: podeEnviarEmails && qtdEmails > 0 },
             { id: 'pericia', rotulo: atestado ? 'Atestado' : 'Perícia Menor', icone: 'personal_injury', onClick: novaPericiaAbrir, permitido: podePericia },
