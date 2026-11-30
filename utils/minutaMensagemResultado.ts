@@ -137,11 +137,16 @@ export const camposIncapacidadeDefinitiva = (d: DadosMensagemResultado): MinutaC
 /** Rótulo de restrição legível: guardado todo em maiúsculas → minúsculas; senão, como está. */
 const rotuloRestricao = (r: string): string => (r === r.toUpperCase() && r !== r.toLowerCase() ? r.toLowerCase() : r);
 
+/** Restrições da IS em lista ("A, B"), só nas Verificações e Términos; '' nos demais casos. */
+export const restricoesDaMensagem = (d: Pick<DadosMensagemResultado, 'grupoFinalidade' | 'restricoes'>): string => {
+  if (d.grupoFinalidade !== GRUPO_VERIFICACOES) return '';
+  return Array.from(new Set(String(d.restricoes || '').split(';').map(s => s.trim()).filter(Boolean))).map(rotuloRestricao).join(', ');
+};
+
 /** Verificações e Términos com restrições: "Deverá ser dispensado(a) de A, B." (vazio nos demais casos). */
 export const fraseDispensa = (d: Pick<DadosMensagemResultado, 'grupoFinalidade' | 'restricoes' | 'feminino'>): string => {
-  if (d.grupoFinalidade !== GRUPO_VERIFICACOES) return '';
-  const lista = Array.from(new Set(String(d.restricoes || '').split(';').map(s => s.trim()).filter(Boolean))).map(rotuloRestricao);
-  return lista.length ? `Deverá ser ${d.feminino ? 'dispensada' : 'dispensado'} de ${lista.join(', ')}.` : '';
+  const lista = restricoesDaMensagem(d);
+  return lista ? `Deverá ser ${d.feminino ? 'dispensada' : 'dispensado'} de ${lista}.` : '';
 };
 
 /**
