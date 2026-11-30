@@ -13,7 +13,7 @@
 //  • Com menos de 2 páginas de TRABALHO (Inspeções, Concursos, Perícias/Mensagens) — o Médicos Geral —,
 //    a barra completa com a página de consulta do perfil (Exames mínimos). A ausência de
 //    concurso em andamento não conta: nenhum destino entra para "tapar o buraco".
-//  • Só o item ativo mostra o rótulo (ao lado do ícone); o nome completo vai no aria-label.
+//  • Todos os itens mostram o rótulo (embaixo do ícone), ativos ou não; o nome completo vai no aria-label.
 import type { NavItem } from '../types';
 import { canAccessPage, PAGE_DEFS } from './permissions';
 import { termosPericia } from './termosPericia';
@@ -21,7 +21,7 @@ import { termosPericia } from './termosPericia';
 export interface DestinoBarra {
   view: NavItem;
   rotulo: string;
-  /** Rótulo do item ativo na barra: no máximo 10 caracteres (auditoria v3.2, 1.1). */
+  /** Rótulo do item na barra (sempre visível): no máximo 10 caracteres (auditoria v3.2, 1.1). */
   rotuloCurto: string;
   /** Nome completo para leitores de tela, quando o rótulo é abreviado. */
   ariaLabel?: string;

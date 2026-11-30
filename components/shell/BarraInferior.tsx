@@ -3,14 +3,15 @@
 // (config/barraInferior.ts, mesma matriz canAccessPage da sidebar) + "Menu", que abre o drawer.
 //  • NV1 (auditoria v3.2): posições FIXAS. O grupo tem sempre a mesma largura, com ou sem FAB (o espaço de 56 px do
 //    acessório é reservado mesmo sem FAB) e cada destino ocupa uma coluna de largura igual: o ícone nunca muda de lugar entre
-//    telas. O ativo mostra o rótulo (14/700) EMBAIXO do ícone, sem alterar a largura das colunas. Página fora da barra
+//    telas (margem lateral de 8 px, gap de 6 px e padding de 2 px: com 5 itens os nomes dos rótulos precisam do espaço). TODOS os itens mostram o rótulo (12/500) EMBAIXO do ícone, ativos ou não; o ativo se distingue pela pílula ouro e o
+//    texto navy (os demais em ink-3), sem alterar a largura das colunas. Página fora da barra
 //    (inclui Perfil e Chat) acende o Menu com "Menu · <página>" (config/barraInferior.ts › paginaForaDaBarra).
 //  • Flutuante, como o exemplo do Animate UI: o <nav> é um GRUPO centralizado que se ajusta ao conteúdo (flex, gap 10 px) —
 //    a pílula (a própria lista de itens: branca, borda, sombra) + o ACESSÓRIO, onde o FAB da página
 //    (components/ui/Fab.tsx) entra por portal (hooks/slotFabPagina.ts). O acessório só existe quando a página tem FAB.
 //  • Ativo: pílula ouro atrás do ícone + rótulo em negrito (nunca só a cor do ícone).
-//  • Rótulos "ao lado" (BottomNavigationLabel show="active"): só o item ativo mostra o nome, ao lado do ícone, dentro
-//    da pílula ouro; os demais ficam só com o ícone (o nome continua no aria-label). A largura do rótulo anima com spring.
+//  • Rótulos sempre visíveis (BottomNavigationLabel show="always"): cada item mostra o nome embaixo do ícone; o nome completo
+//    segue no aria-label. Só a barra minimizada ao rolar dobra os rótulos (spring).
 //  • Animações do Animate UI (primitivo BottomNavigation, `@animate-ui/react` + `motion`): o destaque ouro desliza
 //    entre os itens (spring 300/30) e os itens escalam a 0,97 ao toque.
 //  • MINIMIZA ao rolar para baixo (scrollBehavior="minimize", ouvindo o <main>): itens e barra encolhem para só os
@@ -58,9 +59,10 @@ const PublicaMinimizada: React.FC = () => {
 const Item: React.FC<{ icone: string; rotulo: string }> = ({ icone, rotulo }) => (
   <>
     <span className="material-symbols-outlined shrink-0 text-[24px]" aria-hidden="true">{icone}</span>
-    {/* Só o item ativo mostra o nome, embaixo do ícone (coluna fixa: o rótulo pode passar da coluna sem empurrar os vizinhos,
-        que mostram só o ícone). */}
-    <BottomNavigationLabel show="active" className="max-w-full whitespace-nowrap text-xs leading-4 font-bold tracking-tight">
+    {/* Todos os itens mostram o nome embaixo do ícone, ativos ou não (só a barra minimizada ao rolar o dobra). 12 px é o
+        menor tamanho da escala; medium + tracking-tighter, margem de 8 px e padding menor fazem "Inspeções"/"Concursos" caberem
+        lado a lado com 5 itens (≥ 375 px). `overflow: visible`: se faltar espaço, o nome encosta no vizinho em vez de ser cortado. */}
+    <BottomNavigationLabel show="always" style={{ overflow: 'visible' }} className="whitespace-nowrap text-xs leading-4 font-medium tracking-tighter">
       {rotulo.startsWith('Menu · ') ? <><span className="sr-only">Menu · </span>{rotulo.slice(7)}</> : rotulo}
     </BottomNavigationLabel>
   </>
@@ -126,11 +128,11 @@ export const BarraInferior: React.FC<{ alvo: RefObject<HTMLElement | null> }> = 
       animate={reduzMovimento ? { opacity: visivel ? 1 : 0, y: 0 } : { opacity: 1, y: visivel ? 0 : '250%' }}
       transition={reduzMovimento ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 35 }}
       data-barra-flutuante=""
-      className="md:hidden fixed z-topbar inset-x-0 mx-auto w-[calc(100vw-24px)] flex items-center gap-2 bottom-[calc(12px+env(safe-area-inset-bottom))]"
+      className="md:hidden fixed z-topbar inset-x-0 mx-auto w-[calc(100vw-16px)] flex items-center gap-1.5 bottom-[calc(12px+env(safe-area-inset-bottom))]"
     >
       <PublicaMinimizada />
       <BottomNavigationHighlight className="absolute inset-0 rounded-full bg-gold">
-        <ul className="min-w-0 flex-1 flex items-center p-1 bg-white border border-line rounded-full shadow-[0_10px_28px_-4px_rgba(18,28,75,0.28),0_2px_8px_rgba(18,28,75,0.14)]">
+        <ul className="min-w-0 flex-1 flex items-center px-0.5 py-1 bg-white border border-line rounded-full shadow-[0_10px_28px_-4px_rgba(18,28,75,0.28),0_2px_8px_rgba(18,28,75,0.14)]">
           {destinos.map(d => {
             const ativo = view === d.view && !menuAtivo;
             return (
