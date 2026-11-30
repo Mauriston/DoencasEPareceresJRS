@@ -4,7 +4,9 @@
 // do rodapé entram como data: URI ({{fonte_montserrat}}, {{logo_rodape}}). Mesmos placeholders do e-mail
 // ({{data_titulo}}, {{#agendamentos}}… — aqui {{nome}} é "POSTO NIP NOME"; no e-mail, só o nome —, {{#tem_concursos}}…, {{#concursos}}…); a página dos concursos só
 // existe quando há candidatos no dia e a das IS ({{#tem_is}}) só quando há IS. Sem IS nem candidatos, o e-mail
-// sai sem anexo (servidor/email/agendaIS.ts).
+// sai sem anexo (servidor/email/agendaIS.ts). O HTML não tem JavaScript: as marcas data-cab/-titulo/-lista/-barra são usadas
+// por servidor/email/paginacaoAnexoAgendaIS.ts, que o servidor injeta no Chromium para paginar (margens, rodapé no fim da
+// última página e numeração "1 - 3").
 export const TEMPLATE_ANEXO_AGENDA_IS = `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -22,7 +24,7 @@ tr{break-inside:avoid}
 </head>
 <body>{{#tem_is}}
 <section class="page" style="min-height:210mm;display:flex;flex-direction:column;padding:12mm 12mm 0 12mm;box-sizing:border-box;font-family:'Carlito','Calibri',Arial,sans-serif;color:#050F41;background:#ffffff">
-<table border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;margin:0 0 22px 0;border-bottom:3px solid #050F41">
+<table data-cab border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;margin:0 0 22px 0;border-bottom:3px solid #050F41">
 <tbody><tr>
 <td valign="middle" align="center" style="padding:0 0 20px 0;text-align:center;color:#050F41">
 <p style="margin:0;font-family:'Montserrat',Arial,sans-serif;font-size:21px;font-weight:800;letter-spacing:.08em">HOSPITAL NAVAL DE RECIFE</p>
@@ -31,9 +33,9 @@ tr{break-inside:avoid}
 </tr></tbody>
 </table>
 
-<p style="color:#050F41;font-size:20px;font-weight:700;letter-spacing:.5px;margin:14px 0 10px;border-bottom:2px solid #FAB932;padding-bottom:4px">INSPEÇÕES DE SAÚDE · {{data_titulo}}</p>
+<p data-titulo style="color:#050F41;font-size:20px;font-weight:700;letter-spacing:.5px;margin:14px 0 10px;border-bottom:2px solid #FAB932;padding-bottom:4px">INSPEÇÕES DE SAÚDE · {{data_titulo}}</p>
 
-<table border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;margin:0;font-size:13px;line-height:1.35;color:#050F41">
+<table data-lista border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;margin:0;font-size:13px;line-height:1.35;color:#050F41">
 <thead>
 <tr>
 <th align="left" style="padding:0 10px 5px 0;border-bottom:2px solid #050F41;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:#555555">HORA</th>
@@ -56,7 +58,7 @@ tr{break-inside:avoid}
 </tbody>
 </table>
 
-<div style="margin:auto -12mm 0 -12mm;padding-top:14px">
+<div data-barra style="margin:auto -12mm 0 -12mm;padding-top:14px">
 <table border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;background:#e8e8e8">
 <tbody><tr>
 <td valign="middle" style="width:50%;padding:12px 20px;text-align:right"><img src="{{logo_rodape}}" style="height:30px;width:auto;display:inline-block;border:0" alt="Marinha do Brasil"></td>
@@ -73,7 +75,7 @@ tr{break-inside:avoid}
 {{/tem_is}}
 {{#tem_concursos}}
 <section class="page" style="min-height:210mm;display:flex;flex-direction:column;padding:12mm 12mm 0 12mm;box-sizing:border-box;font-family:'Carlito','Calibri',Arial,sans-serif;color:#050F41;background:#ffffff">
-<table border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;margin:0 0 22px 0;border-bottom:3px solid #050F41">
+<table data-cab border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;margin:0 0 22px 0;border-bottom:3px solid #050F41">
 <tbody><tr>
 <td valign="middle" align="center" style="padding:0 0 20px 0;text-align:center;color:#050F41">
 <p style="margin:0;font-family:'Montserrat',Arial,sans-serif;font-size:21px;font-weight:800;letter-spacing:.08em">HOSPITAL NAVAL DE RECIFE</p>
@@ -81,8 +83,8 @@ tr{break-inside:avoid}
 </td>
 </tr></tbody>
 </table>
-<p style="color:#050F41;font-size:20px;font-weight:700;letter-spacing:.5px;margin:14px 0 10px;border-bottom:2px solid #FAB932;padding-bottom:4px">INSPEÇÕES DE SAÚDE DE CONCURSOS · {{data_titulo}}</p>
-<table border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;margin:0;font-size:13px;line-height:1.35;color:#050F41">
+<p data-titulo style="color:#050F41;font-size:20px;font-weight:700;letter-spacing:.5px;margin:14px 0 10px;border-bottom:2px solid #FAB932;padding-bottom:4px">INSPEÇÕES DE SAÚDE DE CONCURSOS · {{data_titulo}}</p>
+<table data-lista border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;margin:0;font-size:13px;line-height:1.35;color:#050F41">
 <thead>
 <tr>
 <th align="left" style="padding:0 10px 5px 0;border-bottom:2px solid #050F41;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:#555555">CONCURSO</th>
@@ -100,7 +102,7 @@ tr{break-inside:avoid}
 {{/concursos}}
 </tbody>
 </table>
-<div style="margin:auto -12mm 0 -12mm;padding-top:14px">
+<div data-barra style="margin:auto -12mm 0 -12mm;padding-top:14px">
 <table border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;background:#e8e8e8">
 <tbody><tr>
 <td valign="middle" style="width:50%;padding:12px 20px;text-align:right"><img src="{{logo_rodape}}" style="height:30px;width:auto;display:inline-block;border:0" alt="Marinha do Brasil"></td>

@@ -32,8 +32,10 @@ const abrirNavegador = async (): Promise<Browser> => {
 /**
  * Gera o PDF e devolve os bytes. `string`: página(s) A4 com margens no próprio HTML (@page, termos).
  * `DocumentoPaginado`: o corpo flui entre as margens e a sobreposição se repete em toda página.
+ * `script` (opcional): código executado na página depois do carregamento e das fontes, antes de gerar o PDF (o anexo das IS
+ * agendadas o usa para paginar: servidor/email/paginacaoAnexoAgendaIS.ts); o HTML em si segue sem JavaScript.
  */
-export const htmlParaPdf = async (doc: string | DocumentoPaginado): Promise<Buffer> => {
+export const htmlParaPdf = async (doc: string | DocumentoPaginado, opcoes_: { script?: string } = {}): Promise<Buffer> => {
   const html = typeof doc === 'string' ? doc : doc.html;
   const opcoes: PDFOptions = typeof doc === 'string'
     ? { printBackground: true, preferCSSPageSize: true, timeout: 30_000 }
@@ -61,6 +63,7 @@ export const htmlParaPdf = async (doc: string | DocumentoPaginado): Promise<Buff
     await pagina.evaluate(() => document.fonts.ready);
     // Ajuste final do layout com as fontes já carregadas (ver __ajustar em layoutOficial.ts).
     await pagina.evaluate(() => (window as unknown as { __ajustar?: () => void }).__ajustar?.());
+    if (opcoes_.script) await pagina.evaluate(opcoes_.script);
     const pdf = await pagina.pdf(opcoes);
     return Buffer.from(pdf);
   } finally {

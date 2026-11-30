@@ -12,6 +12,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { ErroContaGoogle } from '../google/contaGoogle';
 import { enviarEmail } from '../google/impressao';
 import { htmlParaPdf } from '../documentos/gerarPdf';
+import { SCRIPT_PAGINACAO_ANEXO_AGENDA_IS } from './paginacaoAnexoAgendaIS';
 import { renderizarTemplate, type DadosTemplate } from './template';
 import { TEMPLATE_AGENDA_IS } from './templateAgendaIS';
 import { TEMPLATE_ANEXO_AGENDA_IS } from './templateAnexoAgendaIS';
@@ -150,7 +151,7 @@ export const enviarAgendaIS = async (db: Firestore, bucket: BucketPdf, data: str
 
   // Sem IS nem candidatos de concurso, o e-mail sai só com o aviso no corpo, sem anexo (o PDF ficaria vazio).
   const temAnexo = agenda.agendamentos.length > 0 || agenda.concursos.length > 0;
-  const pdf = temAnexo ? await htmlParaPdf(htmlAnexo) : null;
+  const pdf = temAnexo ? await htmlParaPdf(htmlAnexo, { script: SCRIPT_PAGINACAO_ANEXO_AGENDA_IS }) : null;
   const pdfCaminho = temAnexo ? caminhoPdfAgendaIS(data) : '';
   // Mesmo caminho a cada envio da data: o reenvio substitui o PDF, não cria outro.
   if (pdf) await bucket.file(pdfCaminho).save(pdf, { contentType: 'application/pdf', resumable: false, metadata: { cacheControl: 'private, no-store' } });
