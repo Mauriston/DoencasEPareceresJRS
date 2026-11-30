@@ -37,6 +37,7 @@ import { useIsDesktop } from '../hooks/useIsDesktop';
 import { InspecaoForm, type DadosInspecionadoIS } from './inspecoes/InspecaoForm';
 import { PosCriacaoIS, deveTentarGuias } from './inspecoes/guias/PosCriacaoIS';
 import { ISPorFotoForm } from './inspecoes/ISPorFotoForm';
+import { ImportarLoteISDialog } from './inspecoes/ImportarLoteISDialog';
 import { InspecaoDetalhe } from './inspecoes/InspecaoDetalhe';
 import { AgendarDialog } from './inspecoes/AgendarDialog';
 import { TrocarPeritoDialog } from './inspecoes/TrocarPeritoDialog';
@@ -210,6 +211,7 @@ export const Inspecoes: React.FC = () => {
 
   const [novo, setNovo] = useState<{ dataEntrevista?: string; peritoUid?: string; inspecionadoId?: string } | null>(null);
   const [porFoto, setPorFoto] = useState(false);
+  const [importandoLote, setImportandoLote] = useState(false);
   const [detalheId, setDetalheIdEstado] = useState<string | null>(null);
   // Deep link /inspecoes/{isId}[/{acao}] (ex.: QR "Abrir no celular" da gravação da entrevista): abre o
   // detalhe da IS; ao fechar, a URL volta para /inspecoes. A ação (ex.: 'entrevista') é lida pelo próprio
@@ -641,6 +643,7 @@ export const Inspecoes: React.FC = () => {
                   itens={[
                     { rotulo: 'Manualmente', icone: 'edit_note', onClick: () => setNovo({}) },
                     { rotulo: 'Enviar print', icone: 'photo_camera', onClick: () => setPorFoto(true) },
+                    ...(ehAdmin ? [{ rotulo: 'Importar IS em lote (CSV)', icone: 'upload_file', onClick: () => setImportandoLote(true) }] : []),
                   ]}
                 />
               )}
@@ -755,6 +758,14 @@ export const Inspecoes: React.FC = () => {
           militares={militares} peritos={peritos} config={config} bloqueios={bloqueiosTodos} inspecoes={lista ?? []}
           usuario={{ uid: usuario.uid, usuario: usuario.usuario, perfil: usuario.perfil }}
           podeCadastrarInspecionado={podeCadastrarInspecionado} onClose={() => setPorFoto(false)} onGravada={aoGravarPorFoto} onConcluido={aoConcluirPorFoto}
+        />
+      )}
+
+      {importandoLote && ehAdmin && usuario && (
+        <ImportarLoteISDialog
+          militares={militares} peritos={peritos} config={config} bloqueios={bloqueiosTodos} inspecoes={lista ?? []} usuario={usuario.usuario}
+          onClose={() => setImportandoLote(false)}
+          onConcluido={n => avisar(`${n} IS importada${n !== 1 ? 's' : ''} em lote.`)}
         />
       )}
 
