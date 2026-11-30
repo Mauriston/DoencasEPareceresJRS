@@ -534,6 +534,7 @@ const PromocaoEmLote: React.FC<{ militares: MilitarRecord[]; postos: CorposQuadr
         <p>Novo posto/graduação para os <strong>{militares.length}</strong> militares selecionados. O quadro e a especialidade de cada um são mantidos; o INSPECIONADO é recalculado.</p>
         <Field label="Novo posto/graduação" required>
           {a => (
+            /* ds-ok: select — campo de formulário, não barra de filtros */
             <select {...a} value={novoPosto} onChange={e => setNovoPosto(e.target.value)} className={`${a.className}`}>
               <option value="">Escolha…</option>
               {['Oficial', 'Praça', 'Servidor Civil'].map(cat => (

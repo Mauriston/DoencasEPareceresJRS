@@ -361,6 +361,7 @@ export const UsuariosManagement: React.FC<Props> = ({ usuarios: users, setUsuari
         <FilterChip ativo={situacao === 'ativos'} onAlternar={() => setFiltro('situacao', situacao === 'ativos' ? '' : 'ativos')}>Ativos <span className="tabular-nums">{contagem.ativos}</span></FilterChip>
         <FilterChip ativo={situacao === 'inativos'} onAlternar={() => setFiltro('situacao', situacao === 'inativos' ? '' : 'inativos')}>Inativos <span className="tabular-nums">{contagem.inativos}</span></FilterChip>
         <FilterChip ativo={situacao === 'sem-acesso-30'} onAlternar={() => setFiltro('situacao', situacao === 'sem-acesso-30' ? '' : 'sem-acesso-30')} title="Ativos que não abrem o app há 30 dias ou mais">Sem acesso há 30 dias <span className="tabular-nums">{contagem.semAcesso}</span></FilterChip>
+        {/* ds-ok: select — filtro só do desktop (celular usa FiltroPopover) */}
         <select aria-label="Perfil" value={perfilFiltro} onChange={e => setFiltro('perfil', e.target.value)} className={`${controlClass} w-auto`}>
           <option value="">Perfil: todos</option>
           {PERFIS.map(p => <option key={p} value={p}>{rotuloPerfil(p)}</option>)}

@@ -559,6 +559,7 @@ export const ConcursosLista: React.FC<ConcursosListaProps> = ({ concursos, loadi
                   <div className="flex items-center gap-2 py-2 @split:py-0 @split:mb-1.5">
                     <SearchField value={busca} onChange={setBusca} label="Buscar concurso" placeholder="Buscar concurso…" autoComplete="off" className="flex-1 min-w-0 @split:w-60 @split:flex-none" />
                     <div className="w-36 shrink-0">
+                      {/* ds-ok: select — filtro só do desktop (celular usa FiltroPopover) */}
                       <select aria-label="Filtrar por ano" value={anoFiltro} onChange={e => atualizarFiltro('ano', e.target.value)} className={controlClass}>
                         <option value="">Todos os anos</option>
                         {anosDisponiveis.map(a => <option key={a} value={a}>{a}</option>)}
@@ -576,6 +577,7 @@ export const ConcursosLista: React.FC<ConcursosListaProps> = ({ concursos, loadi
                   </div>
                 ) : null}
               </div>
+              {/* ds-ok: select — filtro só do desktop (celular usa FiltroPopover) */}
               {/* CG2: celular = busca (44) → uma linha de chips (sem <select> nativo). */}
               {!isDesktop && (
                 <BarraFiltros

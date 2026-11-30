@@ -399,6 +399,7 @@ export const PortariaGuide: React.FC<PortariaGuideProps> = ({ publico = false })
       {/* Único botão flutuante: voltar ao topo (acima da barra inferior e da área segura). */}
       {showScrollTop && (
         <IconButton
+          variant="primary"
           icon="arrow_upward"
           label="Voltar ao topo"
           onClick={irAoTopo}

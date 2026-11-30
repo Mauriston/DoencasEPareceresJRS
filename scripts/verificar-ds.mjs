@@ -73,6 +73,32 @@ for (const f of arquivos) {
   }
 }
 
+// Auditoria v3.2 (seção 6, item 5): IconButton com variante explícita; sem <select> nativo em barra de filtros;
+// sem eyebrow em página; texto em px arbitrário só nos tamanhos da escala móvel (12, 14, 16, 18, 22, 24).
+const reIconButton = /<IconButton\b(?:=>|[^>])*?\/?>/gs;
+const reEyebrow = /\beyebrow=/g;
+const rePxTexto = /(?<![\w-])(?:[a-z0-9-]+:)*text-\[(\d+(?:\.\d+)?)px\]/g;
+const PX_ESCALA = new Set(['12', '14', '16', '18', '22', '24']);
+for (const f of arquivos) {
+  if (!/\.tsx$/.test(f)) continue;
+  const norm = f.split(path.sep).join('/');
+  const texto = fs.readFileSync(f, 'utf8');
+  const linhaDe = (idx) => texto.slice(0, idx).split('\n').length;
+  if (!norm.startsWith('components/ui/')) {
+    for (const m of texto.matchAll(reIconButton)) if (!/\bvariant=/.test(m[0])) achados.push(`${f}:${linhaDe(m.index)}  <IconButton> sem variant explícita`);
+    for (const m of texto.matchAll(reEyebrow)) achados.push(`${f}:${linhaDe(m.index)}  eyebrow (sobrelinha não se usa no celular; use descrição 14/500 text-ink-3)`);
+  }
+  for (const m of texto.matchAll(rePxTexto)) {
+    if (!PX_ESCALA.has(m[1]) && !/material-symbols|aria-hidden|<Icon\b|\bicon:/.test(texto.split('\n')[linhaDe(m.index) - 1])) achados.push(`${f}:${linhaDe(m.index)}  ${m[0]} (fora da escala de texto; use xs/sm/base/h3/titulo/h2/h1/kpi)`);
+  }
+  // <select> nativo ao lado de SearchField/BarraFiltros/FilterChip = barra de filtros (formulários podem manter).
+  if (/<(?:SearchField|BarraFiltros|FilterChip|FiltroPopover)\b/.test(texto) && !/^components\/(ui|Admin)/.test(norm)) {
+    for (const m of texto.matchAll(/<select\b/g)) {
+      if (!/ds-ok: select/.test(texto.split('\n')[linhaDe(m.index) - 2] ?? '')) achados.push(`${f}:${linhaDe(m.index)}  <select> nativo em tela com barra de filtros (use FiltroPopover; formulário: comentário "ds-ok: select" na linha acima)`);
+    }
+  }
+}
+
 if (achados.length) {
   console.error(`\nClasses fora do design system (${achados.length}):\n  ${achados.slice(0, 40).join('\n  ')}${achados.length > 40 ? `\n  … e mais ${achados.length - 40}` : ''}\n`);
   console.error('Use as cores navy/gold/green/wine/ink/blue/line/paper/thead/canvas/surface/placa e a escala h1/h2/h3/kpi/display (ver tailwind.config.js);');

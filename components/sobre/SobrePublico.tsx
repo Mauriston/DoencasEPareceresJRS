@@ -109,7 +109,7 @@ const SobrePublico: React.FC = () => {
         <header className="flex flex-col gap-6">
           <div className="flex flex-col gap-3 max-w-[820px]">
             <h1 className="text-h1 md:text-display text-navy">{TITULO}</h1>
-            <p className="text-base md:text-[17px] text-ink">{DESCRICAO}</p>
+            <p className="text-base text-ink">{DESCRICAO}</p>
           </div>
           <ul className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4" aria-label="Para quem, onde e acesso">
             {FAIXA.map(f => (
