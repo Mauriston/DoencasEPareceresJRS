@@ -13,13 +13,16 @@ Registrar de uma vez IS já concluídas (histórico) a partir de planilha CSV (c
 - Sem pendência de e-mail de abertura nem de agendamento.
 
 ## Não-metas / anti-metas
-- Não sobrescrever IS já cadastrada (pula). Não reservar horário na agenda. Não inventar laudo.
+- Não sobrescrever IS já cadastrada (pula). Não inventar laudo.
 - Linha com inspecionado (NIP) não cadastrado, finalidade não reconhecida ou perito desconhecido: ignorada com motivo.
 
 ## Abordagens
 1. **Reaproveitar `importarInspecao` + `acharFinalidade` (escolhida):** parser CSV puro em `utils/importacaoLoteIS.ts` (testável) + diálogo Admin. Menor risco, mesma gravação da "IS por foto".
 2. Nova rota no servidor: mais código, sem ganho.
 3. Apps Script/planilha: foge do app.
+
+## Horário na agenda (decisão do Admin)
+A entrevista ocupa, retroativamente, o primeiro slot livre do perito na Data Laudo/Entrevista (`slotsLivresDoDia` em `utils/disponibilidadeAgenda.ts`, com turno, bloqueios e slots já ocupados; reserva via `gravarComSlot`). Os slots tomados por linhas anteriores do mesmo lote entram no conjunto de ocupados. Sem slot livre (fim de semana, fora do turno, dia cheio): a IS é importada com a data e sem horário, e a linha aparece no relatório como "sem horário".
 
 ## Detalhes
 - Dispensa de e-mail: ampliar `emailsDispensados` com tipo `abertura` e gravar `agendamento` e `abertura` dispensados nas IS importadas; `aberturaPendente` e a pendência de agendamento respeitam isso. Também `emailAberturaEnviadoEm`/pendências Home não devem listá-las (já são finalizadas).
