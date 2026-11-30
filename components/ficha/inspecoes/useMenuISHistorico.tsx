@@ -60,7 +60,7 @@ export const useMenuISHistorico = ({ perfil, uid, onAgendar, onSituacaoMudou, on
   };
 
   const menuDe = (is: InspecaoRecord): ItemMenu[] => {
-    if (!perfilCompetenteIS(perfil, is.amp)) return [];
+    if (!perfilCompetenteIS(perfil, is.amp, !!uid && is.peritoUid === uid)) return [];
     const reabrivel = canUseFeature('inspecoes.editar', perfil) && podeReabrirIS(is, uid, canUseFeature('inspecoes.reabrir', perfil));
     const agendar = canUseFeature('inspecoes.agendar', perfil) && (aguardaAgendamento(is.status) || is.status === 'faltou' || podeArrastarIS(is));
     const podeExcluir = is.situacao !== 'finalizada' && !motivoNaoExcluir({ perfil, temFuncao: canUseFeature('inspecoes.excluir', perfil), situacao: is.situacao });

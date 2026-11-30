@@ -16,6 +16,7 @@ import { MenuAcoes, type ItemMenu } from '../../ui/MenuAcoes';
 import type { AcaoBarraFicha } from '../CascaPainelFicha';
 import { useGerarDocumentoIS } from './documentos/useGerarDocumentoIS';
 import { canUseFeature } from '../../../config/permissions';
+import { useNav } from '../../../context/NavContext';
 import type { InspecaoRecord } from '../../../services/firestoreInspecoes';
 import { observarExamesDaIS } from '../../../services/examesIS';
 import { observarEntrevistas } from '../../../services/entrevistasIS';
@@ -42,6 +43,7 @@ interface Opcoes {
 }
 
 export const useAcoesISFicha = ({ is, perfil, abas, definir, om, vinculo, onAviso }: Opcoes) => {
+  const uid = useNav()?.authUser?.uid;
   const [pareceres, setPareceres] = useState<ParecerRecord[]>([]);
   const [confirmarPdf, setConfirmarPdf] = useState<CriarPdf | null>(null);
   useEffect(() => observarPareceresDaIS(is.id, setPareceres, () => setPareceres([])), [is.id]);
@@ -75,7 +77,7 @@ export const useAcoesISFicha = ({ is, perfil, abas, definir, om, vinculo, onAvis
   ];
 
   // Competência: user_medicos só nas IS de JRS e user_medicos_mpi só nas de MPI (sem competência, sem botões).
-  const competente = perfilCompetenteIS(perfil, is.amp);
+  const competente = perfilCompetenteIS(perfil, is.amp, !!uid && is.peritoUid === uid);
   const acoes: AcaoBarraFicha[] = !competente ? [] : [
     ...(itensDocumento.length ? [{ id: 'documento', node: <MenuAcoes rotulo="Gerar Documento" botao={{ texto: 'Gerar Documento', icone: 'post_add' }} classeGatilho="w-full sm:w-auto" itens={itensDocumento} /> }] : []),
     ...(itensPdf.length ? [{ id: 'pdf', node: <MenuAcoes rotulo="Enviar PDF" botao={{ texto: 'Enviar PDF', icone: 'upload_file' }} classeGatilho="w-full sm:w-auto" itens={itensPdf} /> }] : []),

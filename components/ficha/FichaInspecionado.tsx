@@ -542,7 +542,7 @@ export const FichaInspecionado: React.FC = () => {
 
   // "Minutar MSG" (cabeçalho): IS concluídas com minuta disponível; o selo conta as que ainda não têm a mensagem registrada.
   const podeMinutar = secoes.inspecoes && canUseFeature('inspecoes.gerarMinuta', perfil);
-  const isMinutaveis = isOrdenadas.filter(i => perfilCompetenteIS(perfil, i.amp) && podeMinutarMsg(i));
+  const isMinutaveis = isOrdenadas.filter(i => perfilCompetenteIS(perfil, i.amp, !!nav?.authUser?.uid && i.peritoUid === nav.authUser.uid) && podeMinutarMsg(i));
   const comMensagem = new Set(mensagens.map(m => m.isId));
   const msgPendentes = estadoAbas.mensagens.habilitada ? isMinutaveis.filter(i => !comMensagem.has(i.id)) : [];
   const isMinutaAberta = aba === 'is' ? isMinutaveis.find(i => i.id === pedido) : undefined;

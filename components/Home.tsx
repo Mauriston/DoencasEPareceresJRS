@@ -198,7 +198,7 @@ export const Home: React.FC = () => {
   // (Médicos → JRS; Médicos MPI → MPI; Admin → JRS e MPI).
   const ampPendentes: 'JRS' | 'MPI' | null = perfil === 'user_medicos' ? 'JRS' : perfil === 'user_medicos_mpi' ? 'MPI' : null;
   const isPendentes = useMemo(() => inspecoes.filter(i => i.situacao !== 'finalizada' && !!i.dataEntrevista && dataDeEntrevista(i.dataEntrevista) < hoje
-    && (!ampPendentes || i.amp === ampPendentes)), [inspecoes, hoje, ampPendentes]);
+    && (!ampPendentes || i.amp === ampPendentes || (!!authUser && i.peritoUid === authUser.uid))), [inspecoes, hoje, ampPendentes, authUser]);
   // E-mails pendentes da IS (Admin e Secretaria — inspecoes.enviarEmails): as listas do menu "Enviar e-mails".
   const podeEmails = podeInspecoes && canUseFeature('inspecoes.enviarEmails', perfil);
   // Pendências de IS (e-mails, minuta MSG, falta…): todos que veem IS, exceto user_medicos_mpi (que só vê as de prazo, das IS de MPI).
@@ -381,7 +381,7 @@ export const Home: React.FC = () => {
   // Perfis que podem gerar o Laudo Pericial: IS de Isenção de IR finalizadas com a tag "LAUDO PERICIAL PENDENTE"
   // (sai ao gerar o Laudo Pericial); médicos só veem as da própria junta.
   if (podeInspecoes && perfil && PERFIS_DOCUMENTO_IS.laudoPericial.includes(perfil)) {
-    inspecoes.filter(i => temTagLaudoPericialPendente(i) && perfilCompetenteIS(perfil, i.amp)).forEach(i => {
+    inspecoes.filter(i => temTagLaudoPericialPendente(i) && perfilCompetenteIS(perfil, i.amp, !!authUser && i.peritoUid === authUser.uid)).forEach(i => {
       pendencias.push({
         id: `laudo-pericial:${i.id}`, icone: 'contract', titulo: nomeCurtoInspecionado(i.inspecionado),
         detalhe: `IS ${i.is} · Isenção de IR · gerar o Laudo Pericial`,
