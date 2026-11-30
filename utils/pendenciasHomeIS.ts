@@ -27,13 +27,15 @@ export interface ISPendenciaHome {
   emailAberturaPara?: string;
   emailAberturaEnviadoEm?: unknown;
   inspecionadoId?: string;
+  /** IS importada em lote por CSV (Admin): não entra na pendência do e-mail de abertura. */
+  importadaEmLote?: boolean;
 }
 
 const dia = (s?: string) => String(s || '').slice(0, 10);
 
 /** E-mail de abertura ainda não enviado (IS aberta, antes do agendamento). */
 export const aberturaPendente = (is: ISPendenciaHome): boolean =>
-  is.situacao === 'aberta' && !is.emailAberturaEnviadoEm && !is.emailAberturaPara;
+  is.situacao === 'aberta' && !is.importadaEmLote && !is.emailAberturaEnviadoEm && !is.emailAberturaPara;
 
 /** IS aberta há mais de 7 dias úteis (60 dias corridos em Benefícios), sem agendamento e sem guias entregues. */
 export const semAgendamentoNoPrazo = (is: ISPendenciaHome, hoje: string): boolean => {

@@ -86,8 +86,9 @@ export const ImportarLoteISDialog: React.FC<Props> = ({ militares, peritos, conf
         {!resultados && !relatorio && (
           <div className="space-y-3">
             <p className="text-sm text-ink">
-              Planilha CSV com as colunas IS, Finalidade, Nome, NIP, AMP, Situação, Início, Laudo e TIS. Cada linha vira uma IS finalizada
-              (TIS assinado) com o laudo apto padrão da finalidade; a Data Laudo vira Data Entrevista e Data Conclusão, e a entrevista ocupa o
+              Planilha CSV com as colunas IS, Finalidade, Nome, NIP, AMP, Situação, Início, Laudo e TIS. Linhas com Situação
+              "Aberta", sem laudo e sem TIS, viram IS Abertas e não agendadas, com o médico já selecionado. As demais viram IS finalizadas (TIS
+              assinado) com o laudo apto padrão da finalidade; a Data Laudo vira Data Entrevista e Data Conclusão, e a entrevista ocupa o
               primeiro horário livre do perito naquele dia. Nenhum e-mail de abertura ou agendamento fica pendente.
             </p>
             <input ref={entrada} type="file" accept=".csv,text/csv" className="sr-only" id="csv-lote-is" onChange={e => void escolher(e.target.files?.[0])} />
@@ -108,10 +109,16 @@ export const ImportarLoteISDialog: React.FC<Props> = ({ militares, peritos, conf
                   <p className="text-ink-3">{r.linha.finalidade} · {r.linha.amp}</p>
                   {r.ok ? (
                     <>
-                      <p className="text-ink">
-                        Laudo {fmt(r.dados.dataLaudo)} · {r.dados.dataEntrevista.includes('T') ? `horário ${r.dados.dataEntrevista.slice(11, 16)}` : 'sem horário'} · {r.dados.peritoNome}
-                      </p>
-                      <p className="text-ink">{r.dados.laudo || 'Sem laudo padrão (campo Laudo fica vazio)'}</p>
+                      {r.dados.status === 'aberta' ? (
+                        <p className="text-ink">Aberta em {fmt(r.dados.dataAbertura)} · não agendada · {r.dados.peritoNome || 'sem médico'}</p>
+                      ) : (
+                        <>
+                          <p className="text-ink">
+                            Laudo {fmt(r.dados.dataLaudo)} · {r.dados.dataEntrevista.includes('T') ? `horário ${r.dados.dataEntrevista.slice(11, 16)}` : 'sem horário'} · {r.dados.peritoNome}
+                          </p>
+                          <p className="text-ink">{r.dados.laudo || 'Sem laudo padrão (campo Laudo fica vazio)'}</p>
+                        </>
+                      )}
                       {r.avisos.length > 0 && <p className="font-semibold text-navy">{r.avisos.join(' · ')}</p>}
                     </>
                   ) : <p role="alert" className="font-semibold text-wine">Ignorada: {r.motivo}</p>}
