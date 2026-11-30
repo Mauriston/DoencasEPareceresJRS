@@ -464,7 +464,7 @@ export const InspecaoDetalhe: React.FC<Props> = ({ inspecao: is, om, permissoes,
   const encaminhamento = encaminhamentoDoStatus(is.status);
   const textoLaudo = is.laudo?.trim() || '';
   // Data do laudo: ajuste discreto (ícone ao lado) enquanto a IS não está finalizada.
-  const podeEditarDataLaudo = permissoes.editar && isAtiva;
+  const podeEditarDataLaudo = permissoes.editar && isAtiva && !!textoLaudo; // sem Laudo não há data do laudo
   const botaoDataLaudo = podeEditarDataLaudo ? (
     <button type="button" onClick={() => setEditandoDataLaudo(true)} aria-label="Editar data do laudo" title="Editar data do laudo"
       className="inline-flex items-center justify-center w-6 h-6 rounded text-ink-3 hover:text-navy hover:bg-line/50 transition-colors">

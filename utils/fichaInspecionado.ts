@@ -225,6 +225,16 @@ export const ehAbaFicha = (v: string | null | undefined): v is AbaFicha => (ABAS
 export interface EstadoAbaFicha { id: AbaFicha; visivel: boolean; habilitada: boolean }
 
 /**
+ * Abas da Ficha depois de esconder as que têm lista e ainda não têm registro (`temRegistro[id] === false`).
+ * `emCriacao`: a aba em que o usuário cria o primeiro documento (`?aba=…&criar=…`, ex.: Enviar PDF › Exames) não é
+ * escondida, senão o clique voltaria para Inspeções de Saúde. Permissões continuam valendo (`habilitada` do estado).
+ */
+export const abasComRegistro = (
+  estado: ReadonlyArray<EstadoAbaFicha>, temRegistro: Partial<Record<AbaFicha, boolean>>, emCriacao?: string | null,
+): EstadoAbaFicha[] =>
+  estado.map(a => (a.id in temRegistro && !temRegistro[a.id] && a.id !== emCriacao ? { ...a, visivel: false, habilitada: false } : a));
+
+/**
  * Aba aberta: `?aba=` (se visível e habilitada); senão os parâmetros antigos (`?is=` → IS, `?sel=` → Perícias,
  * `?guia=is|pm`); senão Inspeções de Saúde — ou Perícias Menores, se não houver IS e houver perícias —;
  * senão a primeira habilitada. Nenhuma habilitada: null.

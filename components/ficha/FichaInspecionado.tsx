@@ -124,7 +124,7 @@ import { sincronizarAgendaIS } from '../../services/agendaGoogleIS';
 import { carregarCid, carregarCorposQuadros, carregarOms, type CorposQuadros, type OrganizacaoMilitar } from '../../utils/corposQuadros';
 import { indiceCidAbreviado } from '../../utils/periciaMenorLista';
 import { diaMes, partesCid, postoDoInspecionado } from '../../utils/periciaMenorResumo';
-import { ABAS_FICHA, abaFichaInicial, afastamentosDaIS, registroSelecionado, type AbaFicha } from '../../utils/fichaInspecionado';
+import { ABAS_FICHA, abaFichaInicial, abasComRegistro, afastamentosDaIS, registroSelecionado, type AbaFicha } from '../../utils/fichaInspecionado';
 import { categoriaDoItem, classeDoExame, ROTULO_CATEGORIA, ROTULO_CLASSE, ROTULO_TIPO } from '../../utils/examesIS';
 import { aguardaAgendamento, dataHoraBr, situacaoDoStatus } from '../../utils/inspecoes';
 import { extrairNomeInspecionado, formatCelular, formatCpf, formatDataBr, formatNip, idadeEmAnos } from '../../utils/format';
@@ -469,7 +469,8 @@ export const FichaInspecionado: React.FC = () => {
     guias: itensGuias.length > 0, emails: itensEmails.length > 0, mensagens: itensMensagens.length > 0,
     outros: itensOutros.length > 0, transcricoes: itensTranscricoes.length > 0,
   };
-  const listaAbas = ABAS_FICHA.map(id => (id in temRegistro && !temRegistro[id] ? { ...estadoAbas[id], visivel: false, habilitada: false } : estadoAbas[id]));
+  // Enviar PDF › Exames/Atestados e Pedido de Parecer abrem a aba ainda sem registro: ela fica liberada enquanto se cria (?criar=).
+  const listaAbas = abasComRegistro(ABAS_FICHA.map(id => estadoAbas[id]), temRegistro, params.get('criar') ? params.get('aba') : null);
   const aba = abaFichaInicial(
     { aba: params.get('aba'), is: params.get('is'), sel: params.get('sel'), guia: params.get('guia') },
     listaAbas, { is: inspecoes.length, pm: pericias.length },

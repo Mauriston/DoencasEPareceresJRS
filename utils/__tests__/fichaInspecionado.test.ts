@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  ABAS_FICHA, abaFichaInicial, registroSelecionado,
+  ABAS_FICHA, abaFichaInicial, abasComRegistro, registroSelecionado,
   afastamentosDaIS, cidsDaIS, cidsDoTexto, diasDoLaudo, diasNoAno, faixaPeriodos12Meses, guiaInicial, itensDaGuia,
   listaCidsDasIS, normalizarCid, pareceresDasIS, resumoISNoAno, somarDiasISO,
 } from '../fichaInspecionado';
@@ -158,5 +158,31 @@ describe('abas da ficha', () => {
     expect(registroSelecionado(l, 'b')?.id).toBe('b');
     expect(registroSelecionado(l, 'z')?.id).toBe('a');
     expect(registroSelecionado([], 'z')).toBeNull();
+  });
+});
+
+describe('abas sem registro (abasComRegistro)', () => {
+  const estado = ABAS_FICHA.map(id => ({ id, visivel: true, habilitada: true }));
+  const vazia = { exames: false, atestados: false, pareceres: false };
+  const achar = (l: ReturnType<typeof abasComRegistro>, id: string) => l.find(a => a.id === id)!;
+
+  it('oculta e desabilita a aba que tem lista e ainda não tem registro', () => {
+    const l = abasComRegistro(estado, vazia);
+    expect(achar(l, 'exames')).toMatchObject({ visivel: false, habilitada: false });
+    expect(achar(l, 'is')).toMatchObject({ visivel: true, habilitada: true });
+  });
+  it('mantém a aba em que o usuário está criando o primeiro documento (Enviar PDF › Exames)', () => {
+    const l = abasComRegistro(estado, vazia, 'exames');
+    expect(achar(l, 'exames')).toMatchObject({ visivel: true, habilitada: true });
+    expect(achar(l, 'atestados')).toMatchObject({ visivel: false, habilitada: false });
+    expect(abaFichaInicial({ aba: 'exames' }, l, { is: 1, pm: 0 })).toBe('exames');
+  });
+  it('vale para Pareceres (Pedido de Parecer) e não reabilita o que a permissão desligou', () => {
+    expect(achar(abasComRegistro(estado, vazia, 'pareceres'), 'pareceres')).toMatchObject({ visivel: true, habilitada: true });
+    const semPermissao = estado.map(a => (a.id === 'exames' ? { ...a, habilitada: false } : a));
+    expect(achar(abasComRegistro(semPermissao, vazia, 'exames'), 'exames').habilitada).toBe(false);
+  });
+  it('sem o ajuste, ?aba=exames volta para Inspeções de Saúde', () => {
+    expect(abaFichaInicial({ aba: 'exames' }, abasComRegistro(estado, vazia), { is: 1, pm: 0 })).toBe('is');
   });
 });

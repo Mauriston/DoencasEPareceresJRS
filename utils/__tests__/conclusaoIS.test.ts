@@ -103,6 +103,12 @@ describe('patchConclusao', () => {
     expect(patchConclusao(atual, 'laudo', '', HOJE).patch).toEqual({ laudo: '', dataLaudo: '', tis: '', ds1a: '', restricoes: '', status: 'agendada', situacao: 'andamento' });
     expect(patchConclusao({ ...atual, dataEntrevista: '' }, 'laudo', '', HOJE).patch.status).toBe('aberta');
   });
+  it('Laudo vazio com Data do laudo sobrando (ex.: ajustada pelo lápis sem Laudo): apagar o Laudo também limpa a data', () => {
+    const sobra = { ...base, laudo: '', dataLaudo: '2026-11-20' };
+    expect(patchConclusao(sobra, 'laudo', '', HOJE).patch).toEqual({ dataLaudo: '' });
+    expect(patchConclusao(sobra, 'laudo', '   ', HOJE).patch).toEqual({ dataLaudo: '' });
+    expect(patchConclusao({ ...base, laudo: '', dataLaudo: '' }, 'laudo', '', HOJE).patch).toEqual({});
+  });
   it('Laudo que deixa de mencionar restrições as apaga; fora de Verificações e Términos também', () => {
     const atual = { ...base, status: 'votacao_pendente' as const, laudo: 'Apto com restrições por 30 dias', restricoes: 'Marchas' };
     expect(patchConclusao(atual, 'laudo', 'Apto', HOJE).patch).toEqual({ laudo: 'Apto', dataLaudo: HOJE, restricoes: '' });

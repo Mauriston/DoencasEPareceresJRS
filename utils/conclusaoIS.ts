@@ -122,7 +122,7 @@ const comSituacao = (patch: PatchConclusao): PatchConclusao => (patch.status ? {
  * Patch completo a gravar quando um campo da Conclusão muda (autosave):
  *  - Laudo inserido/alterado: Data do laudo = hoje; status → Votação pendente se ainda antes da votação.
  *    Inserido com "Parecer solicitado": `concluirPareceres`. O encaminhamento que deixa de valer é desfeito.
- *  - Laudo apagado: apaga Data do laudo, Nº do TIS e DS-1a; status → Agendada (com entrevista) ou Aberta.
+ *  - Laudo apagado: apaga Data do laudo (mesmo que o Laudo já estivesse vazio), Nº do TIS e DS-1a; status → Agendada (com entrevista) ou Aberta.
  *  - Restrições só existem com a finalidade do grupo Verificações e Términos e o Laudo mencionando
  *    "restrições": o Laudo que deixa de mencioná-las (ou apagado) apaga as Restrições.
  *  - Nº do TIS inserido → Assinaturas pendentes; apagado → apaga o DS-1a e volta a Votação pendente.
@@ -134,7 +134,11 @@ const comSituacao = (patch: PatchConclusao): PatchConclusao => (patch.status ? {
 export const patchConclusao = (atual: EstadoConclusao, campo: CampoConclusao, valorBruto: string, hoje: string = hojeISO(), perfil?: string): ResultadoConclusao => {
   const valor = campo === 'restricoes' ? juntarRestricoes(separarRestricoes(valorBruto)) : String(valorBruto ?? '').trim();
   const nada: ResultadoConclusao = { patch: {}, concluirPareceres: false };
-  if (valor === (atual[campo] ?? '')) return nada;
+  if (valor === (atual[campo] ?? '')) {
+    // Laudo já vazio com Data do laudo sobrando (ajustada pelo lápis, dado antigo): apagar o Laudo limpa a data também.
+    if (campo === 'laudo' && !valor && String(atual.dataLaudo || '').trim()) return { patch: { dataLaudo: '' }, concluirPareceres: false };
+    return nada;
+  }
 
   switch (campo) {
     case 'observacoes': {
