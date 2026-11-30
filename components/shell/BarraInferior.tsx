@@ -1,7 +1,10 @@
 // Ficheiro: components/shell/BarraInferior.tsx
 // Barra inferior do celular (< md; auditoria v3, M4/4e): os destinos do perfil
 // (config/barraInferior.ts, mesma matriz canAccessPage da sidebar) + "Menu", que abre o drawer.
-//  • Sem FAB na página, o grupo ocupa a largura da tela (itens distribuídos); com FAB, ajusta-se ao conteúdo.
+//  • NV1 (auditoria v3.2): posições FIXAS. O grupo tem sempre a mesma largura, com ou sem FAB (o espaço de 56 px do
+//    acessório é reservado mesmo sem FAB) e cada destino ocupa uma coluna de largura igual: o ícone nunca muda de lugar entre
+//    telas. O ativo mostra o rótulo (14/700) EMBAIXO do ícone, sem alterar a largura das colunas. Página fora da barra
+//    (inclui Perfil e Chat) acende o Menu com "Menu · <página>" (config/barraInferior.ts › paginaForaDaBarra).
 //  • Flutuante, como o exemplo do Animate UI: o <nav> é um GRUPO centralizado que se ajusta ao conteúdo (flex, gap 10 px) —
 //    a pílula (a própria lista de itens: branca, borda, sombra) + o ACESSÓRIO, onde o FAB da página
 //    (components/ui/Fab.tsx) entra por portal (hooks/slotFabPagina.ts). O acessório só existe quando a página tem FAB.
@@ -25,12 +28,12 @@ import { useReducedMotion } from 'motion/react';
 import { Link, useLocation } from 'react-router-dom';
 import { NavContext } from '../../context/NavContext';
 import { canAccessPage } from '../../config/permissions';
-import { destinosBarraInferior } from '../../config/barraInferior';
+import { destinosBarraInferior, paginaForaDaBarra } from '../../config/barraInferior';
 import { pathForView } from '../../config/routes';
 import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { useOcultarAoRolar } from '../../hooks/useOcultarAoRolar';
 import { useConcursoEmAndamento } from '../../hooks/useConcursoEmAndamento';
-import { definirSlotFab, useTemFabPagina } from '../../hooks/slotFabPagina';
+import { definirSlotFab } from '../../hooks/slotFabPagina';
 
 export const ID_DRAWER_MENU = 'menu-principal-drawer';
 
@@ -52,17 +55,18 @@ const PublicaMinimizada: React.FC = () => {
   return null;
 };
 
-const Item: React.FC<{ icone: string; rotulo: string; compacto: boolean }> = ({ icone, rotulo, compacto }) => (
+const Item: React.FC<{ icone: string; rotulo: string }> = ({ icone, rotulo }) => (
   <>
-    <span className={`material-symbols-outlined shrink-0 ${compacto ? 'text-[22px]' : 'text-[24px] max-[340px]:text-[22px]'}`} aria-hidden="true">{icone}</span>
-    {/* Só o item ativo mostra o nome, ao lado do ícone; o espaço fica DENTRO do rótulo (pl-1.5) para dobrar com ele. */}
-    <BottomNavigationLabel show="active" className={`pl-1.5 leading-5 font-bold ${compacto ? 'text-[13px]' : 'text-sm max-[340px]:text-[13px]'}`}>{rotulo}</BottomNavigationLabel>
+    <span className="material-symbols-outlined shrink-0 text-[24px]" aria-hidden="true">{icone}</span>
+    {/* Só o item ativo mostra o nome, embaixo do ícone (coluna fixa: o rótulo pode passar da coluna sem empurrar os vizinhos,
+        que mostram só o ícone). */}
+    <BottomNavigationLabel show="active" className="whitespace-nowrap text-sm leading-4 font-bold">{rotulo}</BottomNavigationLabel>
   </>
 );
 
 // O destaque (pílula ouro) desliza entre os itens (primitivo do Animate UI); o ativo leva ícone + nome em navy.
-// Com 5 destinos (ou tela de até 340 px) o padding lateral encolhe, para a barra não estourar ao lado do FAB.
-const classeItem = (ativo: boolean, compacto: boolean) => `relative z-10 h-[52px] min-w-10 flex items-center justify-center ${compacto ? 'px-2.5' : 'px-3 max-[340px]:px-2.5'} rounded-full transition-colors data-[minimized]:h-11 data-[minimized]:w-11 data-[minimized]:min-w-0 data-[minimized]:px-0 ${ativo ? 'text-navy' : 'text-ink-3'} focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold`;
+// Cada item ocupa a coluna inteira (largura constante); o rótulo do ativo fica embaixo do ícone.
+const classeItem = (ativo: boolean) => `relative z-10 h-[52px] w-full flex flex-col items-center justify-center rounded-full transition-colors data-[minimized]:h-11 ${ativo ? 'text-navy' : 'text-ink-3'} focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold`;
 
 export const BarraInferior: React.FC<{ alvo: RefObject<HTMLElement | null> }> = ({ alvo }) => {
   const nav = useContext(NavContext);
@@ -72,7 +76,6 @@ export const BarraInferior: React.FC<{ alvo: RefObject<HTMLElement | null> }> = 
   const perfil = nav?.authUser?.perfil;
   const view = nav?.currentView;
   const drawerAberto = !!nav?.isMobileMenuOpen;
-  const temFab = useTemFabPagina();
 
   // Concursos na barra: decidido ao abrir o app e a cada troca de rota — nunca no meio da rolagem.
   const podeConcursos = canAccessPage('concursosJRS', perfil);
@@ -97,7 +100,10 @@ export const BarraInferior: React.FC<{ alvo: RefObject<HTMLElement | null> }> = 
   useEffect(() => () => definirVariaveis({ '--tabbar-h': null, '--tabbar-folga': null, '--fab-bottom': null }), []);
 
   if (!ativa) return null;
-  const destinos = destinosBarraInferior(perfil, { concursoEmAndamento: !!emAndamento, viewAtual: view });
+  const destinos = destinosBarraInferior(perfil, { concursoEmAndamento: !!emAndamento });
+  const fora = paginaForaDaBarra(view, destinos);
+  const menuAtivo = drawerAberto || !!fora;
+  const rotuloMenu = fora ? `Menu · ${fora.rotuloCurto}` : 'Menu';
 
   return (
     <>
@@ -108,7 +114,7 @@ export const BarraInferior: React.FC<{ alvo: RefObject<HTMLElement | null> }> = 
     />
     <BottomNavigation
       aria-label="Navegação principal"
-      value={drawerAberto ? 'menu' : (view ?? '')}
+      value={menuAtivo ? 'menu' : (view ?? '')}
       // Rolar para baixo MINIMIZA (primitivo, ouvindo o <main>); só o teclado virtual oculta (useOcultarAoRolar,
       // rolagem: false) e aí a barra fica `inert` (nem clicável nem focável).
       scrollBehavior="minimize"
@@ -118,26 +124,26 @@ export const BarraInferior: React.FC<{ alvo: RefObject<HTMLElement | null> }> = 
       animate={reduzMovimento ? { opacity: visivel ? 1 : 0, y: 0 } : { opacity: 1, y: visivel ? 0 : '250%' }}
       transition={reduzMovimento ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 35 }}
       data-barra-flutuante=""
-      className={`md:hidden fixed z-topbar inset-x-0 mx-auto max-w-[calc(100vw-24px)] flex items-center gap-2.5 ${temFab ? 'w-fit' : 'w-full px-3'} bottom-[calc(12px+env(safe-area-inset-bottom))]`}
+      className="md:hidden fixed z-topbar inset-x-0 mx-auto w-[calc(100vw-24px)] flex items-center gap-2.5 bottom-[calc(12px+env(safe-area-inset-bottom))]"
     >
       <PublicaMinimizada />
       <BottomNavigationHighlight className="absolute inset-0 rounded-full bg-gold">
-        <ul className={`min-w-0 flex items-center p-1 bg-white border border-line rounded-full shadow-[0_10px_28px_-4px_rgba(18,28,75,0.28),0_2px_8px_rgba(18,28,75,0.14)] ${temFab ? '' : 'w-full justify-around'}`}>
+        <ul className="min-w-0 flex-1 flex items-center p-1 bg-white border border-line rounded-full shadow-[0_10px_28px_-4px_rgba(18,28,75,0.28),0_2px_8px_rgba(18,28,75,0.14)]">
           {destinos.map(d => {
-            const ativo = view === d.view && !drawerAberto;
+            const ativo = view === d.view && !menuAtivo;
             return (
-              <li key={d.view} className={`flex ${ativo ? 'shrink-0' : `min-w-0 ${temFab ? '' : 'flex-1 justify-center'}`}`}>
+              <li key={d.view} className="flex min-w-0 flex-1 basis-0 justify-center">
                 <BottomNavigationHighlightItem value={d.view} className="rounded-full">
                   <BottomNavigationItem asChild value={d.view}>
-                    <Link to={pathForView(d.view)} aria-label={d.ariaLabel} aria-current={ativo ? 'page' : undefined} className={classeItem(ativo, destinos.length > 4)}>
-                      <Item icone={d.icone} rotulo={d.rotulo} compacto={destinos.length > 4} />
+                    <Link to={pathForView(d.view)} aria-label={d.ariaLabel} aria-current={ativo ? 'page' : undefined} className={classeItem(ativo)}>
+                      <Item icone={d.icone} rotulo={d.rotuloCurto} />
                     </Link>
                   </BottomNavigationItem>
                 </BottomNavigationHighlightItem>
               </li>
             );
           })}
-          <li className={`flex ${drawerAberto ? 'shrink-0' : `min-w-0 ${temFab ? '' : 'flex-1 justify-center'}`}`}>
+          <li className="flex min-w-0 flex-1 basis-0 justify-center">
             <BottomNavigationHighlightItem value="menu" className="rounded-full">
               <BottomNavigationItem asChild value="menu">
                 <button
@@ -146,17 +152,19 @@ export const BarraInferior: React.FC<{ alvo: RefObject<HTMLElement | null> }> = 
                   aria-haspopup="dialog"
                   aria-expanded={drawerAberto}
                   aria-controls={ID_DRAWER_MENU}
-                  className={classeItem(drawerAberto, destinos.length > 4)}
+                  aria-label={fora ? `Menu, página atual: ${fora.nome}` : undefined}
+                  className={classeItem(menuAtivo)}
                 >
-                  <Item icone="menu" rotulo="Menu" compacto={destinos.length > 4} />
+                  <Item icone="menu" rotulo={rotuloMenu} />
                 </button>
               </BottomNavigationItem>
             </BottomNavigationHighlightItem>
           </li>
         </ul>
       </BottomNavigationHighlight>
-      {/* Acessório: onde o FAB da página entra (portal). 56 px, 48 px minimizado (morph do primitivo). */}
-      {temFab && <BottomNavigationAccessory ref={definirSlotFab} className="relative shrink-0 size-14 data-[minimized]:size-12 rounded-full" />}
+      {/* Acessório: onde o FAB da página entra (portal). 56 px, 48 px minimizado (morph do primitivo). Reservado SEMPRE
+          (mesmo sem FAB) para a pílula ter a mesma largura em todas as páginas (NV1). */}
+      <BottomNavigationAccessory ref={definirSlotFab} className="relative shrink-0 size-14 data-[minimized]:size-12 rounded-full" />
     </BottomNavigation>
     </>
   );

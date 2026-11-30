@@ -247,7 +247,7 @@ export const ConcursoDetalhe: React.FC<ConcursoDetalheProps> = (props) => {
           {embutido ? (
             <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="text-h2 text-navy">{concurso?.nome || 'Concurso'}</h2>
+                <h2 className="text-titulo md:text-h2 text-navy">{concurso?.nome || 'Concurso'}</h2>
                 <div className="text-sm text-ink-3 mt-1">{descricao}</div>
               </div>
               <div className="flex flex-row flex-wrap items-center gap-2 shrink-0">{acoesCabecalho}</div>

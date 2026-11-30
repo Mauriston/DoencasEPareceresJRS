@@ -1,18 +1,28 @@
 import { describe, it, expect, vi } from 'vitest';
 vi.mock('../../services/firestorePermissions', () => ({ salvarPermissoesRemoto: vi.fn() }));
-import { destinosBarraInferior } from '../barraInferior';
+import { destinosBarraInferior, paginaForaDaBarra } from '../barraInferior';
 
 const views = (perfil: string, concursoEmAndamento: boolean, viewAtual?: any) =>
   destinosBarraInferior(perfil, { concursoEmAndamento, viewAtual }).map(d => d.view);
 
-describe('barra inferior — página aberta por fora da barra', () => {
-  it('entra como último destino enquanto o usuário está nela, e some ao sair', () => {
-    expect(views('admin', true, 'dgpm406')).toEqual(['home', 'inspecoes', 'concursosJRS', 'pericia-menor', 'dgpm406']);
-    expect(views('admin', true, 'dgpm406-anexos')).toContain('dgpm406');
-    expect(views('admin', true, 'home')).toEqual(['home', 'inspecoes', 'concursosJRS', 'pericia-menor']);
+describe('barra inferior (NV1) — página aberta por fora da barra', () => {
+  it('não entra como destino: as posições são fixas', () => {
+    expect(views('admin', true, 'dgpm406')).toEqual(['home', 'inspecoes', 'concursosJRS', 'pericia-menor']);
+    expect(views('admin', true, 'militares')).toEqual(views('admin', true, 'home'));
   });
-  it('não duplica destino que já está na barra', () => {
-    expect(views('admin', true, 'inspecoes').filter(v => v === 'inspecoes')).toHaveLength(1);
+  it('acende o Menu com rótulo curto (≤ 10) — inclusive Perfil e Chat', () => {
+    const d = destinosBarraInferior('admin', { concursoEmAndamento: true });
+    expect(paginaForaDaBarra('ferias', d)).toMatchObject({ rotuloCurto: 'Férias' });
+    expect(paginaForaDaBarra('escala', d)).toMatchObject({ rotuloCurto: 'Escala', nome: 'Escala de Serviço' });
+    expect(paginaForaDaBarra('perfil', d)).toMatchObject({ rotuloCurto: 'Perfil' });
+    expect(paginaForaDaBarra('chat', d)).toMatchObject({ rotuloCurto: 'Chat' });
+    expect(paginaForaDaBarra('militares', d)!.rotuloCurto.length).toBeLessThanOrEqual(10);
+    expect(paginaForaDaBarra('inspecoes', d)).toBeNull();
+    expect(paginaForaDaBarra('home', d)).toBeNull();
+  });
+  it('todos os rótulos curtos têm no máximo 10 caracteres', () => {
+    ['admin', 'user_medicos', 'user_medicos_geral', 'user_secretaria'].forEach(p =>
+      destinosBarraInferior(p, { concursoEmAndamento: true }).forEach(x => expect(x.rotuloCurto.length).toBeLessThanOrEqual(10)));
   });
 });
 
@@ -24,8 +34,8 @@ describe('barra inferior (4e) — destinos por perfil', () => {
   it('sem concurso em andamento, Concursos sai e nada entra no lugar', () => {
     expect(views('admin', false)).toEqual(['home', 'inspecoes', 'pericia-menor']);
   });
-  it('em /concursos o item aparece mesmo sem concurso em andamento', () => {
-    expect(views('admin', false, 'concursosJRS')).toEqual(['home', 'inspecoes', 'concursosJRS', 'pericia-menor']);
+  it('em /concursos sem concurso em andamento a barra não muda (o Menu acende)', () => {
+    expect(views('admin', false, 'concursosJRS')).toEqual(['home', 'inspecoes', 'pericia-menor']);
   });
   it('Secretaria: o lugar de Perícias é de Exames (Exames mínimos)', () => {
     expect(views('user_secretaria', true)).toEqual(['home', 'inspecoes', 'concursosJRS', 'exames']);
@@ -46,14 +56,8 @@ describe('barra inferior (4e) — destinos por perfil', () => {
     const d = destinosBarraInferior('admin', { concursoEmAndamento: false });
     expect(d.find(x => x.view === 'inspecoes')).toMatchObject({ rotulo: 'Inspeções', ariaLabel: 'Inspeções de Saúde' });
   });
-  it('Inspecionado só aparece enquanto o usuário está na página dos inspecionados, antes do Menu', () => {
-    expect(views('admin', false)).not.toContain('militares');
-    expect(views('admin', false, 'militares')).toEqual(['home', 'inspecoes', 'pericia-menor', 'militares']);
-    const d = destinosBarraInferior('admin', { concursoEmAndamento: false, viewAtual: 'militares' });
-    expect(d[d.length - 1]).toMatchObject({ view: 'militares', rotulo: 'Inspecionado', ariaLabel: 'Inspecionados' });
-  });
   it('rótulos curtos (≤ 12) e Perícias com aria-label completo', () => {
-    const d = destinosBarraInferior('user_medicos', { concursoEmAndamento: true, viewAtual: 'militares' });
+    const d = destinosBarraInferior('user_medicos', { concursoEmAndamento: true });
     d.forEach(x => expect(x.rotulo.length).toBeLessThanOrEqual(12));
     expect(d.find(x => x.view === 'pericia-menor')).toMatchObject({ rotulo: 'Perícias', ariaLabel: 'Perícias Menores' });
   });

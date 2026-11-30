@@ -58,7 +58,7 @@ export const CascaPainelFicha: React.FC<Props> = ({ titulo, icone, tituloExtra, 
         <header className="px-4 md:px-5 pt-4 pb-3 border-b border-line">
           <div className={`flex items-center gap-2 min-w-0 ${extraNaDireita ? '' : 'flex-wrap'}`}>
             {icone && <span className="material-symbols-outlined text-[24px] text-navy shrink-0" aria-hidden="true">{icone}</span>}
-            <h2 id={tituloId} className={`font-heading font-extrabold text-h2 text-navy min-w-0 ${extraAbaixo ? 'truncate' : 'break-words'}${extraNaDireita ? ' flex-1' : ''}`}>{titulo}</h2>
+            <h2 id={tituloId} className={`font-heading font-bold md:font-extrabold text-h3 md:text-h2 text-navy min-w-0 ${extraAbaixo ? 'truncate' : 'break-words'}${extraNaDireita ? ' flex-1' : ''}`}>{titulo}</h2>
             {tituloExtra && !extraAbaixo && <div className="shrink-0 flex items-center">{tituloExtra}</div>}
           </div>
           {tituloExtra && extraAbaixo && <div className={`mt-2 flex items-center ${icone ? 'pl-8' : ''}`}>{tituloExtra}</div>}

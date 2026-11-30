@@ -28,7 +28,7 @@ import { ConfirmDialogState, isoParaBR } from './compartilhado';
 import { ModalAdicionarCandidato, ModalDefinirPeriodoAgendamento, ModalKpiBarChart, ModalListarMensagens, ModalRegistrarMensagemArquivo } from './ModaisConcurso';
 import { MenuAcoesConcurso, MenuAcoesConcursoProps, itensMenuAcoesConcurso } from './MenuAcoesConcurso';
 import { VistaIcones } from './AbasSituacao';
-import { AbasSublinhadas } from '../periciaMenor/partes';
+import { AbasSublinhadas } from '../ui/AbasSublinhadas';
 import { CardConcurso, KpisContexto, ProximosDias, periodoCurto, plural, type ResumoConcurso } from './PainelConcursos';
 
 export interface ConcursosListaProps {

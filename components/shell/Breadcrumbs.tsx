@@ -34,6 +34,8 @@ export const Breadcrumbs: React.FC<{ className?: string }> = ({ className = '' }
       crumbs.push({ label: subitem.label, to: pathForView(view) });
     } else if (view === 'perfil') {
       crumbs.push({ label: 'Meu perfil', to: '/perfil' });
+    } else if (view === 'chat') {
+      crumbs.push({ label: 'Chat', to: '/chat' });
     } else if (view === 'configuracoes') {
       crumbs.push({ label: 'Configurações', to: '/configuracoes' });
     } else {
@@ -60,9 +62,9 @@ export const Breadcrumbs: React.FC<{ className?: string }> = ({ className = '' }
           </Link>
         ) : null}
         {tituloPagina ? (
-          <h1 className="text-base font-bold text-navy truncate">{tituloPagina}</h1>
+          <h1 className="text-titulo font-extrabold text-navy truncate">{tituloPagina}</h1>
         ) : (
-          <span aria-current="page" className="text-base font-bold text-navy truncate">{crumbs[ultimo].label}</span>
+          <span aria-current="page" className="text-titulo font-extrabold text-navy truncate">{crumbs[ultimo].label}</span>
         )}
       </div>
 

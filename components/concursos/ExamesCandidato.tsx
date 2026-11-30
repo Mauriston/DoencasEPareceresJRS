@@ -22,7 +22,7 @@ import { FilterChip } from '../ui/FilterChip';
 import { GradePainel } from '../ui/Grade';
 import { abrirPdf } from '../../services/abrirPdf';
 import { getDriveEmbedUrl } from '../../utils/googleDrive';
-import { AbasSublinhadas } from '../periciaMenor/partes';
+import { AbasSublinhadas } from '../ui/AbasSublinhadas';
 import {
   listarCandidatos, listarExamesCandidato, salvarExamesCandidato,
   type CandidatoRecord, type ConcursoRecord, type ExamesEnvioRecord,

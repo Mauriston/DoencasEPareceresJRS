@@ -12,6 +12,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Container, PageHeader } from './ui/Page';
 import { Button, ButtonLink } from './ui/Button';
 import { IconButton } from './ui/IconButton';
+import { MenuAcoes } from './ui/MenuAcoes';
 import { Drawer } from './ui/Drawer';
 import { MarkdownContent } from './MarkdownContent';
 import { CampoBusca, ContadorBusca, useBuscaNoTexto } from './normas/BuscaNoTexto';
@@ -210,12 +211,26 @@ export const DGPM406Guide: React.FC = () => {
         <PageHeader
           title="DGPM-406"
           description="Normas Reguladoras para Inspeções de Saúde na Marinha · 9ª Revisão · capítulos e anexos"
-          actions={pdfUrl ? (
-            <ButtonLink href={pdfUrl} target="_blank" rel="noopener noreferrer" variant="primary" icon="picture_as_pdf">
-              DGPM-406 completa<span className="sr-only"> (abre o PDF em nova aba)</span>
-            </ButtonLink>
-          ) : (
-            <Button variant="primary" icon="picture_as_pdf" loading={!pdfFalhou} disabled title={pdfFalhou ? 'PDF indisponível' : undefined}>DGPM-406 completa</Button>
+          actions={(
+            <>
+              {/* Desktop: botão no cabeçalho. Celular (NV2): nada com texto na topbar — "DGPM-406 completa" vai para o ⋮. */}
+              {pdfUrl ? (
+                <ButtonLink href={pdfUrl} target="_blank" rel="noopener noreferrer" variant="primary" icon="picture_as_pdf" className="hidden md:inline-flex">
+                  DGPM-406 completa<span className="sr-only"> (abre o PDF em nova aba)</span>
+                </ButtonLink>
+              ) : (
+                <Button variant="primary" icon="picture_as_pdf" loading={!pdfFalhou} disabled title={pdfFalhou ? 'PDF indisponível' : undefined} className="hidden md:inline-flex">DGPM-406 completa</Button>
+              )}
+              <div className="md:hidden">
+                <MenuAcoes rotulo="Mais ações da DGPM-406" itens={[
+                  {
+                    rotulo: 'DGPM-406 completa (PDF)', icone: 'picture_as_pdf',
+                    desabilitado: !pdfUrl, dica: !pdfUrl ? (pdfFalhou ? 'PDF indisponível' : 'Carregando o PDF…') : undefined,
+                    onClick: () => { if (pdfUrl) window.open(pdfUrl, '_blank', 'noopener,noreferrer'); },
+                  },
+                ]} />
+              </div>
+            </>
           )}
         />
 
@@ -276,7 +291,7 @@ export const DGPM406Guide: React.FC = () => {
                 <MarkdownContent key={item.id} markdown={item.markdown} className="!max-w-none" />
               ) : (
                 <div className="flex flex-col items-start gap-3">
-                  <h2 className="text-h1 font-extrabold text-navy leading-tight">{item.rotulo} — {item.titulo}</h2>
+                  <h2 className="text-titulo md:text-h1 font-extrabold text-navy leading-tight">{item.rotulo} — {item.titulo}</h2>
                   <p className="text-sm text-ink-3">O texto deste anexo ainda não está disponível na página. Abra o PDF do anexo.</p>
                   {item.codigoAnexo && (
                     <Button variant="secondary" icon="picture_as_pdf" loading={baixandoPdf} onClick={() => openPdf(anexoPdfPath(item.codigoAnexo!), `${item.rotulo} — ${item.titulo}`)}>

@@ -230,7 +230,7 @@ export const ProximosDias: React.FC<ProximosDiasProps> = ({ dias, onSelecionarDi
   const proximos = [...porData.entries()].sort(([a], [b]) => a.localeCompare(b)).slice(0, limite);
   const nomeCurto = (nome: string) => nome.split(/\s+[—–-]\s+/)[0];
   return (
-    <Card padding="none" as="section" title="Próximos dias" titleAs="h2" actions={<Button variant="ghost" size="sm" onClick={onVerMes}>Ver mês</Button>}>
+    <Card padding="none" as="section" title="Próximos dias" actions={<Button variant="ghost" size="sm" onClick={onVerMes}>Ver mês</Button>}>
       {proximos.length === 0 ? (
         <p className="px-5 pb-4 text-sm text-ink-3">Nenhum dia de concurso agendado a partir de hoje.</p>
       ) : (

@@ -131,7 +131,7 @@ const CabecalhoDoenca: React.FC<{
   <header className="flex flex-col gap-2 pb-3 mb-5 border-b border-line">
     <p className="text-sm font-semibold text-ink-3">Capítulo III · Doença {n} de {DOENCAS_PORTARIA.length}</p>
     <div className="flex items-start justify-between gap-3">
-      <h2 id={`${doenca.secao}-titulo`} className="text-h1 font-extrabold text-navy leading-tight">{doenca.nome}</h2>
+      <h2 id={`${doenca.secao}-titulo`} className="text-titulo md:text-h1 font-extrabold text-navy leading-tight">{doenca.nome}</h2>
       <div className="hidden md:flex gap-1 shrink-0">
         <Button variant="ghost" icon={copiado ? 'done' : 'link'} onClick={onCopiar}>{copiado ? 'Link copiado' : 'Copiar link'}</Button>
         {criteriosPath && <ButtonLink to={criteriosPath} variant="secondary" icon="medical_information">Critérios em Doenças de Lei</ButtonLink>}
@@ -297,6 +297,7 @@ export const PortariaGuide: React.FC<PortariaGuideProps> = ({ publico = false })
       <Container size="data" className="pt-6 md:py-8 pb-24 md:pb-10">
         <PageHeader
           title="Portaria GM-MD nº 3.551/2021"
+          tituloTopbar="Portaria 3.551"
           description={descricaoDou}
           actions={(
             <>
@@ -359,7 +360,7 @@ export const PortariaGuide: React.FC<PortariaGuideProps> = ({ publico = false })
               </section>
 
               <div id="capitulo-iii" className="portaria-capitulo mt-10 mb-6 pt-6 border-t border-line">
-                <h2 className="text-h2 font-bold text-navy">Capítulo III</h2>
+                <h2 className="text-titulo md:text-h2 md:font-bold text-navy">Capítulo III</h2>
                 <p className="text-sm text-ink-3 mt-1">Doenças especificadas em lei — as 17, na ordem do quadro sinóptico.</p>
               </div>
 

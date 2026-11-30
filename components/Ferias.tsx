@@ -15,7 +15,7 @@ import { ConfirmDialog } from './ui/Dialog';
 import { EmptyState } from './ui/EmptyState';
 import { StatusTag } from './ui/StatusTag';
 import { MenuAcoes } from './ui/MenuAcoes';
-import { AbasSublinhadas } from './periciaMenor/partes';
+import { AbasSublinhadas } from './ui/AbasSublinhadas';
 import { FiltroCaixas } from './inspecoes/FiltroCaixas';
 import { FiltroPeriodo } from './inspecoes/FiltroPeriodo';
 import { Avatar } from './shell/UserMenu';

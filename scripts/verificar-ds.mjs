@@ -3,7 +3,7 @@
 // "bg-red-50" antiga compilaria sem erro e ficaria sem estilo. Roda no `prebuild`:
 // uma classe fora do DS falha o build.
 //   Cores permitidas: navy, gold, green, wine, ink, blue, line, paper, thead, canvas, white, black.
-//   Tamanhos de texto: xs, sm, base, h3, h2, h1, kpi, display, 5xl, 6xl (ou valores arbitrários).
+//   Tamanhos de texto: xs, sm, base, h3, titulo, h2, h1, kpi, display, 5xl, 6xl (ou valores arbitrários).
 // Auditoria v3: também barra (O4/G9) qualquer tonalidade que não exista na paleta do
 // tailwind.config (ex.: text-ink-2, bg-navy-300), (G5) font-mono e (O5) shadow-sm/shadow-md
 // — sombra só em sobreposições (shadow-lg/xl/2xl).

@@ -18,6 +18,7 @@ import { Container, PageHeader } from '../ui/Page';
 import { Segmented } from '../ui/Segmented';
 import { Button } from '../ui/Button';
 import { IconButton } from '../ui/IconButton';
+import { MenuAcoes } from '../ui/MenuAcoes';
 import { EmptyState } from '../ui/EmptyState';
 import { Carregando, ErroSecao, fmtQuando } from './partes';
 import { SecaoInspecoes } from './SecaoInspecoes';
@@ -122,7 +123,11 @@ export const Painel: React.FC = () => {
           description={`Tendências do período · ${dados.atualizadoEm ? `atualizado ${fmtQuando(dados.atualizadoEm)}` : 'carregando…'}`}
           actions={(
             <>
-              <IconButton icon="refresh" label="Atualizar" variant="ghost" onClick={dados.atualizar} disabled={carregando} />
+              {/* Celular (NV2): "atualizar" vai para o ⋮; desktop mantém o botão de ícone. */}
+              <IconButton icon="refresh" label="Atualizar" variant="ghost" onClick={dados.atualizar} disabled={carregando} className="hidden md:inline-flex" />
+              <div className="md:hidden">
+                <MenuAcoes rotulo="Mais ações do Painel" itens={[{ rotulo: 'Atualizar', icone: 'refresh', onClick: dados.atualizar, desabilitado: carregando }]} />
+              </div>
               {desktop && <Button variant="secondary" icon="print" onClick={() => window.print()}>Imprimir</Button>}
             </>
           )}

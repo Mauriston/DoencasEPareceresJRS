@@ -76,6 +76,8 @@ export default {
       // Os papéis de título já trazem o peso (h3/h2 700 · h1/kpi/display 800); font-* explícito sobrepõe.
       h3: ['1rem', { lineHeight: '1.4', fontWeight: '700' }],
       h2: ['1.25rem', { lineHeight: '1.3', fontWeight: '700' }],
+      // titulo = 18/800: h1 da topbar e título de seção (h2) no celular (auditoria v3.2, 1.3).
+      titulo: ['1.125rem', { lineHeight: '1.3', fontWeight: '800' }],
       h1: ['1.5rem', { lineHeight: '1.25', fontWeight: '800' }],
       kpi: ['1.5rem', { lineHeight: '1.1', fontWeight: '800' }],
       display: ['2rem', { lineHeight: '1.15', fontWeight: '800' }],

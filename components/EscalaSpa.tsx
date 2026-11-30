@@ -21,7 +21,7 @@ import { useIsDesktop } from '../hooks/useIsDesktop';
 import { observarEscalaPeriodo, type EscalaDia } from '../services/firestoreEscala';
 import { chaveDia, chaveNome, corDoDia, faceInicial, feriados, nomeExibicao, type CorDia } from '../utils/escalaSpa';
 import { ImportarEscalaCsv, baixarModeloEscala } from './escala/ImportarEscalaCsv';
-import { AbasSublinhadas } from './periciaMenor/partes';
+import { AbasSublinhadas } from './ui/AbasSublinhadas';
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const MES_ABR = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];

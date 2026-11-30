@@ -4,10 +4,10 @@
 // muda junto. Ordem fixa — Início · Inspeções · Concursos · Perícias (Mensagens no lugar de Perícias
 // para quem não acessa Perícia Menor) —, removidos os que o perfil não acessa; "Menu" (o drawer
 // com o resto) é sempre o último e fica a cargo do componente (BarraInferior.tsx).
-//  • Concursos só entra com ≥ 1 concurso "Em andamento" (ou enquanto o usuário está em /concursos).
-//  • Inspecionado só entra enquanto o usuário está na página dos inspecionados (fichas incluídas), antes
-//    do Menu: some ao sair, como Concursos sem concurso em andamento.
-//  • Outra página aberta por fora da barra: entra como último destino (ativo) enquanto o usuário está nela.
+//  • Concursos só entra com ≥ 1 concurso "Em andamento".
+//  • Auditoria v3.2 (NV1): a barra tem posições FIXAS (destinos do perfil + Menu). Uma página fora da barra (Inspecionados,
+//    Concursos sem andamento, Normas, Férias, Perfil, Chat…) NÃO entra como destino: acende o Menu com o rótulo
+//    "Menu · <página>" (ver `paginaForaDaBarra`).
 //  • Médicos Geral: Início · Atestados · Escala · Exames (Escala de Serviço na 3ª posição).
 //  • Secretaria: o lugar de Perícias/Mensagens é de Exames (Exames mínimos).
 //  • Com menos de 2 páginas de TRABALHO (Inspeções, Concursos, Perícias/Mensagens) — o Médicos Geral —,
@@ -21,6 +21,8 @@ import { termosPericia } from './termosPericia';
 export interface DestinoBarra {
   view: NavItem;
   rotulo: string;
+  /** Rótulo do item ativo na barra: no máximo 10 caracteres (auditoria v3.2, 1.1). */
+  rotuloCurto: string;
   /** Nome completo para leitores de tela, quando o rótulo é abreviado. */
   ariaLabel?: string;
   icone: string;
@@ -33,49 +35,55 @@ interface Contexto {
   viewAtual?: NavItem;
 }
 
-export const destinosBarraInferior = (perfil: string | undefined, { concursoEmAndamento, viewAtual: viewDaRota }: Contexto): DestinoBarra[] => {
+export const destinosBarraInferior = (perfil: string | undefined, { concursoEmAndamento }: Contexto): DestinoBarra[] => {
   const pode = (id: string) => canAccessPage(id, perfil);
-  const viewAtual = viewDaRota === 'dgpm406-anexos' ? 'dgpm406' : viewDaRota;
-  const destinos: DestinoBarra[] = [{ view: 'home', rotulo: 'Início', icone: 'home' }];
+  const destinos: DestinoBarra[] = [{ view: 'home', rotulo: 'Início', rotuloCurto: 'Início', icone: 'home' }];
   let paginasTrabalho = 0;
 
   if (pode('inspecoes')) {
     paginasTrabalho++;
-    destinos.push({ view: 'inspecoes', rotulo: 'Inspeções', ariaLabel: 'Inspeções de Saúde', icone: 'event_available' });
+    destinos.push({ view: 'inspecoes', rotulo: 'Inspeções', rotuloCurto: 'Inspeções', ariaLabel: 'Inspeções de Saúde', icone: 'event_available' });
   }
   if (pode('concursosJRS')) {
     paginasTrabalho++;
-    if (concursoEmAndamento || viewAtual === 'concursosJRS') destinos.push({ view: 'concursosJRS', rotulo: 'Concursos', icone: 'fact_check' });
+    if (concursoEmAndamento) destinos.push({ view: 'concursosJRS', rotulo: 'Concursos', rotuloCurto: 'Concursos', icone: 'fact_check' });
   }
   const secretaria = perfil === 'user_secretaria';
   if (secretaria && pode('exames')) {
     // Secretaria: o lugar de Perícias/Mensagens é de Exames mínimos.
-    destinos.push({ view: 'exames', rotulo: 'Exames', ariaLabel: 'Exames mínimos', icone: 'science' });
+    destinos.push({ view: 'exames', rotulo: 'Exames', rotuloCurto: 'Exames', ariaLabel: 'Exames mínimos', icone: 'science' });
   } else if (pode('pericia-menor')) {
     paginasTrabalho++;
     const atestados = termosPericia(perfil).pagina === 'Atestados';
     destinos.push(atestados
-      ? { view: 'pericia-menor', rotulo: 'Atestados', icone: 'personal_injury' }
-      : { view: 'pericia-menor', rotulo: 'Perícias', ariaLabel: 'Perícias Menores', icone: 'personal_injury' });
+      ? { view: 'pericia-menor', rotulo: 'Atestados', rotuloCurto: 'Atestados', icone: 'personal_injury' }
+      : { view: 'pericia-menor', rotulo: 'Perícias', rotuloCurto: 'Perícias', ariaLabel: 'Perícias Menores', icone: 'personal_injury' });
   } else if (pode('mensagens')) {
     paginasTrabalho++;
-    destinos.push({ view: 'mensagens', rotulo: 'Mensagens', icone: 'chat' });
+    destinos.push({ view: 'mensagens', rotulo: 'Mensagens', rotuloCurto: 'Mensagens', icone: 'chat' });
   }
   if (perfil === 'user_medicos_geral' && pode('escala')) {
-    destinos.push({ view: 'escala', rotulo: 'Escala', ariaLabel: 'Escala de Serviço', icone: 'calendar_month' });
+    destinos.push({ view: 'escala', rotulo: 'Escala', rotuloCurto: 'Escala', ariaLabel: 'Escala de Serviço', icone: 'calendar_month' });
   }
   if (paginasTrabalho < 2 && pode('exames') && !destinos.some(d => d.view === 'exames')) {
-    destinos.push({ view: 'exames', rotulo: 'Exames', ariaLabel: 'Exames mínimos', icone: 'science' });
-  }
-  // Qualquer outra página aberta por fora da barra (sidebar, menu, atalhos): entra como último destino, ativa, enquanto
-  // o usuário está nela (Inspecionados, Normas, Legislação, Férias…). Some ao sair.
-  if (viewAtual && !destinos.some(d => d.view === viewAtual)) {
-    const def = PAGE_DEFS.find(p => p.id === viewAtual);
-    if (viewAtual === 'militares' && pode('militares')) {
-      destinos.push({ view: 'militares', rotulo: 'Inspecionado', ariaLabel: 'Inspecionados', icone: 'groups' });
-    } else if (def && pode(def.id)) {
-      destinos.push({ view: def.id, rotulo: def.label, ariaLabel: def.label, icone: def.icon });
-    }
+    destinos.push({ view: 'exames', rotulo: 'Exames', rotuloCurto: 'Exames', ariaLabel: 'Exames mínimos', icone: 'science' });
   }
   return destinos;
+};
+
+/** Rótulo curto (≤ 10 caracteres) das páginas fora da barra, para "Menu · <página>". */
+const ROTULO_FORA: Partial<Record<NavItem, string>> = {
+  militares: 'Inspecion.', concursosJRS: 'Concursos', concursos: 'Índices', exames: 'Exames', apresentacoes: 'Slides',
+  pareceres: 'Pareceres', inspecoes: 'Inspeções', videos: 'Vídeos', 'pericia-menor': 'Perícias', mensagens: 'Mensagens',
+  usuarios: 'Usuários', perfil: 'Perfil', escala: 'Escala', configuracoes: 'Config.', ferias: 'Férias', sobre: 'Sobre',
+  painel: 'Painel', feedback: 'Feedback', 'instalar-app': 'Instalar', chat: 'Chat', guide: 'Doenças', laws: 'Legislação',
+  dgpm406: 'DGPM-406', 'dgpm406-anexos': 'DGPM-406', portaria: 'Portaria',
+};
+
+/** Página aberta que não é destino da barra (nem a Início): o Menu acende com "Menu · <rotuloCurto>". Perfil e Chat entram aqui. */
+export const paginaForaDaBarra = (view: NavItem | undefined, destinos: DestinoBarra[]): { rotuloCurto: string; nome: string } | null => {
+  if (!view || view === 'home' || view === 'splash' || destinos.some(d => d.view === view)) return null;
+  const nome = view === 'perfil' ? 'Meu perfil' : view === 'chat' ? 'Chat' : view === 'configuracoes' ? 'Configurações'
+    : view === 'militares' ? 'Inspecionados' : view === 'dgpm406-anexos' ? 'DGPM-406' : (PAGE_DEFS.find(p => p.id === view)?.label ?? view);
+  return { rotuloCurto: ROTULO_FORA[view] ?? nome.slice(0, 10), nome };
 };

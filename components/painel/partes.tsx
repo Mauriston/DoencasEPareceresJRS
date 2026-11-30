@@ -105,7 +105,7 @@ export const CabecalhoSecao: React.FC<CabecalhoSecaoProps> = ({ id, icone, titul
       </span>
       <div className="min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <h2 id={`${id}-titulo`} className="text-h2 font-extrabold text-navy">{titulo}</h2>
+          <h2 id={`${id}-titulo`} className="text-titulo md:text-h2 font-extrabold text-navy">{titulo}</h2>
           {recorte && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-thead text-xs font-bold text-ink-3">
               <span className="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>{recorte}

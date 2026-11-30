@@ -8,7 +8,7 @@ import { abrirPdf } from '../services/abrirPdf';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Container, PageHeader } from './ui/Page';
 import { Button } from './ui/Button';
-import { AbasSublinhadas } from './periciaMenor/partes';
+import { AbasSublinhadas } from './ui/AbasSublinhadas';
 import { FilterChip } from './ui/FilterChip';
 import { StatusTag } from './ui/StatusTag';
 import { EmptyState } from './ui/EmptyState';

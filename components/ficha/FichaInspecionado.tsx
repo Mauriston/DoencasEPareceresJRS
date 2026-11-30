@@ -46,7 +46,7 @@ import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { FabAcoes } from '../ui/Fab';
 import { MenuAcoes, type ItemMenu } from '../ui/MenuAcoes';
-import { AbasSublinhadas } from '../periciaMenor/partes';
+import { AbasSublinhadas } from '../ui/AbasSublinhadas';
 import { StatusTag } from '../ui/StatusTag';
 import { EmptyState } from '../ui/EmptyState';
 import { AccessDenied } from '../ui/AccessDenied';
@@ -327,7 +327,8 @@ export const FichaInspecionado: React.FC = () => {
   const posto = militar?.pgq || postoDoInspecionado(textoRegistro, extrairNomeInspecionado(textoRegistro));
   const om = militar?.om || pericias[0]?.om || '';
   useBreadcrumbs(nome ? [{ label: nome }] : null);
-  const tituloNaTopbar = useTituloPagina(nome);
+  // NV2: a topbar do celular mostra o tipo da página ('Inspecionado'); o nome vai para o cabeçalho do conteúdo (18/800, 2 linhas).
+  const tituloNaTopbar = useTituloPagina('Inspecionado');
   // Celular: o ⋮ vai para a topbar (slot #topbar-acoes, no lugar do sino) e o menu do Claude vira itens do FAB.
   const [slotTopbar, setSlotTopbar] = useState<HTMLElement | null>(null);
   useEffect(() => { setSlotTopbar(document.getElementById(TOPBAR_ACOES_ID)); }, []);
@@ -833,6 +834,15 @@ export const FichaInspecionado: React.FC = () => {
   return (
     <div className="flex flex-col flex-1">
       <Toast message={toast?.msg ?? null} tone={toast?.tone} />
+      {/* Celular (NV2): cabeçalho do conteúdo — nome 18/800 em até 2 linhas + identificação. Parágrafo, não título: o h1 é o da topbar. */}
+      <div className="md:hidden bg-white border-b border-line">
+        <Container size="data">
+          <div className="py-3 min-w-0">
+            <p className="text-titulo text-navy leading-tight line-clamp-2 break-words">{nome}</p>
+            <div className="text-xs font-medium text-ink-3 mt-1 tabular-nums"><span>{linhaId}</span>{titular}</div>
+          </div>
+        </Container>
+      </div>
       {opcoesAbas.length > 0 && (
         // Abas sublinhadas (ouro = ativa), sem contagens: faixa branca da MESMA largura da topbar, colada nela como uma 2ª
         // linha (header navigation), fora do Container (que limita a largura); o conteúdo interno alinha com a página.
