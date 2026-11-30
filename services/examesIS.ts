@@ -20,7 +20,7 @@ import { notificarAcao } from './notificacoesPush';
 import { gerarComGemini, lerJsonIA, arquivoParaBase64IA } from './geminiAI';
 import { novoId } from '../utils/dados';
 import { instrucoesEnvioFicha, type OpcoesLeituraExame } from '../utils/examesFicha';
-import { classificarExame, itensDaLeitura, CATEGORIAS_ATESTADO, CLASSES_EXAME, TIPOS_DOCUMENTO, type ClasseExame, type ItemExame, type LeituraExameIA, type OrigemClasseExame } from '../utils/examesIS';
+import { classificarExame, itensDaLeitura, INSTRUCOES_TOXICOLOGICO, CATEGORIAS_ATESTADO, CLASSES_EXAME, TIPOS_DOCUMENTO, type ClasseExame, type ItemExame, type LeituraExameIA, type OrigemClasseExame } from '../utils/examesIS';
 import { exigirLimitePdf } from '../config/limitePdf';
 
 const db = getFirestore(app);
@@ -111,7 +111,7 @@ export const lerExameComIA = async (arquivo: File, opcoes: OpcoesLeituraExame = 
   exigirLimitePdf(arquivo.size, arquivo.name || 'O PDF');
   const r = await gerarComGemini({
     contexto: 'exame da IS (PDF)',
-    instrucoes: [INSTRUCOES, INSTRUCOES_VALORES, instrucoesEnvioFicha(opcoes)].filter(Boolean).join('\n'),
+    instrucoes: [INSTRUCOES, INSTRUCOES_VALORES, INSTRUCOES_TOXICOLOGICO, instrucoesEnvioFicha(opcoes)].filter(Boolean).join('\n'),
     arquivos: [{ base64: await arquivoParaBase64IA(arquivo), mimeType: 'application/pdf' }],
     temperature: 0,
     maxOutputTokens: 32768,

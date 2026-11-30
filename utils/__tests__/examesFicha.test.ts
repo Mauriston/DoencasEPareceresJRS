@@ -117,3 +117,18 @@ describe('podeExcluirDocumentoIS (Atestados e Laudos › Excluir)', () => {
     expect(podeExcluirDocumentoIS({}, { uid: 'adm', perfil: 'admin' }, false)).toBe(true);
   });
 });
+
+describe('transcrição copiável do toxicológico (bloco de código)', () => {
+  const tox = { tipo: 'exame_laboratorial' as const, titulo: 'EXAME TOXICOLÓGICO - PARTICULAR', data: '2026-11-11', emissor: 'LAB.SODRÉ', texto: 'SODRE SL\nCOCAINA   POSITIVO: 12.2 NG/MG' };
+  it('texto íntegro entre cercas ```, sem o título "# …" nem o emissor repetidos', () => {
+    expect(textoTranscricaoItem(tox)).toBe('```\nSODRE SL\nCOCAINA   POSITIVO: 12.2 NG/MG\n```');
+  });
+  it('com vários documentos, só o toxicológico leva cercas', () => {
+    const img = { tipo: 'exame_imagem' as const, titulo: 'RM do joelho direito', data: '', emissor: '', texto: 'Conclusão: normal.' };
+    expect(textoTranscricao([img, tox])).toBe('# RM DO JOELHO DIREITO\n\nConclusão: normal.\n\n\n```\nSODRE SL\nCOCAINA   POSITIVO: 12.2 NG/MG\n```');
+  });
+  it('toxicológico antigo (com valores) segue o padrão por analito, sem cercas', () => {
+    const antigo = { ...tox, texto: 'resumo', valores: [{ nome: 'THC', valor: 'NEGATIVO' }] };
+    expect(textoTranscricaoItem(antigo)).not.toContain('```');
+  });
+});
