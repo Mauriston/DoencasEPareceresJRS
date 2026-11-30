@@ -27,3 +27,53 @@ describe('lerCsvLoteIS', () => {
     expect(r.linhas[0].laudo).toBe('');
   });
 });
+
+import formas from '../../data/formasConclusaoIS.json';
+import { laudoAptoPadrao, peritoDoAmp } from '../importacaoLoteIS';
+import { regraDaIS, identificarLaudo, validarLaudo, type FormasConclusao } from '../validacaoLaudo';
+import type { ContextoLaudo } from '../contextoLaudo';
+import type { PeritoIS } from '../../services/peritosIS';
+
+const F = formas as unknown as FormasConclusao;
+const ctx: ContextoLaudo = {
+  vinculo: 'Carreira', tipoServico: 'carreira', historicoDisponivel: true, ltsAnterior: false, ltsAnteriorTermino: null,
+  apresentadoNoPrazo: null, ltsIninterruptaDias: 0, agregado: false, tempoAgregacaoDias: 0, restricoesAcumuladasMeses: 0, ao: 'sem_registro',
+};
+
+describe('laudoAptoPadrao', () => {
+  it('Controle trienal: devolve um laudo apto aceito pela validação (sem erro)', () => {
+    const laudo = laudoAptoPadrao(F, 'Controle trienal', 'Carreira');
+    expect(laudo).toMatch(/^Apto/);
+    const regra = F.regras[regraDaIS(F, 'Controle trienal', 'Carreira')!];
+    const id = identificarLaudo(F, laudo!, regra.laudosPermitidos);
+    expect(id?.permitido).toBe(true);
+    expect(F.laudos[id!.id].categoria).toBe('apto');
+    const r = validarLaudo(F, { finalidade: 'Controle trienal', laudo: laudo!, contexto: ctx });
+    expect(r.achados.filter(a => a.severidade === 'erro')).toEqual([]);
+  });
+  it('Deixar o SAM: "Apto para deixar o SAM"', () => {
+    expect(laudoAptoPadrao(F, 'Deixar o SAM', 'Carreira')).toBe('Apto para deixar o SAM');
+  });
+  it('finalidade desconhecida → null', () => {
+    expect(laudoAptoPadrao(F, 'Finalidade que não existe', 'Carreira')).toBeNull();
+  });
+});
+
+const perito = (uid: string, usuario: string, nome = usuario): PeritoIS => ({ uid, usuario, nome, postoGraduacao: '', gmail: '', perfil: 'user_medicos_mpi', imageProfile: '' });
+const PERITOS = [perito('a', '2T CASSUNDÉ'), perito('b', 'CT MAURISTON'), perito('c', 'CF JULIO CESAR'), perito('d', '1T OLIVEIRA'), perito('e', 'CT MONICA VIRGINIA')];
+
+describe('peritoDoAmp', () => {
+  it('acha pelo nome após a junta', () => {
+    expect(peritoDoAmp('MPI/HNRE CASSUNDE', PERITOS)?.uid).toBe('a');
+    expect(peritoDoAmp('MPI/HNRE MAURISTON', PERITOS)?.uid).toBe('b');
+    expect(peritoDoAmp('MPI/HNRE OLIVEIRA', PERITOS)?.uid).toBe('d');
+  });
+  it('nome truncado do SINAIS ("JULIO CESA") casa por prefixo', () => {
+    expect(peritoDoAmp('MPI/HNRE JULIO CESA', PERITOS)?.uid).toBe('c');
+  });
+  it('ausente ou ambíguo → null', () => {
+    expect(peritoDoAmp('MPI/HNRE FULANO', PERITOS)).toBeNull();
+    expect(peritoDoAmp('MPI/HNRE', PERITOS)).toBeNull();
+    expect(peritoDoAmp('MPI/HNRE CT', PERITOS)).toBeNull();
+  });
+});
