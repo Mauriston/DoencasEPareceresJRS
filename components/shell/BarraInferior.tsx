@@ -60,7 +60,9 @@ const Item: React.FC<{ icone: string; rotulo: string }> = ({ icone, rotulo }) =>
     <span className="material-symbols-outlined shrink-0 text-[24px]" aria-hidden="true">{icone}</span>
     {/* Só o item ativo mostra o nome, embaixo do ícone (coluna fixa: o rótulo pode passar da coluna sem empurrar os vizinhos,
         que mostram só o ícone). */}
-    <BottomNavigationLabel show="active" className="whitespace-nowrap text-sm leading-4 font-bold">{rotulo}</BottomNavigationLabel>
+    <BottomNavigationLabel show="active" className="max-w-full whitespace-nowrap text-xs leading-4 font-bold tracking-tight">
+      {rotulo.startsWith('Menu · ') ? <><span className="sr-only">Menu · </span>{rotulo.slice(7)}</> : rotulo}
+    </BottomNavigationLabel>
   </>
 );
 
@@ -124,7 +126,7 @@ export const BarraInferior: React.FC<{ alvo: RefObject<HTMLElement | null> }> = 
       animate={reduzMovimento ? { opacity: visivel ? 1 : 0, y: 0 } : { opacity: 1, y: visivel ? 0 : '250%' }}
       transition={reduzMovimento ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 35 }}
       data-barra-flutuante=""
-      className="md:hidden fixed z-topbar inset-x-0 mx-auto w-[calc(100vw-24px)] flex items-center gap-2.5 bottom-[calc(12px+env(safe-area-inset-bottom))]"
+      className="md:hidden fixed z-topbar inset-x-0 mx-auto w-[calc(100vw-24px)] flex items-center gap-2 bottom-[calc(12px+env(safe-area-inset-bottom))]"
     >
       <PublicaMinimizada />
       <BottomNavigationHighlight className="absolute inset-0 rounded-full bg-gold">
