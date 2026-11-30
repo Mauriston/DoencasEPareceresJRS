@@ -12,7 +12,7 @@ import {
 import { preencherModelo } from './modelosMinutaMSG';
 
 export interface EntradaLote {
-  is: ISParaMinuta & { id: string; dataConclusao?: string };
+  is: ISParaMinuta & { id: string; inspecionadoId?: string; dataConclusao?: string };
   /** OM, sexo e vínculo do cadastro do inspecionado (como no "Minutar MSG" de uma IS). */
   om?: string;
   feminino?: boolean;

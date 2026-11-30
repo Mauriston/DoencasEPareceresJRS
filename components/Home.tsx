@@ -47,7 +47,9 @@ import { CalendarioMes } from './home/CalendarioMes';
 import { Pendencias, type Pendencia } from './home/Pendencias';
 import { CardFaltasHNRe } from './inspecoes/CardFaltasHNRe';
 import { CardAniversariantes } from './home/CardAniversariantes';
-import { observarMilitares, type MilitarRecord } from '../services/firestoreMilitares';
+import { observarMilitares, vinculoDoInspecionado, type MilitarRecord } from '../services/firestoreMilitares';
+import { MinutarMsgLoteDialog } from './home/MinutarMsgLoteDialog';
+import type { EntradaLote } from '../utils/minutaMsgLote';
 import { pendenciasEmailIS, TIPOS_EMAIL_PENDENTE } from '../utils/pendenciasEmailIS';
 import { aberturaPendente, conclusaoPendenteAntiga, detalheMinutaMsg, faltaNaoCancelada, nacAtrasado, PERFIL_MPI, semAgendamentoNoPrazo, semMinutaMsg } from '../utils/pendenciasHomeIS';
 import { observarIdsISComMensagem } from '../services/mensagensIS';
@@ -411,13 +413,14 @@ export const Home: React.FC = () => {
     });
   }
   if (veEmailsPend) {
-    const militarPorId = new Map(militares.map(m => [m.id, m]));
+    const militarPorId = new Map<string, MilitarRecord>(militares.map(m => [m.id, m]));
     // IS finalizada sem minuta MSG de resultado registrada (exceto as finalizadas pela JSD).
     if (isComMensagem) inspecoes.filter(i => semMinutaMsg(i, isComMensagem.has(i.id), militarPorId.get(i.inspecionadoId))).forEach(i => {
       pendencias.push({
         id: `sem-msg:${i.id}`, icone: 'mail', titulo: nomeCurtoInspecionado(i.inspecionado),
         detalhe: detalheMinutaMsg(i),
         tag: { rotulo: 'Minuta MSG', tom: 'attention' }, to: `${fichaPath(i.inspecionadoId)}?aba=inspecoes&is=${encodeURIComponent(i.id)}`, ordem: 850,
+        lote: (() => { const m = militarPorId.get(i.inspecionadoId); return { is: i, om: m?.om, feminino: m?.sexo === 'Feminino', vinculo: m ? vinculoDoInspecionado(m) : undefined }; })(),
       });
     });
     // Falta registrada (status Faltou): ainda sem a minuta de cancelamento por falta (ou o e-mail de falta, no HNRe).
@@ -565,7 +568,15 @@ export const Home: React.FC = () => {
   const calendario = (embutido: boolean) => (
     <CalendarioMes hoje={hoje} selecionado={diaAgenda} onSelecionar={setDiaAgenda} inspecoes={inspecoes} diasConcursos={diasConcursos} embutido={embutido} />
   );
-  const cardPendencias = mostraPendencias ? <Pendencias itens={pendencias} fontes={fontesPendencias} /> : null;
+  const podeMinutarLote = podeInspecoes && canUseFeature('inspecoes.gerarMinuta', perfil);
+  const [loteMsg, setLoteMsg] = useState<EntradaLote[] | null>(null);
+  const cardPendencias = mostraPendencias ? <Pendencias itens={pendencias} fontes={fontesPendencias} podeLote={podeMinutarLote} onGerarLote={setLoteMsg} /> : null;
+  const dialogoLoteMsg = loteMsg ? (
+    <MinutarMsgLoteDialog
+      entradas={loteMsg} onClose={() => setLoteMsg(null)} onRegistrada={() => setLoteMsg(null)}
+      onAviso={(msg, tone = 'success') => setToast({ msg, tone })}
+    />
+  ) : null;
 
   // Cards de perfil (Secretaria, faltas do HNRe, atestados do Médicos Geral) — na coluna principal no desktop.
   const cardsPerfil = (
@@ -778,6 +789,7 @@ export const Home: React.FC = () => {
 
       {/* Celular: os dois permanecem montados (diálogos e ?email=), sem botão no topo — o FAB abre o bottom sheet de opções. */}
       {!isDesktop && <>{botaoEnviarEmails}{botaoEnviarPdf}</>}
+      {dialogoLoteMsg}
       <Toast message={toast?.msg ?? null} tone={toast?.tone} />
 
       <div className="space-y-6">
