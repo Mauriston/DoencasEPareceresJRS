@@ -48,6 +48,12 @@ describe('visibilidade dos documentos da IS (oculta, não desabilita)', () => {
     expect(perfilCompetenteIS('user_medicos_mpi', 'JRS')).toBe(false);
     expect(perfilCompetenteIS('admin', 'MPI')).toBe(true);
   });
+  it('o perito da própria IS pode agir mesmo sendo do outro AMP (médico da JRS que atende IS do MPI na janela de dezembro)', () => {
+    expect(perfilCompetenteIS('user_medicos', 'MPI', true)).toBe(true);
+    expect(perfilCompetenteIS('user_medicos_mpi', 'JRS', true)).toBe(true);
+    expect(perfilCompetenteIS('user_medicos', 'MPI', false)).toBe(false);
+    expect(perfilCompetenteIS('user_medicos', 'MPI')).toBe(false);
+  });
 });
 
 describe('Termo de Cientificação de Recurso (IS para conclusão de Curso de Formação)', () => {

@@ -30,6 +30,7 @@ import { alternarFinalidade, juntarFinalidades } from '../../utils/finalidadesMu
 import { sugerirSexoPeloNome } from '../../services/guiasExamesIA';
 import { criarInspecao, idDaIs, type AmpIS, type InspecaoRecord } from '../../services/firestoreInspecoes';
 import { peritosDoAmp, ampDaFinalidade, perfilAtendeAmp, type PeritoIS } from '../../services/peritosIS';
+import { bloqueiosParaAmp, candidatosAgendaDoAmp } from '../../utils/agendaJrsMpi';
 
 /** Card do perito (AvatarRadioGroup): login em destaque e, na 2ª linha, o AMP do perfil (user_medicos_mpi → MPI; Admin e user_medicos → JRS). */
 export const opcaoAvatarDoPerito = (p: PeritoIS): AvatarRadioOption<string> => ({
@@ -123,7 +124,7 @@ export interface DadosInspecionadoIS { sexo?: SexoInspecionado; dataNascimento?:
 
 type Erros = Record<string, string>;
 
-export const InspecaoForm: React.FC<Props> = ({ militares, peritos, config, bloqueios, inspecoes, usuario, podeCadastrarInspecionado, podeAgendar, inicial, onClose, onCriada, casca = 'drawer' }) => {
+export const InspecaoForm: React.FC<Props> = ({ militares, peritos, config, bloqueios: bloqueiosReais, inspecoes, usuario, podeCadastrarInspecionado, podeAgendar, inicial, onClose, onCriada, casca = 'drawer' }) => {
   const [numero, setNumero] = useState('');
   const [dataAbertura, setDataAbertura] = useState(hojeISO());
   const [militar, setMilitar] = useState<MilitarRecord | null>(null);
@@ -184,15 +185,18 @@ export const InspecaoForm: React.FC<Props> = ({ militares, peritos, config, bloq
 
   // O AMP é o da competência da finalidade; trocar de finalidade pode invalidar o perito.
   const peritosDoAmpAtual = useMemo(() => (ampCompetente ? peritosDoAmp(peritos, ampCompetente) : []), [peritos, ampCompetente]);
+  // Agenda da entrevista: IS do MPI também aceita os médicos da JRS na janela de dezembro (utils/agendaJrsMpi.ts); fora dela eles ficam bloqueados.
+  const candidatosAgenda = useMemo(() => (ampCompetente ? candidatosAgendaDoAmp(peritos, ampCompetente) : []), [peritos, ampCompetente]);
+  const bloqueios = useMemo(() => (ampCompetente ? bloqueiosParaAmp(bloqueiosReais, peritos, ampCompetente) : bloqueiosReais), [bloqueiosReais, peritos, ampCompetente]);
   useEffect(() => {
     setAmp(ampCompetente);
     if (!ampCompetente) { setPeritoUid(''); return; }
     setPeritoUid(atual => {
-      if (atual && peritosDoAmpAtual.some(p => p.uid === atual)) return atual;
+      if (atual && candidatosAgenda.some(p => p.uid === atual)) return atual;
       // Perfil médico cadastrando: já vem como o perito, quando atende o AMP.
       return peritosDoAmpAtual.find(p => p.uid === usuario.uid)?.uid ?? '';
     });
-  }, [ampCompetente, peritosDoAmpAtual]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ampCompetente, peritosDoAmpAtual, candidatosAgenda]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Entrevista em data passada (registro retroativo) só para o Admin.
   const podeDataPassada = usuario.perfil === 'admin';
@@ -331,7 +335,7 @@ export const InspecaoForm: React.FC<Props> = ({ militares, peritos, config, bloq
             <fieldset className="border border-line rounded-xl p-3 space-y-3">
               <legend className="px-1 text-xs font-bold text-ink-3">Entrevista (opcional — pode ser agendada depois)</legend>
               <EscolhaEntrevista
-                amp={ampCompetente} candidatos={peritosDoAmpAtual} config={config} bloqueios={bloqueios} ocupados={ocupados}
+                amp={ampCompetente} candidatos={candidatosAgenda} config={config} bloqueios={bloqueios} ocupados={ocupados}
                 inspecoes={inspecoes} duracao={duracao} permitirDataPassada={podeDataPassada} permitirLimpar
                 data={data} peritoUid={peritoUid} hora={hora} erroPerito={erros.perito} erroHora={erros.hora}
                 onData={d => { setData(d); limpar('hora'); }} onPerito={uid => { setPeritoUid(uid); limpar('perito'); }} onHora={h => { setHora(h); limpar('hora'); }}

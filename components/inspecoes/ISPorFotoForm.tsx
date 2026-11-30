@@ -30,7 +30,8 @@ import { arquivoParaBase64IA } from '../../services/geminiAI';
 import { lerPrintDoSinais } from '../../services/sinaisIA';
 import { criarMilitar, type MilitarRecord } from '../../services/firestoreMilitares';
 import { importarInspecao, type AmpIS, type InspecaoRecord } from '../../services/firestoreInspecoes';
-import { peritosDoAmp, type PeritoIS } from '../../services/peritosIS';
+import type { PeritoIS } from '../../services/peritosIS';
+import { bloqueiosParaAmp, candidatosAgendaNaData, peritoAtendeAmpNaData } from '../../utils/agendaJrsMpi';
 import { carregarCid, carregarCorposQuadros, carregarFinalidadesIS, carregarOms, carregarRestricoesIS } from '../../utils/corposQuadros';
 import { preencherInspecionadoDoSinais, militarDoPreenchimento } from '../../utils/inspecionadoSinais';
 import {
@@ -224,7 +225,7 @@ export const ISPorFotoForm: React.FC<Props> = ({ militares, peritos, config, blo
     const data = p.dataAgendamento || dataAtual;
     const hora = data && data === dataAtual ? atual!.dataEntrevista.slice(11, 16) : data && data < hojeISO() ? '08:00' : '';
     const amp = p.amp || (achar(p.finalidade)?.amp ?? '');
-    const doAmp = amp ? peritosDoAmp(peritos, amp) : [];
+    const doAmp = amp ? candidatosAgendaNaData<PeritoIS>(peritos, amp, data) : [];
     const peritoUid = (atual?.peritoUid && doAmp.some(x => x.uid === atual.peritoUid) ? atual.peritoUid : '') || (doAmp.some(x => x.uid === usuario.uid) ? usuario.uid : '');
     return {
       ...(() => { const l = p.finalidades.length ? p.finalidades : atual ? finalidadesDaIS(atual) : []; return { finalidade: l[0] ?? '', finalidades: l }; })(),
@@ -249,12 +250,12 @@ export const ISPorFotoForm: React.FC<Props> = ({ militares, peritos, config, blo
     else if (erroAmp) e.finalidade = erroAmp;
     if (!c.dataAbertura) e.dataAbertura = 'Informe a data de abertura.';
     if (c.data && !c.hora) e.hora = 'Escolha o horário da entrevista.';
-    if (c.data && (!perito || (amp && !peritosDoAmp(peritos, amp).some(p => p.uid === perito.uid)))) e.perito = 'Escolha o perito.';
+    if (c.data && (!perito || (amp && !peritoAtendeAmpNaData(perito.perfil, amp, c.data)))) e.perito = 'Escolha o perito.';
     const status = statusDoItem(it, atualDe(it.numero));
     if (c.data && c.data >= hojeISO() && STATUS_DE_AGENDA.includes(status) && perito && c.hora) {
       const duracao = duracaoDoGrupo(achada?.grupo);
       const t = turnoDoSlot(c.hora);
-      const estado = estadoDoSlot(perito.uid, c.data, c.hora, !!t && peritoAtendeNoTurno(config, perito.uid, c.data, t), bloqueios, ocupadosSem(it.numero), duracao);
+      const estado = estadoDoSlot(perito.uid, c.data, c.hora, !!t && peritoAtendeNoTurno(config, perito.uid, c.data, t), amp ? bloqueiosParaAmp(bloqueios, peritos, amp) : bloqueios, ocupadosSem(it.numero), duracao);
       if (estado !== 'livre') e.hora = estado === 'ocupado' ? `${perito.usuario} já tem IS neste horário.` : estado === 'bloqueado' ? 'Esse horário está bloqueado.' : estado === 'nao_cabe' ? `A entrevista (${duracao} min) não cabe no turno a partir deste horário.` : `${perito.usuario} não atende neste turno.`;
     }
     return e;
@@ -469,7 +470,8 @@ const CartaoIS: React.FC<CartaoProps> = ({ item, atual, militar, peritos, config
   const p = item.proposta;
   const st = STATUS_IS[status];
   const achada = achar(c.finalidade);
-  const peritosDoAmpAtual = amp ? peritosDoAmp(peritos, amp) : [];
+  const peritosDoAmpAtual = amp ? candidatosAgendaNaData<PeritoIS>(peritos, amp, item.campos.data) : [];
+  const bloqueiosAmp = amp ? bloqueiosParaAmp(bloqueios, peritos, amp) : bloqueios;
   const reservar = !!c.data && c.data >= hojeISO() && STATUS_DE_AGENDA.includes(status);
   const temErros = Object.values(erros).some(Boolean);
   const idCorpo = `is-foto-${item.numero}`;
@@ -546,7 +548,7 @@ const CartaoIS: React.FC<CartaoProps> = ({ item, atual, militar, peritos, config
           {c.data && (reservar ? (
             <SeletorHorario
               semCampoData duracao={duracaoDoGrupo(achada?.grupo)} peritoUid={c.peritoUid} data={c.data} onData={d => onCampos({ data: d })}
-              hora={c.hora} onHora={h => onCampos({ hora: h }, 'hora')} config={config} bloqueios={bloqueios} ocupados={ocupados} erro={erros.hora}
+              hora={c.hora} onHora={h => onCampos({ hora: h }, 'hora')} config={config} bloqueios={bloqueiosAmp} ocupados={ocupados} erro={erros.hora}
             />
           ) : (
             <Field label="Horário da entrevista" required error={erros.hora}>
