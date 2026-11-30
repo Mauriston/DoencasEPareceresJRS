@@ -5,7 +5,7 @@
 
 export type TipoDocumentoArquivo =
   | 'GUIA_DE_EXAMES' | 'SOLICITACAO_DE_EXAMES' | 'DECLARACAO_DE_COMPARECIMENTO' | 'TERMO_DE_RECURSO'
-  | 'PAPELETA_DE_DISPENSA' | 'LAUDO_PERICIAL' | 'PEDIDO_DE_PARECER' | 'TERMO_DE_CIENTIFICACAO'
+  | 'TERMO_DE_CIENTIFICACAO_DE_RECURSO' | 'PAPELETA_DE_DISPENSA' | 'LAUDO_PERICIAL' | 'PEDIDO_DE_PARECER' | 'TERMO_DE_CIENTIFICACAO'
   | 'SOLICITACAO_DE_PARECER' | 'PERICIA_MENOR';
 
 /** Tipos com vários documentos por IS: levam o carimbo AAAAMMDDHHMM depois do IS{n}. */
@@ -16,6 +16,7 @@ export const TIPO_ARQUIVO_DOCUMENTO_IS: Record<string, TipoDocumentoArquivo> = {
   solicitacaoExames: 'SOLICITACAO_DE_EXAMES',
   declaracaoComparecimento: 'DECLARACAO_DE_COMPARECIMENTO',
   termoRecurso: 'TERMO_DE_RECURSO',
+  termoCursoFormacao: 'TERMO_DE_CIENTIFICACAO_DE_RECURSO',
   papeletaDispensa: 'PAPELETA_DE_DISPENSA',
   laudoPericial: 'LAUDO_PERICIAL',
 };

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { documentoISVisivel, perfilCompetenteIS, termoRecursoCabe, TAG_LAUDO_PERICIAL_PENDENTE } from '../documentosIS';
+import { documentoISVisivel, motivoDocumentoISIndisponivel, perfilCompetenteIS, termoCursoFormacaoCabe, termoRecursoCabe, TAG_LAUDO_PERICIAL_PENDENTE } from '../documentosIS';
 
 const MED = 'user_medicos';
 const base = { situacao: 'andamento', amp: 'JRS', finalidade: 'Controle Periódico de Saúde', grupoFinalidade: 'Verificações e Términos', laudo: '', tis: '' };
@@ -47,5 +47,29 @@ describe('visibilidade dos documentos da IS (oculta, não desabilita)', () => {
     expect(perfilCompetenteIS('user_medicos_mpi', 'MPI')).toBe(true);
     expect(perfilCompetenteIS('user_medicos_mpi', 'JRS')).toBe(false);
     expect(perfilCompetenteIS('admin', 'MPI')).toBe(true);
+  });
+});
+
+describe('Termo de Cientificação de Recurso (IS para conclusão de Curso de Formação)', () => {
+  const cf = { situacao: 'andamento', amp: 'MPI', finalidade: 'IS para conclusão de Curso de Formação', grupoFinalidade: 'Outros', laudo: 'Inapto para Conclusão de Curso de Formação', tis: '026.000.1' };
+  it('cabe com Nº do TIS e laudo inapto, só nessa finalidade', () => {
+    expect(termoCursoFormacaoCabe(cf)).toBe(true);
+    expect(termoCursoFormacaoCabe({ ...cf, laudo: 'Apto para Conclusão de Curso de Formação' })).toBe(false);
+    expect(termoCursoFormacaoCabe({ ...cf, laudo: '' })).toBe(false);
+    expect(termoCursoFormacaoCabe({ ...cf, tis: '' })).toBe(false);
+    expect(termoCursoFormacaoCabe({ ...cf, finalidade: 'Controle trienal', grupoFinalidade: 'Verificações e Términos' })).toBe(false);
+  });
+  it('aparece no menu (também finalizada) para os perfis do Termo de Recurso; o Termo de Recurso comum não aparece', () => {
+    expect(documentoISVisivel('termoCursoFormacao', 'user_medicos_mpi', cf)).toBe(true);
+    expect(documentoISVisivel('termoCursoFormacao', 'user_secretaria', { ...cf, situacao: 'finalizada' })).toBe(true);
+    expect(documentoISVisivel('termoCursoFormacao', 'user_medicos_geral', cf)).toBe(false);
+    expect(documentoISVisivel('termoCursoFormacao', 'admin', { ...cf, laudo: 'Apto' })).toBe(false);
+    expect(documentoISVisivel('termoRecurso', 'admin', cf)).toBe(false);
+  });
+  it('servidor e menu usam o mesmo motivo de indisponibilidade', () => {
+    expect(motivoDocumentoISIndisponivel('termoCursoFormacao', cf)).toBeNull();
+    expect(motivoDocumentoISIndisponivel('termoCursoFormacao', { ...cf, finalidade: 'Controle trienal' })).toMatch(/Curso de Formação/);
+    expect(motivoDocumentoISIndisponivel('termoCursoFormacao', { ...cf, laudo: 'Apto' })).toMatch(/inapto/i);
+    expect(motivoDocumentoISIndisponivel('termoCursoFormacao', { ...cf, tis: '' })).toMatch(/TIS/);
   });
 });

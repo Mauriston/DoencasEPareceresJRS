@@ -107,6 +107,7 @@ const ICONE_DOCUMENTO: Record<string, string> = {
   solicitacaoExames: 'biotech',
   declaracaoComparecimento: 'event_available',
   termoRecurso: 'gavel',
+  termoCursoFormacao: 'gavel',
   papeletaDispensa: 'assignment',
   laudoPericial: 'clinical_notes',
   guiasExames: 'lab_profile',

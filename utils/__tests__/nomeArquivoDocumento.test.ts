@@ -33,3 +33,13 @@ describe('nomeArquivoDocumento', () => {
     expect(nomeDoContentDisposition(null)).toBe('');
   });
 });
+
+describe('nome do arquivo de todos os tipos de documento da IS', () => {
+  it('todo tipo de documento da IS tem um tipo de arquivo (senão sairia "DOCUMENTO_…")', async () => {
+    const { TIPOS_DOCUMENTO_IS } = await import('../documentosIS');
+    const { TIPO_ARQUIVO_DOCUMENTO_IS, nomeArquivoDocumento } = await import('../nomeArquivoDocumento');
+    for (const t of TIPOS_DOCUMENTO_IS) expect(TIPO_ARQUIVO_DOCUMENTO_IS[t], t).toBeTruthy();
+    expect(nomeArquivoDocumento({ tipo: TIPO_ARQUIVO_DOCUMENTO_IS.termoCursoFormacao, nome: 'GR 23.2138.25 HUMBERTO ROCHA', is: 1258031 }))
+      .toBe('TERMO_DE_CIENTIFICACAO_DE_RECURSO_HUMBERTO_ROCHA_IS1258031.pdf');
+  });
+});

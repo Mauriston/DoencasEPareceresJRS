@@ -40,6 +40,10 @@ export const AJUSTES_PADRAO_DOCUMENTOS_IS: AjustesDocumentosIS = {
       AVISO_DOCS, AVISO_NOVA,
     ].join('\n'),
   },
+  termoCursoFormacao: {
+    titulo: 'TERMO DE CIENTIFICAÇÃO DE RECURSO - {{Finalidade}}',
+    observacao: 'Conforme o disposto na alínea "b" do item 17.13.3 da DGPM-406 (9ª Revisão), os requerimentos serão dirigidos ao Titular do SDP, via Titular da OM do Aluno e deverão tramitar por Ofício com acesso restrito, acompanhados do resultado do exame de contraprova, sendo deferidos aqueles cujo laudo for negativo, recebendo o pertinente laudo de aptidão.',
+  },
   papeletaDispensa: {
     titulo: 'PAPELETA DE DISPENSA',
     subtitulo: '(DGPM-406 ANEXO I)',
@@ -79,6 +83,10 @@ export const CAMPOS_AJUSTES_DOCUMENTOS_IS: { [T in TipoDocumentoIS]: Campo[] } =
     { chave: 'tituloBeneficios', rotulo: 'Título — Benefícios' },
     { chave: 'avisosVerificacoes', rotulo: 'Avisos — Verificações e Términos (um por linha)', longo: true },
     { chave: 'avisosBeneficios', rotulo: 'Avisos — Benefícios (um por linha)', longo: true },
+  ],
+  termoCursoFormacao: [
+    { chave: 'titulo', rotulo: 'Título', ajuda: '{{Finalidade}}' },
+    { chave: 'observacao', rotulo: 'Observação (uma por linha)', longo: true },
   ],
   papeletaDispensa: [
     { chave: 'titulo', rotulo: 'Título (1ª linha)' },

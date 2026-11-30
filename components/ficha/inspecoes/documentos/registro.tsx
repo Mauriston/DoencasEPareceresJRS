@@ -7,6 +7,7 @@ import type { DefinicaoDocumentoIS } from './tipos';
 import { FormSolicitacaoExames } from './FormSolicitacaoExames';
 import { FormDeclaracaoComparecimento } from './FormDeclaracaoComparecimento';
 import { FormTermoRecurso } from './FormTermoRecurso';
+import { FormTermoCursoFormacao } from './FormTermoCursoFormacao';
 import { FormPapeletaDispensa } from './FormPapeletaDispensa';
 import { FormLaudoPericial } from './FormLaudoPericial';
 
@@ -22,6 +23,7 @@ export const DOCUMENTOS_IS: DefinicaoDocumentoIS[] = [
   def('papeletaDispensa', 'description', FormPapeletaDispensa),
   def('declaracaoComparecimento', 'how_to_reg', FormDeclaracaoComparecimento),
   def('termoRecurso', 'gavel', FormTermoRecurso),
+  def('termoCursoFormacao', 'gavel', FormTermoCursoFormacao),
   def('laudoPericial', 'contract', FormLaudoPericial),
 ];
 

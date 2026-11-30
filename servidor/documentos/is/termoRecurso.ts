@@ -33,7 +33,7 @@ export const AVISOS_BENEFICIOS_PADRAO = [
 ];
 
 const str = (v: unknown, padrao: string) => (typeof v === 'string' && v.trim() ? v.trim() : padrao);
-const lista = (v: unknown, padrao: string[]) => {
+export const lista = (v: unknown, padrao: string[]) => {
   const l = (Array.isArray(v) ? v : typeof v === 'string' ? v.split('\n') : []).map(x => String(x ?? '').trim()).filter(Boolean);
   return l.length ? l : padrao;
 };
@@ -50,19 +50,40 @@ export const tituloTermoRecurso = (ctx: Pick<ContextoDocumentoIS, 'is' | 'ajuste
 
 const vazio = (classes = '', n = 1) => Array.from({ length: n }, () => `<p class="p ${classes}"></p>`).join('');
 
+/** Partes que mudam entre o Termo de Recurso e as variantes (ex.: Curso de Formação); o layout é o mesmo. */
+export interface VarianteTermoRecurso {
+  /** Título do documento, já em maiúsculas (ex.: "TERMO DE RECONHECIMENTO DE RECURSO - IS …"). */
+  titulo: string;
+  /** Declaração; recebe o nome, a data do laudo e o nº da IS já escapados (HTML). */
+  declaracao: (d: { nome: string; dataLaudo: string; numero: string }) => string;
+  avisos: string[];
+  /** <title> do HTML. */
+  nomeDocumento: string;
+}
+
 export const htmlTermoRecursoIS = (ctx: ContextoDocumentoIS): string => {
-  const { is, assinante: a } = ctx;
-  const avisos = ehGrupoBeneficios(is)
+  const avisos = ehGrupoBeneficios(ctx.is)
     ? lista(ctx.ajustes.avisosBeneficios, AVISOS_BENEFICIOS_PADRAO)
     : lista(ctx.ajustes.avisosVerificacoes, AVISOS_VERIFICACOES_PADRAO);
+  return htmlTermoRecurso(ctx, {
+    titulo: `TERMO DE RECONHECIMENTO DE RECURSO - ${tituloTermoRecurso(ctx).toUpperCase()}`,
+    declaracao: ({ nome, dataLaudo, numero }) => `Eu, <b>${nome}</b>, <b>DECLARO</b> que fui cientificado sobre meu direito de requerer recurso pela JSD/COM3<sup>o</sup>DN relativo ao laudo exarado na data de <b>${dataLaudo}</b> pela JRS/HNRe na IS nº <b>${numero}</b>, sendo-me entregue uma via deste termo.`,
+    avisos,
+    nomeDocumento: `Termo de Recurso - IS ${ctx.is.is}`,
+  });
+};
+
+export const htmlTermoRecurso = (ctx: ContextoDocumentoIS, v: VarianteTermoRecurso): string => {
+  const { is, assinante: a } = ctx;
+  const avisos = v.avisos;
   const nome = is.inspecionado;
   const dataLaudo = dataLaudoMilitar(is.dataLaudo) || '___/___/______';
   const crm = [a.crmPe && `CRM-PE: ${a.crmPe}`, a.rqe && `RQE: ${a.rqe}`].filter(Boolean).join(' | ');
   const corpo = `
       ${vazio('', 2)}
-      <p class="p c b">TERMO DE RECONHECIMENTO DE RECURSO - ${esc(tituloTermoRecurso(ctx).toUpperCase())}</p>
+      <p class="p c b">${esc(v.titulo)}</p>
       ${vazio('c b', 2)}
-      <p class="p l115 j sb10">Eu, <b>${esc(nome)}</b>, <b>DECLARO</b> que fui cientificado sobre meu direito de requerer recurso pela JSD/COM3<sup>o</sup>DN relativo ao laudo exarado na data de <b>${esc(dataLaudo)}</b> pela JRS/HNRe na IS nº <b>${esc(is.is)}</b>, sendo-me entregue uma via deste termo.</p>
+      <p class="p l115 j sb10">${v.declaracao({ nome: esc(nome), dataLaudo: esc(dataLaudo), numero: esc(is.is) })}</p>
       ${vazio('sb10')}
       <p class="p ass b">JRS/HNRe - Recife, PE, ${esc(dataMilitar(ctx.agora))}</p>
       <div class="ass hr"></div>
@@ -91,7 +112,7 @@ export const htmlTermoRecursoIS = (ctx: ContextoDocumentoIS): string => {
           font-size: 10pt; line-height: 1.2207; text-align: justify; }
         .avisos li::before { content: counter(aviso) '.'; position: absolute; left: 0; }
       </style>`;
-  return documentoOficial(`Termo de Recurso - IS ${is.is}`, [{ corpo, ...SIGILO }]);
+  return documentoOficial(v.nomeDocumento, [{ corpo, ...SIGILO }]);
 };
 
 export const gerador: GeradorDocumentoIS<Dados> = {
