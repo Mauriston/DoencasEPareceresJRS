@@ -3,7 +3,7 @@
 // Este mês, Este trimestre, Este semestre, Este ano e Customizado. "Customizado" mostra, no mesmo
 // popover, as datas de início e fim (inputs date do DS) e o botão "Aplicar". Intervalos em utils/periodos.ts.
 import React, { useId, useState } from 'react';
-import { FiltroPopover } from './FiltroPopover';
+import { FiltroPopover } from '../ui/FiltroPopover';
 import { Button } from '../ui/Button';
 import { controlClass, controlErrorClass } from '../ui/Field';
 import { PERIODOS, intervaloDoPeriodo, rotuloDoPeriodo, type Intervalo, type PeriodoId } from '../../utils/periodos';

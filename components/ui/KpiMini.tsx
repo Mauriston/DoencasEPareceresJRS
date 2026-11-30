@@ -1,7 +1,7 @@
 // Ficheiro: components/ui/KpiMini.tsx
-// KPI do DS: cartão com hairline e gradiente branco→ouro (5%), rótulo de 12px
-// em ink-3 e número em navy. Sem trilho colorido (o trilho é exclusivo do
-// IndCard do deck) — a cor semântica, quando existe, vai só no número.
+// KPI do DS (auditoria v3.2, 1.3/CG4): cartão com hairline e gradiente branco→ouro (5%); RÓTULO 12/600 EM CIMA, até 2
+// linhas, sem reticências (quebra, nunca corta); NÚMERO 24/800 navy embaixo (a cor semântica, quando existe, vai só no
+// número). Sem trilho colorido (exclusivo do IndCard do deck). Use dentro de <KpiGrade> (2 colunas no celular).
 import React from 'react';
 
 interface KpiMiniProps {
@@ -16,15 +16,20 @@ interface KpiMiniProps {
 export const KpiMini: React.FC<KpiMiniProps> = ({ label, value, valueClass = 'text-navy', onClick, hint }) => {
   const corpo = (
     <>
-      <p className="text-xs font-semibold text-ink-3">{label}</p>
+      <p className="text-xs font-semibold text-ink-3 leading-snug min-h-9 break-words">{label}</p>
       <p className={`text-kpi tabular-nums font-extrabold font-heading mt-1 leading-none ${valueClass}`}>{value}</p>
-      {hint && <p className="text-xs text-ink-3 mt-1">{hint}</p>}
+      {hint && <p className="text-xs font-medium text-ink-3 mt-1">{hint}</p>}
     </>
   );
-  const base = 'text-left rounded-xl border border-line p-4 bg-gradient-to-b from-white to-gold/5';
+  const base = 'block w-full min-w-0 text-left rounded-xl border border-line p-4 bg-gradient-to-b from-white to-gold/5';
   return onClick ? (
     <button type="button" onClick={onClick} className={`${base} hover:border-navy transition-colors cursor-pointer`}>{corpo}</button>
   ) : (
     <div className={base}>{corpo}</div>
   );
 };
+
+/** Grade dos KPIs: 2 colunas no celular (calha 12), 4 a partir de md (`colunas` = 3 para três KPIs). Nunca faixa lateral. */
+export const KpiGrade: React.FC<{ children: React.ReactNode; colunas?: 3 | 4; className?: string }> = ({ children, colunas = 4, className = '' }) => (
+  <div className={`grid grid-cols-2 gap-3 ${colunas === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4'} ${className}`}>{children}</div>
+);

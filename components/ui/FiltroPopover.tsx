@@ -1,4 +1,4 @@
-// Ficheiro: components/inspecoes/FiltroPopover.tsx
+// Ficheiro: components/ui/FiltroPopover.tsx
 // Botão de filtro (ícone + rótulo que resume a seleção + seta) que abre um popover ancorado logo abaixo. O
 // popover é um diálogo não modal: fecha com Esc (devolvendo o foco ao botão) ou com clique fora; ao abrir, foca a
 // opção marcada (ou o primeiro controle).

@@ -1,5 +1,6 @@
 // Ficheiro: components/ui/IconButton.tsx
-// Botão só com ícone — só para ações secundárias (⋮, fechar, vista). O rótulo vai
+// Botão só com ícone — padrão `ghost` (auditoria v3.2: busca, ⋮, fechar, anterior/próximo; 44 × 44 sem borda).
+// `primary` só em casos raros e explícitos (ex.: câmera sobre a foto de perfil, voltar ao topo). O rótulo vai
 // em aria-label e title, já que não há texto visível. Tamanhos como o Button:
 // md = 40×40 (padrão) · sm = 32×32 (tabelas/cards); 44×44 em toque (app.css).
 import React from 'react';
@@ -9,6 +10,7 @@ interface IconButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElem
   icon: string;
   /** Rótulo acessível (aria-label e title). */
   label: string;
+  /** ghost (padrão) · secondary (contornado, isolado no conteúdo) · primary (raro, explícito) · overlay (sobre imagem). */
   variant?: 'primary' | 'secondary' | 'ghost' | 'overlay';
   /** md = 40 px (padrão) · sm = 32 px. */
   size?: 'md' | 'sm';
@@ -23,7 +25,7 @@ const VARIANTS = {
   overlay: 'bg-black/55 text-white border border-transparent hover:bg-black/75',
 };
 
-export const IconButton: React.FC<IconButtonProps> = ({ icon, label, variant = 'primary', size = 'md', badge, className = '', type = 'button', ...rest }) => {
+export const IconButton: React.FC<IconButtonProps> = ({ icon, label, variant = 'ghost', size = 'md', badge, className = '', type = 'button', ...rest }) => {
   const rotulo = badge ? `${label} (${badge} pendente${badge > 1 ? 's' : ''})` : label;
   return (
     <button

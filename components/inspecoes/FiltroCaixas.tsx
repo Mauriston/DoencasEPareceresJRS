@@ -3,7 +3,7 @@
 // popover com caixas de seleção, a opção "Todas"/"Todos" (marca/desmarca tudo) e contadores ao lado de cada opção.
 // Usado pelos filtros de Tipo e Status da página Férias.
 import React from 'react';
-import { FiltroPopover } from './FiltroPopover';
+import { FiltroPopover } from '../ui/FiltroPopover';
 
 const Opcao: React.FC<{ rotulo: string; marcado: boolean; misto?: boolean; contador?: number; forte?: boolean; onChange: () => void }> = ({ rotulo, marcado, misto, contador, forte, onChange }) => (
   <label className="flex items-center gap-3 min-h-[44px] px-3 cursor-pointer hover:bg-thead">

@@ -61,7 +61,7 @@ const CONCURSO_TONE: Record<ConcursoStatus, StatusTone> = {
 };
 
 export const ConcursoStatusTag: React.FC<{ status: ConcursoStatus; className?: string }> = ({ status, className }) => (
-  <StatusTag tone={CONCURSO_TONE[status]} dot={status === 'encerrado'} className={className}>
+  <StatusTag tone={CONCURSO_TONE[status]} className={className}>
     {CONCURSO_STATUS_LABEL[status]}
   </StatusTag>
 );
