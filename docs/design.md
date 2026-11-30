@@ -131,7 +131,7 @@ Os e-mails automáticos seguem os templates do Claude Design (`servidor/email/te
 - Topbar: `‹` + título curto em caixa de frase + no máximo 2 `IconButton` ghost 44, na ordem busca · ⋮. Nunca botão com texto. h1 18/800. Início é a única sem `‹`.
 - Barra inferior: 5 posições fixas (4 destinos do perfil + Menu), largura constante com ou sem flutuante (56 px reservados). Página fora da barra acende o Menu com "Menu · <página>"; `rotuloCurto` ≤ 10 caracteres por destino (`config/barraInferior.ts`). Rótulo ativo 14/700.
 - Flutuante: "+" quando é criar; outra ação = pílula estendida com rótulo. Sem ícones próprios sem rótulo.
-- Busca: a lupa da topbar é só a busca global; a busca da página é sempre `SearchField` cheio no topo da lista (nas normas, abre pelo ⋮).
+- Busca: no celular a topbar NÃO tem lupa. A busca global (páginas, Doenças de Lei, seções da Portaria) é o campo "Ir para…" no topo do menu (`GlobalSearch variante="menu"`); a busca da página é sempre `SearchField` cheio no topo da lista (nas normas, abre pelo ⋮). No desktop o campo continua na topbar.
 
 **Botões (1.2)** — ver §0.4.5. Primário uma por região; secundário no card (até 2, nunca largura total empilhado); terciário `AcaoTerciaria`/`CardHeader acao`; ghost de ícone 44; `TextLink` só em texto corrido; destrutivo só no ⋮ + `ConfirmDialog`.
 

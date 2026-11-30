@@ -1,5 +1,5 @@
 // Ficheiro: components/shell/GlobalSearch.tsx
-// Busca global da topbar: páginas que o perfil pode acessar (a mesma matriz de
+// Busca global (desktop: campo na topbar; celular: campo "Ir para…" no topo do menu, auditoria v3.2/1.1): páginas que o perfil pode acessar (a mesma matriz de
 // permissões do menu) e doenças/diagnósticos de Doenças de Lei. Combobox
 // acessível: setas, Enter e Esc; atalho "/" ou Ctrl+K foca o campo.
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -22,14 +22,22 @@ interface Resultado {
 
 const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-export const GlobalSearch: React.FC<{ className?: string }> = ({ className = '' }) => {
+interface GlobalSearchProps {
+  className?: string;
+  /** `topbar` (desktop) ou `menu` (celular, dentro do drawer: campo cheio, resultados na própria coluna). */
+  variante?: 'topbar' | 'menu';
+  /** Chamado depois de escolher um resultado (o drawer se fecha). */
+  aoEscolher?: () => void;
+}
+
+export const GlobalSearch: React.FC<GlobalSearchProps> = ({ className = '', variante = 'topbar', aoEscolher }) => {
+  const noMenu = variante === 'menu';
   const nav = useContext(NavContext);
   const navigate = useNavigate();
   const isDesktop = useIsDesktop();
   const [consulta, setConsulta] = useState('');
   const [aberto, setAberto] = useState(false);
   const [ativo, setAtivo] = useState(0);
-  const [expandidoMobile, setExpandidoMobile] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const raizRef = useRef<HTMLDivElement>(null);
 
@@ -70,8 +78,8 @@ export const GlobalSearch: React.FC<{ className?: string }> = ({ className = '' 
       const alvo = e.target as HTMLElement;
       const digitando = /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName) || alvo.isContentEditable;
       if ((e.key === '/' && !digitando) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+        if (noMenu) return; // o atalho é do campo da topbar (desktop)
         e.preventDefault();
-        setExpandidoMobile(true);
         inputRef.current?.focus();
       }
     };
@@ -81,7 +89,7 @@ export const GlobalSearch: React.FC<{ className?: string }> = ({ className = '' 
 
   useEffect(() => {
     if (!aberto) return;
-    const aoClicarFora = (e: MouseEvent) => { if (!raizRef.current?.contains(e.target as Node)) { setAberto(false); setExpandidoMobile(false); } };
+    const aoClicarFora = (e: MouseEvent) => { if (!raizRef.current?.contains(e.target as Node)) setAberto(false); };
     document.addEventListener('mousedown', aoClicarFora);
     return () => document.removeEventListener('mousedown', aoClicarFora);
   }, [aberto]);
@@ -90,90 +98,72 @@ export const GlobalSearch: React.FC<{ className?: string }> = ({ className = '' 
     navigate(r.to);
     setConsulta('');
     setAberto(false);
-    setExpandidoMobile(false);
     inputRef.current?.blur();
+    aoEscolher?.();
   };
 
   const aoTecla = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setAberto(true); setAtivo(i => Math.min(i + 1, Math.max(resultados.length - 1, 0))); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setAtivo(i => Math.max(i - 1, 0)); }
     else if (e.key === 'Enter' && resultados[ativo]) { e.preventDefault(); escolher(resultados[ativo]); }
-    else if (e.key === 'Escape') { setAberto(false); setExpandidoMobile(false); setConsulta(''); inputRef.current?.blur(); }
+    else if (e.key === 'Escape') { setAberto(false); setConsulta(''); inputRef.current?.blur(); }
   };
 
   const mostrarLista = aberto && consulta.trim().length > 0;
 
+  const rotulo = noMenu ? 'Ir para…' : 'Buscar páginas e doenças';
   return (
-    <div ref={raizRef} className={`relative ${className}`}>
-      {/* Celular: só o ícone; ao tocar, o campo cobre a topbar. */}
-      <button
-        type="button"
-        aria-label="Buscar"
-        onClick={() => { setExpandidoMobile(true); setTimeout(() => inputRef.current?.focus(), 0); }}
-        className="md:hidden w-11 h-11 flex items-center justify-center rounded-lg text-navy hover:bg-thead"
-      >
-        <span className="material-symbols-outlined text-[24px]" aria-hidden="true">search</span>
-      </button>
-
-      <div className={`${expandidoMobile ? 'fixed left-0 right-0 top-0 h-14 z-dropdown bg-white px-3 flex items-center border-b border-line' : 'hidden md:block'} md:static md:h-auto md:px-0 md:border-0 md:bg-transparent`}>
-        <div className="relative w-full">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-ink-3 pointer-events-none" aria-hidden="true">search</span>
-          <input
-            ref={inputRef}
-            type="search"
-            role="combobox"
-            aria-expanded={mostrarLista}
-            aria-controls="busca-global-lista"
-            aria-autocomplete="list"
-            aria-activedescendant={mostrarLista && resultados[ativo] ? `busca-${resultados[ativo].id}` : undefined}
-            aria-label="Buscar páginas e doenças"
-            placeholder="Buscar páginas e doenças…  ( / )"
-            value={consulta}
-            onChange={e => { setConsulta(e.target.value); setAberto(true); }}
-            onFocus={() => setAberto(true)}
-            onKeyDown={aoTecla}
-            autoComplete="off"
-            className="w-full min-h-[40px] md:min-h-[40px] pl-10 pr-3 rounded-lg border border-line bg-thead text-base md:text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:bg-white focus:border-navy [&::-webkit-search-cancel-button]:hidden"
-          />
-        </div>
-        {expandidoMobile && (
-          <button
-            type="button"
-            onClick={() => { setExpandidoMobile(false); setAberto(false); setConsulta(''); inputRef.current?.blur(); }}
-            className="md:hidden shrink-0 ml-2 px-2 min-h-[44px] text-sm font-bold text-navy"
-          >
-            Cancelar
-          </button>
-        )}
-
-        {mostrarLista && (
-          <ul
-            id="busca-global-lista"
-            role="listbox"
-            className="absolute left-3 right-3 md:left-0 md:right-0 top-[52px] md:top-11 bg-white border border-line rounded-xl shadow-lg py-1.5 max-h-[70vh] overflow-y-auto z-dropdown"
-          >
-            {resultados.length === 0 ? (
-              <li className="px-4 py-3 text-sm text-ink-3">Nada encontrado para “{consulta}”.</li>
-            ) : resultados.map((r, i) => (
-              <li key={r.id} id={`busca-${r.id}`} role="option" aria-selected={i === ativo}>
-                <button
-                  type="button"
-                  onMouseDown={e => e.preventDefault()}
-                  onClick={() => escolher(r)}
-                  onMouseEnter={() => setAtivo(i)}
-                  className={`w-full text-left px-4 min-h-[44px] py-2 flex items-center gap-3 ${i === ativo ? 'bg-thead' : ''}`}
-                >
-                  <span className="material-symbols-outlined text-[20px] text-navy shrink-0" aria-hidden="true">{r.icone}</span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-bold text-navy truncate">{r.rotulo}</span>
-                    <span className="block text-xs text-ink-3 truncate">{r.contexto}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+    <div ref={raizRef} className={`relative ${noMenu ? 'md:hidden' : 'hidden md:block'} ${className}`}>
+      <div className="relative w-full">
+        <span className={`material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] pointer-events-none ${noMenu ? 'text-white/70' : 'text-ink-3'}`} aria-hidden="true">search</span>
+        <input
+          ref={inputRef}
+          type="search"
+          role="combobox"
+          aria-expanded={mostrarLista}
+          aria-controls={`busca-global-lista${noMenu ? '-menu' : ''}`}
+          aria-autocomplete="list"
+          aria-activedescendant={mostrarLista && resultados[ativo] ? `busca-${noMenu ? 'm-' : ''}${resultados[ativo].id}` : undefined}
+          aria-label={rotulo}
+          placeholder={noMenu ? 'Ir para…' : 'Buscar páginas e doenças…  ( / )'}
+          value={consulta}
+          onChange={e => { setConsulta(e.target.value); setAberto(true); }}
+          onFocus={() => setAberto(true)}
+          onKeyDown={aoTecla}
+          autoComplete="off"
+          className={`w-full min-h-[44px] md:min-h-[40px] pl-10 pr-3 rounded-lg border text-base md:text-sm focus:outline-none [&::-webkit-search-cancel-button]:hidden ${noMenu
+            ? 'border-white/20 bg-white/10 text-white placeholder:text-white/70 focus:bg-white/15 focus:border-gold'
+            : 'border-line bg-thead text-ink placeholder:text-ink-3 focus:bg-white focus:border-navy'}`}
+        />
       </div>
+
+      {mostrarLista && (
+        <ul
+          id={`busca-global-lista${noMenu ? '-menu' : ''}`}
+          role="listbox"
+          className={`${noMenu ? 'mt-2 max-h-[50vh]' : 'absolute left-0 right-0 top-11 max-h-[70vh] shadow-lg'} bg-white border border-line rounded-xl py-1.5 overflow-y-auto z-dropdown`}
+        >
+          {resultados.length === 0 ? (
+            <li className="px-4 py-3 text-sm text-ink-3">Nada encontrado para “{consulta}”.</li>
+          ) : resultados.map((r, i) => (
+            <li key={r.id} id={`busca-${noMenu ? 'm-' : ''}${r.id}`} role="option" aria-selected={i === ativo}>
+              <button
+                type="button"
+                onMouseDown={e => e.preventDefault()}
+                onClick={() => escolher(r)}
+                onMouseEnter={() => setAtivo(i)}
+                className={`w-full text-left px-4 min-h-[44px] py-2 flex items-center gap-3 ${i === ativo ? 'bg-thead' : ''}`}
+              >
+                <span className="material-symbols-outlined text-[20px] text-navy shrink-0" aria-hidden="true">{r.icone}</span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-navy line-clamp-2">{r.rotulo}</span>
+                  <span className="block text-xs text-ink-3 truncate">{r.contexto}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 };

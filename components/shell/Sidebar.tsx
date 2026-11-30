@@ -16,6 +16,7 @@ import { useEscapeEmpilhado } from '../../hooks/useEscapeEmpilhado';
 import { Avatar, UserDropdownContent, PERFIL_LABELS } from './UserMenu';
 import { useChat } from '../chat/ChatContext';
 import { ID_DRAWER_MENU } from './BarraInferior';
+import { GlobalSearch } from './GlobalSearch';
 import iconeJrs from '../../assets/icone-jrs.png';
 
 const CHAVE_RECOLHIDA = 'jrs_sidebar_recolhida';
@@ -209,6 +210,9 @@ export const Sidebar: React.FC = () => {
           >
             <span className="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
           </button>
+        </div>
+        <div className="shrink-0 px-3 pt-3">
+          <GlobalSearch variante="menu" aoEscolher={() => setIsMobileMenuOpen(false)} />
         </div>
         <nav className="flex-1 overflow-y-auto overflow-x-hidden py-3">
           {renderInicio('drawer')}

@@ -654,6 +654,23 @@ test('NV1 · barra inferior: os alvos ficam na mesma coordenada x com e sem bot�
   await p.context().close();
 });
 
+test('Busca global no celular: sem lupa na topbar; "Ir para…" no topo do menu navega e fecha o menu', async () => {
+  const p = await novaPaginaCelular();
+  await entrar(p, MEDICO);
+  await p.goto(`${BASE}#/pericia-menor`);
+  const topbar = p.locator('header');
+  await topbar.getByRole('button', { name: 'Perícia Menor' }).count(); // só garante a topbar montada
+  assert.equal(await topbar.getByRole('button', { name: 'Buscar', exact: true }).count(), 0);
+  assert.equal(await topbar.getByRole('combobox').filter({ visible: true }).count(), 0);
+  await p.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: /^Menu/ }).click();
+  const campo = p.getByRole('complementary', { name: 'Menu principal' }).getByRole('combobox', { name: 'Ir para…' });
+  await campo.fill('dgpm');
+  await p.getByRole('option', { name: /DGPM/i }).first().click();
+  await p.waitForURL(/#\/normas\/dgpm-406/);
+  await p.locator('aside#menu-principal-drawer:not([inert])').waitFor({ state: 'detached' }); // fechado = inert (fora da tela)
+  await p.context().close();
+});
+
 test('TP1 · o h1 (topbar) é o maior título de Início, Painel, Ficha, Concursos e DGPM-406 no celular', async () => {
   const p = await novaPaginaCelular();
   await entrar(p, MEDICO);
