@@ -26,7 +26,7 @@ interface Props {
   onAviso: (msg: string, tom?: 'success' | 'error') => void;
   /** Celular: sem o botão ▾ — as opções abrem num bottom sheet acionado pelo FAB da Início. */
   sheet?: { aberto: boolean; onFechar: () => void };
-  /** Ficha do inspecionado: só os e-mails individuais, sem itens desabilitados; sem pendência, o botão fica desabilitado. */
+  /** Ficha do inspecionado: só os e-mails individuais, sem itens desabilitados; sem pendência, o botão fica oculto. */
   tipos?: TipoEmailPendente[];
   somentePendentes?: boolean;
 }
@@ -55,7 +55,7 @@ export const EnviarEmailsHome: React.FC<Props> = ({ inspecoes, militares, hoje, 
 
   return (
     <>
-      {sheet ? (sheet.aberto && <SheetOpcoes titulo="Enviar emails" icone="mail" itens={emails.itens} onClose={sheet.onFechar} />) : <MenuAcoes rotulo="Enviar emails" botao={{ texto: 'Enviar emails', icone: 'mail', badge: emails.total, desabilitado: !!somentePendentes && emails.itens.length === 0 }} itens={emails.itens} classeGatilho="w-full sm:w-auto" />}
+      {sheet ? (sheet.aberto && <SheetOpcoes titulo="Enviar emails" icone="mail" itens={emails.itens} onClose={sheet.onFechar} />) : (!somentePendentes || emails.itens.length > 0) && <MenuAcoes rotulo="Enviar emails" botao={{ texto: 'Enviar emails', icone: 'mail', badge: emails.total }} itens={emails.itens} classeGatilho="w-full sm:w-auto" />}
       {emails.dialogos}
       {agendando && ehElegivelAgendamento(agendando) && !agendamentoJaEnviado(agendando) && (
         <EnviarAgendamentoDialog
