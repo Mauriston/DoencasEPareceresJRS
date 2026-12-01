@@ -3,10 +3,11 @@
 // "Enviar emails ▾" / "Enviar PDF ▾" do desktop. Usa o mesmo contrato de itens do MenuAcoes (ItemMenu).
 import React from 'react';
 import { Drawer } from './Drawer';
+import { Button } from './Button';
 import type { ItemMenu } from './MenuAcoes';
 
 export const SheetOpcoes: React.FC<{ titulo: string; icone?: string; itens: ItemMenu[]; onClose: () => void }> = ({ titulo, icone, itens, onClose }) => (
-  <Drawer title={titulo} icon={icone} onClose={onClose}>
+  <Drawer title={titulo} icon={icone} onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>Fechar</Button>}>
     <ul role="menu" aria-label={titulo} className="-my-2 divide-y divide-line">
       {itens.map(i => (
         <li key={i.rotulo} role="none">

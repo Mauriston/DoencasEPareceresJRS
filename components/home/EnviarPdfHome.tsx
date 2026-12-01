@@ -1,9 +1,10 @@
 // Ficheiro: components/home/EnviarPdfHome.tsx
-// Início (Secretaria) › "Enviar PDF ▾": Exames · Atestados e Laudos. O item abre um modal com o envio de PDF (escolher,
+// Início (Secretaria e Admin) › "Enviar PDF ▾": Exames · Atestados e Laudos. O item abre um modal com o envio de PDF (escolher,
 // arrastar) ou a digitalização (BotaoDigitalizar, no celular). Cada PDF é processado em fila: a IA identifica o nome do
 // inspecionado, o app procura uma IS aberta ou em andamento dele (utils/enviarPdfHome.ts), a IA lê o documento e o
 // registro vai para a IS (a mesma gravação da Ficha). Sem IS ativa: pergunta se abre uma IS (abre o formulário de
-// Inspeções de Saúde) ou aborta o envio.
+// Inspeções de Saúde) ou aborta o envio. Em LOTE (vários PDFs de inspecionados diferentes, de preferência do mesmo tipo),
+// o PDF sem IS ativa não interrompe os demais: fica marcado "Sem IS" e a fila segue; o resumo final conta os registrados.
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../ui/Button';
@@ -18,10 +19,10 @@ import type { MilitarRecord } from '../../services/firestoreMilitares';
 import { examesMinimosDaIS, CLASSE_DA_ABA, nomeDoItem, pdfsDaLista } from '../../utils/examesFicha';
 import { DESTINOS_PDF_HOME, isAtivaDoInspecionado, mensagemSemIS, militarPeloNome, type DestinoPdfHome } from '../../utils/enviarPdfHome';
 
-type Etapa = 'na_fila' | 'identificando' | 'lendo' | 'pronto' | 'erro' | 'abortado';
+type Etapa = 'na_fila' | 'identificando' | 'lendo' | 'pronto' | 'erro' | 'abortado' | 'sem_is';
 interface Envio { id: string; arquivo: File; etapa: Etapa; resumo: string; erro: string }
-const ICONE: Record<Etapa, string> = { na_fila: 'schedule', identificando: 'progress_activity', lendo: 'progress_activity', pronto: 'check_circle', erro: 'error', abortado: 'cancel' };
-const ROTULO: Record<Etapa, string> = { na_fila: 'Na fila', identificando: 'Identificando o inspecionado…', lendo: 'Lendo com a IA…', pronto: '', erro: '', abortado: 'Não enviado' };
+const ICONE: Record<Etapa, string> = { na_fila: 'schedule', identificando: 'progress_activity', lendo: 'progress_activity', pronto: 'check_circle', erro: 'error', abortado: 'cancel', sem_is: 'person_off' };
+const ROTULO: Record<Etapa, string> = { na_fila: 'Na fila', identificando: 'Identificando o inspecionado…', lendo: 'Lendo com a IA…', pronto: '', erro: '', abortado: 'Não enviado', sem_is: '' };
 
 interface Props {
   inspecoes: InspecaoRecord[];
@@ -64,14 +65,17 @@ export const EnviarPdfHome: React.FC<Props> = ({ inspecoes, militares, usuario, 
   };
 
   /** Devolve false quando o envio deve ser abortado (sem IS e o usuário não quer abrir uma). */
-  const enviarUm = async (e: Envio, d: DestinoPdfHome): Promise<boolean> => {
+  const enviarUm = async (e: Envio, d: DestinoPdfHome, lote: boolean): Promise<boolean> => {
     try {
       mudar(e.id, { etapa: 'identificando', erro: '' });
       const nome = await identificarInspecionadoNoPdf(e.arquivo);
       if (!nome) throw new Error('A IA não identificou o nome do inspecionado no PDF.');
       const is = isAtivaDoInspecionado<InspecaoRecord>(nome, inspecoesRef.current);
-      if (!is) { mudar(e.id, { etapa: 'abortado', erro: '' }); await perguntarAbrirIS(nome); return false; }
-      mudar(e.id, { etapa: 'lendo' });
+      if (!is) {
+        if (lote) { mudar(e.id, { etapa: 'sem_is', erro: `Sem IS aberta ou em andamento para ${nome}.` }); return true; }
+        mudar(e.id, { etapa: 'abortado', erro: '' }); await perguntarAbrirIS(nome); return false;
+      }
+      mudar(e.id, { etapa: 'lendo', resumo: nome });
       const leitura = await lerExameComIA(e.arquivo, { examesMinimos: d === 'exames' ? examesMinimosDaIS(is) : [], classeEsperada: CLASSE_DA_ABA[d] });
       await gravarExameIS(is.id, e.arquivo, leitura, usuario);
       mudar(e.id, { etapa: 'pronto', resumo: `IS ${is.is} · ${leitura.itens.map(nomeDoItem).join(' · ')}` });
@@ -86,9 +90,13 @@ export const EnviarPdfHome: React.FC<Props> = ({ inspecoes, militares, usuario, 
     rodandoRef.current = true; setRodando(true);
     let proximo: Envio | undefined;
     let abortou = false;
-    while (!abortou && (proximo = enviosRef.current.find(x => x.etapa === 'na_fila'))) abortou = !(await enviarUm(proximo, d));
+    while (!abortou && (proximo = enviosRef.current.find(x => x.etapa === 'na_fila'))) abortou = !(await enviarUm(proximo, d, enviosRef.current.length > 1));
     if (abortou) setEnvios(l => l.map(x => (x.etapa === 'na_fila' ? { ...x, etapa: 'abortado' as const } : x)));
-    else if (enviosRef.current.length && enviosRef.current.every(x => x.etapa === 'pronto')) onAviso('PDF enviado e vinculado à IS.');
+    else if (enviosRef.current.length) {
+      const total = enviosRef.current.length, ok = enviosRef.current.filter(x => x.etapa === 'pronto').length;
+      if (ok === total) onAviso(total === 1 ? 'PDF enviado e vinculado à IS.' : `${total} PDFs enviados e vinculados às IS.`);
+      else if (total > 1) onAviso(`${ok} de ${total} PDFs registrados. Veja os pendentes na lista.`, ok ? 'success' : 'error');
+    }
     rodandoRef.current = false; setRodando(false);
   };
 
@@ -114,7 +122,7 @@ export const EnviarPdfHome: React.FC<Props> = ({ inspecoes, militares, usuario, 
           footer={<Button variant="secondary" onClick={fechar} disabled={rodando}>Fechar</Button>}
         >
           <div className="space-y-3">
-            <p className="text-sm text-ink-3">{t.campo}. A IA identifica o inspecionado e vincula o PDF à IS aberta ou em andamento dele.</p>
+            <p className="text-sm text-ink-3">{t.campo}. A IA identifica o inspecionado e vincula o PDF à IS aberta ou em andamento dele. Você pode enviar vários PDFs de uma vez, de inspecionados diferentes (ex.: 10 toxicológicos): cada um é registrado na IS do respectivo inspecionado.</p>
             <div
               role="button" tabIndex={0} aria-label="Escolher PDFs"
               onClick={() => input.current?.click()}
@@ -128,14 +136,19 @@ export const EnviarPdfHome: React.FC<Props> = ({ inspecoes, militares, usuario, 
             </div>
             <input ref={input} type="file" accept="application/pdf,.pdf" multiple className="hidden" onChange={e => { adicionar(e.target.files); e.target.value = ''; }} />
             {!isDesktop && <BotaoDigitalizar fullWidth nomeBase={destino === 'exames' ? 'exames' : 'atestado'} titulo={`Digitalizar · ${t.campo}`} onPdf={f => adicionar([f])} />}
+            {envios.length > 1 && (
+              <p className="text-xs font-semibold text-ink-3" aria-live="polite">
+                {envios.filter(x => x.etapa === 'pronto').length} de {envios.length} registrados{rodando ? ' · processando…' : ''}
+              </p>
+            )}
             {envios.length > 0 && (
               <ul className="divide-y divide-line">
                 {envios.map(e => (
                   <li key={e.id} className="flex items-start gap-2 py-2">
-                    <span className={`material-symbols-outlined text-[20px] ${e.etapa === 'erro' ? 'text-wine' : e.etapa === 'pronto' ? 'text-success' : 'text-ink-3'}`} aria-hidden>{ICONE[e.etapa]}</span>
+                    <span className={`material-symbols-outlined text-[20px] ${e.etapa === 'erro' || e.etapa === 'sem_is' ? 'text-wine' : e.etapa === 'pronto' ? 'text-success' : 'text-ink-3'}`} aria-hidden>{ICONE[e.etapa]}</span>
                     <span className="min-w-0 text-sm">
                       <span className="block font-semibold text-ink break-words">{e.arquivo.name}</span>
-                      <span className={`block text-xs break-words ${e.etapa === 'erro' ? 'text-wine' : 'text-ink-3'}`}>{e.erro || e.resumo || ROTULO[e.etapa]}</span>
+                      <span className={`block text-xs break-words ${e.etapa === 'erro' || e.etapa === 'sem_is' ? 'text-wine' : 'text-ink-3'}`}>{e.erro || e.resumo || ROTULO[e.etapa]}</span>
                     </span>
                   </li>
                 ))}

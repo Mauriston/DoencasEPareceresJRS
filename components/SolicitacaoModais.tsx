@@ -31,7 +31,7 @@ const Shell: React.FC<{ titulo: string; icone: string; onClose: () => void; chil
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
         </button>
       </div>
-      <div data-sheet-corpo="" className="p-5 overflow-y-auto space-y-4">{children}</div>
+      <div data-sheet-corpo="" className="p-5 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] overflow-y-auto space-y-4">{children}</div>
     </SheetArrastavel>
   </div>
   );

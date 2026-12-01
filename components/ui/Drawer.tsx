@@ -67,7 +67,7 @@ export const Drawer: React.FC<DrawerProps> = ({ title, icon, onClose, children, 
             )}
           </div>
         </div>
-        <div data-sheet-corpo="" className="p-4 md:p-5 overflow-y-auto flex-1 text-sm text-ink">{children}</div>
+        <div data-sheet-corpo="" className={`p-4 md:p-5 overflow-y-auto flex-1 text-sm text-ink ${footer ? '' : 'max-md:pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))]'}`}>{children}</div>
         {footer && <div data-sheet-rodape="" className="px-4 md:px-5 py-3 border-t border-line flex flex-row items-center justify-end gap-2 shrink-0 max-md:[&>:last-child]:flex-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>}
       </SheetArrastavel>
     </div>
