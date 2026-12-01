@@ -7,14 +7,14 @@
 //   o copiar de cada um, como em components/concursos/ExamesCandidato.tsx (BotaoCopiar e textoItem reutilizados);
 //   barra inferior: "Zimbra SEC-JRS" (função ficha.zimbraSecretaria — EnviarDocumentoSecretariaDialog) e
 //   "Imprimir" (abre o PDF numa NOVA guia do navegador, como em Ficha › Guias).
-import React, { useEffect, useId, useState } from 'react';
+import React, { useId, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { buttonClass } from '../../ui/Button';
 import { StatusTag } from '../../ui/StatusTag';
 import { TagAtributo } from '../../ui/TagAtributo';
 import { CascaPainelFicha, type AcaoBarraFicha } from '../CascaPainelFicha';
 import { BotaoCopiar } from '../../ui/BotaoCopiar';
 import { EnviarDocumentoSecretariaDialog } from './EnviarDocumentoSecretariaDialog';
+import { abrirPdf } from '../../../services/abrirPdf';
 import { apagarExameIS, urlDoExame } from '../../../services/examesIS';
 import { ConfirmDialog } from '../../ui/Dialog';
 import { textoItem } from '../../../utils/examesCandidato';
@@ -133,15 +133,10 @@ export const PainelDocumentoIS: React.FC<Props> = ({ aba, exame: e, podeZimbra, 
       setConfirmandoExclusao(false);
     }
   };
-  // URL de download (Imprimir: abre em nova guia).
-  const [url, setUrl] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  useEffect(() => {
-    setUrl(null);
-    let vivo = true;
-    urlDoExame(e).then(u => { if (vivo) setUrl(u); }).catch(() => { /* Imprimir fica desabilitado */ });
-    return () => { vivo = false; };
-  }, [e.caminho]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Imprimir: resolve a URL (getDownloadURL) só no clique, como em services/abrirPdf.ts — a aba já abre
+  // no clique (não cai no bloqueador de pop-ups) e cai para o repasse do servidor sem permissão direta.
+  const imprimir = () => abrirPdf(() => urlDoExame(e)).catch(() => onAviso('Não foi possível abrir o PDF.', 'error'));
 
   const titulo = tituloDoDocumento(e);
   const data = e.itens.find(i => i.data)?.data || isoDe(e.enviadoEm);
@@ -151,18 +146,7 @@ export const PainelDocumentoIS: React.FC<Props> = ({ aba, exame: e, podeZimbra, 
   const acoes: AcaoBarraFicha[] = [];
   if (podeExcluir) acoes.push({ id: 'excluir', rotulo: 'Excluir', icone: 'delete', variante: 'destructive', loading: excluindo, onClick: () => setConfirmandoExclusao(true) });
   if (podeZimbra) acoes.push({ id: 'zimbra', rotulo: 'Zimbra SEC-JRS', icone: 'forward_to_inbox', variante: 'secondary', onClick: () => setEnviando(true) });
-  acoes.push({
-    id: 'imprimir',
-    node: url ? (
-      <a href={url} target="_blank" rel="noopener noreferrer" className={`${buttonClass('primary')}`}>
-        <span className="material-symbols-outlined text-[20px]" aria-hidden="true">print</span>Imprimir
-      </a>
-    ) : (
-      <span aria-disabled="true" className={`${buttonClass('primary')} opacity-60`}>
-        <span className="material-symbols-outlined text-[20px]" aria-hidden="true">print</span>Imprimir
-      </span>
-    ),
-  });
+  acoes.push({ id: 'imprimir', rotulo: 'Imprimir', icone: 'print', onClick: imprimir });
 
   return (
     <CascaPainelFicha
