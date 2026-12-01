@@ -13,6 +13,7 @@ export interface Apresentacao {
 
 export const APRESENTACOES: Apresentacao[] = [
   { slug: 'lombalgia-simulacao', titulo: 'Lombalgia e Simulação', descricao: 'JRS · HNRe' },
+  { slug: 'is-beneficios', titulo: 'IS para Concessão de Benefícios', descricao: 'Alienação Mental, Cardiopatia Grave e Neoplasia Maligna · JRS · HNRe' },
 ];
 
 const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
