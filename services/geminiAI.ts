@@ -12,6 +12,8 @@ import type { ObjectSchema } from 'firebase/ai';
  * "global" (o gemini-2.5-flash e a região us-central1 respondem 404). */
 export const MODELO_GEMINI = 'gemini-3.5-flash';
 export const REGIAO_GEMINI = 'global';
+const FOLGA_RACIOCINIO = 8192;
+const TETO_TOKENS = 65535;
 
 /** Arquivo enviado ao modelo (imagem ou PDF) em base64, sem o prefixo "data:". */
 export interface ArquivoIA { base64: string; mimeType: string }
@@ -41,7 +43,9 @@ export const gerarComGemini = async (o: Opcoes): Promise<RespostaIA> => {
       ...(o.json || o.esquema ? { responseMimeType: 'application/json' } : {}),
       ...(o.esquema ? { responseSchema: o.esquema(Schema) } : {}),
       ...(o.temperature !== undefined ? { temperature: o.temperature } : {}),
-      ...(o.maxOutputTokens ? { maxOutputTokens: o.maxOutputTokens } : {}),
+      // Os Gemini 3 "pensam" antes de responder e os tokens de raciocínio contam no limite: com 256 a resposta vinha cortada
+      // (JSON inválido → "A IA não conseguiu ler o PDF"). Folga fixa para o raciocínio, no teto do modelo.
+      ...(o.maxOutputTokens ? { maxOutputTokens: Math.min(TETO_TOKENS, o.maxOutputTokens + FOLGA_RACIOCINIO) } : {}),
     },
   });
   try {
