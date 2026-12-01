@@ -512,7 +512,7 @@ export const Home: React.FC = () => {
   const [sheetPdf, setSheetPdf] = useState(false);
   const [toast, setToast] = useState<{ msg: string; tone: 'success' | 'error' } | null>(null);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 4000); return () => clearTimeout(t); }, [toast]);
-  const botaoEnviarPdf = ehSecretaria && podeInspecoes && canUseFeature('inspecoes.enviarExames', perfil) && authUser
+  const botaoEnviarPdf = (ehSecretaria || perfil === 'admin') && podeInspecoes && canUseFeature('inspecoes.enviarExames', perfil) && authUser
     ? <EnviarPdfHome sheet={isDesktop ? undefined : { aberto: sheetPdf, onFechar: () => setSheetPdf(false) }} inspecoes={inspecoes} militares={militares} usuario={{ uid: authUser.uid, usuario: authUser.usuario }} onAviso={(msg, tone = 'success') => setToast({ msg, tone })} />
     : null;
   // Admin e Secretaria: "Enviar emails" (antes em Inspeções de Saúde).
