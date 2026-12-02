@@ -3,24 +3,33 @@
 // no visualizador nativo (no celular, o do aparelho) — nunca num modal/iframe do app.
 // - A aba é aberta já no clique (window.open síncrono) para não cair no bloqueador de pop-ups; quando a URL
 //   resolve, a aba navega para ela. Sem aba (bloqueada), cai para um <a target=_blank> clicado.
-// - Prefere URL https real: URL de download do Storage com token (getDownloadURL); blob: só se não houver
-//   outra (Safari no celular lida mal com blob:).
+// - iOS (WebKit; Safari e os demais navegadores lá são WebKit por baixo): blob: às vezes não abre em nova
+//   aba, então usa a URL https real do Storage (com token).
+// - Demais plataformas: SEMPRE pelo servidor do app (urlExibivel → blob:), mesmo quando a URL já tem
+//   token. Em algumas redes (ex.: Firefox nos PCs da Marinha) firebasestorage.googleapis.com é bloqueado
+//   ou interceptado mesmo com token válido — só o servidor do app (Cloud Run) é acessível. Esse bloqueio
+//   já tinha sido resolvido para fotos/avatares (arquivosStorage.ts); aqui ficava sem efeito porque uma
+//   URL com token (ex.: `pdfUrl` já resolvido e salvo no Firestore) pulava direto para o host bloqueado.
 import { getDownloadURL, getStorage, ref } from 'firebase/storage';
 import { app } from './firebaseAuth';
 import { caminhoDoStorage, urlExibivel } from './arquivosStorage';
+import { isIOS } from '../utils/pwa';
 
 const idDrive = (url: string): string | null =>
   url.match(/^https:\/\/drive\.google\.com\/(?:uc\?(?:[^#]*&)?id=|file\/d\/|open\?(?:[^#]*&)?id=)([\w-]+)/)?.[1] ?? null;
 
-/** URL https que o visualizador nativo abre: Drive → /view; Storage sem token → getDownloadURL; demais, a própria. */
+/** URL que o visualizador nativo abre: Drive → /view; Storage → ver comentário do ficheiro; demais, a própria. */
 export const urlParaNovaAba = async (url: string): Promise<string> => {
   const id = idDrive(url);
   if (id) return `https://drive.google.com/file/d/${id}/view`;
   const caminho = caminhoDoStorage(url);
   if (!caminho) return url;
-  if (/[?&]token=/.test(url)) return url;
-  try { return await getDownloadURL(ref(getStorage(app), caminho)); }
-  catch { return urlExibivel(url); } // sem permissão de leitura direta: blob via servidor
+  if (isIOS()) {
+    if (/[?&]token=/.test(url)) return url;
+    try { return await getDownloadURL(ref(getStorage(app), caminho)); }
+    catch { return urlExibivel(url); } // sem permissão de leitura direta: blob via servidor
+  }
+  return urlExibivel(url);
 };
 
 const abrirPorLink = (url: string) => {
