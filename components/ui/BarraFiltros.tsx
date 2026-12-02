@@ -5,7 +5,7 @@
 // Os chips entram como `filtros` (FilterChip/FiltroPopover); o contador, em `resumo` (ex.: rotuloItens(n)).
 import React, { useEffect, useRef, useState } from 'react';
 import { SearchField } from './Field';
-import { bordasEsmaecidas } from '../../utils/abasUi';
+import { progressoEsmaecido } from '../../utils/abasUi';
 
 interface BarraFiltrosProps {
   /** Texto da busca; sem `onBusca` a barra não mostra o campo. */
@@ -32,7 +32,8 @@ export const BarraFiltros: React.FC<BarraFiltrosProps> = ({
     const el = faixa.current;
     if (!el) return;
     const medir = () => setB(a => {
-      const n = bordasEsmaecidas(el.scrollLeft, el.clientWidth, el.scrollWidth);
+      const p = progressoEsmaecido(el.scrollLeft, el.clientWidth, el.scrollWidth);
+      const n = { esquerda: p.esquerda > 0, direita: p.direita > 0 };
       return a.esquerda === n.esquerda && a.direita === n.direita ? a : n;
     });
     medir();

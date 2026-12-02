@@ -1,6 +1,6 @@
 // Regras puras dos componentes de abas e listas (utils/abasUi.ts).
 import { describe, expect, it } from 'vitest';
-import { bordasEsmaecidas, classeOcupaAba, diaDoMes, resumoQuantidade, rotuloItens } from '../abasUi';
+import { classeOcupaAba, diaDoMes, progressoEsmaecido, resumoQuantidade, rotuloItens } from '../abasUi';
 
 describe('classeOcupaAba', () => {
   it('até 3 abas dividem a largura', () => {
@@ -14,11 +14,15 @@ describe('classeOcupaAba', () => {
   });
 });
 
-describe('bordasEsmaecidas', () => {
-  it('sem rolagem: nenhuma borda', () => expect(bordasEsmaecidas(0, 300, 300)).toEqual({ esquerda: false, direita: false }));
-  it('no início: só a direita', () => expect(bordasEsmaecidas(0, 300, 500)).toEqual({ esquerda: false, direita: true }));
-  it('no meio: as duas', () => expect(bordasEsmaecidas(50, 300, 500)).toEqual({ esquerda: true, direita: true }));
-  it('no fim (com subpixel): só a esquerda', () => expect(bordasEsmaecidas(199.6, 300, 500)).toEqual({ esquerda: true, direita: false }));
+describe('progressoEsmaecido', () => {
+  it('sem rolagem: nenhum lado', () => expect(progressoEsmaecido(0, 300, 300)).toEqual({ esquerda: 0, direita: 0 }));
+  it('no início: só a direita, no máximo (muito além do limiar)', () => expect(progressoEsmaecido(0, 300, 500)).toEqual({ esquerda: 0, direita: 1 }));
+  it('no meio, bem além do limiar: os dois no máximo', () => expect(progressoEsmaecido(50, 300, 500)).toEqual({ esquerda: 1, direita: 1 }));
+  it('no fim (com subpixel): só a esquerda, no máximo', () => expect(progressoEsmaecido(199.6, 300, 500)).toEqual({ esquerda: 1, direita: 0 }));
+  it('cresce aos poucos dentro do limiar, em vez de ir direto ao máximo', () => {
+    expect(progressoEsmaecido(20, 300, 500, 40)).toEqual({ esquerda: 0.5, direita: 1 });
+    expect(progressoEsmaecido(0, 300, 340, 40)).toEqual({ esquerda: 0, direita: 1 });
+  });
 });
 
 describe('rótulos', () => {

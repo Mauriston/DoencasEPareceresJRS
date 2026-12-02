@@ -11,11 +11,13 @@ export const classeOcupaAba = (quantidade: number, distribuir: DistribuirAbas): 
   return distribuir === 'sempre' ? 'flex-1' : 'flex-1 md:flex-none';
 };
 
-/** Quais bordas da faixa rolável precisam do esmaecido (há conteúdo escondido do lado). Tolerância de 1 px (subpixel). */
-export const bordasEsmaecidas = (scrollLeft: number, clientWidth: number, scrollWidth: number): { esquerda: boolean; direita: boolean } => ({
-  esquerda: scrollLeft > 1,
-  direita: scrollLeft + clientWidth < scrollWidth - 1,
-});
+/** Força do esmaecido/botão de cada lado da faixa rolável de abas (AbasSublinhadas): 0 (nada escondido do
+ * lado) a 1 (>= `limiarPx` escondidos). Cresce aos poucos nos primeiros `limiarPx` de rolagem — em vez de
+ * aparecer de repente no primeiro pixel — para então ficar do tamanho cheio. Tolerância de 1 px (subpixel). */
+export const progressoEsmaecido = (scrollLeft: number, clientWidth: number, scrollWidth: number, limiarPx = 40): { esquerda: number; direita: number } => {
+  const progresso = (falta: number) => (falta <= 1 ? 0 : Math.min(falta / limiarPx, 1));
+  return { esquerda: progresso(scrollLeft), direita: progresso(scrollWidth - clientWidth - scrollLeft) };
+};
 
 /** Rodapé de lista: "1 item" · "N itens" (número com separador de milhar pt-BR). */
 export const rotuloItens = (n: number, singular = 'item', plural = 'itens'): string =>
