@@ -1,7 +1,7 @@
 // Ficheiro: components/ui/LinkPdf.tsx
 // Link para um PDF arquivado (ex.: atestado no Storage). Abre SEMPRE em nova aba, no visualizador de PDF
-// do navegador/aparelho (services/abrirPdf: URL https real do Storage). Ctrl/Cmd/Shift-clique e o botão
-// do meio seguem o link nativo.
+// do navegador/aparelho (services/abrirPdf). Ctrl/Cmd/Shift-clique e o botão do meio seguem o link nativo
+// (href original do Storage) — fora do fluxo normal de clique, por isso fora do repasse pelo servidor.
 import React from 'react';
 import { abrirPdf } from '../../services/abrirPdf';
 
