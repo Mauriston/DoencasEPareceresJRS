@@ -4,6 +4,8 @@
 // lê a IS e o cadastro do inspecionado no Firestore (o app manda só o id da IS e, quando o cadastro não
 // tem e-mail, o e-mail informado — que fica gravado no cadastro). Remetente "JRS-HNRe",
 // cópia oculta para a caixa da JRS e "Responder para" a mesma caixa. HTML puro (Zimbra não roda JavaScript).
+// CC: cópias pela OM do inspecionado (copiasPorOMResultado — config/emails.ts): HNRe → Divisão de
+// Pessoal; EAMPE → saskia.pordeus; CPPE → lucio.borges.
 import type { Firestore } from 'firebase-admin/firestore';
 import { FieldValue } from 'firebase-admin/firestore';
 import { ErroContaGoogle } from '../google/contaGoogle';
@@ -13,6 +15,7 @@ import { renderizarTemplate, type DadosTemplate } from './template';
 import { elegivelResultado } from '../../utils/emailResultadoIS';
 import { assinaturaDe, assinaturaSemSignatario, assinaturaTexto, destinatariosFixos, juntarEmails, type DadosAssinatura } from './comum';
 import { registrarEmailIS } from './registroEmailsIS';
+import { copiasPorOMResultado } from '../../config/emails';
 
 const APP_URL = (process.env.APP_URL || 'https://mauriston.github.io/DoencasEPareceresJRS/').replace(/\/?$/, '/');
 
@@ -146,7 +149,7 @@ export const enviarResultadoIS = async (db: Firestore, isIdBruto: unknown, email
   const fixos = await destinatariosFixos(db, 'resultadoIS');
   const { assunto, html, texto } = montarEmailResultado(is, militar?.om, await assinaturaDe(db, uid, fixos.config));
   const paraTodos = juntarEmails([para, fixos.para]);
-  const cc = juntarEmails([fixos.cc], paraTodos);
+  const cc = juntarEmails([fixos.cc, copiasPorOMResultado(militar?.om)], paraTodos);
   const cco = juntarEmails([fixos.cco], [...paraTodos, ...cc]);
   await enviarEmail(db, {
     para: paraTodos.join(', '), cc: cc.length ? cc.join(', ') : undefined, cco: cco.length ? cco.join(', ') : undefined, responderPara: fixos.responderPara,
