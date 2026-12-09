@@ -5,7 +5,8 @@
 // campo não existe (servidor/email/comum.ts).
 //
 // Os destinatários DINÂMICOS não são configuráveis aqui — o servidor sempre os acrescenta:
-//   - resultadoIS:     PARA = e-mail do inspecionado.
+//   - resultadoIS:     PARA = e-mail do inspecionado. CC += cópia pela OM do inspecionado (copiasPorOMResultado:
+//                      HNRe → Divisão de Pessoal; EAMPE; CPPE).
 //   - agendaIS:        PARA += institucionais dos user_medicos/user_medicos_mpi; CC += Gmail de Admin, médicos, MPI e Secretaria.
 //   - faltasHNRe:      CC += e-mails dos inspecionados (quando cadastrados).
 //   - inaptosConcurso: nenhum.
@@ -35,6 +36,8 @@ export const EMAILS_DIVISAO_PESSOAL_HNRE = [
 ];
 /** Cópia dos e-mails de abertura e de agendamento quando a OM do inspecionado é a EAMPE. */
 export const EMAILS_EAMPE = ['saskia.pordeus@marinha.mil.br'];
+/** Cópia do e-mail de resultado da IS quando a OM do inspecionado é a CPPE. */
+export const EMAILS_CPPE = ['lucio.borges@marinha.mil.br'];
 
 const omNormalizada = (om: string): string => String(om || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
@@ -44,6 +47,13 @@ export const copiasPorOM = (om: string | undefined | null): string[] => {
   if (o === 'HNRE' || o === 'HOSPITALNAVALDERECIFE') return [...EMAILS_DIVISAO_PESSOAL_HNRE];
   if (o === 'EAMPE' || o.startsWith('EAMPE') || o === 'ESCOLADEAPRENDIZESMARINHEIROSDEPERNAMBUCO') return [...EMAILS_EAMPE];
   return [];
+};
+
+/** Cópias do e-mail de RESULTADO da IS pela OM do inspecionado: iguais a copiasPorOM, e também CPPE → lucio.borges. */
+export const copiasPorOMResultado = (om: string | undefined | null): string[] => {
+  const o = omNormalizada(String(om || ''));
+  if (o === 'CPPE' || o === 'CAPITANIADOSPORTOSDEPERNAMBUCO') return [...EMAILS_CPPE];
+  return copiasPorOM(om);
 };
 
 export interface DestinatariosEmail { para: string[]; cc: string[]; cco: string[] }
@@ -106,7 +116,7 @@ export const CONFIG_EMAILS_PADRAO: ConfigEmails = {
 
 /** Rótulos e o que o servidor acrescenta sozinho (mostrados na página Configurações). */
 export const TIPOS_EMAIL: { tipo: TipoEmail; rotulo: string; assunto: string; dinamicos: string }[] = [
-  { tipo: 'resultadoIS', rotulo: 'Resultado da IS ao inspecionado', assunto: 'RESULTADO DE INSPEÇÃO DE SAÚDE', dinamicos: 'PARA: e-mail do inspecionado.' },
+  { tipo: 'resultadoIS', rotulo: 'Resultado da IS ao inspecionado', assunto: 'RESULTADO DE INSPEÇÃO DE SAÚDE', dinamicos: 'PARA: e-mail do inspecionado. CC: cópias pela OM do inspecionado (Divisão de Pessoal do HNRe, EAMPE ou CPPE).' },
   { tipo: 'agendaIS', rotulo: 'IS agendadas do dia seguinte (18h)', assunto: 'IS AGENDADAS EM dd/mm/aaaa', dinamicos: 'PARA: e-mails institucionais dos médicos e do MPI. CC: Gmail do Admin, médicos, MPI e Secretaria. Assinaturas fixas: Supervisor e Presidente.' },
   { tipo: 'agendamentoIS', rotulo: 'Agendamento de IS (Verificações e Términos)', assunto: 'AGENDAMENTO DE IS FIM {finalidade} - {inspecionado}', dinamicos: 'PARA: e-mail do inspecionado. CC: e-mails institucionais da Secretaria; Divisão de Pessoal do HNRe (OM HNRe) ou EAMPE (OM EAMPE). Reagendamento: mesmo modelo, com o aviso de reagendamento.' },
   { tipo: 'aberturaIS', rotulo: 'Abertura de IS ao inspecionado', assunto: 'ABERTURA DE IS FIM {finalidade} - {inspecionado}', dinamicos: 'PARA: e-mail do inspecionado. CC: e-mails institucionais da Secretaria; Divisão de Pessoal do HNRe (OM HNRe) ou EAMPE (OM EAMPE).' },

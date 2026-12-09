@@ -1,6 +1,6 @@
 // Base comum dos e-mails: configuração (config/emails.ts) e assinatura dinâmica (servidor/email/comum.ts).
 import { describe, expect, it } from 'vitest';
-import { CONFIG_EMAILS_PADRAO, cargoSemJrs, mesclarConfigEmails } from '../../config/emails';
+import { CONFIG_EMAILS_PADRAO, EMAILS_CPPE, EMAILS_DIVISAO_PESSOAL_HNRE, EMAILS_EAMPE, cargoSemJrs, copiasPorOM, copiasPorOMResultado, mesclarConfigEmails } from '../../config/emails';
 import { assinaturaSemSignatario, assinaturaTexto, juntarEmails } from '../../servidor/email/comum';
 
 describe('config/emails', () => {
@@ -16,6 +16,21 @@ describe('config/emails', () => {
     expect(cargoSemJrs('Secretário da JRS/HNRe')).toBe('Secretário');
     expect(cargoSemJrs('Supervisor - JRS/HNRe')).toBe('Supervisor');
     expect(cargoSemJrs('Encarregada da Secretaria')).toBe('Encarregada da Secretaria');
+  });
+  it('copiasPorOM (abertura/agendamentos): HNRe → Divisão de Pessoal; EAMPE → saskia.pordeus; CPPE não tem cópia', () => {
+    expect(copiasPorOM('HNRe')).toEqual(EMAILS_DIVISAO_PESSOAL_HNRE);
+    expect(copiasPorOM('EAMPE')).toEqual(EMAILS_EAMPE);
+    expect(copiasPorOM('CPPE')).toEqual([]);
+    expect(copiasPorOM('3º Distrito Naval')).toEqual([]);
+    expect(copiasPorOM(undefined)).toEqual([]);
+  });
+  it('copiasPorOMResultado (resultado da IS): igual a copiasPorOM, e também CPPE → lucio.borges', () => {
+    expect(copiasPorOMResultado('HNRe')).toEqual(EMAILS_DIVISAO_PESSOAL_HNRE);
+    expect(copiasPorOMResultado('EAMPE')).toEqual(EMAILS_EAMPE);
+    expect(copiasPorOMResultado('CPPE')).toEqual(EMAILS_CPPE);
+    expect(copiasPorOMResultado('Capitania dos Portos de Pernambuco')).toEqual(EMAILS_CPPE);
+    expect(copiasPorOMResultado('3º Distrito Naval')).toEqual([]);
+    expect(copiasPorOMResultado(undefined)).toEqual([]);
   });
 });
 
