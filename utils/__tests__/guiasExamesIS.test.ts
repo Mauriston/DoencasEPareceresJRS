@@ -34,6 +34,7 @@ describe('finalidade da IS × Anexo O', () => {
     expect(grupoPodeTerExames('Verificações e Términos')).toBe(false);
     expect(grupoPodeTerExames('Controle Periódico')).toBe(true);
     expect(precisaIdentificarFinalidade('Controle Anual de Mergulho', 'Controle Periódico')).toBe(true);
+    expect(precisaIdentificarFinalidade('Controle Anual Submarinista', 'Controle Periódico')).toBe(false);
     expect(precisaIdentificarFinalidade('Controle trienal', 'Controle Periódico')).toBe(false);
     expect(precisaIdentificarFinalidade('Término de Restrições', 'Verificações e Términos')).toBe(false);
   });

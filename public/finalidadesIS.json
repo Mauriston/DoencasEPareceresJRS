@@ -83,6 +83,14 @@
             "Carreira",
             "Temporário"
           ]
+        },
+        {
+          "nome": "Controle Anual Submarinista",
+          "amp": "MPIQ",
+          "vinculos": [
+            "Carreira",
+            "Temporário"
+          ]
         }
       ]
     },

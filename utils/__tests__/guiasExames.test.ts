@@ -66,6 +66,21 @@ describe('examesDasGuias', () => {
     expect(examesDasGuias('Verificação de Deficiência Funcional', 'Masculino', 40)).toEqual([]);
     expect(examesDasGuias('IS para conclusão de Curso de Formação', 'Masculino', 40)).toEqual([]);
   });
+
+  it('Controle Anual Submarinista (Anexo Q, item 3.2 — controle em Imersão): exames mínimos', () => {
+    const g = examesDasGuias('Controle Anual Submarinista', 'Masculino', 45);
+    expect(g.map(x => x.grupo)).toEqual(['Exames laboratoriais', 'Avaliações', 'Exames de imagem', 'Outros exames']);
+    expect(g[0].exames).toEqual([
+      'Ácido úrico', 'Anti-HIV', 'Creatinina', 'EAS', 'Glicemia de jejum', 'Hemograma completo', 'Lipidograma',
+      'PSA total', 'Transaminases', 'Ureia',
+    ]);
+    expect(g[1].exames).toEqual(['Audiometria']);
+    expect(g[2].exames).toEqual(['Radiografia de tórax PA e perfil']);
+    expect(g[3].exames).toEqual(['Eletrocardiograma com 12 derivações', 'Teste ergométrico']);
+    // Sem PSA abaixo dos 40 anos, e com Teste ergométrico liberado só a partir dos 40.
+    expect(exames('Controle Anual Submarinista', 'Masculino', 30, 'Exames laboratoriais')).not.toContain('PSA total');
+    expect(exames('Controle Anual Submarinista', 'Masculino', 30, 'Outros exames')).toEqual(['Eletrocardiograma com 12 derivações']);
+  });
 });
 
 describe('finalidadeTemExamesMinimos', () => {
