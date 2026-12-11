@@ -145,6 +145,9 @@
     "Controle Anual de Mergulho": {
       "*": "CONTROLE_MERGULHO"
     },
+    "Controle Anual Submarinista": {
+      "*": "CONTROLE_MERGULHO"
+    },
     "Verificação de Deficiência Funcional - SC": {
       "*": "VDF_SC"
     },

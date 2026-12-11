@@ -191,7 +191,7 @@ describe('auxiliares', () => {
     expect(postoDoInspecionado('3SG-EF 12345678 BELTRANO')).toBe('3SG-EF');
   });
   it('todas as finalidades do app estão mapeadas ou listadas como não cobertas', () => {
-    const NAO_COBERTAS = ['Controle Anual de Mergulho', 'Ingresso no SMV (oriundos do SMI)', 'Designação de militares RM1',
+    const NAO_COBERTAS = ['Controle Anual de Mergulho', 'Controle Anual Submarinista', 'Ingresso no SMV (oriundos do SMI)', 'Designação de militares RM1',
       'IS para conclusão de Curso de Formação', 'IS inopinada de avaliação toxicológica preventiva direcionada', 'Reintegração de Candidato'];
     const grupos = (JSON.parse(readFileSync(join(process.cwd(), 'public/finalidadesIS.json'), 'utf8')) as { grupos: { grupo: string; finalidades: { nome: string }[] }[] }).grupos;
     const sem = grupos.flatMap(g => g.finalidades.filter(f => !finalidadeDaTabela(f.nome, g.grupo)).map(f => f.nome));

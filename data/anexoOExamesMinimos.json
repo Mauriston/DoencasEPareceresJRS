@@ -1330,6 +1330,139 @@
             ]
           }
         ]
+      },
+      {
+        "Finalidade_Inspecao": "Controle Anual Submarinista",
+        "Grupos_Exame": [
+          {
+            "Grupo_Exame": "Avaliações",
+            "Exames": [
+              {
+                "Exame": "Audiometria",
+                "Condicao_Genero": null,
+                "Condicao_Idade_Minima": null,
+                "Observacoes": "Deverá ser precedidos de repouso auditivo de cerca de 14h, não devendo haver uso de fones de ouvido ou exposição a ambientes com níveis elevados de ruído no dia anterior à realização. Índices auditivos específicos para Imersão (Anexo Q, inciso 3.2.2.b): considerar apto se capacidade de IRF ≥ 80% bilateral, quando acima dos índices-padrão."
+              },
+              {
+                "Exame": "Laudo detalhado do exame físico ginecológico e de mamas emitido por especialista",
+                "Condicao_Genero": "Feminino",
+                "Condicao_Idade_Minima": null,
+                "Observacoes": null
+              },
+              {
+                "Exame": "Oftalmologia geral",
+                "Condicao_Genero": null,
+                "Condicao_Idade_Minima": null,
+                "Observacoes": "Acuidade visual e discriminação de cores (índices do Anexo Q, inciso 3.2.2.a, para Imersão: 20/40 sem correção e 20/20 com correção para longe, J-1 com correção para perto, ausência de discromatopsia)."
+              }
+            ]
+          },
+          {
+            "Grupo_Exame": "Exames de imagem",
+            "Exames": [
+              {
+                "Exame": "Radiografia de tórax",
+                "Condicao_Genero": null,
+                "Condicao_Idade_Minima": null,
+                "Observacoes": null
+              }
+            ]
+          },
+          {
+            "Grupo_Exame": "Exames laboratoriais",
+            "Exames": [
+              {
+                "Exame": "Anti-HIV",
+                "Condicao_Genero": null,
+                "Condicao_Idade_Minima": null,
+                "Observacoes": "Deve ter resultado negativo."
+              },
+              {
+                "Exame": "Ácido úrico",
+                "Condicao_Genero": null,
+                "Condicao_Idade_Minima": null,
+                "Observacoes": null
+              },
+              {
+                "Exame": "Creatinina",
+                "Condicao_Genero": null,
+                "Condicao_Idade_Minima": null,
+                "Observacoes": null
+              },
+              {
+                "Exame": "EAS",
+                "Condicao_Genero": null,
+                "Condicao_Idade_Minima": null,
+                "Observacoes": null
+              },
+              {
+                "Exame": "Exame toxicológico",
+                "Condicao_Genero": null,
+                "Condicao_Idade_Minima": null,
+                "Observacoes": "Seleção por amostragem. Deve ter resultado negativo."
+              },
+              {
+                "Exame": "Glicemia de jejum",
+                "Condicao_Genero": null,
+                "Condicao_Idade_Minima": null,
+                "Observacoes": null
+              },
+              {
+                "Exame": "Hemograma completo",
+                "Condicao_Genero": null,
+                "Condicao_Idade_Minima": null,
+                "Observacoes": null
+              },
+              {
+                "Exame": "Lipidograma",
+                "Condicao_Genero": null,
+                "Condicao_Idade_Minima": null,
+                "Observacoes": null
+              },
+              {
+                "Exame": "PSA total",
+                "Condicao_Genero": "Masculino",
+                "Condicao_Idade_Minima": 40,
+                "Observacoes": null
+              },
+              {
+                "Exame": "Transaminases",
+                "Condicao_Genero": null,
+                "Condicao_Idade_Minima": null,
+                "Observacoes": "TGO ou AST, TGP ou ALT."
+              },
+              {
+                "Exame": "Ureia",
+                "Condicao_Genero": null,
+                "Condicao_Idade_Minima": null,
+                "Observacoes": null
+              }
+            ]
+          },
+          {
+            "Grupo_Exame": "Outros exames",
+            "Exames": [
+              {
+                "Exame": "Colpocitologia oncótica",
+                "Condicao_Genero": "Feminino",
+                "Condicao_Idade_Minima": null,
+                "Observacoes": null
+              },
+              {
+                "Exame": "Eletrocardiograma",
+                "Condicao_Genero": null,
+                "Condicao_Idade_Minima": null,
+                "Observacoes": "Deve ser normal. Alterações desprovidas de potencialidade mórbida, com Teste Ergométrico normal, serão aceitas."
+              },
+              {
+                "Exame": "Teste ergométrico",
+                "Condicao_Genero": null,
+                "Condicao_Idade_Minima": 40,
+                "Observacoes": "Obrigatório acima de 40 anos; abaixo dessa idade, se necessário conforme avaliação do perito. Deve ser normal."
+              }
+            ]
+          }
+        ]
       }
     ]
   },
