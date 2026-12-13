@@ -1,6 +1,7 @@
 // Ficheiro: scripts/documentos/gerar-imagens-guias.mjs
-// Gera servidor/documentos/guiasExames/imagens.ts com a rubrica do Presidente e o odontograma em base64
-// (a partir de servidor/documentos/guiasExames/imagens/*.png). O servidor é empacotado pelo esbuild
+// Gera servidor/documentos/guiasExames/imagens.ts (rubrica do Presidente e odontograma, de imagens/*.png) e
+// servidor/documentos/guiasExames/modelos.ts (os dois modelos de requisição — laboratorial em PDF e complementar em
+// JPEG —, de modelos/*), tudo em base64. O servidor é empacotado pelo esbuild
 // (dist/server.cjs) e a imagem do Cloud Run só leva o dist/: as imagens precisam ir dentro do código,
 // como o brasão (servidor/documentos/brasao.ts). Rode de novo sempre que trocar um dos PNG:
 //   node scripts/documentos/gerar-imagens-guias.mjs
@@ -25,3 +26,18 @@ export const ODONTOGRAMA_PNG_BASE64 =
   '${b64('odontograma.png')}';
 `);
 console.log('servidor/documentos/guiasExames/imagens.ts gerado.');
+
+const modelo = nome => readFileSync(join(pasta, 'modelos', nome)).toString('base64');
+writeFileSync(join(pasta, 'modelos.ts'), `// Ficheiro: servidor/documentos/guiasExames/modelos.ts
+// GERADO por scripts/documentos/gerar-imagens-guias.mjs a partir de modelos/* — não edite à mão.
+// Modelos "Saúde Naval" das guias (pdf.ts), em base64 pelo mesmo motivo de imagens.ts.
+
+/** Requisição de Exames Laboratoriais (A4; o formulário interativo original sem os campos: pdf.ts preenche por coordenadas). */
+export const REQUISICAO_LABORATORIAL_PDF_BASE64 =
+  '${modelo('requisicao-laboratorial.pdf')}';
+
+/** Requisição de Exames Complementares (A4, JPEG 558×793 px; fundo de cada via do PDF "duplicado"). */
+export const REQUISICAO_COMPLEMENTAR_JPG_BASE64 =
+  '${modelo('requisicao-complementar.jpg')}';
+`);
+console.log('servidor/documentos/guiasExames/modelos.ts gerado.');

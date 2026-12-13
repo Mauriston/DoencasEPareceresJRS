@@ -142,3 +142,13 @@ export const paginasDasGuias = (grupos: GrupoExamesGuia[]): PaginaGuia[] => grup
   g.grupo === 'Exames laboratoriais'
     ? [{ tipo: 'laboratoriais' as const, exames: g.exames }]
     : g.exames.map(e => ({ tipo: g.grupo === 'Avaliações' ? tipoAvaliacao(e) : 'exame' as const, exames: [e] })));
+
+/**
+ * Agrupa as guias nas folhas impressas: folha DUPLA (A3 paisagem, duas guias A4 lado a lado, uma por metade) para cada par
+ * de guias; se o total for ímpar, a última folha é de página única (A4). Total par → todas as folhas são duplas.
+ */
+export const folhasDasGuias = <T>(guias: T[]): T[][] => {
+  const folhas: T[][] = [];
+  for (let i = 0; i < guias.length; i += 2) folhas.push(guias.slice(i, i + 2));
+  return folhas;
+};

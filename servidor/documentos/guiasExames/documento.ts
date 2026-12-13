@@ -11,6 +11,8 @@
 //   fonoaudiólogo), odontológico (odontograma na largura útil), oftalmologia especial, laudo
 //   ginecológico e um exame por página (imagem e "Outros exames").
 // Cada página tem altura fixa (sem fluxo entre páginas): o conteúdo de uma guia sempre cabe numa folha.
+// ATENÇÃO: este HTML só é usado, na produção, para a Audiometria e o Exame odontológico (modelos próprios);
+// os laboratoriais e os demais exames saem dos modelos "Saúde Naval" em pdf.ts, que monta o PDF final das guias.
 import { esc, dataMilitar, LARGURA_UTIL_PT } from '../layoutOficial';
 import { IMG_BRASAO, PAGINA_ALTURA_PT, PAGINA_LARGURA_PT } from '../paginado';
 import type { PaginaGuia } from '../../../utils/guiasExames';
@@ -29,6 +31,16 @@ export interface DadosGuiasExames {
   /** Data de emissão (padrão: hoje, em Recife) ou o texto já formatado. */
   hoje?: Date;
   dataEmissao?: string;
+  /**
+   * Dados do inspecionado para os modelos "Saúde Naval" (pdf.ts); o HTML deste arquivo não os usa.
+   * `posto` por extenso, sem quadro ("Capitão-Tenente"); `dataNascimento` AAAA-MM-DD.
+   */
+  nome?: string;
+  nip?: string;
+  posto?: string;
+  om?: string;
+  sexo?: 'Masculino' | 'Feminino';
+  dataNascimento?: string;
 }
 
 const MARGEM_ESQ = 85.04;
