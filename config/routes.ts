@@ -158,6 +158,9 @@ export const ehRotaPublica = (pathname: string): boolean =>
 // Subníveis com nome próprio
 export const doencaPath = (doencaId: string, diagnosticoIdx?: number, base: string = BASE_PATHS.guide): string =>
   `${base}/${encodeURIComponent(doencaId)}${diagnosticoIdx === undefined ? '' : `/${diagnosticoIdx}`}`;
+/** Um protocolo dos Protocolos Clínicos do HNRe (?p=<id>; sem id, a capa). */
+export const protocoloPath = (protocoloId?: string): string =>
+  `${BASE_PATHS.protocolos}${protocoloId ? `?p=${encodeURIComponent(protocoloId)}` : ''}`;
 /** Tabela dos candidatos agendados de todos os concursos num dia (AAAA-MM-DD). */
 export const concursosDiaPath = (dataISO: string): string => `/concursos/dia/${dataISO}`;
 export const concursoPath = (concursoId: string): string => `/concursos/${encodeURIComponent(concursoId)}`;

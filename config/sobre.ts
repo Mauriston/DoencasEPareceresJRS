@@ -205,7 +205,7 @@ export const AREAS_SOBRE: AreaSobre[] = [
     },
   },
   {
-    id: 'consulta', titulo: 'Consulta', chip: 'Consulta', icone: 'manage_search', paginas: ['guide', 'dgpm406', 'portaria', 'laws', 'exames', 'protocolos'], destaque: false,
+    id: 'consulta', titulo: 'Consulta', chip: 'Consulta', icone: 'manage_search', paginas: ['dgpm406', 'exames', 'concursos', 'guide', 'portaria', 'laws', 'protocolos'], destaque: false,
     resumo: 'Normas e critérios à mão durante a inspeção.',
     resumoCurto: 'Doenças de Lei, DGPM-406, Portaria e Legislação.',
     itens: [

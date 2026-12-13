@@ -1,6 +1,7 @@
 # DOENÇA PULMONAR OBSTRUTIVA CRÔNICA
 
-**1T (RM2-Md) Jéssica Cordeiro de Siqueira Campos GM (RM2-Md) Henrique Arruda Ferreira Guimarães**
+**1T (RM2-Md) Jéssica Cordeiro de Siqueira Campos**  
+**GM (RM2-Md) Henrique Arruda Ferreira Guimarães**
 
 ## DEFINIÇÃO - DPOC
 

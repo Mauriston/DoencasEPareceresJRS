@@ -1,9 +1,11 @@
 """Converte o PDF dos Protocolos Clínicos do HNRe em um .md por protocolo.
 
 Entrada : chunks.json (pymupdf4llm, page_chunks) + img/ (imagens extraídas)
-Saída   : out/md/<nn>-<slug>.md  e  out/img/<slug>-<n>.webp
+          e, opcionalmente, o PDF (argv[1]) para gerar as páginas da capa.
+Saída   : out/md/<nn>-<slug>.md, out/img/<slug>-<n>.webp,
+          out/img/capa-<n>.webp (páginas 1 a 4, com o PDF) e out/indice.ts.
 """
-import json, os, re, unicodedata, shutil
+import json, os, re, sys, unicodedata, shutil
 from PIL import Image, ImageStat
 
 RAIZ = os.path.dirname(os.path.abspath(__file__))
@@ -307,11 +309,20 @@ LEGENDA = re.compile(
     r'^\**\s*((?:TABELA|Tabela|QUADRO|Quadro|FIGURA|Figura|Fluxograma|FLUXOGRAMA|Gráfico|Algoritmo)\b.*)$')
 
 
+# Siglas que continuam em caixa alta depois de passar o título para caixa de frase.
+SIGLAS = ('IOT', 'DPOC', 'PCR', 'AVE', 'HDA', 'HDB', 'ITU', 'IAM', 'TEP', 'PAC', 'VM')
+
+
 def frase(txt: str) -> str:
     """'4. TIPOS DE EMERGÊNCIAS' → 'Tipos de emergências'."""
     t = re.sub(r'^\d+(\.\d+)*[.)]?\s*', '', txt).strip().rstrip(':.')
     t = re.sub(r'\s{2,}', ' ', t)
-    return (t[:1].upper() + t[1:].lower()) if t.isupper() else t
+    if not t.isupper():
+        return t
+    t = t[:1].upper() + t[1:].lower()
+    for sigla in SIGLAS:
+        t = re.sub(rf'(?<![\w]){sigla.lower()}(?![\w])', sigla, t)
+    return t
 
 
 def legenda_da_imagem(linhas: list[str], i: int, titulo_protocolo: str) -> str:
@@ -353,6 +364,43 @@ def arrumar_listas(linhas: list[str]) -> list[str]:
                 continue
         saida.append(linha)
     return saida
+
+
+# Posto/graduação + corpo entre parênteses ("1T (Md)", "GM (RM2-Md)"): é assim que começa
+# cada autor na linha única que vem do PDF.
+POSTO = r'(?:1T|2T|CT|CC|CF|CMG|VA|CA|AE|GM|SO|1SG|2SG|3SG|CB|MN)'
+ENTRE_AUTORES = re.compile(rf'(?<=\S)\s+(?={POSTO}\s*\()')
+LINHA_AUTORES = re.compile(rf'^(?:\*\*|###\s+)({POSTO}\s*\([^)]*\)\s+\S.*?)\*{{0,2}}$')
+
+
+def separar_autores(linhas: list[str]) -> list[str]:
+    """Um autor por linha no início do protocolo (quebra do Markdown: dois espaços no fim).
+
+    No PDF os autores vêm todos na mesma linha, e em dois protocolos como título (###).
+    """
+    for i, linha in enumerate(linhas[:6]):
+        m = LINHA_AUTORES.match(linha.strip())
+        if not m:
+            continue
+        autores = [a.strip() for a in ENTRE_AUTORES.split(m.group(1).strip()) if a.strip()]
+        linhas[i] = '  \n'.join(f'**{a}**' for a in autores)
+        break
+    return linhas
+
+
+def gerar_capa(pdf: str) -> list[str]:
+    """Páginas 1 a 4 (capa, fachada, autoridades e folha de rosto) como imagens de página inteira."""
+    import pymupdf  # só é preciso aqui; o resto do script trabalha sobre chunks.json
+    import io
+    nomes = []
+    with pymupdf.open(pdf) as doc:
+        for i in range(4):
+            pix = doc[i].get_pixmap(dpi=150)
+            nome = f'capa-{i + 1:02d}.webp'
+            with Image.open(io.BytesIO(pix.tobytes('png'))) as im:
+                im.convert('RGB').save(os.path.join(SAIDA_IMG, nome), 'WEBP', quality=86, method=6)
+            nomes.append(nome)
+    return nomes
 
 
 # Blocos que a extração do PDF quebrou em colunas e que são repostos à mão
@@ -416,7 +464,7 @@ for ordem, p in enumerate(PROTOCOLOS, start=1):
         saida.append(f'![{alt}](protocolos/{nome})')
         total_imgs += 1
 
-    linhas = arrumar_listas(comprimir_vazios(saida))
+    linhas = separar_autores(arrumar_listas(comprimir_vazios(saida)))
     texto = '\n'.join(linhas)
     for padrao, troca in CORRECOES.get(s, []):
         novo, n_troca = re.subn(padrao, troca, texto, flags=re.S)
@@ -431,6 +479,76 @@ for ordem, p in enumerate(PROTOCOLOS, start=1):
                       'pagina': p['pagina']})
 
 json.dump(manifesto, open(os.path.join(RAIZ, 'out', 'manifesto.json'), 'w'), ensure_ascii=False, indent=2)
-print(f'{len(manifesto)} protocolos, {total_imgs} imagens')
+
+# ── 5. Capa (precisa do PDF) e o índice em TypeScript ────────────────────────
+capa = gerar_capa(sys.argv[1]) if len(sys.argv) > 1 else []
+if not capa:
+    print('AVISO: sem o PDF em argv[1], as páginas da capa não foram geradas.')
+
+ALT_CAPA = [
+    'Capa: Marinha do Brasil · Hospital Naval de Recife · Protocolos Clínico-Assistenciais 2025',
+    'Fachada do Hospital Naval de Recife, com o brasão do HNRe',
+    'Autoridades: Comandante da Marinha, Diretor-Geral do Pessoal da Marinha, Comandante do 3º '
+    'Distrito Naval, Diretor de Saúde da Marinha e Diretora do Hospital Naval de Recife',
+    'Folha de rosto: Marinha do Brasil · Comando do 3º Distrito Naval · Hospital Naval de Recife '
+    '· Protocolos Clínico-Assistenciais 2025 · Recife, maio de 2025',
+]
+
+ts = ["""// Ficheiro: components/protocolos/indice.ts
+// Índice dos Protocolos Clínico-Assistenciais do HNRe (2025): capa, seções e protocolos, na ordem
+// do documento — SÓ os rótulos, SEM o texto. É o que a busca global da topbar carrega
+// (components/shell/GlobalSearch.tsx); o texto de cada protocolo, bem maior, fica em
+// ./catalogo.ts, importado apenas pela página (carregada sob demanda).
+// GERADO por scripts/protocolos/extrair-protocolos-pdf.py — edite o script, não este arquivo.
+
+export interface ProtocoloIndice {
+  /** Id estável, usado na URL (?p=) e nas contagens da busca. */
+  id: string;
+  titulo: string;
+  /** Título em caixa de frase, para o índice. */
+  rotulo: string;
+  secao: string;
+  /** Arquivo em content/protocolos-hnre/ com o texto do protocolo. */
+  arquivo: string;
+}
+
+export interface SecaoIndice {
+  /** Numeral romano da seção no documento (I, II, …). */
+  romano: string;
+  nome: string;
+  protocolos: ProtocoloIndice[];
+}
+
+/** Páginas 1 a 4 do PDF (capa, fachada, autoridades e folha de rosto), como imagens de página inteira. */
+export const CAPA = {
+  id: 'capa',
+  rotulo: 'Capa',
+  paginas: ["""]
+for i, alt in enumerate(ALT_CAPA):
+    ts.append(f"    {{ src: 'protocolos/capa-{i + 1:02d}.webp', alt: '{alt}' }},")
+ts.append("""  ],
+} as const;
+
+export const SECOES_INDICE: SecaoIndice[] = [""")
+for romano, nome, _ in ESTRUTURA:
+    ts.append('  {')
+    ts.append(f"    romano: '{romano}',")
+    ts.append(f"    nome: '{nome}',")
+    ts.append('    protocolos: [')
+    for m in manifesto:
+        if m['romano'] != romano:
+            continue
+        ts.append(f"      {{ id: '{m['id']}', titulo: '{m['titulo']}', rotulo: '{frase(m['titulo'])}', "
+                  f"secao: '{nome}', arquivo: '{m['arquivo']}' }},")
+    ts.append('    ],')
+    ts.append('  },')
+ts.append("""];
+
+/** Todos os protocolos, na ordem do documento. */
+export const PROTOCOLOS_INDICE: ProtocoloIndice[] = SECOES_INDICE.flatMap(s => s.protocolos);""")
+with open(os.path.join(RAIZ, 'out', 'indice.ts'), 'w') as f:
+    f.write('\n'.join(ts) + '\n')
+
+print(f'{len(manifesto)} protocolos, {total_imgs} imagens, {len(capa)} páginas de capa')
 for m in manifesto:
     print(f"  {m['ordem']:>2} {m['secao']:<32} {m['titulo'][:48]:<50} imgs={m['imagens']}")

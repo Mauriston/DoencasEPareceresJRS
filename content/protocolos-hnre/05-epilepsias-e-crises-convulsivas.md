@@ -1,6 +1,7 @@
 # EPILEPSIAS E CRISES CONVULSIVAS
 
-**1T (RM2-Md) Luis Cavalcanti Dubourcq GM (RM2-Md) João Eduardo Guimarães Santos Barbosa**
+**1T (RM2-Md) Luis Cavalcanti Dubourcq**  
+**GM (RM2-Md) João Eduardo Guimarães Santos Barbosa**
 
 ## DEFINIÇÃO:
 

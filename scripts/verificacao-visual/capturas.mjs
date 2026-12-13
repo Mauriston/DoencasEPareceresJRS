@@ -182,9 +182,16 @@ const CAPTURAS = [
   {
     id: 'protocolos-clinicos', perfil: ADMIN,
     rodar: async (pagina, ctx) => {
+      // Ao abrir: a capa (páginas 1 a 4 do PDF) e o índice fechado, só com as seções.
       await pagina.goto(`${ctx.url}#/normas/protocolos-clinicos`);
       await pagina.getByRole('heading', { name: 'Protocolos Clínicos' }).waitFor();
+      await pagina.locator('img[alt^="Capa:"]').waitFor();
       await ctx.foto('');
+      // Accordion: clicar numa seção abre os protocolos dela.
+      await pagina.getByRole('button', { name: /I · Cardiologia/ }).click();
+      await pagina.getByRole('button', { name: 'Dor torácica' }).waitFor();
+      await pagina.waitForTimeout(400); // o chevron da seção gira (transition-transform)
+      await ctx.foto('indice-aberto', pagina.locator('nav[aria-label="Índice dos Protocolos Clínicos"]'));
       // Protocolo com tabelas e protocolo com fluxograma/radiografia, pelo índice.
       await pagina.goto(`${ctx.url}#/normas/protocolos-clinicos?p=dor-toracica`);
       await pagina.getByRole('heading', { name: 'DOR TORÁCICA', level: 1 }).waitFor();
@@ -202,7 +209,56 @@ const CAPTURAS = [
       await pagina.getByRole('button', { name: /Cardiologia · Crise hipertensiva/ }).click();
       await pagina.getByRole('dialog', { name: 'Índice' }).waitFor();
       await ctx.foto('celular-indice');
+      // Autores um por linha no começo do protocolo.
       await pagina.setViewportSize({ width: 1440, height: 960 });
+      await pagina.goto(`${ctx.url}#/normas/protocolos-clinicos?p=manejo-da-dor-aguda-na-emergencia`);
+      await pagina.getByRole('heading', { name: 'MANEJO DA DOR AGUDA NA EMERGÊNCIA', level: 1 }).waitFor();
+      await ctx.foto('autores', pagina.locator('.md-protocolos p').first());
+    },
+  },
+  // --- Menu lateral (desktop): fixo aberto, trilho e a abertura ao passar o mouse. ---------------
+  {
+    id: 'menu-lateral', perfil: ADMIN,
+    rodar: async (pagina, ctx) => {
+      await pagina.goto(`${ctx.url}#/`);
+      const recolher = pagina.getByRole('button', { name: 'Recolher menu' });
+      await recolher.waitFor();
+      await ctx.foto('aberto');
+      // 1º clique: recolhe para o trilho de ícones.
+      await recolher.click();
+      const manter = pagina.getByRole('button', { name: 'Manter o menu aberto' });
+      await manter.waitFor();
+      await pagina.mouse.move(700, 500); // tira o ponteiro de cima do menu
+      await pagina.waitForTimeout(400);
+      await ctx.foto('trilho');
+      // Passar o mouse sobre o trilho abre o menu por cima do conteúdo (a página não se mexe).
+      await pagina.getByRole('navigation').first().hover();
+      await pagina.getByRole('link', { name: 'Protocolos Clínicos' }).first().waitFor();
+      await pagina.waitForTimeout(400);
+      await ctx.foto('trilho-hover');
+      // 2º clique: volta a ficar aberto de forma fixa.
+      await manter.click();
+      await pagina.mouse.move(700, 500);
+      await pagina.waitForTimeout(400);
+      await ctx.foto('fixo-de-novo');
+      // Fim da lista: Formação (Vídeos e Apresentações, com ícones distintos) e Sistema.
+      const menu = pagina.getByRole('navigation').first();
+      await menu.evaluate(el => el.scrollTo(0, el.scrollHeight));
+      await pagina.waitForTimeout(300);
+      await ctx.foto('fim-da-lista', menu);
+    },
+  },
+  // --- Busca global: os protocolos entram no índice, respeitando a permissão da página. -----------
+  {
+    id: 'busca-protocolos', perfil: ADMIN,
+    rodar: async (pagina, ctx) => {
+      await pagina.goto(`${ctx.url}#/`);
+      await pagina.getByLabel('Buscar páginas e doenças').fill('cardiologia');
+      await pagina.getByRole('listbox').waitFor();
+      await ctx.foto('secao');
+      await pagina.getByLabel('Buscar páginas e doenças').fill('crise falcêmica');
+      await pagina.getByRole('option', { name: /Crise falcêmica/ }).first().waitFor();
+      await ctx.foto('protocolo');
     },
   },
   {

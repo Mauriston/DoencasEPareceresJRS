@@ -1,6 +1,7 @@
 # DOR TORÁCICA
 
-**CC (Md) Nádia Matias de Albuquerque GM (RM2-Md) Marco Antônio Mattos de Moraes**
+**CC (Md) Nádia Matias de Albuquerque**  
+**GM (RM2-Md) Marco Antônio Mattos de Moraes**
 
 ## Introdução
 

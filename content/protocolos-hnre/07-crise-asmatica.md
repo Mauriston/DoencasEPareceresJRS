@@ -1,6 +1,7 @@
 # CRISE ASMÁTICA
 
-**1T (RM2-Md) Gabriel Luna Vianna GM (RM2-Md) Danilo Costa**
+**1T (RM2-Md) Gabriel Luna Vianna**  
+**GM (RM2-Md) Danilo Costa**
 
 ## INTRODUÇÃO:
 

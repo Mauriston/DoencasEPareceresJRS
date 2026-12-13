@@ -1,6 +1,7 @@
 # RABDOMIÓLISE
 
-**CT (Md) Mauriston Renan Martins Silva GM (RM2-Md) Levi Lucena Diógenes**
+**CT (Md) Mauriston Renan Martins Silva**  
+**GM (RM2-Md) Levi Lucena Diógenes**
 
 ## MANIFESTAÇÕES CLÍNICAS
 
