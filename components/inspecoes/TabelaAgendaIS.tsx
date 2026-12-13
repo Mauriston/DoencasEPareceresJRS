@@ -164,9 +164,9 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
         <caption className="sr-only">Inspeções de Saúde</caption>
         <colgroup>
           <col className="w-24" />
-          <col className="w-24" />
-          <col className="w-56" />
-          <col className="w-60" />
+          <col className="w-20" />
+          <col className="w-72" />
+          <col className="w-48" />
           <col className="w-44" />
           <col className="w-16" />
           <col className="w-12" />
