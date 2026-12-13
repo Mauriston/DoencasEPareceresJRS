@@ -9,7 +9,7 @@ Processo nº 63066.001699/2026-28 · Recife, PE, 31 de julho de 2026.
 **Referências:**
 
 - A) [Regimento Interno do HNRe](storage:ordem-interna/regimento-interno-hnre-107-2025.pdf);
-- B) [DGPM-406 (9ª Revisão)](app:dgpm406);
+- B) [DGPM-406 (9ª Revisão)](app:laws?grupo=dgpm&doc=dgpm-406);
 - C) DGPM-401 (4ª Revisão);
 - D) [Resolução CFM nº 2.430/2025](app:laws?doc=res-cfm-2430-2025&grupo=cfm);
 - E) SGM-303 (7ª Revisão); e

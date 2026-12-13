@@ -148,8 +148,8 @@ describe('contexto', () => {
 
 describe('linkItemDgpm', () => {
   it('leva ao capítulo e ao item da DGPM-406', () => {
-    expect(linkItemDgpm('6.2.2.e')).toBe('/normas/dgpm-406?cap=6&item=6.2.2');
-    expect(linkItemDgpm(' 11.8.2.b')).toBe('/normas/dgpm-406?cap=11&item=11.8.2');
+    expect(linkItemDgpm('6.2.2.e')).toBe('/normas/legislacao?grupo=dgpm&doc=dgpm-406&cap=6&item=6.2.2');
+    expect(linkItemDgpm(' 11.8.2.b')).toBe('/normas/legislacao?grupo=dgpm&doc=dgpm-406&cap=11&item=11.8.2');
     expect(linkItemDgpm('formas de conclusão')).toBeNull();
   });
 });

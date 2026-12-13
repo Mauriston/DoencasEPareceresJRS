@@ -1,6 +1,7 @@
 // Ficheiro: components/LawReference.tsx
 // Página Legislação: itens vindos do Firestore (coleção "legislacao"), agrupados
-// em abas (Leis e Decretos · Portarias · DGPM · Res CFM · Outras MB, ?grupo=). O clique abre o
+// em abas (Leis e Decretos · Portarias · DGPM · Res CFM · Outras MB, ?grupo=). A DGPM-406 e a Portaria 3.551 são
+// itens com leitor próprio (?doc=dgpm-406 / ?doc=portaria-gm-md-3551-2021), sem depender do Firestore. O clique abre o
 // texto da norma (?doc=<id>, content/legislacao/<id>.md) com índice e botão Download;
 // sem texto convertido, abre o PDF do Storage em nova aba.
 import React, { useEffect, useMemo, useState } from 'react';
@@ -14,14 +15,17 @@ import { IconButton } from './ui/IconButton';
 import { Toast } from './ui/Toast';
 import { AbasSublinhadas } from './ui/AbasSublinhadas';
 import { LegislacaoDocumento } from './LegislacaoDocumento';
-import { ID_PORTARIA_3551 } from '../config/routes';
+import { ID_DGPM_406, ID_PORTARIA_3551 } from '../config/routes';
+import { comItensVirtuais } from '../utils/legislacaoVirtual';
 
 // Leitor próprio da Portaria 3.551/2021 (carrega os .md eager): só entra no chunk quando o item é aberto.
 const PortariaGuide = React.lazy(() => import('./PortariaGuide').then(m => ({ default: m.PortariaGuide })));
+// Leitor próprio da DGPM-406 (9ª Rev; carrega os .md eager): idem, só ao abrir o item.
+const DGPM406Guide = React.lazy(() => import('./DGPM406Guide').then(m => ({ default: m.DGPM406Guide })));
 import { GRUPOS_LEGISLACAO, grupoDaLegislacao, carregarTextoDaLegislacao, temTextoDaLegislacao, type GrupoLegislacao } from '../utils/legislacao';
 import { getMainScroller } from '../utils/dom';
 import { LegislacaoForm } from './LegislacaoForm';
-import { listarLegislacao, LegislacaoDoc } from '../services/firestoreLegislacao';
+import { IMAGEM_PADRAO_LEGISLACAO, listarLegislacao, LegislacaoDoc } from '../services/firestoreLegislacao';
 import { getStoragePdfUrl } from '../services/firebaseStorageNormas';
 
 interface LawReferenceProps {
@@ -30,7 +34,9 @@ interface LawReferenceProps {
 }
 
 export const LawReference: React.FC<LawReferenceProps> = ({ podeCadastrar = false }) => {
-  const [itens, setItens] = useState<LegislacaoDoc[] | null>(null);
+  const [itensFirestore, setItens] = useState<LegislacaoDoc[] | null>(null);
+  // Itens estáticos (DGPM-406) entram na lista mesmo sem documento no Firestore.
+  const itens = useMemo(() => (itensFirestore ? comItensVirtuais(itensFirestore, IMAGEM_PADRAO_LEGISLACAO) : null), [itensFirestore]);
   const [erro, setErro] = useState(false);
   const [abrindo, setAbrindo] = useState<string | null>(null);
   const [novo, setNovo] = useState(false);
@@ -57,12 +63,12 @@ export const LawReference: React.FC<LawReferenceProps> = ({ podeCadastrar = fals
     mut(p);
     setParams(p);
   };
-  const escolherGrupo = (g: GrupoLegislacao) => mudarParams(p => { p.set('grupo', g); ['doc', 't', 'secao', 'item'].forEach(k => p.delete(k)); });
-  const voltar = () => { mudarParams(p => ['doc', 't', 'secao', 'item'].forEach(k => p.delete(k))); rolarAoTopo(); };
+  const escolherGrupo = (g: GrupoLegislacao) => mudarParams(p => { p.set('grupo', g); ['doc', 't', 'secao', 'item', 'cap'].forEach(k => p.delete(k)); });
+  const voltar = () => { mudarParams(p => ['doc', 't', 'secao', 'item', 'cap'].forEach(k => p.delete(k))); rolarAoTopo(); };
 
   const abrir = async (law: LegislacaoDoc) => {
-    if (temTextoDaLegislacao(law.id)) {
-      mudarParams(p => { p.set('grupo', grupoDaLegislacao(law.id, law.legislacao)); p.set('doc', law.id); ['t', 'secao', 'item'].forEach(k => p.delete(k)); });
+    if (law.id === ID_DGPM_406 || temTextoDaLegislacao(law.id)) {
+      mudarParams(p => { p.set('grupo', grupoDaLegislacao(law.id, law.legislacao)); p.set('doc', law.id); ['t', 'secao', 'item', 'cap'].forEach(k => p.delete(k)); });
       rolarAoTopo();
       return;
     }
@@ -84,8 +90,9 @@ export const LawReference: React.FC<LawReferenceProps> = ({ podeCadastrar = fals
   const lawAberta = docId ? (itens ?? []).find(i => i.id === docId) : undefined;
   // Texto da norma aberta: carregado sob demanda (chunk próprio por norma).
   const [textoAberto, setTextoAberto] = useState<{ id: string; md: string | null } | null>(null);
+  const ehDgpm406 = docId === ID_DGPM_406; // idem: abre o leitor da DGPM-406 mesmo antes de a lista carregar
   const ehPortaria3551 = docId === ID_PORTARIA_3551; // não depende do Firestore: os links antigos da Portaria sempre abrem o leitor
-  const idAberto = lawAberta && !ehPortaria3551 && temTextoDaLegislacao(lawAberta.id) ? lawAberta.id : null;
+  const idAberto = lawAberta && !ehPortaria3551 && !ehDgpm406 && temTextoDaLegislacao(lawAberta.id) ? lawAberta.id : null;
   useEffect(() => {
     if (!idAberto) return;
     let vivo = true;
@@ -94,6 +101,13 @@ export const LawReference: React.FC<LawReferenceProps> = ({ podeCadastrar = fals
       .catch(() => { if (vivo) setTextoAberto({ id: idAberto, md: null }); });
     return () => { vivo = false; };
   }, [idAberto]);
+  if (ehDgpm406) {
+    return (
+      <React.Suspense fallback={<div className="flex flex-col flex-1"><Container size="data" className="pt-4 md:pt-8"><p className="text-sm text-ink-3">Carregando…</p></Container></div>}>
+        <DGPM406Guide />
+      </React.Suspense>
+    );
+  }
   if (ehPortaria3551) {
     return (
       <React.Suspense fallback={<div className="flex flex-col flex-1"><Container size="data" className="pt-4 md:pt-8"><p className="text-sm text-ink-3">Carregando…</p></Container></div>}>
@@ -109,7 +123,7 @@ export const LawReference: React.FC<LawReferenceProps> = ({ podeCadastrar = fals
   return (
     <div className="flex flex-col flex-1">
       <Container size="data" className={`pt-4 md:pt-8 pb-4 md:pb-10`}>
-        <PageHeader title="Legislação" description="Pesquise as leis que fundamentam as inspeções de saúde."
+        <PageHeader title="Normas e Legislação" description="Pesquise as leis e normas que fundamentam as inspeções de saúde."
           fab={podeCadastrar ? { icon: 'add', label: 'Cadastrar lei', onClick: () => setNovo(true) } : undefined}
         />
 

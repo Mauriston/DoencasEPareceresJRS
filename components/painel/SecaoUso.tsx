@@ -23,7 +23,7 @@ const SERIES_ENVIOS: SerieGrafico[] = [
   { nome: 'Guias', traco: 'stroke-blue-400', preenchimento: 'fill-blue-400', tracejada: true },
 ];
 
-const ROTULO_PAGINA: Record<string, string> = { home: 'Início', painel: 'Painel', perfil: 'Perfil', usuarios: 'Usuários', configuracoes: 'Configurações', 'dgpm406-anexos': 'DGPM-406 (anexos)' };
+const ROTULO_PAGINA: Record<string, string> = { home: 'Início', painel: 'Painel', perfil: 'Perfil', usuarios: 'Usuários', configuracoes: 'Configurações', dgpm406: 'DGPM-406', 'dgpm406-anexos': 'DGPM-406 (anexos)' }; // ids antigos, ainda presentes no histórico de uso
 export const rotuloPagina = (id: string): string => ROTULO_PAGINA[id] ?? PAGE_DEFS.find(p => p.id === id)?.label ?? id;
 export const rotuloPerfil = (perfil: string): string =>
   perfil === 'admin' ? 'Admin' : (ROLES.find(r => r.id === perfil)?.label.replace(/^User /, '') ?? perfil);

@@ -46,7 +46,6 @@ export const ROUTES: RouteDef[] = [
   { view: 'pericia-menor', path: '/pericia-menor/:aba?/:pessoa?' },
   { view: 'mensagens', path: '/mensagens' },
   { view: 'escala', path: '/escala' },
-  { view: 'dgpm406', path: '/normas/dgpm-406' },
   // Protocolos Clínico-Assistenciais do HNRe (2025): ?p=<id do protocolo> abre um protocolo.
   { view: 'protocolos', path: '/normas/protocolos-clinicos' },
   // Bizus Ortop: ?aba=radiografia|lombalgia|periop abre a subpágina.
@@ -84,6 +83,11 @@ export const ID_PORTARIA_3551 = 'portaria-gm-md-3551-2021';
 /** Endereço da Portaria 3.551/2021 dentro da Legislação (aba Portarias). Já tem '?': acrescente parâmetros com '&'. */
 export const PORTARIA_3551_LEGISLACAO = `/normas/legislacao?grupo=portarias&doc=${ID_PORTARIA_3551}`;
 
+/** Id da DGPM-406 (9ª Rev) na página Legislação: item virtual da aba DGPM (não depende do Firestore). */
+export const ID_DGPM_406 = 'dgpm-406';
+/** Endereço da DGPM-406 dentro da Legislação (aba DGPM). Já tem '?': acrescente parâmetros (?cap=&item=) com '&'. */
+export const DGPM_406_LEGISLACAO = `/normas/legislacao?grupo=dgpm&doc=${ID_DGPM_406}`;
+
 export const ALIASES: AliasRota[] = [
   { de: '/doencas', para: '/beneficios/doencas' },
   // A Portaria GM-MD 3.551/2021 virou item da aba Portarias da Legislação (o ?secao=&item= antigo é preservado).
@@ -91,7 +95,9 @@ export const ALIASES: AliasRota[] = [
   { de: '/portaria', para: PORTARIA_3551_LEGISLACAO },
   { de: '/exames', para: '/concursos/exames' },
   { de: '/indices', para: '/concursos/indices' },
-  { de: '/dgpm-406', para: '/normas/dgpm-406' },
+  // A DGPM-406 virou subpágina da aba DGPM da Legislação (o ?cap=&item= antigo é preservado).
+  { de: '/normas/dgpm-406', para: DGPM_406_LEGISLACAO },
+  { de: '/dgpm-406', para: DGPM_406_LEGISLACAO },
   { de: '/protocolos', para: '/normas/protocolos-clinicos' },
   { de: '/bizus', para: '/normas/bizus-ortop' },
   { de: '/legislacao', para: '/normas/legislacao' },
@@ -134,8 +140,6 @@ const BASE_PATHS: Record<NavItem, string> = {
   'pericia-menor': '/pericia-menor',
   mensagens: '/mensagens',
   escala: '/escala',
-  dgpm406: '/normas/dgpm-406',
-  'dgpm406-anexos': '/normas/dgpm-406',
   protocolos: '/normas/protocolos-clinicos',
   bizus: '/normas/bizus-ortop',
   laws: '/normas/legislacao',

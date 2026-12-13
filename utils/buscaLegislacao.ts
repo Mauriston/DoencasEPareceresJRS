@@ -4,7 +4,9 @@
 // e um item por capítulo/título/anexo. Funções puras, para teste. Só entram para quem passa em
 // canAccessPage('laws', perfil) — a mesma matriz do menu.
 import { canAccessPage } from '../config/permissions';
-import { PORTARIA_3551_LEGISLACAO } from '../config/routes';
+import { DGPM_406_LEGISLACAO, PORTARIA_3551_LEGISLACAO } from '../config/routes';
+import { ANEXOS, CHAPTERS, toSentenceCase } from '../components/dgpm406/indice';
+import { DGPM_406_LEGISLACAO_ROTULO, DGPM_406_LEGISLACAO_TITULO } from './legislacaoVirtual';
 import { GRUPOS_LEGISLACAO, type GrupoLegislacao } from './legislacao';
 import { INDICE_LEGISLACAO } from './legislacaoIndice.generated';
 import type { NormaIndice } from './legislacaoIndiceGerador';
@@ -55,9 +57,29 @@ export const entradasDoIndice = (indice: NormaIndice[]): ResultadoBusca[] =>
     ];
   });
 
+/**
+ * DGPM-406 (9ª Rev): a norma e cada capítulo/anexo. O texto não está em content/legislacao (o leitor tem os .md próprios),
+ * então a estrutura vem do índice leve components/dgpm406/indice.ts. ?cap=N abre o capítulo N; ?cap=a<n> abre o anexo de id a<n>.
+ */
+export const entradasDgpm406 = (): ResultadoBusca[] => {
+  const aba = rotuloDoGrupo('dgpm');
+  const contexto = `${DGPM_406_LEGISLACAO_ROTULO} · ${aba}`;
+  return [
+    { id: 'lg-dgpm-406', rotulo: DGPM_406_LEGISLACAO_ROTULO, contexto: `${DGPM_406_LEGISLACAO_TITULO} · ${aba}`, icone: ICONE_NORMA.dgpm, to: DGPM_406_LEGISLACAO },
+    ...CHAPTERS.map(c => ({
+      id: `lg-dgpm-406-${c.id}`, rotulo: `${c.chapter} — ${toSentenceCase(c.title)}`, contexto, icone: ICONE_CAPITULO,
+      to: `${DGPM_406_LEGISLACAO}&cap=${c.chapter.replace(/\D+/g, '')}`,
+    })),
+    ...ANEXOS.map(a => ({
+      id: `lg-dgpm-406-${a.id}`, rotulo: `${a.anexo.replace(/^ANEXO\b/, 'Anexo')} — ${a.title.charAt(0).toUpperCase()}${a.title.slice(1)}`, contexto, icone: ICONE_CAPITULO,
+      to: `${DGPM_406_LEGISLACAO}&cap=${a.id}`,
+    })),
+  ];
+};
+
 /** Entradas da Legislação para o perfil: vazio sem acesso à página 'laws'. */
 export const entradasLegislacao = (perfil: string | undefined, indice: NormaIndice[] = INDICE_LEGISLACAO): ResultadoBusca[] =>
-  canAccessPage('laws', perfil) ? entradasDoIndice(indice) : [];
+  canAccessPage('laws', perfil) ? [...entradasDoIndice(indice), ...entradasDgpm406()] : [];
 
 export const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 

@@ -11,7 +11,7 @@
 //    com o marcador numa coluna própria (Referências e Anexos da Ordem Interna);
 // 3. um link interno ("#anexo-a") vira um <button data-secao="…"> que a página
 //    intercepta para rolar até a seção, e um link para outra página do app
-//    ("app:dgpm406") vira um <button data-rota="…"> que a página navega com o
+//    ("app:laws?grupo=dgpm&doc=dgpm-406") vira um <button data-rota="…"> que a página navega com o
 //    router — <a href="…"> quebraria o HashRouter nos dois casos;
 // 4. um link "storage:<caminho>" vira um <button data-storage="…"> que a página
 //    resolve no Firebase Storage e abre numa aba nova (referência A: o Regimento
@@ -102,7 +102,7 @@ export const resolverAncora = (href: string, secoes: SecaoDocumento[]): string |
  * Link para outra página do app → caminho da rota, ou null quando não é um.
  * No .md escreve-se "app:<página>[?query]" — o id da página é o `NavItem` das
  * permissões, então o conteúdo não guarda URL nenhuma:
- *   "app:dgpm406"                                   → /normas/dgpm-406
+ *   "app:laws?grupo=dgpm&doc=dgpm-406"              → /normas/legislacao?grupo=dgpm&doc=dgpm-406
  *   "app:laws?doc=res-cfm-2430-2025&grupo=cfm"      → /normas/legislacao?doc=…&grupo=cfm
  * Quem não tem acesso à página de destino cai no AccessDenied do App, como em
  * qualquer outra navegação.

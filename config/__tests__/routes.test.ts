@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ALIASES, PORTARIA_3551_LEGISLACAO, ROUTES, concursoPath, concursosDiaPath, destinoDoAlias, doencaPath, ehRotaPublica, pathForView,
+  ALIASES, DGPM_406_LEGISLACAO, ID_DGPM_406, PORTARIA_3551_LEGISLACAO, ROUTES, concursoPath, concursosDiaPath, destinoDoAlias, doencaPath, ehRotaPublica, pathForView,
   periciaMenorPath, protocoloPath, viewForPath,
 } from '../routes';
 import type { NavItem } from '../../types';
@@ -13,7 +13,8 @@ describe('mapa de rotas (config/routes.ts)', () => {
     expect(viewForPath('/pericia-menor')).toBe('pericia-menor');
     expect(viewForPath('/pericia-menor/historico/12345678')).toBe('pericia-menor');
     expect(viewForPath('/mensagens')).toBe('mensagens');
-    expect(viewForPath('/normas/dgpm-406')).toBe('dgpm406');
+    expect(viewForPath('/normas/dgpm-406')).toBeUndefined();
+    expect(viewForPath('/normas/legislacao')).toBe('laws');
     expect(viewForPath('/normas/protocolos-clinicos')).toBe('protocolos');
     expect(viewForPath('/normas/ordem-interna')).toBe('ordem-interna');
     expect(viewForPath('/normas/bizus-ortop')).toBe('bizus');
@@ -80,7 +81,8 @@ describe('aliases estáveis', () => {
     expect(destinoDoAlias('/doencas')).toBe('/beneficios/doencas');
     expect(destinoDoAlias('/doencas/cegueira/1')).toBe('/beneficios/doencas/cegueira/1');
     expect(destinoDoAlias('/exames')).toBe('/concursos/exames');
-    expect(destinoDoAlias('/dgpm-406')).toBe('/normas/dgpm-406');
+    expect(destinoDoAlias('/dgpm-406')).toBe(DGPM_406_LEGISLACAO);
+    expect(destinoDoAlias('/normas/dgpm-406')).toBe(DGPM_406_LEGISLACAO);
     expect(destinoDoAlias('/protocolos')).toBe('/normas/protocolos-clinicos');
     expect(destinoDoAlias('/ordem-interna')).toBe('/normas/ordem-interna');
     expect(destinoDoAlias('/pop')).toBe('/normas/ordem-interna');
@@ -93,6 +95,12 @@ describe('aliases estáveis', () => {
     expect(destinoDoAlias('/portaria')).toBe(PORTARIA_3551_LEGISLACAO);
     expect(viewForPath('/beneficios/portaria')).toBeUndefined();
     expect(viewForPath(PORTARIA_3551_LEGISLACAO.split('?')[0])).toBe('laws');
+  });
+
+  it('a DGPM-406 (rotas antigas) abre na aba DGPM da Legislação, preservando ?cap=&item=', () => {
+    expect(DGPM_406_LEGISLACAO).toBe(`/normas/legislacao?grupo=dgpm&doc=${ID_DGPM_406}`);
+    expect(ID_DGPM_406).toBe('dgpm-406');
+    expect(viewForPath(DGPM_406_LEGISLACAO.split('?')[0])).toBe('laws');
   });
 
   it('protocoloPath abre um protocolo em ?p= e, sem id, a capa', () => {

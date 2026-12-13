@@ -11,7 +11,7 @@
 //  3. validarLaudo: aplica as `verificacoes` declarativas do JSON ao laudo identificado, às restrições e ao
 //     contexto da IS (utils/contextoLaudo.ts). Condição de contexto sem dado → `nivelSemDado` (ou nada).
 import type { ContextoLaudo } from './contextoLaudo';
-import { pathForView } from '../config/routes';
+import { DGPM_406_LEGISLACAO } from '../config/routes';
 
 // ------------------------------------------------------------------ tipos do JSON
 
@@ -273,5 +273,5 @@ export const validarLaudo = (f: FormasConclusao, e: EntradaValidacao): Resultado
 export const linkItemDgpm = (ref: string): string | null => {
   const m = ref.trim().match(/^(\d{1,2})((?:\.\d+)*)/);
   if (!m || !m[2]) return null;
-  return `${pathForView('dgpm406')}?cap=${m[1]}&item=${encodeURIComponent(m[1] + m[2])}`;
+  return `${DGPM_406_LEGISLACAO}&cap=${m[1]}&item=${encodeURIComponent(m[1] + m[2])}`;
 };
