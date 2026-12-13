@@ -205,7 +205,7 @@ export const AREAS_SOBRE: AreaSobre[] = [
     },
   },
   {
-    id: 'consulta', titulo: 'Consulta', chip: 'Consulta', icone: 'manage_search', paginas: ['dgpm406', 'exames', 'concursos', 'guide', 'portaria', 'laws', 'protocolos'], destaque: false,
+    id: 'consulta', titulo: 'Consulta', chip: 'Consulta', icone: 'manage_search', paginas: ['dgpm406', 'exames', 'concursos', 'guide', 'portaria', 'laws', 'protocolos', 'bizus'], destaque: false,
     resumo: 'Normas e critérios à mão durante a inspeção.',
     resumoCurto: 'Doenças de Lei, DGPM-406, Portaria e Legislação.',
     itens: [
@@ -213,6 +213,7 @@ export const AREAS_SOBRE: AreaSobre[] = [
       'Índices mínimos dos concursos e exames mínimos por finalidade de IS',
       'DGPM-406, Portaria GM-MD nº 3.551/2021 e Legislação em PDF',
       'Protocolos Clínico-Assistenciais do HNRe (2025), com fluxogramas, quadros e radiografias',
+      'Bizus Ortop: radiografia ortopédica (com radiografias de exemplo), lombalgia aguda e cuidados peri-operatórios',
     ],
     textoPublico: {
       resumo: 'Normas e critérios à mão durante a inspeção.',

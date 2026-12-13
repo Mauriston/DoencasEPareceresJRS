@@ -48,6 +48,7 @@ export const PAGE_DEFS: PageDef[] = [
   { id: 'mensagens', label: 'Mensagens', icon: 'chat', subtitle: 'Faça minutas das MSG de IS auxiliado por IA.' },
   { id: 'dgpm406', label: 'DGPM-406', icon: 'anchor', subtitle: 'Consulte capítulos e anexos da DGPM-406.' },
   { id: 'protocolos', label: 'Protocolos Clínicos', icon: 'clinical_notes', subtitle: 'Protocolos Clínico-Assistenciais do HNRe (2025), por seção.' },
+  { id: 'bizus', label: 'Bizus Ortop', icon: 'orthopedics', subtitle: 'Radiografia ortopédica, lombalgia aguda e cuidados peri-operatórios.' },
   { id: 'laws', label: 'Legislação', icon: 'balance', subtitle: 'Pesquise as leis que fundamentam as IS.' },
   { id: 'videos', label: 'Vídeos', icon: 'smart_display', subtitle: 'Assista vídeos sobre os processos das IS.' },
   { id: 'apresentacoes', label: 'Apresentações', icon: 'co_present', subtitle: 'Apresentações de slides sobre os processos das IS.' },
@@ -115,6 +116,9 @@ export const FEATURE_DEFS: FeatureDef[] = [
   { id: 'ficha.mensagens', label: 'Aba Mensagens', group: 'Ficha do inspecionado' },
   { id: 'ficha.outros', label: 'Aba Outros (em construção: a aba fica desabilitada para todos)', group: 'Ficha do inspecionado' },
   { id: 'ficha.transcricoes', label: 'Aba Transcrições (só para quem grava entrevista: Admin e User Médicos)', group: 'Ficha do inspecionado' },
+  { id: 'bizus.radiografia', label: 'Subpágina Radiografia Ortopédica (incidências por região e radiografias de exemplo)', group: 'Bizus Ortop' },
+  { id: 'bizus.lombalgia', label: 'Subpágina Lombalgia Aguda (red flags, fluxograma de imagem e manejo)', group: 'Bizus Ortop' },
+  { id: 'bizus.periop', label: 'Subpágina Cuidados Peri-op (pré, intra e pós-operatório na enfermaria)', group: 'Bizus Ortop' },
   { id: 'ficha.zimbraSecretaria', label: 'Exames e Atestados e Laudos: "Zimbra SEC-JRS" (envia o PDF aos e-mails institucionais da Secretaria escolhidos, para impressão)', group: 'Ficha do inspecionado' },
 ];
 

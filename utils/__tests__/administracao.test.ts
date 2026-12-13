@@ -18,6 +18,18 @@ describe('permissões por área', () => {
     expect(new Set(funcoes).size).toBe(FEATURE_DEFS.length);
   });
 
+  it('Bizus Ortop: seção própria em Consulta, com uma função por subpágina, logo após Protocolos Clínicos', () => {
+    const consulta = AREAS.find(a => a.id === 'consulta')!;
+    const ids = consulta.paginas.map(p => p.id);
+    expect(ids.indexOf('bizus')).toBe(ids.indexOf('protocolos') + 1);
+    const bizus = consulta.paginas.find(p => p.id === 'bizus')!;
+    expect(bizus.derivada).toBe(false);
+    expect(bizus.funcoes.map(f => f.id)).toEqual(['bizus.radiografia', 'bizus.lombalgia', 'bizus.periop']);
+    // Desligar a página trava as três subpáginas do perfil.
+    const m = alternarPagina(matriz(), 'bizus', 'user_medicos_geral', false);
+    expect(bizus.funcoes.every(f => m.features[f.id].user_medicos_geral === false)).toBe(true);
+  });
+
   it('separa o rótulo da explicação entre parênteses', () => {
     expect(partirRotulo('Cancelar IS (menu ⋮ da IS)')).toEqual({ rotulo: 'Cancelar IS', ajuda: 'Menu ⋮ da IS' });
     expect(partirRotulo('Reagendar candidato')).toEqual({ rotulo: 'Reagendar candidato', ajuda: '' });

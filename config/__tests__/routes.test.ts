@@ -15,6 +15,7 @@ describe('mapa de rotas (config/routes.ts)', () => {
     expect(viewForPath('/mensagens')).toBe('mensagens');
     expect(viewForPath('/normas/dgpm-406')).toBe('dgpm406');
     expect(viewForPath('/normas/protocolos-clinicos')).toBe('protocolos');
+    expect(viewForPath('/normas/bizus-ortop')).toBe('bizus');
     expect(viewForPath('/administracao')).toBe('usuarios');
     expect(viewForPath('/administracao/perfis')).toBe('usuarios');
   });
