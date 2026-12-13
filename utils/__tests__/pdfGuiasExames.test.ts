@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { A3_LARGURA, A4_ALTURA, A4_LARGURA, pdfGuiasExames } from '../../servidor/documentos/guiasExames/pdf';
+import { A3_LARGURA, A4_ALTURA, A4_LARGURA, pdfGuiasExames, pdfSolicitacaoExames } from '../../servidor/documentos/guiasExames/pdf';
 import type { DadosGuiasExames } from '../../servidor/documentos/guiasExames/documento';
 import type { PaginaGuia } from '../guiasExames';
 
@@ -79,5 +79,27 @@ describe('pdfGuiasExames', () => {
     const muitos = Array.from({ length: 15 }, (_, i) => `Exame ${String(i + 1).padStart(2, '0')}`);
     const [t] = await textos(await pdfGuiasExames(base([{ tipo: 'laboratoriais', exames: muitos }]), renderizarFalso));
     for (const e of muitos) expect(t).toContain(`- ${e}`);
+  });
+});
+
+describe('Solicitação de Exames da IS (lista livre) no modelo laboratorial', () => {
+  const { paginas: _, ...dados } = base([]);
+  it('uma página A4 com os exames em "-" e a assinatura do gerador (sem rubrica, sem cargo)', async () => {
+    const pdf = await pdfSolicitacaoExames({ ...dados, presidenteNome: 'Beltrano de Souza', presidentePosto: '1º Tenente (Md)', crm: 'CRM-PE: 111', rubrica: false },
+      ['Hemograma completo', 'Glicemia de jejum', 'Eletrocardiograma']);
+    expect(await tamanhos(pdf)).toEqual([A4]);
+    const [t] = await textos(pdf);
+    for (const e of ['- Hemograma completo', '- Glicemia de jejum', '- Eletrocardiograma', 'BELTRANO DE SOUZA', '1º Tenente (Md) | CRM-PE: 111', 'FULANO DE TAL', 'FEV']) expect(t, e).toContain(e);
+    expect(t).not.toContain('RQE');
+    expect(t).not.toContain('MAURISTON');
+    const comRubrica = await pdfSolicitacaoExames({ ...dados, rubrica: true }, ['Hemograma completo']);
+    expect(comRubrica.length).toBeGreaterThan((await pdfSolicitacaoExames({ ...dados, rubrica: false }, ['Hemograma completo'])).length);
+  });
+  it('mais de 22 exames continuam em novas páginas A4', async () => {
+    const exames = Array.from({ length: 30 }, (_, i) => `Exame ${String(i + 1).padStart(2, '0')}`);
+    const pdf = await pdfSolicitacaoExames(dados, exames);
+    expect(await tamanhos(pdf)).toEqual([A4, A4]);
+    const t = (await textos(pdf)).join(' ');
+    for (const e of exames) expect(t).toContain(`- ${e}`);
   });
 });

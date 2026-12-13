@@ -41,6 +41,9 @@ export interface DadosGuiasExames {
   om?: string;
   sexo?: 'Masculino' | 'Feminino';
   dataNascimento?: string;
+  /** Assinante (pdf.ts): "CRM-PE: n | RQE: n" (padrão: os do Presidente) e se leva a rubrica (padrão: sim). */
+  crm?: string;
+  rubrica?: boolean;
 }
 
 const MARGEM_ESQ = 85.04;

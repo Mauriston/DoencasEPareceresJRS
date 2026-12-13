@@ -85,8 +85,10 @@ export interface GeradorDocumentoIS<D = Record<string, unknown>> {
   assinante: 'gerador' | 'presidente';
   /** Valida a IS (finalidade, situação…) e os dados do formulário; lança ErroDocumentoIS. Devolve os dados limpos. */
   validar: (dados: Record<string, unknown>, ctx: Omit<ContextoDocumentoIS, 'assinante'>) => D | Promise<D>;
-  /** HTML (ou documento paginado) para htmlParaPdf. */
-  gerarHtml: (dados: D, ctx: ContextoDocumentoIS) => string | DocumentoPaginado | Promise<string | DocumentoPaginado>;
+  /** HTML (ou documento paginado) para htmlParaPdf. Obrigatório, salvo se o tipo monta o PDF direto (`gerarPdf`). */
+  gerarHtml?: (dados: D, ctx: ContextoDocumentoIS) => string | DocumentoPaginado | Promise<string | DocumentoPaginado>;
+  /** PDF montado direto (sem Chromium), p.ex. sobre um modelo pronto; tem prioridade sobre `gerarHtml`. */
+  gerarPdf?: (dados: D, ctx: ContextoDocumentoIS) => Promise<Uint8Array>;
   /** Ajustes do e-mail ao inspecionado (CC extra, corpo…). */
   email?: (dados: D, ctx: ContextoDocumentoIS) => AjusteEmailDocumento | Promise<AjusteEmailDocumento>;
   /** Depois de salvo (ex.: tirar a tag "LAUDO PERICIAL PENDENTE"). Erros aqui não desfazem o documento. */

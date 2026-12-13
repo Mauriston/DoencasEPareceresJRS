@@ -101,8 +101,10 @@ export const gerarDocumentoIS = async (
   const dados = teste && gerador.dadosTeste ? gerador.dadosTeste(base) : await gerador.validar(dadosBrutos, base);
   const ctx: ContextoDocumentoIS = { ...base, assinante: await resolverAssinante(db, quem.uid, gerador.assinante) };
 
-  const { htmlParaPdf } = await import('../gerarPdf');
-  const pdf = await htmlParaPdf(await gerador.gerarHtml(dados, ctx));
+  let pdf: Buffer;
+  if (gerador.gerarPdf) pdf = Buffer.from(await gerador.gerarPdf(dados, ctx));
+  else if (gerador.gerarHtml) pdf = await (await import('../gerarPdf')).htmlParaPdf(await gerador.gerarHtml(dados, ctx));
+  else throw new Error(`Gerador sem gerarHtml nem gerarPdf: ${tipo}.`);
 
   const id = randomUUID();
   const caminho = teste ? `${PREFIXO_TESTES_DOCUMENTOS_IS}${tipo}-${id}.pdf` : caminhoDocumentoIS(is.id, tipo, id);
