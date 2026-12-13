@@ -148,7 +148,8 @@ export const EscalaSpa: React.FC = () => {
       </div>
     );
   };
-  const meuDia = (e?: EscalaDia) => !!e && (souEu(e.supervisor) || souEu(e.retemSupervisao) || (e.dia ?? []).some(souEu) || souEu(e.retemDia) || (e.noite ?? []).some(souEu) || souEu(e.retemNoite));
+  // Meus serviços: só onde o usuário está ESCALADO (supervisão, dia ou noite); retém não conta nem destaca.
+  const meuDia = (e?: EscalaDia) => !!e && (souEu(e.supervisor) || (e.dia ?? []).some(souEu) || (e.noite ?? []).some(souEu));
   const diasDoMes = Array.from({ length: totalDias }, (_, i) => i + 1);
   const diasVisiveis = filtroDias === 'meus' ? diasDoMes.filter(d => meuDia(porData.get(chaveDia(mes.y, mes.m, d)))) : diasDoMes;
   const totalMeus = diasDoMes.filter(d => meuDia(porData.get(chaveDia(mes.y, mes.m, d)))).length;
@@ -174,9 +175,9 @@ export const EscalaSpa: React.FC = () => {
               {fer[k] && <p className="text-xs font-semibold text-wine mb-0.5">{fer[k]}</p>}
               {e ? (
                 <>
-                  {linhaEvento(k, 'Supervisão', <Nome n={e.supervisor} forte />, souEu(e.supervisor) || souEu(e.retemSupervisao), e.retemSupervisao)}
-                  {linhaEvento(k, 'Dia', empilhados(e.dia), (e.dia ?? []).some(souEu) || souEu(e.retemDia), e.retemDia)}
-                  {linhaEvento(k, 'Noite', empilhados(e.noite), (e.noite ?? []).some(souEu) || souEu(e.retemNoite), e.retemNoite)}
+                  {linhaEvento(k, 'Supervisão', <Nome n={e.supervisor} forte />, souEu(e.supervisor), e.retemSupervisao)}
+                  {linhaEvento(k, 'Dia', empilhados(e.dia), (e.dia ?? []).some(souEu), e.retemDia)}
+                  {linhaEvento(k, 'Noite', empilhados(e.noite), (e.noite ?? []).some(souEu), e.retemNoite)}
                 </>
               ) : <p className="text-sm text-ink-4 py-1">Sem escala registrada.</p>}
             </div>
