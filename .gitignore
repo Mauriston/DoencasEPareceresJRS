@@ -28,3 +28,6 @@ dist-ssr
 # clasp (gerado por scripts/gas-deploy.mjs)
 apps-script/**/.clasp.json
 .clasprc.json
+
+# screenshots gerados por npm run dev:seeded (scripts/verificacao-visual)
+scripts/verificacao-visual/screenshots/

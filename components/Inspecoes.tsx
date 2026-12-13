@@ -607,7 +607,7 @@ export const Inspecoes: React.FC = () => {
       podeTrocarPerito={is => !['cancelada', 'tis_assinado'].includes(is.status)}
       onTrocarPerito={podeAgendar ? is => setTrocandoPerito({ is, dataHora: is.dataEntrevista, modo: 'troca' }) : undefined}
       itensDe={itensDe}
-      onNomeCopiado={(nome, ok) => avisar(ok ? `Nome copiado: ${nome}` : 'Não foi possível copiar; selecione o nome e copie manualmente.', ok ? 'success' : 'error')}
+      onCopiado={(rotulo, ok) => avisar(ok ? `${rotulo} copiado para a área de transferência.` : 'Não foi possível copiar; selecione o texto e copie manualmente.', ok ? 'success' : 'error')}
       avisosDe={avisosDoDia}
       livresDe={podeAgendar && !desktop && aba === 'ativas' ? livresDoGrupo : undefined}
       onAgendarHorario={podeAgendar ? setHorarioVazio : undefined}
