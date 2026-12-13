@@ -114,7 +114,7 @@ test('Secretaria não vê TRIAR nem TRIADO', async () => {
 test('Inspeções: lista a IS semeada, filtra pela busca e abre o detalhe', async () => {
   const p = await novaPagina();
   await entrar(p, MEDICO);
-  await p.goto(`${BASE}#/inspecoes`);
+  await p.goto(`${BASE}#/inspecoes?visao=tabela`);
   await p.getByRole('heading', { name: 'Inspeções de Saúde' }).waitFor();
   // A IS semeada está aberta (não agendada): aparece na aba Ativas, no grupo "Abertas · sem agendamento".
   const abrir = p.getByRole('button', { name: `Abrir IS ${IS_E2E.numero}` });
@@ -153,7 +153,7 @@ test('Inspeções: lista a IS semeada, filtra pela busca e abre o detalhe', asyn
 test('Inspeções: Conclusão da IS agendada grava sozinha (Observações) e o Nº do TIS/DS-1a esperam o Laudo', async () => {
   const p = await novaPagina();
   await entrar(p, MEDICO);
-  await p.goto(`${BASE}#/inspecoes`);
+  await p.goto(`${BASE}#/inspecoes?visao=tabela`);
   await p.getByRole('button', { name: `Abrir IS ${IS_AGENDADA_E2E.numero}` }).click();
   await p.waitForURL(new RegExp(`aba=is.*reg=${IS_AGENDADA_E2E.numero}`));
   const detalhe = p.getByRole('main');
@@ -177,7 +177,7 @@ test('Inspeções: Conclusão da IS agendada grava sozinha (Observações) e o N
 test('Inspeções: Restrições (Verificações e Términos) só com "restrições" no laudo — clicar seleciona e o × do chip remove', async () => {
   const p = await novaPagina();
   await entrar(p, MEDICO);
-  await p.goto(`${BASE}#/inspecoes`);
+  await p.goto(`${BASE}#/inspecoes?visao=tabela`);
   // IS agendada (a Conclusão só é editável com data de entrevista).
   await p.getByRole('button', { name: `Abrir IS ${IS_AGENDADA_E2E.numero}` }).click();
   await p.waitForURL(new RegExp(`aba=is.*reg=${IS_AGENDADA_E2E.numero}`));
@@ -227,7 +227,7 @@ test('Inspeções: Restrições (Verificações e Términos) só com "restriçõ
 test('Inspeções: o menu da linha não tem mais "Ver detalhes" e a tabela não tem a coluna Entrevista', async () => {
   const p = await novaPagina();
   await entrar(p, MEDICO);
-  await p.goto(`${BASE}#/inspecoes`);
+  await p.goto(`${BASE}#/inspecoes?visao=tabela`);
   await p.getByRole('button', { name: `Abrir IS ${IS_E2E.numero}` }).waitFor();
   assert.equal(await p.getByRole('columnheader', { name: 'Entrevista' }).count(), 0);
   await p.locator(`button[aria-label="Ações da IS ${IS_E2E.numero}"]:visible`).first().click();
@@ -239,7 +239,7 @@ test('Inspeções: o menu da linha não tem mais "Ver detalhes" e a tabela não 
 test('Inspeções: "+ Abrir IS" → "Manualmente" abre o formulário que valida os campos obrigatórios sem gravar nada', async () => {
   const p = await novaPagina();
   await entrar(p, MEDICO);
-  await p.goto(`${BASE}#/inspecoes`);
+  await p.goto(`${BASE}#/inspecoes?visao=tabela`);
   // "Abrir IS" é um botão com menu: Manualmente · Enviar print.
   await p.getByRole('button', { name: 'Abrir IS', exact: true }).click();
   await p.getByRole('menuitem', { name: 'Enviar print' }).waitFor();
@@ -270,7 +270,7 @@ test('Início: "+ Abrir IS" (no lugar de "Novo parecer") leva ao formulário de 
 test('Inspeções: abas Ativas/Finalizadas, chips de filtro e Período, botões só ícone e rich tooltip no calendário', async () => {
   const p = await novaPagina();
   await entrar(p, MEDICO);
-  await p.goto(`${BASE}#/inspecoes`);
+  await p.goto(`${BASE}#/inspecoes?visao=tabela`);
   const aberta = p.getByRole('button', { name: `Abrir IS ${IS_E2E.numero}` });
   const agendada = p.getByRole('button', { name: `Abrir IS ${IS_AGENDADA_E2E.numero}` });
   // Padrão: aba Ativas · todos os períodos — a agendada (hoje) e a aberta (sem agendamento) aparecem.
@@ -305,10 +305,10 @@ test('Inspeções: abas Ativas/Finalizadas, chips de filtro e Período, botões 
   await agendada.waitFor();
 
   // Deep link do Painel/Início: ?situacao=sem_agendamento abre já filtrado.
-  await p.goto(`${BASE}#/inspecoes?situacao=sem_agendamento`);
+  await p.goto(`${BASE}#/inspecoes?situacao=sem_agendamento&visao=tabela`);
   await aberta.waitFor();
   assert.equal(await agendada.count(), 0);
-  await p.goto(`${BASE}#/inspecoes`);
+  await p.goto(`${BASE}#/inspecoes?visao=tabela`);
   await agendada.waitFor();
 
   // Período customizado no passado: some a agendada; a não agendada continua.
