@@ -19,13 +19,20 @@ const JSON_HDR = { 'Content-Type': 'application/json' };
 
 export interface ResultadoAgendaSpa { criados: number; atualizados: number; naoEncontrados: string[]; falhas: string[] }
 
-// Uma sincronização por vez nesta instância (evita eventos duplicados por chamadas simultâneas).
+// Uma sincronização por vez nesta instância (evita eventos duplicados por chamadas simultâneas). A vez de cada
+// chamada tem prazo: uma execução travada não segura as seguintes para sempre (antes, o "Tentar de novo" ficava
+// atrás dela até o Cloud Run cortar a requisição em 300 s com uma página de texto — "formato inesperado").
 let fila: Promise<unknown> = Promise.resolve();
+const PRAZO_EXECUCAO_MS = 150_000;
+/** Cada chamada à Calendar API tem prazo (um fetch sem resposta não pode prender a sincronização). */
+const PRAZO_GOOGLE_MS = 20_000;
+const comPrazo = (init: RequestInit = {}): RequestInit => ({ ...init, signal: AbortSignal.timeout(PRAZO_GOOGLE_MS) });
 
 /** Sincroniza os dias de `b.mes` (AAAA-MM) ou de `b.datas` (lista de AAAA-MM-DD) com a agenda SPA HNRe. */
 export const sincronizarAgendaSpa = (db: Firestore, b: any): Promise<ResultadoAgendaSpa> => {
   const tarefa = fila.then(() => executar(db, b));
-  fila = tarefa.catch(() => undefined);
+  const prazo = new Promise<void>(res => setTimeout(res, PRAZO_EXECUCAO_MS).unref?.());
+  fila = Promise.race([tarefa.catch(() => undefined), prazo]);
   return tarefa;
 };
 
@@ -51,7 +58,7 @@ const listarEventos = async (db: Firestore, de: string, ate: string): Promise<Ev
       timeMin: `${de}T00:00:00-03:00`, timeMax: `${diaSeguinte(ate)}T23:59:59-03:00`, singleEvents: 'true', maxResults: '2500',
       ...(pagina ? { pageToken: pagina } : {}),
     });
-    const j: any = await (await googleFetch(db, `${base()}?${q}`)).json();
+    const j: any = await (await googleFetch(db, `${base()}?${q}`, comPrazo())).json();
     out.push(...(j.items || []));
     pagina = j.nextPageToken || '';
   } while (pagina);
@@ -60,7 +67,7 @@ const listarEventos = async (db: Firestore, de: string, ate: string): Promise<Ev
 
 const obter = async (db: Firestore, id: string): Promise<any | null> => {
   if (!id) return null;
-  const r = await googleFetch(db, `${base()}/${encodeURIComponent(id)}`);
+  const r = await googleFetch(db, `${base()}/${encodeURIComponent(id)}`, comPrazo());
   if (!r.ok) return null;
   const ev: any = await r.json();
   return ev.status === 'cancelled' ? null : ev;
@@ -94,10 +101,10 @@ const executar = async (db: Firestore, b: any): Promise<ResultadoAgendaSpa> => {
         if (emails.length) corpo.attendees = convidadosDoEvento(emails, atual?.attendees);
         let id: string;
         if (atual) {
-          await googleFetch(db, `${base()}/${encodeURIComponent(atual.id)}?sendUpdates=none`, { method: 'PATCH', headers: JSON_HDR, body: JSON.stringify(corpo) });
+          await googleFetch(db, `${base()}/${encodeURIComponent(atual.id)}?sendUpdates=none`, comPrazo({ method: 'PATCH', headers: JSON_HDR, body: JSON.stringify(corpo) }));
           id = atual.id; r.atualizados++;
         } else {
-          const criado: any = await (await googleFetch(db, `${base()}?sendUpdates=${emails.length ? 'all' : 'none'}`, { method: 'POST', headers: JSON_HDR, body: JSON.stringify(corpo) })).json();
+          const criado: any = await (await googleFetch(db, `${base()}?sendUpdates=${emails.length ? 'all' : 'none'}`, comPrazo({ method: 'POST', headers: JSON_HDR, body: JSON.stringify(corpo) }))).json();
           id = criado.id; r.criados++;
           doMes.push({ id, summary: ev.summary, start: ev.start });
         }

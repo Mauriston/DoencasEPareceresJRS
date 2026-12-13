@@ -46,11 +46,28 @@ export const urlAutorizacaoGoogle = async (): Promise<string> =>
 
 export interface ResultadoAgendaSpa { criados: number; atualizados: number; naoEncontrados: string[]; falhas: string[] }
 
-/** Cria/atualiza na agenda "SPA HNRe" os eventos da escala dos meses (AAAA-MM). Só o Admin; sem reserva no Apps Script. */
+/** Dias (AAAA-MM-DD) de um mês AAAA-MM. */
+const diasDoMes = (mes: string): string[] => {
+  const [y, m] = mes.split('-').map(Number);
+  const n = new Date(y, m, 0).getDate();
+  return Array.from({ length: n }, (_, i) => `${mes}-${String(i + 1).padStart(2, '0')}`);
+};
+/** Dias por chamada: lotes pequenos (~3 eventos por dia) terminam bem antes do limite de 300 s do Cloud Run. */
+const DIAS_POR_LOTE = 5;
+
+/**
+ * Cria/atualiza na agenda "SPA HNRe" os eventos da escala dos meses (AAAA-MM), em lotes de poucos dias (como a
+ * sincronização das IS, que vai evento a evento). Só o Admin; sem reserva no Apps Script.
+ */
 export const sincronizarAgendaEscala = async (meses: string[]): Promise<ResultadoAgendaSpa> => {
   const total: ResultadoAgendaSpa = { criados: 0, atualizados: 0, naoEncontrados: [], falhas: [] };
-  for (const mes of meses) {
-    const r = await chamarServidor<ResultadoAgendaSpa & { success: boolean }>('/api/escala/sincronizar-agenda', { mes }, { timeoutMs: 300_000 });
+  const datas = meses.flatMap(diasDoMes);
+  for (let i = 0; i < datas.length; i += DIAS_POR_LOTE) {
+    const lote = datas.slice(i, i + DIAS_POR_LOTE);
+    const r = await chamarServidor<ResultadoAgendaSpa & { success: boolean }>('/api/escala/sincronizar-agenda', { datas: lote }, {
+      timeoutMs: 120_000,
+      mensagemRespostaInvalida: `O servidor não respondeu a tempo ao atualizar ${lote[0].split('-').reverse().join('/')} a ${lote[lote.length - 1].split('-').reverse().join('/')}. Tente de novo.`,
+    });
     total.criados += r.criados; total.atualizados += r.atualizados; total.falhas.push(...r.falhas);
     r.naoEncontrados.forEach(n => { if (!total.naoEncontrados.includes(n)) total.naoEncontrados.push(n); });
   }
