@@ -166,7 +166,7 @@ A página **Legislação** lê a coleção `legislacao` (migrada da aba `NORMAS`
 | `imageUrl` | brasão/logotipo exibido no card |
 | `pdfPath` | caminho no Storage (`legislacao/{id}.pdf`) ou `null` se ainda não enviado |
 
-Regras: Firestore — leitura autenticada, escrita só Admin; Storage (`legislacao/*`) — leitura autenticada, escrita só do Admin (perfil lido do Firestore), PDF até 25 MB. O botão **Novo** da página (só Admin) abre uma sidebar que envia o PDF para `legislacao/{id}.pdf` e cria o documento (id = slug da identificação).
+Regras: Firestore — leitura autenticada, escrita só Admin; Storage (`legislacao/*`) — leitura autenticada, escrita só do Admin (perfil lido do Firestore), PDF até 25 MB. O botão **Novo** da página (só Admin) abre uma sidebar que envia o PDF para `legislacao/{id}.pdf` e cria o documento (id = slug da identificação). As normas novas (DGPM-308/401, Portaria 4.569/2026, Res. CFM 2.217/2018 e 2.473/2026, MaTDoc, SGM-105, RDM) entram pelo script `scripts/legislacao/carga-normas.ts` (Admin SDK; o MaTDoc, 14,6 MB, passa do limite de 10 MB do formulário). O texto em Markdown e as capas ficam no repositório, não no Firestore.
 
 ---
 

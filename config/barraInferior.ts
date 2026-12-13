@@ -77,7 +77,7 @@ const ROTULO_FORA: Partial<Record<NavItem, string>> = {
   pareceres: 'Pareceres', inspecoes: 'Inspeções', videos: 'Vídeos', 'pericia-menor': 'Perícias', mensagens: 'Mensagens',
   usuarios: 'Usuários', perfil: 'Perfil', escala: 'Escala', configuracoes: 'Config.', ferias: 'Férias', sobre: 'Sobre',
   painel: 'Painel', feedback: 'Feedback', 'instalar-app': 'Instalar', chat: 'Chat', guide: 'Doenças', laws: 'Legislação', 'ordem-interna': 'OI e POP',
-  dgpm406: 'DGPM-406', 'dgpm406-anexos': 'DGPM-406', portaria: 'Portaria',
+  dgpm406: 'DGPM-406', 'dgpm406-anexos': 'DGPM-406',
 };
 
 /** Página aberta que não é destino da barra (nem a Início): o Menu acende com "Menu · <rotuloCurto>". Perfil e Chat entram aqui. */

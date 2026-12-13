@@ -121,5 +121,5 @@ export const portariaPathSecao = (base: string, secao?: string, item?: string): 
   if (!secao) return base;
   const q = new URLSearchParams({ secao });
   if (item) q.set('item', item);
-  return `${base}?${q.toString()}`;
+  return `${base}${base.includes('?') ? '&' : '?'}${q.toString()}`;
 };

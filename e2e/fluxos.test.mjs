@@ -646,9 +646,9 @@ test('NV1 · barra inferior: os alvos ficam na mesma coordenada x com e sem bot�
     });
   }
   // Página fora da barra: o Menu acende com o nome da página; nenhum 6º destino.
-  await p.goto(`${BASE}#/beneficios/portaria`);
+  await p.goto(`${BASE}#/normas/legislacao`);
   await barra.waitFor();
-  await barra.getByRole('button', { name: /^Menu/ }).getByText('Menu · Portaria').waitFor();
+  await barra.getByRole('button', { name: /^Menu/ }).getByText('Menu · Legislação').waitFor();
   assert.equal(await barra.getByRole('button', { name: /^Menu/ }).count(), 1);
   assert.deepEqual((await colunasDaBarra(p)).map(c => c.x), ref.map(c => c.x));
   await p.context().close();

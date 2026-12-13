@@ -1,7 +1,7 @@
 // Ficheiro: components/shell/GlobalSearch.tsx
 // Busca global (desktop: campo na topbar; celular: campo "Ir para…" no topo do menu, auditoria v3.2/1.1): páginas que o perfil pode acessar (a mesma matriz de
 // permissões do menu), doenças/diagnósticos de Doenças de Lei, seções da Portaria GM-MD
-// 3.551/2021, as seções e protocolos dos Protocolos Clínicos do HNRe e os documentos da
+// 3.551/2021, as normas e capítulos da Legislação, as seções e protocolos dos Protocolos Clínicos do HNRe e os documentos da
 // Ordem Interna e POP — cada bloco só entra para quem pode acessar a página correspondente.
 // Combobox acessível: setas, Enter e Esc; atalho "/" ou Ctrl+K foca o campo.
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { NavContext } from '../../context/NavContext';
 import { getNavCategories } from '../../config/navigation';
 import { canAccessPage } from '../../config/permissions';
-import { doencaPath, pathForView, protocoloPath } from '../../config/routes';
+import { doencaPath, pathForView, PORTARIA_3551_LEGISLACAO, protocoloPath } from '../../config/routes';
 import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { DISEASES } from '../../constants';
 import { DOENCAS_PORTARIA, portariaPathSecao } from '../../utils/portaria';
@@ -20,15 +20,8 @@ import { SECOES_INDICE } from '../protocolos/indice';
 // em components/ordemInterna/catalogo.ts, carregado só pela própria página.
 import { DOCUMENTOS_OI, docPath } from '../ordemInterna/indice';
 
-interface Resultado {
-  id: string;
-  rotulo: string;
-  contexto: string;
-  icone: string;
-  to: string;
-}
-
-const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// Legislação: índice LEVE gerado dos .md (utils/legislacaoIndice.generated.ts) — normas e capítulos.
+import { buscar, entradasLegislacao, type ResultadoBusca as Resultado } from '../../utils/buscaLegislacao';
 
 interface GlobalSearchProps {
   className?: string;
@@ -65,8 +58,9 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ className = '', vari
       })) : []),
     ]);
     // Seções da Portaria GM-MD nº 3.551/2021 (uma por doença) — abrem a Portaria já na seção (?secao=…).
-    const portaria = !canAccessPage('portaria', perfil) ? [] : DOENCAS_PORTARIA.map(d => ({
-      id: `pt-${d.secao}`, rotulo: d.nome, contexto: 'Portaria GM-MD 3.551', icone: 'article', to: portariaPathSecao(pathForView('portaria'), d.secao),
+    // A Portaria é item da Legislação (aba Portarias): mesma permissão da página 'laws'.
+    const portaria = !canAccessPage('laws', perfil) ? [] : DOENCAS_PORTARIA.map(d => ({
+      id: `pt-${d.secao}`, rotulo: d.nome, contexto: 'Portaria GM-MD 3.551', icone: 'article', to: portariaPathSecao(PORTARIA_3551_LEGISLACAO, d.secao),
     }));
     // Protocolos Clínicos do HNRe: cada protocolo abre direto (?p=…) e leva o nome da seção no
     // contexto, de modo que buscar pela seção ("cardiologia") traga os protocolos dela.
@@ -81,16 +75,11 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ className = '', vari
       id: `oi-${d.id}`, rotulo: d.titulo, contexto: d.subtitulo, icone: d.icone,
       to: docPath(pathForView('ordem-interna'), d.id),
     }));
-    return [...paginas, ...doencas, ...portaria, ...protocolos, ...ordemInterna];
+    return [...paginas, ...doencas, ...portaria, ...protocolos, ...ordemInterna, ...entradasLegislacao(perfil)];
   };
 
-  const resultados = (() => {
-    const termos = normalizar(consulta).split(/\s+/).filter(Boolean);
-    if (termos.length === 0) return [];
-    return montarIndice()
-      .filter(r => { const alvo = normalizar(`${r.rotulo} ${r.contexto}`); return termos.every(t => alvo.includes(t)); })
-      .slice(0, 10);
-  })();
+  // Ordena por relevância (casa pelo rótulo antes de casar só pelo contexto) e limita a LIMITE_RESULTADOS.
+  const resultados = buscar(montarIndice(), consulta);
 
   useEffect(() => { setAtivo(0); }, [consulta]);
 

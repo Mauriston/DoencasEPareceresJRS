@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ALIASES, ROUTES, concursoPath, concursosDiaPath, destinoDoAlias, doencaPath, ehRotaPublica, pathForView,
+  ALIASES, PORTARIA_3551_LEGISLACAO, ROUTES, concursoPath, concursosDiaPath, destinoDoAlias, doencaPath, ehRotaPublica, pathForView,
   periciaMenorPath, protocoloPath, viewForPath,
 } from '../routes';
 import type { NavItem } from '../../types';
@@ -88,6 +88,13 @@ describe('aliases estáveis', () => {
     expect(destinoDoAlias('/configuracoes')).toBe('/administracao/emails');
   });
 
+  it('a Portaria 3.551/2021 (rotas antigas) abre na aba Portarias da Legislação', () => {
+    expect(destinoDoAlias('/beneficios/portaria')).toBe(PORTARIA_3551_LEGISLACAO);
+    expect(destinoDoAlias('/portaria')).toBe(PORTARIA_3551_LEGISLACAO);
+    expect(viewForPath('/beneficios/portaria')).toBeUndefined();
+    expect(viewForPath(PORTARIA_3551_LEGISLACAO.split('?')[0])).toBe('laws');
+  });
+
   it('protocoloPath abre um protocolo em ?p= e, sem id, a capa', () => {
     expect(protocoloPath('dor-toracica')).toBe('/normas/protocolos-clinicos?p=dor-toracica');
     expect(protocoloPath()).toBe('/normas/protocolos-clinicos');
@@ -104,7 +111,7 @@ describe('aliases estáveis', () => {
 
   it('todo alias aponta para uma rota existente e não colide com uma rota atual', () => {
     for (const a of ALIASES) {
-      expect(viewForPath(a.para), `destino de ${a.de}`).toBeDefined();
+      expect(viewForPath(a.para.split('?')[0]), `destino de ${a.de}`).toBeDefined();
       expect(viewForPath(a.de), `${a.de} não pode ser rota própria`).toBeUndefined();
     }
   });

@@ -137,6 +137,19 @@ const marcadoresDeAlineas = (token: Tokens.List): string[] | null => {
   return letras.every((l): l is string => !!l) ? letras : null;
 };
 
+/** Imagem do .md → <figure> com a figura dentro de um botão que o modal de imagem ampliada intercepta. */
+export const imagemAmpliavel = (token: Tokens.Image): string => {
+  const alt = token.text?.trim() ?? '';
+  const src = escapar(urlImagem(token.href));
+  const img = `<img src="${src}" alt="${escapar(alt)}" loading="lazy" decoding="async" class="md-figura-img">`;
+  const rotulo = alt ? `Ampliar a imagem: ${alt}` : 'Ampliar a imagem';
+  const botao =
+    `<button type="button" class="md-figura-zoom" data-ampliar="${src}" data-legenda="${escapar(alt)}" aria-label="${escapar(rotulo)}">` +
+    `${img}<span class="md-figura-lupa material-symbols-outlined" aria-hidden="true">zoom_in</span></button>`;
+  if (!alt) return `<p class="md-figura">${botao}</p>\n`;
+  return `<figure class="md-figura">${botao}<figcaption>${escapar(alt)}</figcaption></figure>\n`;
+};
+
 const criarMarked = (secoes: SecaoDocumento[]) => {
   const marked = new Marked({ gfm: true, breaks: false });
   marked.use({
@@ -171,17 +184,7 @@ const criarMarked = (secoes: SecaoDocumento[]) => {
         return `<ol class="md-alineas" type="A">\n${itens}\n</ol>\n`;
       },
 
-      image(token: Tokens.Image) {
-        const alt = token.text?.trim() ?? '';
-        const src = escapar(urlImagem(token.href));
-        const img = `<img src="${src}" alt="${escapar(alt)}" loading="lazy" decoding="async" class="md-figura-img">`;
-        const rotulo = alt ? `Ampliar a imagem: ${alt}` : 'Ampliar a imagem';
-        const botao =
-          `<button type="button" class="md-figura-zoom" data-ampliar="${src}" data-legenda="${escapar(alt)}" aria-label="${escapar(rotulo)}">` +
-          `${img}<span class="md-figura-lupa material-symbols-outlined" aria-hidden="true">zoom_in</span></button>`;
-        if (!alt) return `<p class="md-figura">${botao}</p>\n`;
-        return `<figure class="md-figura">${botao}<figcaption>${escapar(alt)}</figcaption></figure>\n`;
-      },
+      image: imagemAmpliavel,
 
       table(this: { parser: { parseInline: (t: Token[]) => string } }, token: Tokens.Table) {
         const alinhar = (a: Tokens.TableCell['align']) => (a ? ` style="text-align:${a}"` : '');

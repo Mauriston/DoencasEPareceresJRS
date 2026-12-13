@@ -36,7 +36,6 @@ export const ROUTES: RouteDef[] = [
   // "Add à Tela de Início": abre o diálogo de instalação e volta para a Início (App.tsx).
   { view: 'instalar-app', path: '/instalar-app' },
   { view: 'guide', path: '/beneficios/doencas/:doencaId?/:diagnosticoIdx?' },
-  { view: 'portaria', path: '/beneficios/portaria' },
   { view: 'concursos', path: '/concursos/indices' },
   { view: 'exames', path: '/concursos/exames' },
   { view: 'concursosJRS', path: '/concursos/dia/:data' },
@@ -80,9 +79,16 @@ export interface AliasRota {
   para: string;
 }
 
+/** Id (slug do documento no Firestore) da Portaria GM-MD nº 3.551/2021 na página Legislação. */
+export const ID_PORTARIA_3551 = 'portaria-gm-md-3551-2021';
+/** Endereço da Portaria 3.551/2021 dentro da Legislação (aba Portarias). Já tem '?': acrescente parâmetros com '&'. */
+export const PORTARIA_3551_LEGISLACAO = `/normas/legislacao?grupo=portarias&doc=${ID_PORTARIA_3551}`;
+
 export const ALIASES: AliasRota[] = [
   { de: '/doencas', para: '/beneficios/doencas' },
-  { de: '/portaria', para: '/beneficios/portaria' },
+  // A Portaria GM-MD 3.551/2021 virou item da aba Portarias da Legislação (o ?secao=&item= antigo é preservado).
+  { de: '/beneficios/portaria', para: PORTARIA_3551_LEGISLACAO },
+  { de: '/portaria', para: PORTARIA_3551_LEGISLACAO },
   { de: '/exames', para: '/concursos/exames' },
   { de: '/indices', para: '/concursos/indices' },
   { de: '/dgpm-406', para: '/normas/dgpm-406' },
@@ -102,7 +108,10 @@ export const ALIASES: AliasRota[] = [
 export const destinoDoAlias = (pathname: string): string | undefined => {
   const limpo = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
   const alias = ALIASES.find(a => limpo === a.de || limpo.startsWith(`${a.de}/`));
-  return alias ? alias.para + limpo.slice(alias.de.length) : undefined;
+  if (!alias) return undefined;
+  // `para` pode trazer uma query fixa (?grupo=…&doc=…): o sufixo do caminho entra antes dela.
+  const [caminho, query] = alias.para.split('?');
+  return `${caminho}${limpo.slice(alias.de.length)}${query ? `?${query}` : ''}`;
 };
 
 const BASE_PATHS: Record<NavItem, string> = {
@@ -117,7 +126,6 @@ const BASE_PATHS: Record<NavItem, string> = {
   chat: '/chat',
   'instalar-app': '/instalar-app',
   guide: '/beneficios/doencas',
-  portaria: '/beneficios/portaria',
   concursos: '/concursos/indices',
   exames: '/concursos/exames',
   concursosJRS: '/concursos',

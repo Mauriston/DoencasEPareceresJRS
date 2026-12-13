@@ -329,6 +329,74 @@
   }
 }
 
+/* ── Legislação (.md-legislacao): figuras dos modelos (MaTDoc) ampliáveis no modal ── */
+
+.md-legislacao .md-figura {
+  margin: 0 0 1.25rem;
+}
+
+.md-legislacao .md-figura-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.md-legislacao figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+/* Figura ampliável: a imagem inteira é o alvo, com a lupa no canto. */
+.md-legislacao .md-figura-zoom {
+  display: block;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  border-radius: 10px;
+}
+
+.md-legislacao .md-figura-zoom:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.md-legislacao .md-figura-lupa {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: 20px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.md-legislacao .md-figura-zoom:hover .md-figura-lupa,
+.md-legislacao .md-figura-zoom:focus-visible .md-figura-lupa {
+  opacity: 1;
+}
+
+/* Sem hover (toque): a lupa fica sempre visível, senão não há pista de que amplia. */
+@media (hover: none) {
+  .md-legislacao .md-figura-lupa {
+    opacity: 1;
+  }
+}
+
 /* ── Texto normativo estruturado (.md-norma, opt-in do MarkdownContent; auditoria v3 §10) ── */
 
 /* Âncoras (seção, título, item) não ficam sob a topbar/barra fixa. */

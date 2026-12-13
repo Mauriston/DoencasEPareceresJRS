@@ -62,7 +62,6 @@ const OrdemInternaGuide = paginaLazy(() => import('./components/OrdemInternaGuid
 const BizusOrtopGuide = paginaLazy(() => import('./components/BizusOrtopGuide'), 'BizusOrtopGuide');
 const ConcursosGuide = paginaLazy(() => import('./components/ConcursosGuide'), 'ConcursosGuide');
 const ConcursosJRS = paginaLazy(() => import('./components/ConcursosJRS'), 'ConcursosJRS');
-const PortariaGuide = paginaLazy(() => import('./components/PortariaGuide'), 'PortariaGuide');
 const ExamesGuide = paginaLazy(() => import('./components/ExamesGuide'), 'ExamesGuide');
 const Apresentacoes = paginaLazy(() => import('./components/Apresentacoes'), 'Apresentacoes');
 const Pareceres = paginaLazy(() => import('./components/Pareceres'), 'Pareceres');
@@ -80,7 +79,12 @@ const Painel = paginaLazy(() => import('./components/painel/Painel'), 'Painel');
 /** Redireciona um alias de config/routes.ts para a rota canônica (replace, sem entrar no histórico). */
 const RedirecionarAlias: React.FC = () => {
   const { pathname, search } = useLocation();
-  return <Navigate to={`${destinoDoAlias(pathname) ?? '/'}${search}`} replace />;
+  // A query do endereço antigo (ex.: ?secao=&item=) é somada à do destino, se houver.
+  const [caminho, queryDestino] = (destinoDoAlias(pathname) ?? '/').split('?');
+  const query = new URLSearchParams(queryDestino);
+  new URLSearchParams(search).forEach((v, k) => query.set(k, v));
+  const qs = query.toString();
+  return <Navigate to={`${caminho}${qs ? `?${qs}` : ''}`} replace />;
 };
 
 // Chave do antigo armazenamento (localStorage, só neste navegador) das
@@ -393,7 +397,6 @@ const App: React.FC<AppProps> = ({ handoffToken = null }) => {
       case 'protocolos': return can('protocolos') ? <ProtocolosGuide /> : <AccessDenied pagina={paginaLabel('protocolos')} />;
       case 'bizus': return can('bizus') ? <BizusOrtopGuide /> : <AccessDenied pagina={paginaLabel('bizus')} />;
       case 'concursos': return can('concursos') ? <ConcursosGuide /> : <AccessDenied pagina={paginaLabel('concursos')} />;
-      case 'portaria': return can('portaria') ? <PortariaGuide /> : <AccessDenied pagina={paginaLabel('portaria')} />;
       case 'exames': return can('exames') ? <ExamesGuide /> : <AccessDenied pagina={paginaLabel('exames')} />;
 
       // PÁGINAS RESTRITAS POR PERFIL (config/permissions.ts, editável em Usuários)
