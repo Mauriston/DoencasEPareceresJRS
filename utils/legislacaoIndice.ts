@@ -30,5 +30,6 @@ export const METADADOS_NORMAS: Record<string, MetadadosNorma> = {
   'res-cfm-2473-2026': { legislacao: 'RESOLUÇÃO CFM nº 2.473/2026', titulo: 'Comissões de Ética Médica dos estabelecimentos de saúde' },
   matdoc: { legislacao: 'MaTDoc', titulo: 'Manual Técnico de Produção de Documentos da MB' },
   'sgm-105-rev6': { legislacao: 'SGM-105 REV 6 (NODAM)', titulo: 'Normas sobre Documentação Administrativa e Arquivamento na Marinha' },
+  'nordinavnatal-90-03': { legislacao: 'NORDINAVNATAL nº 90-03', titulo: 'Controle e acompanhamento de militares do Serviço Militar Temporário agregados ou encostados' },
   rdm: { legislacao: 'RDM', titulo: 'Regulamento Disciplinar para a Marinha (Decreto nº 88.545/1983)' },
 };

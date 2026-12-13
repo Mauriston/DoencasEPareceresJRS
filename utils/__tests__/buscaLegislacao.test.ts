@@ -34,7 +34,7 @@ describe('índice da Legislação gerado', () => {
     const g = Object.fromEntries(INDICE_LEGISLACAO.map(n => [n.id, n.grupo]));
     expect(g).toMatchObject({
       'lei-6880-1980': 'leis', 'portaria-gm-md-3551-2021': 'portarias', 'portaria-gm-md-4569-2026': 'portarias',
-      'dgpm-310-rev5': 'dgpm', 'res-cfm-2217-2018': 'cfm', matdoc: 'outras', rdm: 'outras', 'sgm-105-rev6': 'outras',
+      'dgpm-310-rev5': 'dgpm', 'res-cfm-2217-2018': 'cfm', matdoc: 'outras', rdm: 'outras', 'sgm-105-rev6': 'outras',  'nordinavnatal-90-03': 'outras',
     });
   });
 });

@@ -23,7 +23,7 @@ export const grupoDaLegislacao = (id: string, identificacao = ''): GrupoLegislac
   if (/(^|\W)(res(olu[cç][aã]o)?[-\s]+cfm|cfm)/.test(t)) return 'cfm';
   if (/dgpm/.test(t)) return 'dgpm';
   if (/portaria/.test(t)) return 'portarias';
-  if (/\b(matdoc|sgm|nodam|rdm)\b|regulamento disciplinar/.test(t)) return 'outras';
+  if (/\b(matdoc|sgm|nodam|rdm|nordinav\w*)\b|regulamento disciplinar/.test(t)) return 'outras';
   return 'leis';
 };
 

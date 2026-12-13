@@ -21,6 +21,7 @@ const NOVOS: Record<string, string> = {
   'res-cfm-2473-2026': 'cfm',
   'matdoc': 'outras',
   'sgm-105-rev6': 'outras',
+  'nordinavnatal-90-03': 'outras',
   'rdm': 'outras',
 };
 const SEM_CAPA = ['portaria-gm-md-4569-2026'];
