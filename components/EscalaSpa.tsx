@@ -18,7 +18,8 @@ import { useNav } from '../context/NavContext';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { observarEscalaPeriodo, type EscalaDia } from '../services/firestoreEscala';
 import { chaveDia, chaveNome, corDoDia, feriados, nomeExibicao, type CorDia } from '../utils/escalaSpa';
-import { ImportarEscalaPdf, useBaixarEscalaPdf } from './escala/ImportarEscalaPdf';
+import { ImportarEscalaPdf, usePdfsEscala } from './escala/ImportarEscalaPdf';
+import { MenuAcoes, type ItemMenu } from './ui/MenuAcoes';
 import { CalendarioEscala } from './escala/CalendarioEscala';
 import { AbasSublinhadas } from './ui/AbasSublinhadas';
 
@@ -47,7 +48,12 @@ export const EscalaSpa: React.FC = () => {
     } catch { /* sem localStorage */ }
     const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() };
   });
-  const download = useBaixarEscalaPdf(`${mes.y}-${pad(mes.m + 1)}`);
+  const pdfsMes = usePdfsEscala(`${mes.y}-${pad(mes.m + 1)}`);
+  // Download (menu): abre o PDF salvo no Storage — Supervisão ou Plantão (escala geral do SPA). Só os do mês.
+  const itensDownload: ItemMenu[] = [
+    ...(pdfsMes.pdfs.supervisao ? [{ rotulo: 'Supervisão', icone: 'picture_as_pdf', onClick: () => pdfsMes.abrir('supervisao') }] : []),
+    ...(pdfsMes.pdfs.spa ? [{ rotulo: 'Plantão', icone: 'picture_as_pdf', onClick: () => pdfsMes.abrir('spa') }] : []),
+  ];
   const [dias, setDias] = useState<EscalaDia[] | null>(null);
   const [erro, setErro] = useState('');
   const [importando, setImportando] = useState(false);
@@ -190,9 +196,11 @@ export const EscalaSpa: React.FC = () => {
           // Ações do Admin: no celular vão para o FAB (Enviar escala é a principal), não para a topbar.
           fab={ehAdmin ? { icon: 'upload_file', label: 'Enviar Escala', onClick: () => setImportando(true) } : undefined}
           // Secundária à esquerda da primária: Download junta os PDFs do mês num só (só aparece se o mês tem PDF).
-          secundarias={[{ id: 'download', rotulo: 'Download', icone: 'download', onClick: download.baixar, loading: download.baixando, permitido: download.tem }]}
+          // Desktop: menu "Download" à esquerda da primária. Celular: as opções entram na pilha do FAB.
+          actions={isDesktop && itensDownload.length ? <MenuAcoes rotulo="Download da escala" botao={{ texto: 'Download', icone: 'download' }} itens={itensDownload} /> : undefined}
+          secundarias={isDesktop ? [] : itensDownload.map((i, n) => ({ id: `download-${n}`, rotulo: `PDF ${i.rotulo}`, icone: 'picture_as_pdf', onClick: i.onClick }))}
         />
-        {download.erro && <p role="alert" className="text-xs font-semibold text-wine -mt-4">{download.erro}</p>}
+        {pdfsMes.erro && <p role="alert" className="text-xs font-semibold text-wine -mt-4">{pdfsMes.erro}</p>}
 
         {!isDesktop && (
           <AbasSublinhadas<'todos' | 'meus'>

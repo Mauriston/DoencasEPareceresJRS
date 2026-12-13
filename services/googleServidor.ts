@@ -41,3 +41,18 @@ export const situacaoContaGoogle = async (): Promise<SituacaoContaGoogle> => {
 /** Endereço do Google para o Admin autorizar a conta da JRS (abre em outra aba). */
 export const urlAutorizacaoGoogle = async (): Promise<string> =>
   (await chamarServidor<{ url: string }>('/api/google/autorizacao')).url;
+
+// ---------------------------------------------------------------- Admin: escala do SPA → agenda "SPA HNRe"
+
+export interface ResultadoAgendaSpa { criados: number; atualizados: number; naoEncontrados: string[]; falhas: string[] }
+
+/** Cria/atualiza na agenda "SPA HNRe" os eventos da escala dos meses (AAAA-MM). Só o Admin; sem reserva no Apps Script. */
+export const sincronizarAgendaEscala = async (meses: string[]): Promise<ResultadoAgendaSpa> => {
+  const total: ResultadoAgendaSpa = { criados: 0, atualizados: 0, naoEncontrados: [], falhas: [] };
+  for (const mes of meses) {
+    const r = await chamarServidor<ResultadoAgendaSpa & { success: boolean }>('/api/escala/sincronizar-agenda', { mes }, { timeoutMs: 300_000 });
+    total.criados += r.criados; total.atualizados += r.atualizados; total.falhas.push(...r.falhas);
+    r.naoEncontrados.forEach(n => { if (!total.naoEncontrados.includes(n)) total.naoEncontrados.push(n); });
+  }
+  return total;
+};
