@@ -134,8 +134,8 @@ export const ImportarEscalaPdf: React.FC<Props> = ({ onClose, onImportado }) => 
   );
 };
 
-/** "Baixar escala (PDF)": junta os PDFs arquivados do mês (AAAA-MM); some quando o mês não tem PDF. */
-export const BotaoBaixarEscalaPdf: React.FC<{ mes: string }> = ({ mes }) => {
+/** Download da escala do mês (AAAA-MM): junta os PDFs arquivados num só. `tem` = o mês tem PDF salvo. */
+export const useBaixarEscalaPdf = (mes: string) => {
   const [tem, setTem] = useState(false);
   const [baixando, setBaixando] = useState(false);
   const [erro, setErro] = useState('');
@@ -147,17 +147,11 @@ export const BotaoBaixarEscalaPdf: React.FC<{ mes: string }> = ({ mes }) => {
     return () => { vivo = false; };
   }, [mes]);
 
-  if (!tem) return null;
   const baixar = async () => {
     setBaixando(true); setErro('');
     try { await baixarEscalaMesclada(mes); }
     catch (e: any) { setErro(e?.message || 'Não foi possível baixar a escala.'); }
     finally { setBaixando(false); }
   };
-  return (
-    <>
-      <Button variant="secondary" icon="picture_as_pdf" onClick={baixar} loading={baixando}>Baixar escala (PDF)</Button>
-      {erro && <span role="alert" className="text-xs font-semibold text-wine">{erro}</span>}
-    </>
-  );
+  return { tem, baixando, erro, baixar };
 };
