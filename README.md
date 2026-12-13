@@ -98,6 +98,7 @@ Escala de serviço do SPA: **supervisão** de 24 h (escalado + retém) e **plant
 ### 6. Normas e Legislação (`/components/DGPM406Guide.tsx`, `PortariaGuide.tsx` e `LawReference.tsx`)
 * **DGPM-406 e Portaria:** leitura navegável das normas (a Portaria também tem página pública).
 * **Protocolos Clínicos:** os Protocolos Clínico-Assistenciais do HNRe (2025) — capa (páginas 1 a 4 do PDF), 18 seções e 35 protocolos, com índice em accordion, tabelas e figuras extraídas do PDF (`components/ProtocolosGuide.tsx`); as seções e os protocolos também entram na busca da topbar, e o PDF integral abre pelo botão **Download**.
+* **Bizus Ortop:** consulta rápida de Ortopedia para o plantão, no menu Consulta logo após Protocolos Clínicos (`/normas/bizus-ortop`, `?aba=radiografia|lombalgia|periop`). Três subpáginas em abas — *Radiografia Ortopédica* (princípios, incidências por região e radiografias de exemplo que abrem em diálogo, com zoom), *Lombalgia Aguda* (red flags, fluxograma de quando pedir imagem, manejo e critérios de alta) e *Cuidados Peri-op* (pré, intra e pós-operatório na enfermaria). Conteúdo do app Bizus Ortop (`components/bizus/`); as radiografias ficam no imgur. Permissão própria (`bizus`) e uma função por subpágina (`bizus.radiografia`, `bizus.lombalgia`, `bizus.periop`), na seção *Bizus Ortop* de Administração › Perfis e permissões.
 * **Legislação:** lista da coleção `legislacao` (Firestore) com o PDF de cada norma no Firebase Storage, aberto em modal de tela cheia; o Admin cadastra novas normas pela própria página.
 * Documentos em Markdown são renderizados por `MarkdownDocPage.tsx`/`MarkdownContent.tsx`.
 
@@ -137,7 +138,7 @@ pelo teclado, flutuando sobre o conteúdo, que não se desloca, e volta ao trilh
 sai.
 
 1. **Trabalho:** Inspeções de Saúde, Inspecionados, Concursos, Perícia Menor (*Atestados* para MPI e médicos gerais), Escala SVÇ, Pareceres e Mensagens.
-2. **Consulta:** DGPM-406, Exames mínimos, Índices mínimos, Doenças de Lei, Portaria GM-MD 3551/2021, Legislação e Protocolos Clínicos.
+2. **Consulta:** DGPM-406, Exames mínimos, Índices mínimos, Doenças de Lei, Portaria GM-MD 3551/2021, Legislação, Protocolos Clínicos e Bizus Ortop.
 3. **Formação:** Vídeos e Apresentações.
 4. **Administração** (Admin): Usuários.
 

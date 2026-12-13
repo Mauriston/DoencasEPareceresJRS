@@ -50,6 +50,8 @@ export const ROUTES: RouteDef[] = [
   { view: 'dgpm406', path: '/normas/dgpm-406' },
   // Protocolos Clínico-Assistenciais do HNRe (2025): ?p=<id do protocolo> abre um protocolo.
   { view: 'protocolos', path: '/normas/protocolos-clinicos' },
+  // Bizus Ortop: ?aba=radiografia|lombalgia|periop abre a subpágina.
+  { view: 'bizus', path: '/normas/bizus-ortop' },
   { view: 'laws', path: '/normas/legislacao' },
   { view: 'videos', path: '/extras/videos' },
   { view: 'apresentacoes', path: '/extras/apresentacoes' },
@@ -83,6 +85,7 @@ export const ALIASES: AliasRota[] = [
   { de: '/indices', para: '/concursos/indices' },
   { de: '/dgpm-406', para: '/normas/dgpm-406' },
   { de: '/protocolos', para: '/normas/protocolos-clinicos' },
+  { de: '/bizus', para: '/normas/bizus-ortop' },
   { de: '/legislacao', para: '/normas/legislacao' },
   { de: '/videos', para: '/extras/videos' },
   { de: '/apresentacoes', para: '/extras/apresentacoes' },
@@ -122,6 +125,7 @@ const BASE_PATHS: Record<NavItem, string> = {
   dgpm406: '/normas/dgpm-406',
   'dgpm406-anexos': '/normas/dgpm-406',
   protocolos: '/normas/protocolos-clinicos',
+  bizus: '/normas/bizus-ortop',
   laws: '/normas/legislacao',
   videos: '/extras/videos',
   apresentacoes: '/extras/apresentacoes',

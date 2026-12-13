@@ -23,6 +23,8 @@ export const DEFAULT_PAGE_PERMISSIONS: Record<string, Record<Role, boolean>> = {
   dgpm406: { user_medicos: true, user_secretaria: true, user_medicos_mpi: true, user_medicos_geral: false },
   // Protocolos Clínicos do HNRe: conteúdo assistencial — liberado também ao Médicos Geral.
   protocolos: { user_medicos: true, user_secretaria: false, user_medicos_mpi: true, user_medicos_geral: true },
+  // Bizus Ortop: consulta clínica de Ortopedia — como os Protocolos Clínicos, liberada também ao Médicos Geral.
+  bizus: { user_medicos: true, user_secretaria: false, user_medicos_mpi: true, user_medicos_geral: true },
   laws: { user_medicos: true, user_secretaria: true, user_medicos_mpi: true, user_medicos_geral: false },
   videos: { user_medicos: true, user_secretaria: false, user_medicos_mpi: true, user_medicos_geral: false },
   apresentacoes: { user_medicos: true, user_secretaria: false, user_medicos_mpi: true, user_medicos_geral: false },
@@ -79,7 +81,10 @@ export type FeatureKey =
   | 'ficha.mensagens'
   | 'ficha.outros'
   | 'ficha.transcricoes'
-  | 'ficha.zimbraSecretaria';
+  | 'ficha.zimbraSecretaria'
+  | 'bizus.radiografia'
+  | 'bizus.lombalgia'
+  | 'bizus.periop';
 
 // Os padrões das funcionalidades "concursosJRS.*" se repetem em firestore.rules (função pode()),
 // que aplica a mesma matriz nas gravações: ao mudar um padrão aqui, mude lá também e rode
@@ -137,6 +142,10 @@ export const DEFAULT_FEATURE_PERMISSIONS: Record<FeatureKey, Record<Role, boolea
   'ficha.transcricoes': { user_medicos: false, user_secretaria: false, user_medicos_mpi: false, user_medicos_geral: false },
   // "Zimbra SEC-JRS" nas abas Exames e Atestados e Laudos: o PDF à Secretaria, para impressão (toda a equipe).
   'ficha.zimbraSecretaria': { user_medicos: true, user_secretaria: true, user_medicos_mpi: true, user_medicos_geral: false },
+  // Subpáginas do Bizus Ortop: acompanham a página (Admin, Médicos, MPI e Médicos Geral; Secretaria não).
+  'bizus.radiografia': { user_medicos: true, user_secretaria: false, user_medicos_mpi: true, user_medicos_geral: true },
+  'bizus.lombalgia': { user_medicos: true, user_secretaria: false, user_medicos_mpi: true, user_medicos_geral: true },
+  'bizus.periop': { user_medicos: true, user_secretaria: false, user_medicos_mpi: true, user_medicos_geral: true },
 };
 
 export interface MatrizPermissoesArmazenada {
