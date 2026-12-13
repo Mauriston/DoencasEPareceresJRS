@@ -180,6 +180,32 @@ const CAPTURAS = [
     rodar: async (pagina, ctx) => { await pagina.goto(`${ctx.url}#/escala`); await pagina.getByRole('heading', { name: 'Escala de Serviço' }).waitFor(); await ctx.foto(''); },
   },
   {
+    id: 'protocolos-clinicos', perfil: ADMIN,
+    rodar: async (pagina, ctx) => {
+      await pagina.goto(`${ctx.url}#/normas/protocolos-clinicos`);
+      await pagina.getByRole('heading', { name: 'Protocolos Clínicos' }).waitFor();
+      await ctx.foto('');
+      // Protocolo com tabelas e protocolo com fluxograma/radiografia, pelo índice.
+      await pagina.goto(`${ctx.url}#/normas/protocolos-clinicos?p=dor-toracica`);
+      await pagina.getByRole('heading', { name: 'DOR TORÁCICA', level: 1 }).waitFor();
+      await ctx.foto('tabelas', pagina.locator('.md-protocolos .md-tabela').first());
+      await pagina.goto(`${ctx.url}#/normas/protocolos-clinicos?p=avaliacao-da-radiografia-ortopedica-na-emergencia`);
+      await pagina.locator('.md-figura img').first().waitFor();
+      await ctx.foto('imagens', pagina.locator('.md-figura').first());
+      // Fluxograma com legenda, no fim do protocolo da crise hipertensiva.
+      await pagina.goto(`${ctx.url}#/normas/protocolos-clinicos?p=crise-hipertensiva`);
+      await pagina.locator('.md-figura img').nth(3).waitFor();
+      await ctx.foto('fluxograma', pagina.locator('.md-figura').nth(3));
+      // Celular: barra fixa com o protocolo atual e o índice em drawer.
+      await pagina.setViewportSize({ width: 390, height: 844 });
+      await ctx.foto('celular');
+      await pagina.getByRole('button', { name: /Cardiologia · Crise hipertensiva/ }).click();
+      await pagina.getByRole('dialog', { name: 'Índice' }).waitFor();
+      await ctx.foto('celular-indice');
+      await pagina.setViewportSize({ width: 1440, height: 960 });
+    },
+  },
+  {
     id: 'ferias', perfil: ADMIN,
     rodar: async (pagina, ctx) => { await pagina.goto(`${ctx.url}#/ferias`); await pagina.getByRole('heading', { name: 'Férias' }).waitFor(); await ctx.foto(''); },
   },
