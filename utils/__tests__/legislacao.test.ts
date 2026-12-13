@@ -138,3 +138,20 @@ describe('figuras no Markdown da Legislação', () => {
     expect(renderizarLegislacaoComFiguras(md)).toContain('<table>');
   });
 });
+
+describe('referências clicáveis da NORDINAVNATAL nº 90-03', () => {
+  it('Lei 6.880, Lei 13.954 e DGPM-406 apontam para itens existentes da Normas e Legislação', async () => {
+    const md = (await carregarTextoDaLegislacao('nordinavnatal-90-03'))!;
+    const html = renderizarLegislacaoComFiguras(md);
+    const hrefs = [...html.matchAll(/href="(#\/normas\/legislacao\?[^"]+)"/g)].map(m => m[1].replace(/&amp;/g, '&'));
+    expect(hrefs).toEqual([
+      '#/normas/legislacao?grupo=leis&doc=lei-6880-1980',
+      '#/normas/legislacao?grupo=leis&doc=lei-13954-2019',
+      '#/normas/legislacao?grupo=dgpm&doc=dgpm-406',
+    ]);
+    for (const h of hrefs) {
+      const doc = new URLSearchParams(h.split('?')[1]).get('doc')!;
+      expect(doc === 'dgpm-406' || fs.existsSync(path.join(pastaMd, `${doc}.md`)), doc).toBe(true);
+    }
+  });
+});

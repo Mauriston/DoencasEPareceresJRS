@@ -8,10 +8,10 @@ NORDINAVNATAL Nº 90-03 62032.002753/2026-87 Natal, RN, em 28 de setembro de 202
 
 **Referências:**
 
-- A) Lei nº 6.880/1980;
-- B) Lei nº 13.954/2019;
+- A) [Lei nº 6.880/1980](#/normas/legislacao?grupo=leis&doc=lei-6880-1980);
+- B) [Lei nº 13.954/2019](#/normas/legislacao?grupo=leis&doc=lei-13954-2019);
 - C) DGPM-315 (3ª Revisão); e
-- D) DGPM-406 (9ª Revisão).
+- D) [DGPM-406 (9ª Revisão)](#/normas/legislacao?grupo=dgpm&doc=dgpm-406).
 
 **Anexos:**
 
