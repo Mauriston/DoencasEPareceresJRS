@@ -6,6 +6,8 @@
 //   dgpm406/portaria-gm-md-3551-2021.pdf
 //   dgpm406/dgpm-406-9rev.pdf (norma na íntegra)
 //   protocolos-hnre/protocolos-clinicos-hnre-2025.pdf (scripts/protocolos/upload-protocolos-storage.ts)
+//   ordem-interna/ordem-interna-hnre-02-05d.pdf e ordem-interna/pop-jrs-hnre-0N-2026.pdf
+//     (scripts/ordem-interna/upload-ordem-interna-storage.ts)
 // Retorna null quando o arquivo ainda não está no Storage.
 import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 import { app } from './firebaseAuth';
@@ -33,3 +35,7 @@ export const PORTARIA_PDF_PATH = 'dgpm406/portaria-gm-md-3551-2021.pdf';
 export const NORMA_COMPLETA_PDF_PATH = 'dgpm406/dgpm-406-9rev.pdf';
 /** Protocolos Clínico-Assistenciais do HNRe (2025), na íntegra — página Protocolos Clínicos. */
 export const PROTOCOLOS_HNRE_PDF_PATH = 'protocolos-hnre/protocolos-clinicos-hnre-2025.pdf';
+/** Ordem Interna nº 02-05D (JRS/HNRe), assinada — página Ordem Interna e POP. */
+export const ORDEM_INTERNA_PDF_PATH = 'ordem-interna/ordem-interna-hnre-02-05d.pdf';
+/** POP JRS/HNRe assinado (1/2026, 2/2026, 3/2026) — carga por scripts/ordem-interna/upload-ordem-interna-storage.ts. */
+export const popJrsPdfPath = (numero: 1 | 2 | 3) => `ordem-interna/pop-jrs-hnre-0${numero}-2026.pdf`;

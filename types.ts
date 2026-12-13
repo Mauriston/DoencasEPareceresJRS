@@ -1,5 +1,5 @@
 // Ficheiro: types.ts
-export type NavItem = 'splash' | 'home' | 'guide' | 'laws' | 'dgpm406' | 'dgpm406-anexos' | 'protocolos' | 'bizus' | 'concursos' | 'concursosJRS' | 'portaria' | 'exames' | 'apresentacoes' | 'pareceres' | 'inspecoes' | 'videos' | 'pericia-menor' | 'mensagens' | 'usuarios' | 'militares' | 'perfil' | 'escala' | 'configuracoes' | 'ferias' | 'sobre' | 'painel' | 'feedback' | 'instalar-app' | 'chat';
+export type NavItem = 'splash' | 'home' | 'guide' | 'laws' | 'dgpm406' | 'dgpm406-anexos' | 'protocolos' | 'ordem-interna' | 'bizus' | 'concursos' | 'concursosJRS' | 'portaria' | 'exames' | 'apresentacoes' | 'pareceres' | 'inspecoes' | 'videos' | 'pericia-menor' | 'mensagens' | 'usuarios' | 'militares' | 'perfil' | 'escala' | 'configuracoes' | 'ferias' | 'sobre' | 'painel' | 'feedback' | 'instalar-app' | 'chat';
 
 export interface Diagnosis {
   name: string;

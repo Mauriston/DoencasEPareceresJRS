@@ -15,6 +15,7 @@ describe('mapa de rotas (config/routes.ts)', () => {
     expect(viewForPath('/mensagens')).toBe('mensagens');
     expect(viewForPath('/normas/dgpm-406')).toBe('dgpm406');
     expect(viewForPath('/normas/protocolos-clinicos')).toBe('protocolos');
+    expect(viewForPath('/normas/ordem-interna')).toBe('ordem-interna');
     expect(viewForPath('/normas/bizus-ortop')).toBe('bizus');
     expect(viewForPath('/administracao')).toBe('usuarios');
     expect(viewForPath('/administracao/perfis')).toBe('usuarios');
@@ -81,6 +82,8 @@ describe('aliases estáveis', () => {
     expect(destinoDoAlias('/exames')).toBe('/concursos/exames');
     expect(destinoDoAlias('/dgpm-406')).toBe('/normas/dgpm-406');
     expect(destinoDoAlias('/protocolos')).toBe('/normas/protocolos-clinicos');
+    expect(destinoDoAlias('/ordem-interna')).toBe('/normas/ordem-interna');
+    expect(destinoDoAlias('/pop')).toBe('/normas/ordem-interna');
     expect(destinoDoAlias('/usuarios')).toBe('/administracao/usuarios');
     expect(destinoDoAlias('/configuracoes')).toBe('/administracao/emails');
   });

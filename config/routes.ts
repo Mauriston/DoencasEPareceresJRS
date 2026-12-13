@@ -53,6 +53,8 @@ export const ROUTES: RouteDef[] = [
   // Bizus Ortop: ?aba=radiografia|lombalgia|periop abre a subpágina.
   { view: 'bizus', path: '/normas/bizus-ortop' },
   { view: 'laws', path: '/normas/legislacao' },
+  // Ordem Interna da JRS/HNRe e POP JRS/HNRe: ?doc=<id> abre um documento; sem ele, o índice em cards.
+  { view: 'ordem-interna', path: '/normas/ordem-interna' },
   { view: 'videos', path: '/extras/videos' },
   { view: 'apresentacoes', path: '/extras/apresentacoes' },
   // Administração (só Admin; auditoria v3, 8b): /administracao/{secao} — usuarios, perfis, emails, agenda,
@@ -87,6 +89,8 @@ export const ALIASES: AliasRota[] = [
   { de: '/protocolos', para: '/normas/protocolos-clinicos' },
   { de: '/bizus', para: '/normas/bizus-ortop' },
   { de: '/legislacao', para: '/normas/legislacao' },
+  { de: '/ordem-interna', para: '/normas/ordem-interna' },
+  { de: '/pop', para: '/normas/ordem-interna' },
   { de: '/videos', para: '/extras/videos' },
   { de: '/apresentacoes', para: '/extras/apresentacoes' },
   // Antigas páginas soltas de Usuários e Configurações → área Administração.
@@ -127,6 +131,7 @@ const BASE_PATHS: Record<NavItem, string> = {
   protocolos: '/normas/protocolos-clinicos',
   bizus: '/normas/bizus-ortop',
   laws: '/normas/legislacao',
+  'ordem-interna': '/normas/ordem-interna',
   videos: '/extras/videos',
   apresentacoes: '/extras/apresentacoes',
   usuarios: '/administracao',

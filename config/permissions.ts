@@ -50,6 +50,7 @@ export const PAGE_DEFS: PageDef[] = [
   { id: 'protocolos', label: 'Protocolos Clínicos', icon: 'clinical_notes', subtitle: 'Protocolos Clínico-Assistenciais do HNRe (2025), por seção.' },
   { id: 'bizus', label: 'Bizus Ortop', icon: 'orthopedics', subtitle: 'Radiografia ortopédica, lombalgia aguda e cuidados peri-operatórios.' },
   { id: 'laws', label: 'Legislação', icon: 'balance', subtitle: 'Pesquise as leis que fundamentam as IS.' },
+  { id: 'ordem-interna', label: 'Ordem Interna e POP', icon: 'rule', subtitle: 'Ordem Interna da JRS/HNRe e os POP JRS/HNRe, com os fluxogramas dos anexos.' },
   { id: 'videos', label: 'Vídeos', icon: 'smart_display', subtitle: 'Assista vídeos sobre os processos das IS.' },
   { id: 'apresentacoes', label: 'Apresentações', icon: 'co_present', subtitle: 'Apresentações de slides sobre os processos das IS.' },
   // Administração: férias e afastamentos dos usuários da JRS (criar, editar e apagar continuam só com o Admin).

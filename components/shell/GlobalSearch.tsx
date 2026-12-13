@@ -1,9 +1,9 @@
 // Ficheiro: components/shell/GlobalSearch.tsx
 // Busca global (desktop: campo na topbar; celular: campo "Ir para…" no topo do menu, auditoria v3.2/1.1): páginas que o perfil pode acessar (a mesma matriz de
 // permissões do menu), doenças/diagnósticos de Doenças de Lei, seções da Portaria GM-MD
-// 3.551/2021 e as seções e protocolos dos Protocolos Clínicos do HNRe — cada bloco só entra
-// para quem pode acessar a página correspondente. Combobox acessível: setas, Enter e Esc;
-// atalho "/" ou Ctrl+K foca o campo.
+// 3.551/2021, as seções e protocolos dos Protocolos Clínicos do HNRe e os documentos da
+// Ordem Interna e POP — cada bloco só entra para quem pode acessar a página correspondente.
+// Combobox acessível: setas, Enter e Esc; atalho "/" ou Ctrl+K foca o campo.
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NavContext } from '../../context/NavContext';
@@ -16,6 +16,9 @@ import { DOENCAS_PORTARIA, portariaPathSecao } from '../../utils/portaria';
 // Só os rótulos dos protocolos (components/protocolos/indice.ts); o texto, bem maior, fica no
 // catálogo que só a página importa.
 import { SECOES_INDICE } from '../protocolos/indice';
+// Idem para a Ordem Interna e POP: índice LEVE (só metadados); o markdown dos documentos fica
+// em components/ordemInterna/catalogo.ts, carregado só pela própria página.
+import { DOCUMENTOS_OI, docPath } from '../ordemInterna/indice';
 
 interface Resultado {
   id: string;
@@ -73,7 +76,12 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ className = '', vari
         id: `pc-${p.id}`, rotulo: p.rotulo, contexto: `Protocolos Clínicos · ${s.nome}`, icone: 'clinical_notes', to: protocoloPath(p.id),
       })),
     ]);
-    return [...paginas, ...doencas, ...portaria, ...protocolos];
+    // Ordem Interna da JRS/HNRe e POP JRS/HNRe — abrem a página já no documento (?doc=…).
+    const ordemInterna = !canAccessPage('ordem-interna', perfil) ? [] : DOCUMENTOS_OI.map(d => ({
+      id: `oi-${d.id}`, rotulo: d.titulo, contexto: d.subtitulo, icone: d.icone,
+      to: docPath(pathForView('ordem-interna'), d.id),
+    }));
+    return [...paginas, ...doencas, ...portaria, ...protocolos, ...ordemInterna];
   };
 
   const resultados = (() => {
