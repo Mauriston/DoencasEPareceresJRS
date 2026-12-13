@@ -96,7 +96,8 @@ const ROTULO_SITUACAO_URL: Partial<Record<SituacaoURL, { rotulo: string; icone: 
 /** Finalizadas por página ("Mostrar mais"). */
 const PAGINA_FINALIZADAS = 30;
 const CHAVE_VISAO = 'jrs_inspecoes_visao';
-const lerVisaoSalva = (): Visao => { try { return localStorage.getItem(CHAVE_VISAO) === 'calendario' ? 'calendario' : 'tabela'; } catch { return 'tabela'; } };
+// Padrão: Calendário (o usuário só vê Tabela de novo se já tiver escolhido essa visão antes).
+const lerVisaoSalva = (): Visao => { try { return localStorage.getItem(CHAVE_VISAO) === 'tabela' ? 'tabela' : 'calendario'; } catch { return 'calendario'; } };
 const diaDoParam = (v: string | null): string => (/^\d{4}-\d{2}-\d{2}$/.test(v ?? '') ? v! : '');
 const periodoDoDia = (dia: string, hoje: string): FiltroPeriodoValor => (dia === hoje ? { id: 'hoje' } : { id: 'custom', custom: { inicio: dia, fim: dia } });
 
@@ -116,7 +117,7 @@ const VISOES: { value: Visao; label: string; icon: string }[] = [
   { value: 'calendario', label: 'Calendário', icon: 'calendar_month' },
 ];
 
-/** Alternância Tabela · Calendário só com ícones (radiogroup no estilo do Segmented; rótulo em aria-label e title). */
+/** Alternância Tabela · Calendário com ícone e rótulo visível (radiogroup no estilo do Segmented). */
 const AlternarVisao: React.FC<{ value: Visao; onChange: (v: Visao) => void }> = ({ value, onChange }) => {
   const raiz = useRef<HTMLDivElement>(null);
   const aoTecla = (e: React.KeyboardEvent) => {
@@ -133,11 +134,12 @@ const AlternarVisao: React.FC<{ value: Visao; onChange: (v: Visao) => void }> = 
         const ativo = o.value === value;
         return (
           <button
-            key={o.value} type="button" role="radio" aria-checked={ativo} aria-label={o.label} title={o.label} tabIndex={ativo ? 0 : -1}
+            key={o.value} type="button" role="radio" aria-checked={ativo} tabIndex={ativo ? 0 : -1}
             onClick={() => onChange(o.value)}
-            className={`inline-flex items-center justify-center w-8 h-8 rounded-md transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${ativo ? 'bg-navy text-white' : 'text-ink-3 hover:bg-white hover:text-navy'}`}
+            className={`inline-flex items-center gap-1.5 justify-center h-8 px-3 rounded-md text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${ativo ? 'bg-navy text-white' : 'text-ink-3 hover:bg-white hover:text-navy'}`}
           >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">{o.icon}</span>
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{o.icon}</span>
+            {o.label}
           </button>
         );
       })}
@@ -192,6 +194,7 @@ export const Inspecoes: React.FC = () => {
   const minhas = searchParams.get('minhas') === '1';
   const peritoParam = searchParams.get('perito') ?? '';
   const ampParam = searchParams.get('amp') === 'JRS' || searchParams.get('amp') === 'MPI' ? searchParams.get('amp') as 'JRS' | 'MPI' : null;
+  const finalidadeParam = searchParams.get('finalidade') ?? '';
   const [periodo, setPeriodo] = useState<FiltroPeriodoValor | null>(() => {
     const dia = diaDoParam(searchParams.get('dia'));
     return dia ? periodoDoDia(dia, hojeISO()) : situacaoParam === 'hoje' ? { id: 'hoje' } : null;
@@ -315,8 +318,9 @@ export const Inspecoes: React.FC = () => {
   // Minhas = o usuário como perito; senão o perito do chip (?perito=uid).
   const peritoAlvo = minhas ? (usuario?.uid ?? '') : peritoParam;
 
-  // Perito + período + busca (sem aba nem chips): base das contagens das abas e dos chips.
-  const base = useMemo(() => {
+  // Perito + período + busca (sem aba, finalidade nem chips): base das contagens das abas, dos chips e das
+  // opções do filtro de Finalidade (que não deve se autofiltrar pela própria Finalidade escolhida).
+  const baseSemFinalidade = useMemo(() => {
     const termos = normalizarBusca(busca).split(/\s+/).filter(Boolean);
     return (lista ?? [])
       .filter(i => (peritoAlvo ? i.peritoUid === peritoAlvo : true))
@@ -324,9 +328,16 @@ export const Inspecoes: React.FC = () => {
       .filter(i => (intervalo ? passaNoPeriodo(i, intervalo) : true))
       .filter(i => { const alvo = normalizarBusca(`${i.is} ${i.inspecionado} ${i.inspecionadoId} ${i.finalidade} ${i.peritoNome} ${STATUS_IS[statusEfetivoIS(i, hoje)].rotulo}`); return termos.every(t => alvo.includes(t)); });
   }, [lista, peritoAlvo, ampParam, intervalo, busca, hoje]);
+  const base = useMemo(() => (finalidadeParam ? baseSemFinalidade.filter(i => i.finalidade === finalidadeParam) : baseSemFinalidade), [baseSemFinalidade, finalidadeParam]);
 
   const ativasBase = useMemo(() => base.filter(i => i.situacao !== 'finalizada'), [base]);
   const finalizadasBase = useMemo(() => ordenarFinalizadasIS(base.filter(i => i.situacao === 'finalizada')), [base]);
+  // Opções do filtro de Finalidade: as finalidades presentes na aba em exibição, sem o próprio filtro aplicado.
+  const finalidadesDisponiveis = useMemo(() => {
+    const fonte = aba === 'finalizadas' ? baseSemFinalidade.filter(i => i.situacao === 'finalizada') : baseSemFinalidade.filter(i => i.situacao !== 'finalizada');
+    const finalidades: string[] = fonte.map(i => i.finalidade).filter((f): f is string => !!f);
+    return Array.from(new Set(finalidades)).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }, [aba, baseSemFinalidade]);
   const contagens = useMemo(() => ({
     ativas: ativasBase.length,
     finalizadas: finalizadasBase.length,
@@ -347,8 +358,8 @@ export const Inspecoes: React.FC = () => {
     return agruparAtivasIS(filtradas, hoje);
   }, [aba, situacao, base, ativasBase, finalizadasBase, limiteFinalizadas, hoje]);
   const restantesFinalizadas = aba === 'finalizadas' ? Math.max(0, finalizadasBase.length - limiteFinalizadas) : 0;
-  const filtrosAtivos = !!situacao && situacao !== 'finalizadas' || !!peritoAlvo || !!ampParam || !!periodo || !!busca;
-  const limparFiltros = () => { mudarURL({ situacao: aba === 'finalizadas' ? 'finalizadas' : null, perito: null, minhas: null, amp: null }); setPeriodo(null); setBusca(''); };
+  const filtrosAtivos = !!situacao && situacao !== 'finalizadas' || !!peritoAlvo || !!ampParam || !!periodo || !!busca || !!finalidadeParam;
+  const limparFiltros = () => { mudarURL({ situacao: aba === 'finalizadas' ? 'finalizadas' : null, perito: null, minhas: null, amp: null, finalidade: null }); setPeriodo(null); setBusca(''); };
 
   /** Cabeçalho do dia: turno de concurso, bloqueios (todos os peritos ou do perito filtrado), férias e afastamentos. */
   const avisosDoDia = (data: string): AvisoDiaIS[] => [
@@ -720,6 +731,25 @@ export const Inspecoes: React.FC = () => {
                     </fieldset>
                   )}
                 </FiltroPopover>
+                {finalidadesDisponiveis.length > 0 && (
+                  <FiltroPopover variante="chip" nome="Finalidade" icone="flag" resumo={finalidadeParam || 'Finalidade'} ativo={!!finalidadeParam}>
+                    {fechar => (
+                      <fieldset>
+                        <legend className="sr-only">Finalidade</legend>
+                        {[{ valor: '', rotulo: 'Todas as finalidades' }, ...finalidadesDisponiveis.map(f => ({ valor: f, rotulo: f }))].map(opt => (
+                          <label key={opt.valor || 'todas'} className="flex items-center gap-3 min-h-10 px-3 cursor-pointer hover:bg-thead">
+                            <input
+                              type="radio" name="inspecoes-finalidade" className="w-5 h-5 shrink-0 accent-navy"
+                              checked={finalidadeParam === opt.valor}
+                              onChange={() => { mudarURL({ finalidade: opt.valor || null }); fechar(); }}
+                            />
+                            <span className={`text-sm ${finalidadeParam === opt.valor ? 'font-bold text-navy' : 'font-semibold text-ink'}`}>{opt.rotulo}</span>
+                          </label>
+                        ))}
+                      </fieldset>
+                    )}
+                  </FiltroPopover>
+                )}
                 <FiltroPeriodo variante="chip" value={periodo} onChange={setPeriodo} onLimpar={() => setPeriodo(null)} />
               </>}
             />
