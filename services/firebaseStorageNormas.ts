@@ -5,6 +5,7 @@
 //   dgpm406/anexos/anexo-<letra>.pdf
 //   dgpm406/portaria-gm-md-3551-2021.pdf
 //   dgpm406/dgpm-406-9rev.pdf (norma na íntegra)
+//   protocolos-hnre/protocolos-clinicos-hnre-2025.pdf (scripts/protocolos/upload-protocolos-storage.ts)
 // Retorna null quando o arquivo ainda não está no Storage.
 import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 import { app } from './firebaseAuth';
@@ -30,3 +31,5 @@ export const capituloPdfPath = (numero: number) => `dgpm406/capitulos/capitulo-$
 export const anexoPdfPath = (codigo: string) => `dgpm406/anexos/anexo-${codigo.toLowerCase()}.pdf`;
 export const PORTARIA_PDF_PATH = 'dgpm406/portaria-gm-md-3551-2021.pdf';
 export const NORMA_COMPLETA_PDF_PATH = 'dgpm406/dgpm-406-9rev.pdf';
+/** Protocolos Clínico-Assistenciais do HNRe (2025), na íntegra — página Protocolos Clínicos. */
+export const PROTOCOLOS_HNRE_PDF_PATH = 'protocolos-hnre/protocolos-clinicos-hnre-2025.pdf';

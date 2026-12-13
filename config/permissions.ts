@@ -47,6 +47,7 @@ export const PAGE_DEFS: PageDef[] = [
   { id: 'escala', label: 'Escala de Serviço', icon: 'calendar_month', subtitle: 'Escala de supervisão e plantões do SPA.' },
   { id: 'mensagens', label: 'Mensagens', icon: 'chat', subtitle: 'Faça minutas das MSG de IS auxiliado por IA.' },
   { id: 'dgpm406', label: 'DGPM-406', icon: 'anchor', subtitle: 'Consulte capítulos e anexos da DGPM-406.' },
+  { id: 'protocolos', label: 'Protocolos Clínicos', icon: 'clinical_notes', subtitle: 'Protocolos Clínico-Assistenciais do HNRe (2025), por seção.' },
   { id: 'laws', label: 'Legislação', icon: 'balance', subtitle: 'Pesquise as leis que fundamentam as IS.' },
   { id: 'videos', label: 'Vídeos', icon: 'smart_display', subtitle: 'Assista vídeos sobre os processos das IS.' },
   { id: 'apresentacoes', label: 'Apresentações', icon: 'slideshow', subtitle: 'Apresentações de slides sobre os processos das IS.' },

@@ -21,6 +21,8 @@ export const DEFAULT_PAGE_PERMISSIONS: Record<string, Record<Role, boolean>> = {
   escala: { user_medicos: true, user_secretaria: false, user_medicos_mpi: true, user_medicos_geral: true },
   mensagens: { user_medicos: false, user_secretaria: false, user_medicos_mpi: false, user_medicos_geral: false },
   dgpm406: { user_medicos: true, user_secretaria: true, user_medicos_mpi: true, user_medicos_geral: false },
+  // Protocolos Clínicos do HNRe: conteúdo assistencial — liberado também ao Médicos Geral.
+  protocolos: { user_medicos: true, user_secretaria: false, user_medicos_mpi: true, user_medicos_geral: true },
   laws: { user_medicos: true, user_secretaria: true, user_medicos_mpi: true, user_medicos_geral: false },
   videos: { user_medicos: true, user_secretaria: false, user_medicos_mpi: true, user_medicos_geral: false },
   apresentacoes: { user_medicos: true, user_secretaria: false, user_medicos_mpi: true, user_medicos_geral: false },

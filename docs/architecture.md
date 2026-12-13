@@ -333,6 +333,8 @@ Firestore (`pareceres`, `quesitosParecer`); PDF gerado no servidor e guardado no
 ### 7.7 Consulta
 Doenças de Lei (com calculadoras: CDR, Webster, Child-Pugh; tabela de classificação da SIDA/AIDS), exames e índices de concursos, DGPM-406, Portaria e Legislação (Firestore + PDFs no Storage).
 
+`protocolos`: **Protocolos Clínicos** — os Protocolos Clínico-Assistenciais do HNRe (2025), 18 seções e 35 protocolos, com o mesmo índice da DGPM-406 (`components/ProtocolosGuide.tsx`). O texto vem de `content/protocolos-hnre/*.md` e as figuras (fluxogramas, quadros e radiografias) de `public/protocolos/*.webp`, ambos extraídos do PDF por `scripts/protocolos/extrair-protocolos-pdf.py`; o PDF integral fica no Storage (`protocolos-hnre/protocolos-clinicos-hnre-2025.pdf`, enviado por `scripts/protocolos/upload-protocolos-storage.ts`) e abre pelo botão **Download**.
+
 ### 7.8 Formação
 Casos periciais, Vídeos (YouTube), Infográficos (Storage), **Apresentações** (Google Slides, Canva, GitHub Pages, abertas em tela cheia) e Roteiro. Cadastro pelo Admin; visualizações registradas em `visualizacoesExtras`.
 

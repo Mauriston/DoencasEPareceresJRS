@@ -97,6 +97,7 @@ Escala de serviço do SPA: **supervisão** de 24 h (escalado + retém) e **plant
 
 ### 6. Normas e Legislação (`/components/DGPM406Guide.tsx`, `PortariaGuide.tsx` e `LawReference.tsx`)
 * **DGPM-406 e Portaria:** leitura navegável das normas (a Portaria também tem página pública).
+* **Protocolos Clínicos:** os Protocolos Clínico-Assistenciais do HNRe (2025) — 18 seções, 35 protocolos, com tabelas e figuras extraídas do PDF (`components/ProtocolosGuide.tsx`); o PDF integral abre pelo botão **Download**.
 * **Legislação:** lista da coleção `legislacao` (Firestore) com o PDF de cada norma no Firebase Storage, aberto em modal de tela cheia; o Admin cadastra novas normas pela própria página.
 * Documentos em Markdown são renderizados por `MarkdownDocPage.tsx`/`MarkdownContent.tsx`.
 
@@ -132,7 +133,7 @@ Página do menu *Ajuda* (começa oculta: só o Admin vê; o Admin libera por per
 Menu lateral fixo (recolhível; drawer no celular) com as categorias:
 
 1. **Trabalho:** Inspeções de Saúde, Inspecionados, Concursos, Perícia Menor (*Atestados* para MPI e médicos gerais), Escala SVÇ, Pareceres e Mensagens.
-2. **Consulta:** Doenças de Lei, Exames, Índices, DGPM-406, Portaria e Legislação.
+2. **Consulta:** Doenças de Lei, Exames, Índices, DGPM-406, Portaria, Legislação e Protocolos Clínicos.
 3. **Formação:** Vídeos e Apresentações.
 4. **Administração** (Admin): Usuários.
 

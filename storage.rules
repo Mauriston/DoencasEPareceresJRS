@@ -86,6 +86,16 @@ service firebase.storage {
       allow write: if false;
     }
 
+    // PDF integral dos Protocolos Clínico-Assistenciais do HNRe
+    // (protocolos-hnre/protocolos-clinicos-hnre-2025.pdf), baixado pelo botão "Download" da
+    // página Consulta > Protocolos Clínicos. Leitura para usuários autenticados; escrita só
+    // pelo script de carga (scripts/protocolos/upload-protocolos-storage.ts, Admin SDK, que
+    // ignora estas regras).
+    match /protocolos-hnre/{arquivo=**} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
     // Áudio das entrevistas gravadas da IS (config/entrevistas.ts; ADR-014):
     // entrevistas/{isId}/{entrevistaId}/original.{ext}, enviado pelo celular de um membro da
     // junta (Admin ou user_medicos), áudio até 80 MB. Ninguém lê, troca nem apaga pelo app: o

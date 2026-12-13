@@ -202,6 +202,30 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ── Protocolos Clínicos (.md-protocolos): figuras extraídas do PDF ── */
+
+/* Fluxogramas, quadros e radiografias de public/protocolos/ (utils/protocolosMarkdown.ts). */
+.md-protocolos .md-figura {
+  margin: 0 0 1.25rem;
+}
+
+.md-protocolos .md-figura-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.md-protocolos .md-figura figcaption,
+.md-protocolos figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
 /* ── Texto normativo estruturado (.md-norma, opt-in do MarkdownContent; auditoria v3 §10) ── */
 
 /* Âncoras (seção, título, item) não ficam sob a topbar/barra fixa. */
@@ -307,7 +331,8 @@
 }
 
 /* Tabela: contêiner com borda e rolagem lateral no celular. */
-.md-norma .md-tabela {
+.md-norma .md-tabela,
+.md-protocolos .md-tabela {
   margin: 0 0 1rem;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -315,19 +340,23 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.md-norma .md-tabela table {
+.md-norma .md-tabela table,
+.md-protocolos .md-tabela table {
   margin: 0;
   min-width: 32rem;
 }
 
 .md-norma .md-tabela th,
-.md-norma .md-tabela td {
+.md-norma .md-tabela td,
+.md-protocolos .md-tabela th,
+.md-protocolos .md-tabela td {
   border: none;
   border-top: 1px solid var(--line);
   padding: 0.5rem 0.75rem;
 }
 
-.md-norma .md-tabela thead th {
+.md-norma .md-tabela thead th,
+.md-protocolos .md-tabela thead th {
   border-top: none;
   font-size: 0.75rem;
   color: var(--ink-3);

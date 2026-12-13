@@ -205,13 +205,14 @@ export const AREAS_SOBRE: AreaSobre[] = [
     },
   },
   {
-    id: 'consulta', titulo: 'Consulta', chip: 'Consulta', icone: 'manage_search', paginas: ['guide', 'dgpm406', 'portaria', 'laws', 'exames'], destaque: false,
+    id: 'consulta', titulo: 'Consulta', chip: 'Consulta', icone: 'manage_search', paginas: ['guide', 'dgpm406', 'portaria', 'laws', 'exames', 'protocolos'], destaque: false,
     resumo: 'Normas e critérios à mão durante a inspeção.',
     resumoCurto: 'Doenças de Lei, DGPM-406, Portaria e Legislação.',
     itens: [
       'Doenças de Lei, com critérios, exames, documentos e calculadoras (CDR, Webster, Child-Pugh)',
       'Índices mínimos dos concursos e exames mínimos por finalidade de IS',
       'DGPM-406, Portaria GM-MD nº 3.551/2021 e Legislação em PDF',
+      'Protocolos Clínico-Assistenciais do HNRe (2025), com fluxogramas, quadros e radiografias',
     ],
     textoPublico: {
       resumo: 'Normas e critérios à mão durante a inspeção.',
