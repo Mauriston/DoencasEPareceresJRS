@@ -68,7 +68,7 @@ export const ImportarEscalaPdf: React.FC<Props> = ({ onClose, onImportado }) => 
 
   return (
     <Dialog
-      title="Enviar escala (PDF)" icon="picture_as_pdf" size="lg" travado={gravando} onClose={onClose}
+      title="Enviar Escala" icon="upload_file" size="lg" travado={gravando} onClose={onClose}
       footer={(
         <>
           <Button variant="secondary" onClick={onClose} disabled={gravando}>Cancelar</Button>
@@ -77,14 +77,10 @@ export const ImportarEscalaPdf: React.FC<Props> = ({ onClose, onImportado }) => 
       )}
     >
       <div className="space-y-4">
-        <p className="text-ink-3">
-          Envie os PDFs do mês: a <strong className="text-ink">escala de supervisão</strong> e a <strong className="text-ink">escala geral dos médicos</strong> (até dois arquivos; o tipo é reconhecido pelo título).
-          Dias já registrados são atualizados; o restante é mantido. Os PDFs ficam guardados para o botão &quot;Baixar escala (PDF)&quot;.
-        </p>
         <div className="flex flex-wrap items-center gap-2">
           <label className={`${buttonClass('primary')} cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold`}>
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">upload_file</span>
-            {lidos.length ? 'Trocar / adicionar PDF' : 'Selecionar PDF'}
+            {lidos.length ? 'Trocar / adicionar PDF' : 'Selecionar PDFs'}
             <input type="file" multiple accept=".pdf,application/pdf" className="sr-only" disabled={gravando || lendo} onChange={e => { void ler(e.target.files); e.target.value = ''; }} />
           </label>
           {lendo && <span role="status" className="text-xs text-ink-3">Lendo o PDF…</span>}
