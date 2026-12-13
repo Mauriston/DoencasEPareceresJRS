@@ -4,7 +4,7 @@
 //    texto (escaneado) ou vier incompleto (menos dias que o mês), a IA (Gemini, services/geminiAI.ts) lê o PDF;
 //  - arquivamento: o PDF original vai para o Storage (escalas/AAAA-MM/{supervisao|spa}.pdf) e a referência é
 //    mesclada em escalaSpaMeses/AAAA-MM (pdfs.{tipo}), para o botão "Baixar escala (PDF)";
-//  - download: junta os PDFs do mês (supervisão primeiro, depois a escala geral) com o pdf-lib.
+//  - os PDFs ficam no Storage e são abertos um a um pelo menu "Download" da página (services/abrirPdf).
 // Regras: storage.rules (escalas/) e firestore.rules (escalaSpaMeses); só o Admin grava, todos os usuários leem.
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
@@ -145,20 +145,3 @@ const baixarBytes = async (caminho: string): Promise<ArrayBuffer> => {
   return r.arrayBuffer();
 };
 
-/** Junta os PDFs do mês (supervisão e depois escala geral) e baixa ESCALA_AAAA-MM.pdf. */
-export const baixarEscalaMesclada = async (mes: string): Promise<void> => {
-  const pdfs = await urlsPdfsEscala(mes);
-  const tipos = (['supervisao', 'spa'] as TipoEscalaPdf[]).filter(t => pdfs[t]?.caminho);
-  if (!tipos.length) throw new Error('Esta escala não tem PDF arquivado.');
-  const { PDFDocument } = await import('pdf-lib');
-  const saida = await PDFDocument.create();
-  for (const t of tipos) {
-    const origem = await PDFDocument.load(await baixarBytes(pdfs[t]!.caminho));
-    (await saida.copyPages(origem, origem.getPageIndices())).forEach(p => saida.addPage(p));
-  }
-  const bytes = await saida.save();
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
-  const a = document.createElement('a');
-  a.href = url; a.download = `ESCALA_${mes}.pdf`; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-};

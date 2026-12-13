@@ -2,12 +2,17 @@
 // "Enviar escala (PDF)" (só Admin): lê até dois PDFs do mês — a escala de supervisão e a escala geral dos
 // médicos —, detecta o tipo de cada um, mostra a prévia por data (Supervisor/Retém, Dia, Noite, Retém D/N)
 // com os avisos e, ao gravar, salva os dias no Firestore (escalaSpa) e arquiva os PDFs no Storage para o
-// botão "Baixar escala (PDF)" (BotaoBaixarEscalaPdf, exportado aqui).
+// botão "Baixar escala (PDF)" (BotaoBaixarEscalaPdf, exportado aqui). Depois de gravar, o servidor espelha a
+// escala na agenda "SPA HNRe" do Google Agenda; o resultado aparece aqui (falha na agenda não desfaz o salvo).
 import React, { useEffect, useState } from 'react';
 import { Dialog } from '../ui/Dialog';
 import { Button, buttonClass } from '../ui/Button';
 import { gravarEscala } from '../../services/firestoreEscala';
-import { lerEscalaPdf, enviarPdfEscala, urlsPdfsEscala, baixarEscalaMesclada } from '../../services/escalaPdf';
+import { sincronizarAgendaEscala, type ResultadoAgendaSpa } from '../../services/googleServidor';
+import { lerEscalaPdf, enviarPdfEscala, urlsPdfsEscala, type PdfsEscalaMes } from '../../services/escalaPdf';
+import { getStorage, ref, getDownloadURL } from 'firebase/storage';
+import { app } from '../../services/firebaseAuth';
+import { abrirPdf } from '../../services/abrirPdf';
 import { mesclarDias, type ResultadoPdfEscala, type TipoEscalaPdf } from '../../utils/escalaPdf';
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -26,6 +31,8 @@ export const ImportarEscalaPdf: React.FC<Props> = ({ onClose, onImportado }) => 
   const [lendo, setLendo] = useState(false);
   const [erro, setErro] = useState('');
   const [gravando, setGravando] = useState(false);
+  // Escala já gravada: o modal fica só com o resultado da agenda até o "Concluir".
+  const [gravado, setGravado] = useState<{ n: number; meses: string[]; agenda?: ResultadoAgendaSpa; erroAgenda?: string } | null>(null);
 
   const ler = async (arquivos: FileList | null) => {
     if (!arquivos?.length) return;
@@ -57,7 +64,13 @@ export const ImportarEscalaPdf: React.FC<Props> = ({ onClose, onImportado }) => 
     try {
       const n = await gravarEscala(dias);
       for (const l of lidos) await enviarPdfEscala(l.resultado.mes, l.resultado.tipo, l.file);
-      onImportado(n, meses);
+      setGravado({ n, meses });
+      try {
+        setGravado({ n, meses, agenda: await sincronizarAgendaEscala(meses.map(String)) });
+      } catch (e: any) {
+        setGravado({ n, meses, erroAgenda: e?.message || 'Não foi possível atualizar a agenda.' });
+      }
+      setGravando(false);
     } catch (e: any) {
       setErro(e?.message || 'Não foi possível gravar a escala.');
       setGravando(false);
@@ -65,6 +78,24 @@ export const ImportarEscalaPdf: React.FC<Props> = ({ onClose, onImportado }) => 
   };
 
   const nome = (n?: string) => n || '—';
+
+  if (gravado) {
+    const { agenda, erroAgenda } = gravado;
+    const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+    return (
+      <Dialog title="Enviar Escala" icon="upload_file" size="md" onClose={() => onImportado(gravado.n, gravado.meses)}
+        footer={<Button icon="check" onClick={() => onImportado(gravado.n, gravado.meses)}>Concluir</Button>}>
+        <div className="space-y-2 text-sm" role="status">
+          <p className="font-semibold text-navy">Escala gravada: {plural(gravado.n, 'dia', 'dias')}.</p>
+          {!agenda && !erroAgenda && <p className="text-ink-3">Atualizando a agenda SPA HNRe…</p>}
+          {erroAgenda && <p role="alert" className="font-semibold text-wine">Agenda SPA HNRe não atualizada: {erroAgenda}</p>}
+          {agenda && <p>Agenda SPA HNRe: {plural(agenda.criados, 'evento criado', 'eventos criados')}, {plural(agenda.atualizados, 'atualizado', 'atualizados')}.</p>}
+          {agenda && agenda.naoEncontrados.length > 0 && <p className="text-wine">Sem convite (usuário ou e-mail não encontrado): {agenda.naoEncontrados.join(', ')}.</p>}
+          {agenda && agenda.falhas.length > 0 && <p role="alert" className="text-wine">Falhas: {agenda.falhas.slice(0, 10).join('; ')}.</p>}
+        </div>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog
@@ -130,24 +161,23 @@ export const ImportarEscalaPdf: React.FC<Props> = ({ onClose, onImportado }) => 
   );
 };
 
-/** Download da escala do mês (AAAA-MM): junta os PDFs arquivados num só. `tem` = o mês tem PDF salvo. */
-export const useBaixarEscalaPdf = (mes: string) => {
-  const [tem, setTem] = useState(false);
-  const [baixando, setBaixando] = useState(false);
+/** PDFs arquivados do mês (AAAA-MM) e abertura de cada um a partir do Storage (services/abrirPdf, como nos demais PDFs do app). */
+export const usePdfsEscala = (mes: string) => {
+  const [pdfs, setPdfs] = useState<PdfsEscalaMes>({});
   const [erro, setErro] = useState('');
 
   useEffect(() => {
     let vivo = true;
-    setTem(false); setErro('');
-    urlsPdfsEscala(mes).then(p => { if (vivo) setTem(!!(p.supervisao || p.spa)); }).catch(() => { if (vivo) setTem(false); });
+    setPdfs({}); setErro('');
+    urlsPdfsEscala(mes).then(p => { if (vivo) setPdfs(p); }).catch(() => { if (vivo) setPdfs({}); });
     return () => { vivo = false; };
   }, [mes]);
 
-  const baixar = async () => {
-    setBaixando(true); setErro('');
-    try { await baixarEscalaMesclada(mes); }
-    catch (e: any) { setErro(e?.message || 'Não foi possível baixar a escala.'); }
-    finally { setBaixando(false); }
+  const abrir = (tipo: TipoEscalaPdf) => {
+    const p = pdfs[tipo];
+    if (!p) return;
+    setErro('');
+    abrirPdf(() => getDownloadURL(ref(getStorage(app), p.caminho))).catch(() => setErro('Não foi possível abrir o PDF.'));
   };
-  return { tem, baixando, erro, baixar };
+  return { pdfs, erro, abrir };
 };

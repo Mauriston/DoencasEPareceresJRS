@@ -1157,6 +1157,9 @@ async function startServer() {
     (await import("./servidor/google/agenda")).sincronizarEventoIS(db, b)));
   app.post("/api/agenda/evento-bloqueio", rotaGoogle("agenda-evento-bloqueio", PERFIS_EQUIPE, async (db, b) =>
     (await import("./servidor/google/agenda")).sincronizarEventoBloqueio(db, b)));
+  // Escala SVÇ do SPA → agenda "SPA HNRe" (servidor/google/agendaSpa.ts). Só o Admin; corpo { mes: "AAAA-MM" } ou { datas: [...] }.
+  app.post("/api/escala/sincronizar-agenda", rotaGoogle("escala-sincronizar-agenda", ["admin"], async (db, b) =>
+    (await import("./servidor/google/agendaSpa")).sincronizarAgendaSpa(db, b)));
   app.post("/api/agenda/concursos", rotaGoogle("agenda-concursos", PERFIS_EQUIPE, async (db, b) =>
     (await import("./servidor/google/agenda")).sincronizarEventosConcursos(db, b)));
 
