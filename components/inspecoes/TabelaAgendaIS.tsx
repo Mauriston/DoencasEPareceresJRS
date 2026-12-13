@@ -1,14 +1,14 @@
 // Ficheiro: components/inspecoes/TabelaAgendaIS.tsx
 // Lista das Inspeções de Saúde (auditoria v3, 2b · I4–I8 · 4g).
-// Desktop: UMA tabela com colgroup fixo — Quando · IS · Inspecionado · finalidade · Perito (avatar) · Prazo · etapa · Status · ⋮ —
+// Desktop: UMA tabela com colgroup fixo — Quando · IS · Inspecionado · Finalidade · Status · Perito (avatar) · ⋮ —
 // e os grupos (Hoje, cada próximo dia, Entrevistados aguardando conclusão, Abertas sem agendamento; ou meses, na aba
 // Finalizadas) como linhas de cabeçalho dentro dela: as colunas ficam alinhadas entre grupos (I7). A coluna Quando
-// não repete o que o cabeçalho do grupo já diz (I6); o prazo das abertas aparece com barra e a etapa do fluxo em 6
-// segmentos (I4/I8). Clique na linha (ou no nº da IS) abre o detalhe; clique no nome copia o nome completo; clique no
-// perito troca o perito.
+// não repete o que o cabeçalho do grupo já diz (I6). Clique na linha (ou no nº da IS) abre o detalhe; clique no nome
+// copia o nome completo; clique no perito troca o perito.
 // Celular: um cartão por grupo, com o dia no cabeçalho, os avisos do dia (bloqueios, turno de concurso, férias) e,
 // para quem agenda, linhas tracejadas "HH:MM livre · Agendar" entre as IS do dia.
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { MenuAcoes, type ItemMenu } from '../ui/MenuAcoes';
 import { StatusTag } from '../ui/StatusTag';
 import { AgendaDia, LinhaAgenda } from '../ui/AgendaDia';
@@ -17,7 +17,7 @@ import type { PeritoIS } from '../../services/peritosIS';
 import { useUrlArquivo } from '../../services/arquivosStorage';
 import { iniciaisDe } from '../ui/AvatarRadioGroup';
 import { copiarTexto } from './CampoCopiavel';
-import { etapaIS, prazoIS, quandoIS, statusListaIS, TOTAL_ETAPAS_IS, type GrupoIS, type TipoGrupoIS } from './listaIS';
+import { prazoIS, quandoIS, statusListaIS, type GrupoIS, type TipoGrupoIS } from './listaIS';
 
 /** Aviso no cabeçalho de um dia (bloqueio, turno de concurso, férias). */
 export interface AvisoDiaIS { chave: string; icone: string; texto: string }
@@ -47,42 +47,24 @@ export interface TabelaAgendaISProps {
 
 const PONTO: Record<TipoGrupoIS, string> = { dia: 'bg-navy', aguardando: 'bg-gold-ink', abertas: 'bg-ink-3', mes: 'bg-ink-4' };
 
-const linhaSub = (is: InspecaoRecord, om: string | undefined): string => [is.finalidade, is.amp, om].filter(Boolean).join(' · ');
-
-/** Prazo (abertas) ou etapa do fluxo (demais), com barra. */
-const PrazoEtapa: React.FC<{ is: InspecaoRecord; hoje: string }> = ({ is, hoje }) => {
-  const prazo = prazoIS(is, hoje);
-  if (prazo) {
-    return (
-      <span className="flex flex-col gap-1">
-        <span className={`text-xs font-semibold tabular-nums ${prazo.atrasada ? 'text-wine' : 'text-ink-3'}`}>{prazo.texto}</span>
-        <span className="block h-1.5 w-full max-w-[7.5rem] rounded-full bg-thead overflow-hidden" aria-hidden="true">
-          <span className={`block h-full rounded-full ${prazo.atrasada ? 'bg-wine' : 'bg-navy'}`} style={{ width: `${prazo.pct}%` }} />
-        </span>
-      </span>
-    );
-  }
-  const etapa = etapaIS(statusListaIS(is, hoje).status);
-  if (!etapa) return null;
-  return (
-    <span className="flex flex-col gap-1">
-      <span className="text-xs font-semibold text-ink-3 truncate">{etapa.passo > 0 ? `${etapa.rotulo} · ${etapa.passo} de ${TOTAL_ETAPAS_IS}` : etapa.rotulo}</span>
-      <span className="flex gap-0.5" aria-hidden="true">
-        {Array.from({ length: TOTAL_ETAPAS_IS }, (_, i) => <span key={i} className={`w-4 h-1.5 rounded-sm ${i < etapa.passo ? 'bg-navy' : 'bg-line'}`} />)}
-      </span>
-    </span>
-  );
-};
-
-/** Avatar do perito (foto ou iniciais) com tooltip do nome ao passar o mouse ou focar. */
+/** Avatar do perito (foto ou iniciais), que cresce com uma mola ao passar o mouse ou focar, com tooltip do nome. */
 const AvatarPerito: React.FC<{ nome: string; imageProfile?: string }> = ({ nome, imageProfile }) => {
   const { src } = useUrlArquivo(imageProfile);
   const iniciais = iniciaisDe(nome);
+  const reduzirMovimento = useReducedMotion();
   return (
-    <span className="relative inline-flex group/perito">
-      {src
-        ? <img src={src} alt="" className="w-8 h-8 rounded-full object-cover border border-line" />
-        : <span aria-hidden="true" className="w-8 h-8 rounded-full bg-navy text-white text-xs font-bold flex items-center justify-center">{iniciais || <span className="material-symbols-outlined text-[18px]">person</span>}</span>}
+    <span className="relative inline-flex group/perito z-0 hover:z-10 focus-within:z-10">
+      <motion.span
+        className="inline-flex"
+        style={{ transformOrigin: 'center' }}
+        whileHover={reduzirMovimento ? undefined : { scale: 1.35 }}
+        whileFocus={reduzirMovimento ? undefined : { scale: 1.35 }}
+        transition={{ type: 'spring', stiffness: 450, damping: 22 }}
+      >
+        {src
+          ? <img src={src} alt="" className="w-8 h-8 rounded-full object-cover border border-line" />
+          : <span aria-hidden="true" className="w-8 h-8 rounded-full bg-navy text-white text-xs font-bold flex items-center justify-center">{iniciais || <span className="material-symbols-outlined text-[18px]">person</span>}</span>}
+      </motion.span>
       <span
         role="tooltip"
         className="pointer-events-none absolute left-1/2 bottom-full mb-1 -translate-x-1/2 z-20 whitespace-nowrap rounded-md bg-navy px-2 py-1 text-xs font-semibold text-white shadow-lg opacity-0 transition-opacity group-hover/perito:opacity-100 group-focus-within/perito:opacity-100"
@@ -125,19 +107,19 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
           <col className="w-24" />
           <col className="w-24" />
           <col />
-          <col className="w-20" />
+          <col className="w-48" />
           <col className="w-44" />
-          <col className="w-44" />
+          <col className="w-16" />
           <col className="w-12" />
         </colgroup>
         <thead>
           <tr className="bg-thead text-xs text-ink-3 text-left border-y border-line">
             <th scope="col" className="px-4 py-2 font-semibold">Quando</th>
             <th scope="col" className="px-2 py-2 font-semibold">IS</th>
-            <th scope="col" className="px-2 py-2 font-semibold">Inspecionado · finalidade</th>
-            <th scope="col" className="px-2 py-2 font-semibold">Perito</th>
-            <th scope="col" className="px-2 py-2 font-semibold">Prazo · etapa</th>
+            <th scope="col" className="px-2 py-2 font-semibold">Inspecionado</th>
+            <th scope="col" className="px-2 py-2 font-semibold">Finalidade</th>
             <th scope="col" className="px-2 py-2 font-semibold">Status</th>
+            <th scope="col" className="px-2 py-2 font-semibold">Perito</th>
             <th scope="col"><span className="sr-only">Ações</span></th>
           </tr>
         </thead>
@@ -178,18 +160,25 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
                       </button>
                     </td>
                     <td className="px-2 py-1.5 leading-tight min-w-0">
-                      <button
-                        type="button" onClick={e => copiarNome(e, nome)}
-                        title={`${nome} · clique para copiar o nome`} aria-label={`Copiar o nome ${nome}`}
-                        className="block max-w-full font-semibold text-navy truncate text-left cursor-copy rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
-                      >
-                        {nome}
-                      </button>
-                      <span className="block text-xs text-ink-3 truncate" title={linhaSub(is, omDe(is))}>{linhaSub(is, omDe(is))}</span>
+                      {(() => {
+                        const om = omDe(is);
+                        const texto = om ? `${nome} (${om})` : nome;
+                        return (
+                          <button
+                            type="button" onClick={e => copiarNome(e, nome)}
+                            title={`${nome} · clique para copiar o nome`} aria-label={`Copiar o nome ${nome}`}
+                            className="block max-w-full font-semibold text-navy truncate text-left cursor-copy rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
+                          >
+                            {texto}
+                          </button>
+                        );
+                      })()}
                     </td>
-                    <td className="px-2 py-1.5 min-w-0" onClick={e => e.stopPropagation()}>{perito(is)}</td>
-                    <td className="px-2 py-1.5"><PrazoEtapa is={is} hoje={hoje} /></td>
+                    <td className="px-2 py-1.5 align-top">
+                      <span className="block text-xs text-ink leading-snug break-words">{is.finalidade}</span>
+                    </td>
                     <td className="px-2 py-1.5 min-w-0"><StatusTag tone={st.tom} title={st.rotulo} className="max-w-full truncate">{st.rotulo}</StatusTag></td>
+                    <td className="px-2 py-1.5 min-w-0" onClick={e => e.stopPropagation()}>{perito(is)}</td>
                     <td className="pr-2 py-1.5 text-right" onClick={e => e.stopPropagation()}>
                       {itens.length > 0 && <MenuAcoes size="sm" rotulo={`Ações da IS ${is.is}`} itens={itens} />}
                     </td>
