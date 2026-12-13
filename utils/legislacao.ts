@@ -10,12 +10,15 @@ import { imagemAmpliavel } from './ordemInternaMarkdown';
 export type GrupoLegislacao = 'leis' | 'portarias' | 'dgpm' | 'cfm' | 'outras';
 
 export const GRUPOS_LEGISLACAO: { value: GrupoLegislacao; label: string }[] = [
-  { value: 'leis', label: 'Leis e Decretos' },
-  { value: 'portarias', label: 'Portarias' },
   { value: 'dgpm', label: 'DGPM' },
-  { value: 'cfm', label: 'Res CFM' },
+  { value: 'portarias', label: 'Portarias' },
   { value: 'outras', label: 'Outras MB' },
+  { value: 'leis', label: 'Leis e Decretos' },
+  { value: 'cfm', label: 'Res CFM' },
 ];
+
+/** Aba aberta quando a URL não traz ?grupo=. */
+export const GRUPO_PADRAO_LEGISLACAO: GrupoLegislacao = 'dgpm';
 
 /** Grupo da norma pelo id (slug) ou, na falta, pela identificação ("LEI nº…", "RESOLUÇÃO CFM…"). */
 export const grupoDaLegislacao = (id: string, identificacao = ''): GrupoLegislacao => {

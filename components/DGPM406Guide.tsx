@@ -188,7 +188,7 @@ export const DGPM406Guide: React.FC = () => {
         />
 
         {/* Celular: barra fixa com o item atual, anterior/próximo e o índice em drawer. */}
-        <div className="md:hidden sticky top-0 z-sticky -mx-4 px-3 py-2 bg-white border-b border-line">
+        <div className="md:hidden sticky top-[var(--altura-abas-normas,0px)] z-sticky -mx-4 px-3 py-2 bg-white border-b border-line">
           {buscaMobile ? (
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center gap-1.5">
@@ -223,7 +223,7 @@ export const DGPM406Guide: React.FC = () => {
 
         <div className="md:grid md:grid-cols-12 md:gap-6 md:items-start">
           {/* Desktop: índice fixo, com rolagem própria. */}
-          <aside className="hidden md:block md:col-span-3 sticky top-4 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain bg-white border border-line rounded-xl p-3">
+          <aside className="hidden md:block md:col-span-3 sticky top-[calc(var(--altura-abas-normas,0px)+1rem)] max-h-[calc(100dvh-6rem-var(--altura-abas-normas,0px))] overflow-y-auto overscroll-contain bg-white border border-line rounded-xl p-3">
             <div className="flex flex-col gap-1.5 mb-2">
               <CampoBusca valor={termo} onChange={setTermo} placeholder="Buscar no texto" onEnter={s => (s ? busca.anterior() : busca.proxima())} />
               <ContadorBusca {...busca} termo={termo} />

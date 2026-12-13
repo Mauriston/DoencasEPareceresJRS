@@ -136,7 +136,7 @@ export const LegislacaoDocumento: React.FC<LegislacaoDocumentoProps> = ({ law, m
         />
 
         {indice.length > 0 && (
-          <div className="md:hidden sticky top-0 z-sticky -mx-4 px-3 py-2 bg-white border-b border-line">
+          <div className="md:hidden sticky top-[var(--altura-abas-normas,0px)] z-sticky -mx-4 px-3 py-2 bg-white border-b border-line">
             <button
               type="button"
               onClick={() => setIndiceAberto(true)}
@@ -154,7 +154,7 @@ export const LegislacaoDocumento: React.FC<LegislacaoDocumentoProps> = ({ law, m
 
         <div className="md:grid md:grid-cols-12 md:gap-6 md:items-start">
           {indice.length > 0 && (
-            <aside className="hidden md:block md:col-span-3 sticky top-4 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain bg-white border border-line rounded-xl p-3">
+            <aside className="hidden md:block md:col-span-3 sticky top-[calc(var(--altura-abas-normas,0px)+1rem)] max-h-[calc(100dvh-6rem-var(--altura-abas-normas,0px))] overflow-y-auto overscroll-contain bg-white border border-line rounded-xl p-3">
               <ListaIndice itens={indice} ativo={ativo} onIr={irPara} />
             </aside>
           )}
@@ -165,7 +165,7 @@ export const LegislacaoDocumento: React.FC<LegislacaoDocumentoProps> = ({ law, m
             <DestaquesNorma pagina="legislacao" doc={law.id} raiz={texto} className="mb-4" />
             {/* Capa: primeira página do PDF, antes do texto. Sem títulos aqui dentro (aplicarIds casa h2–h6 por posição). */}
             {capa && (
-              <div id={ID_CAPA_DOCUMENTO} className="scroll-mt-20 flex justify-center mb-8">
+              <div id={ID_CAPA_DOCUMENTO} className="scroll-mt-[calc(5rem+var(--altura-abas-normas,0px))] flex justify-center mb-8">
                 <button
                   type="button"
                   onClick={() => setAmpliada({ src: urlImagem(capa.src), legenda: capa.alt })}
@@ -185,7 +185,7 @@ export const LegislacaoDocumento: React.FC<LegislacaoDocumentoProps> = ({ law, m
               </div>
             )}
             <div
-              className="[&_h2]:scroll-mt-20 [&_h3]:scroll-mt-20 [&_h4]:scroll-mt-20"
+              className="[&_h2]:scroll-mt-[calc(5rem+var(--altura-abas-normas,0px))] [&_h3]:scroll-mt-[calc(5rem+var(--altura-abas-normas,0px))] [&_h4]:scroll-mt-[calc(5rem+var(--altura-abas-normas,0px))]"
               onClick={e => {
                 const figura = (e.target as HTMLElement).closest<HTMLElement>('[data-ampliar]');
                 if (figura) { e.preventDefault(); setAmpliada({ src: figura.dataset.ampliar!, legenda: figura.dataset.legenda ?? '' }); }

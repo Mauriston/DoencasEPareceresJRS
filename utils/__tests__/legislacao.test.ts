@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  GRUPOS_LEGISLACAO, grupoDaLegislacao, temTextoDaLegislacao, carregarTextoDaLegislacao,
+  GRUPOS_LEGISLACAO, GRUPO_PADRAO_LEGISLACAO, grupoDaLegislacao, temTextoDaLegislacao, carregarTextoDaLegislacao,
   renderizarLegislacaoComFiguras,
 } from '../legislacao';
 import { CAPAS_LEGISLACAO, CAPA_DGPM406, capaDaLegislacao } from '../legislacaoCapas';
@@ -34,8 +34,9 @@ const imagensDe = (texto: string) => [...texto.matchAll(/!\[[^\]]*\]\(([^)\s]+)\
 
 describe('abas da Legislação', () => {
   it('são cinco, na ordem do plano', () => {
-    expect(GRUPOS_LEGISLACAO.map(g => g.value)).toEqual(['leis', 'portarias', 'dgpm', 'cfm', 'outras']);
-    expect(GRUPOS_LEGISLACAO[4].label).toBe('Outras MB');
+    expect(GRUPOS_LEGISLACAO.map(g => g.value)).toEqual(['dgpm', 'portarias', 'outras', 'leis', 'cfm']);
+    expect(GRUPOS_LEGISLACAO.map(g => g.label)).toEqual(['DGPM', 'Portarias', 'Outras MB', 'Leis e Decretos', 'Res CFM']);
+    expect(GRUPO_PADRAO_LEGISLACAO).toBe('dgpm');
   });
 
   it('classifica as 11 normas atuais e as 8 novas', () => {

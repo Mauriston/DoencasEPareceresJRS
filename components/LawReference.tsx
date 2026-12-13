@@ -1,6 +1,6 @@
 // Ficheiro: components/LawReference.tsx
 // Página Legislação: itens vindos do Firestore (coleção "legislacao"), agrupados
-// em abas (Leis e Decretos · Portarias · DGPM · Res CFM · Outras MB, ?grupo=). A DGPM-406 e a Portaria 3.551 são
+// em abas (DGPM · Portarias · Outras MB · Leis e Decretos · Res CFM, ?grupo=; padrão DGPM). A faixa de abas fica fixa sob a topbar em todos os estados (lista e leitor). A DGPM-406 e a Portaria 3.551 são
 // itens com leitor próprio (?doc=dgpm-406 / ?doc=portaria-gm-md-3551-2021), sem depender do Firestore. O clique abre o
 // texto da norma (?doc=<id>, content/legislacao/<id>.md) com índice e botão Download;
 // sem texto convertido, abre o PDF do Storage em nova aba.
@@ -22,7 +22,7 @@ import { comItensVirtuais } from '../utils/legislacaoVirtual';
 const PortariaGuide = React.lazy(() => import('./PortariaGuide').then(m => ({ default: m.PortariaGuide })));
 // Leitor próprio da DGPM-406 (9ª Rev; carrega os .md eager): idem, só ao abrir o item.
 const DGPM406Guide = React.lazy(() => import('./DGPM406Guide').then(m => ({ default: m.DGPM406Guide })));
-import { GRUPOS_LEGISLACAO, grupoDaLegislacao, carregarTextoDaLegislacao, temTextoDaLegislacao, type GrupoLegislacao } from '../utils/legislacao';
+import { GRUPOS_LEGISLACAO, GRUPO_PADRAO_LEGISLACAO, grupoDaLegislacao, carregarTextoDaLegislacao, temTextoDaLegislacao, type GrupoLegislacao } from '../utils/legislacao';
 import { getMainScroller } from '../utils/dom';
 import { LegislacaoForm } from './LegislacaoForm';
 import { IMAGEM_PADRAO_LEGISLACAO, listarLegislacao, LegislacaoDoc } from '../services/firestoreLegislacao';
@@ -44,7 +44,7 @@ export const LawReference: React.FC<LawReferenceProps> = ({ podeCadastrar = fals
 
   const [params, setParams] = useSearchParams();
   const grupoParam = params.get('grupo') as GrupoLegislacao | null;
-  const grupo: GrupoLegislacao = GRUPOS_LEGISLACAO.some(g => g.value === grupoParam) ? grupoParam! : 'leis';
+  const grupo: GrupoLegislacao = GRUPOS_LEGISLACAO.some(g => g.value === grupoParam) ? grupoParam! : GRUPO_PADRAO_LEGISLACAO;
   const docId = params.get('doc');
 
   const carregar = () => listarLegislacao().then(setItens).catch(() => setErro(true));
@@ -63,7 +63,11 @@ export const LawReference: React.FC<LawReferenceProps> = ({ podeCadastrar = fals
     mut(p);
     setParams(p);
   };
-  const escolherGrupo = (g: GrupoLegislacao) => mudarParams(p => { p.set('grupo', g); ['doc', 't', 'secao', 'item', 'cap'].forEach(k => p.delete(k)); });
+  // Aba (também a já ativa): vai à página inicial do grupo (lista de cards), sem nenhum parâmetro de documento.
+  const escolherGrupo = (g: GrupoLegislacao) => {
+    setParams(new URLSearchParams({ grupo: g }));
+    rolarAoTopo();
+  };
   const voltar = () => { mudarParams(p => ['doc', 't', 'secao', 'item', 'cap'].forEach(k => p.delete(k))); rolarAoTopo(); };
 
   const abrir = async (law: LegislacaoDoc) => {
@@ -101,43 +105,53 @@ export const LawReference: React.FC<LawReferenceProps> = ({ podeCadastrar = fals
       .catch(() => { if (vivo) setTextoAberto({ id: idAberto, md: null }); });
     return () => { vivo = false; };
   }, [idAberto]);
-  if (ehDgpm406) {
-    return (
-      <React.Suspense fallback={<div className="flex flex-col flex-1"><Container size="data" className="pt-4 md:pt-8"><p className="text-sm text-ink-3">Carregando…</p></Container></div>}>
-        <DGPM406Guide />
-      </React.Suspense>
-    );
+  const carregandoNorma = <div className="flex flex-col flex-1"><Container size="data" className="pt-4 md:pt-8"><p className="text-sm text-ink-3">Carregando…</p></Container></div>;
+  let leitor: React.ReactNode = null;
+  if (ehDgpm406) leitor = <React.Suspense fallback={carregandoNorma}><DGPM406Guide /></React.Suspense>;
+  else if (ehPortaria3551) leitor = <React.Suspense fallback={carregandoNorma}><PortariaGuide /></React.Suspense>;
+  else if (lawAberta && idAberto) {
+    if (textoAberto?.id !== idAberto) leitor = carregandoNorma;
+    else if (textoAberto.md) leitor = <LegislacaoDocumento law={lawAberta} markdown={textoAberto.md} onVoltar={voltar} />;
   }
-  if (ehPortaria3551) {
+
+  // Faixa de abas igual à da Ficha: fixa logo abaixo da topbar, em todos os estados (lista e leitor).
+  // --altura-abas-normas (48 px = item da aba) é lida pelos leitores para deslocar barras fixas, índices e âncoras.
+  const faixaAbas = (
+    <div className="sticky top-0 z-sticky bg-white border-b border-line print:static">
+      <Container size="data">
+        <AbasSublinhadas<GrupoLegislacao>
+          idBase="legislacao"
+          rotulo="Grupos de legislação"
+          ativa={grupo}
+          onChange={escolherGrupo}
+          distribuir="nunca"
+          className="-mx-4 px-4 md:mx-0 md:px-0"
+          abas={GRUPOS_LEGISLACAO.map(g => ({ id: g.value, rotulo: g.label, contagem: itens ? contagem[g.value] : undefined }))}
+        />
+      </Container>
+    </div>
+  );
+  const raiz = 'flex flex-col flex-1 [--altura-abas-normas:48px]';
+
+  if (leitor) {
     return (
-      <React.Suspense fallback={<div className="flex flex-col flex-1"><Container size="data" className="pt-4 md:pt-8"><p className="text-sm text-ink-3">Carregando…</p></Container></div>}>
-        <PortariaGuide />
-      </React.Suspense>
+      <div className={raiz}>
+        {faixaAbas}
+        <div id="legislacao-painel" className="flex flex-col flex-1">{leitor}</div>
+      </div>
     );
-  }
-  if (lawAberta && idAberto) {
-    if (textoAberto?.id !== idAberto) return <div className="flex flex-col flex-1"><Container size="data" className="pt-4 md:pt-8"><p className="text-sm text-ink-3">Carregando…</p></Container></div>;
-    if (textoAberto.md) return <LegislacaoDocumento law={lawAberta} markdown={textoAberto.md} onVoltar={voltar} />;
   }
 
   return (
-    <div className="flex flex-col flex-1">
-      <Container size="data" className={`pt-4 md:pt-8 pb-4 md:pb-10`}>
+    <div className={raiz}>
+      {faixaAbas}
+      <Container size="data" className="pt-4 md:pt-8 pb-4 md:pb-10">
         <PageHeader title="Normas e Legislação" description="Pesquise as leis e normas que fundamentam as inspeções de saúde."
           fab={podeCadastrar ? { icon: 'add', label: 'Cadastrar lei', onClick: () => setNovo(true) } : undefined}
         />
 
         {erro && <p className="text-sm text-ink-3">Não foi possível carregar a legislação.</p>}
         {!erro && itens === null && <p className="text-sm text-ink-3">Carregando…</p>}
-
-        <AbasSublinhadas
-          idBase="legislacao"
-          rotulo="Grupos de legislação"
-          className="mb-4 md:mb-6"
-          ativa={grupo}
-          onChange={escolherGrupo}
-          abas={GRUPOS_LEGISLACAO.map(g => ({ id: g.value, rotulo: g.label, contagem: itens ? contagem[g.value] : undefined }))}
-        />
 
         <div id="legislacao-painel" role="tabpanel" aria-labelledby={`legislacao-aba-${grupo}`}>
         {itens !== null && visiveis.length === 0 && <Card padding="none"><EmptyState icon="gavel" title="Nenhuma norma neste grupo" description="Escolha outro grupo acima para ver as demais leis." /></Card>}
