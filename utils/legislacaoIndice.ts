@@ -19,7 +19,7 @@ export const METADADOS_NORMAS: Record<string, MetadadosNorma> = {
   'lei-6782-1980': { legislacao: 'LEI nº 6.782/1980', titulo: 'Equiparação do Acidente de Serviço à Doença Profissional' },
   'lei-6880-1980': { legislacao: 'LEI nº 6.880/1980', titulo: 'Estatuto dos Militares' },
   'mp-2215-2001': { legislacao: 'MP nº 2.215/2001', titulo: 'Reestruturação da Remuneração das Forças Armadas' },
-  'portaria-gm-md-3551-2021': { legislacao: 'PORTARIA GM-MD nº 3551/2021', titulo: 'Portaria Normativa MD' },
+  'portaria-gm-md-3551-2021': { legislacao: 'PORTARIA GM-MD nº 3551/2021', titulo: 'Doenças Previstas em Lei' },
   'res-cfm-1658-2002': { legislacao: 'RESOLUÇÃO CFM nº 1.658/2002', titulo: 'Norma CFM Atestados Médicos' },
   'res-cfm-2381-2024': { legislacao: 'RESOLUÇÃO CFM nº 2.381/2024', titulo: 'Norma CFM Documentos Médicos' },
   'res-cfm-2430-2025': { legislacao: 'RESOLUÇÃO CFM nº 2.430/2025', titulo: 'Norma CFM Ato Médico-Pericial' },
@@ -30,5 +30,6 @@ export const METADADOS_NORMAS: Record<string, MetadadosNorma> = {
   'res-cfm-2473-2026': { legislacao: 'RESOLUÇÃO CFM nº 2.473/2026', titulo: 'Comissões de Ética Médica dos estabelecimentos de saúde' },
   matdoc: { legislacao: 'MaTDoc', titulo: 'Manual Técnico de Produção de Documentos da MB' },
   'sgm-105-rev6': { legislacao: 'SGM-105 REV 6 (NODAM)', titulo: 'Normas sobre Documentação Administrativa e Arquivamento na Marinha' },
+  'nordinavnatal-90-03': { legislacao: 'NORDINAVNATAL nº 90-03', titulo: 'Controle e acompanhamento de militares do Serviço Militar Temporário agregados ou encostados' },
   rdm: { legislacao: 'RDM', titulo: 'Regulamento Disciplinar para a Marinha (Decreto nº 88.545/1983)' },
 };

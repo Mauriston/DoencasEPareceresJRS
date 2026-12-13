@@ -31,6 +31,7 @@ export const CAPAS_LEGISLACAO: Record<string, CapaLegislacao> = {
   'res-cfm-2473-2026': capa('res-cfm-2473-2026', 'Resolução CFM nº 2.473/2026', 1200, 1696),
   'matdoc': capa('matdoc', 'MaTDoc', 1200, 1696),
   'sgm-105-rev6': capa('sgm-105-rev6', 'SGM-105 REV 6 (NODAM)', 1200, 1698),
+  'nordinavnatal-90-03': capa('nordinavnatal-90-03', 'NORDINAVNATAL nº 90-03', 1200, 1697),
   'rdm': capa('rdm', 'RDM (Regulamento Disciplinar para a Marinha)', 886, 1300),
 };
 

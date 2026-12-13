@@ -72,6 +72,12 @@ export const NORMAS: NormaCarga[] = [
     arquivo: 'SGM-105-REV5-2021', imagemDe: 'dgpm-310-rev5',
   },
   {
+    id: 'nordinavnatal-90-03', legislacao: 'NORDINAVNATAL nº 90-03',
+    titulo: 'Controle e acompanhamento de militares do Serviço Militar Temporário agregados ou encostados',
+    providencias: 'Procedimentos para o controle e acompanhamento de Militares do Serviço Militar Temporário na condição de agregados ou encostados e dos que completarem sessenta dias de LTSP (Comando do 3º Distrito Naval, 28/09/2026).',
+    arquivo: 'NORDINAVNATAL', imagemDe: 'dgpm-310-rev5',
+  },
+  {
     id: 'rdm', legislacao: 'RDM',
     titulo: 'Regulamento Disciplinar para a Marinha (Decreto nº 88.545/1983)',
     providencias: 'Aprova o Regulamento Disciplinar para a Marinha (Decreto nº 88.545/1983).',
@@ -103,11 +109,6 @@ const main = async () => {
     const p = acharPdf(pasta, n.arquivo);
     if (p) pdfs.set(n.id, p); else faltando.push(`${n.id} (${n.arquivo}*.pdf)`);
   }
-  if (faltando.length) {
-    console.error(`PDFs ausentes em ${pasta}:\n  - ${faltando.join('\n  - ')}`);
-    process.exit(1);
-  }
-
   const serviceAccount = JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS!, 'utf8'));
   initializeApp({ credential: cert(serviceAccount), storageBucket: 'jrs-app-web.firebasestorage.app' });
   const db = getFirestore();
@@ -117,9 +118,22 @@ const main = async () => {
   const porId = new Map(existentes.docs.map(d => [d.id, d.data()]));
   let proxima = Math.max(0, ...existentes.docs.map(d => Number(d.data().ordem) || 0)) + 1;
 
+  // PDF ausente na pasta só é aceito para norma já cadastrada (Firestore e Storage): nada é gravado antes desta checagem.
+  const pendentes: string[] = [];
+  for (const n of NORMAS) {
+    if (pdfs.has(n.id)) continue;
+    const [noStorage] = await bucket.file(`legislacao/${n.id}.pdf`).exists();
+    if (!(porId.has(n.id) && noStorage)) pendentes.push(`${n.id} (${n.arquivo}*.pdf)`);
+  }
+  if (pendentes.length) {
+    console.error(`PDFs ausentes em ${pasta}:\n  - ${pendentes.join('\n  - ')}`);
+    process.exit(1);
+  }
+
   console.log(dryRun ? '== DRY-RUN: nada será gravado ==' : '== CARGA ==');
   for (const n of NORMAS) {
-    const origem = pdfs.get(n.id)!;
+    const origem = pdfs.get(n.id);
+    if (!origem) { console.log(`- ${n.id} já cadastrada (PDF não informado; pula)`); continue; }
     const destino = `legislacao/${n.id}.pdf`;
     const mb = (fs.statSync(origem).size / 1048576).toFixed(1);
     const [jaNoStorage] = await bucket.file(destino).exists();

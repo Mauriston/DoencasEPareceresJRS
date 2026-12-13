@@ -2445,9 +2445,113 @@ export const INDICE_LEGISLACAO: NormaIndice[] = [
     ]
   },
   {
+    "id": "nordinavnatal-90-03",
+    "legislacao": "NORDINAVNATAL nº 90-03",
+    "titulo": "Controle e acompanhamento de militares do Serviço Militar Temporário agregados ou encostados",
+    "grupo": "outras",
+    "capitulos": [
+      {
+        "id": "identificacao-referencias-e-anexos",
+        "texto": "Identificação, referências e anexos"
+      },
+      {
+        "id": "1-proposito",
+        "texto": "1 – propósito"
+      },
+      {
+        "id": "2-abrangencia",
+        "texto": "2 – abrangência"
+      },
+      {
+        "id": "3-definicoes",
+        "texto": "3 – definições"
+      },
+      {
+        "id": "3-1-militar-do-smv-smio-smif-agregado-para-tratamento-de-saude",
+        "texto": "3.1 – Militar do SMV/SMIO/SMIF agregado para tratamento de saúde"
+      },
+      {
+        "id": "3-2-militar-smv-smio-smif-encostado",
+        "texto": "3.2 – Militar SMV/SMIO/SMIF encostado"
+      },
+      {
+        "id": "3-3-om-de-vinculacao",
+        "texto": "3.3 – OM de Vinculação"
+      },
+      {
+        "id": "3-4-guia-de-autorizacao-de-tratamento-gat",
+        "texto": "3.4 – Guia de Autorização de Tratamento (GAT)"
+      },
+      {
+        "id": "3-5-registro-de-frequencia-de-tratamento-rft",
+        "texto": "3.5 – Registro de Frequência de Tratamento (RFT)"
+      },
+      {
+        "id": "3-6-termo-de-ciencia-das-obrigacoes-do-militar-incluido-na-condicao-de-agregado-encostado",
+        "texto": "3.6 – Termo de Ciência das Obrigações do Militar incluído na condição de Agregado/Encostado"
+      },
+      {
+        "id": "4-controle-documental-do-tratamento-de-saude",
+        "texto": "4 – controle documental do tratamento de saúde"
+      },
+      {
+        "id": "4-1-documentos-obrigatorios",
+        "texto": "4.1 – Documentos obrigatórios"
+      },
+      {
+        "id": "4-2-fluxo-cronologico-do-controle",
+        "texto": "4.2 – Fluxo cronológico do controle"
+      },
+      {
+        "id": "5-atribuicoes",
+        "texto": "5 – atribuições"
+      },
+      {
+        "id": "5-1-compete-as-organizacoes-militares-de-vinculacao",
+        "texto": "5.1 – Compete às Organizações Militares de Vinculação"
+      },
+      {
+        "id": "5-2-compete-aos-militares-do-smv-smio-smif-incluidos-na-situacao-de-encostados-ou-agregados",
+        "texto": "5.2 – Compete aos Militares do SMV/SMIO/SMIF incluídos na situação de encostados ou agregados"
+      },
+      {
+        "id": "5-3-responsabilidades-da-junta-regular-de-saude-jrs-medico-perito-isolado-mpi",
+        "texto": "5.3 – Responsabilidades da Junta Regular de Saúde (JRS)/Médico Perito Isolado (MPI)"
+      },
+      {
+        "id": "5-4-compete-a-assessoria-de-justica-e-disciplina",
+        "texto": "5.4 – Compete à Assessoria de Justiça e Disciplina"
+      },
+      {
+        "id": "5-5-compete-ao-nac",
+        "texto": "5.5 – Compete ao NAC"
+      },
+      {
+        "id": "6-procedimentos-para-inspecao-de-saude-de-ex-militares-do-smv-smio-smif-na-condicao-de-encostado",
+        "texto": "6 – procedimentos para inspeção de saúde de ex-militares do smv/smio/smif na condição de encostado"
+      },
+      {
+        "id": "7-disposicoes-sobre-remuneracao",
+        "texto": "7 – disposições sobre remuneração"
+      },
+      {
+        "id": "8-descumprimento",
+        "texto": "8 – descumprimento"
+      },
+      {
+        "id": "9-disposicoes-finais",
+        "texto": "9 – disposições finais"
+      },
+      {
+        "id": "10-vigencia",
+        "texto": "10 – vigência"
+      }
+    ]
+  },
+  {
     "id": "portaria-gm-md-3551-2021",
     "legislacao": "PORTARIA GM-MD nº 3551/2021",
-    "titulo": "Portaria Normativa MD",
+    "titulo": "Doenças Previstas em Lei",
     "grupo": "portarias",
     "capitulos": []
   },

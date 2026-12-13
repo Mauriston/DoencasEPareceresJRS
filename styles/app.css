@@ -402,7 +402,7 @@
 /* Âncoras (seção, título, item) não ficam sob a topbar/barra fixa. */
 .md-norma [id],
 .portaria-texto [id] {
-  scroll-margin-top: 72px;
+  scroll-margin-top: calc(72px + var(--altura-abas-normas, 0px));
 }
 
 .md-norma h2 {
