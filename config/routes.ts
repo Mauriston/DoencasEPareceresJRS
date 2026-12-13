@@ -51,6 +51,8 @@ export const ROUTES: RouteDef[] = [
   // Protocolos Clínico-Assistenciais do HNRe (2025): ?p=<id do protocolo> abre um protocolo.
   { view: 'protocolos', path: '/normas/protocolos-clinicos' },
   { view: 'laws', path: '/normas/legislacao' },
+  // Ordem Interna da JRS/HNRe e POP JRS/HNRe: ?doc=<id> abre um documento; sem ele, o índice em cards.
+  { view: 'ordem-interna', path: '/normas/ordem-interna' },
   { view: 'videos', path: '/extras/videos' },
   { view: 'apresentacoes', path: '/extras/apresentacoes' },
   // Administração (só Admin; auditoria v3, 8b): /administracao/{secao} — usuarios, perfis, emails, agenda,
@@ -84,6 +86,8 @@ export const ALIASES: AliasRota[] = [
   { de: '/dgpm-406', para: '/normas/dgpm-406' },
   { de: '/protocolos', para: '/normas/protocolos-clinicos' },
   { de: '/legislacao', para: '/normas/legislacao' },
+  { de: '/ordem-interna', para: '/normas/ordem-interna' },
+  { de: '/pop', para: '/normas/ordem-interna' },
   { de: '/videos', para: '/extras/videos' },
   { de: '/apresentacoes', para: '/extras/apresentacoes' },
   // Antigas páginas soltas de Usuários e Configurações → área Administração.
@@ -123,6 +127,7 @@ const BASE_PATHS: Record<NavItem, string> = {
   'dgpm406-anexos': '/normas/dgpm-406',
   protocolos: '/normas/protocolos-clinicos',
   laws: '/normas/legislacao',
+  'ordem-interna': '/normas/ordem-interna',
   videos: '/extras/videos',
   apresentacoes: '/extras/apresentacoes',
   usuarios: '/administracao',

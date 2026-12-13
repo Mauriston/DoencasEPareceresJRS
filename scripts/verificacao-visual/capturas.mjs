@@ -42,6 +42,16 @@ const criarCtx = (pagina, idCaptura, url) => {
 
 // A IS 50004 (aberta, finalidade bem longa) e a 50002 (agendada hoje, perito com foto) aparecem no
 // grupo "Hoje"/"Abertas · sem agendamento" da aba Ativas; a 50101 (finalizada) tem a OM no Inspecionado.
+/** Rola até a n-ésima figura do texto e espera a imagem (loading="lazy") terminar de carregar. */
+const verFigura = async (pagina, n) => {
+  const img = pagina.locator('.md-figura img').nth(n);
+  await img.scrollIntoViewIfNeeded();
+  await img.evaluate(el => (el.complete && el.naturalWidth > 0
+    ? Promise.resolve()
+    : new Promise(r => { el.addEventListener('load', r, { once: true }); el.addEventListener('error', r, { once: true }); })));
+  await pagina.waitForTimeout(300); // o layout acomoda depois que a imagem ganha altura
+};
+
 const linhaDaIS = (pagina, numero) => pagina.locator('tr', { has: pagina.getByRole('button', { name: `Abrir IS ${numero}` }) });
 
 const CAPTURAS = [
@@ -201,6 +211,40 @@ const CAPTURAS = [
       await ctx.foto('celular');
       await pagina.getByRole('button', { name: /Cardiologia · Crise hipertensiva/ }).click();
       await pagina.getByRole('dialog', { name: 'Índice' }).waitFor();
+      await ctx.foto('celular-indice');
+      await pagina.setViewportSize({ width: 1440, height: 960 });
+    },
+  },
+  {
+    id: 'ordem-interna-pop', perfil: ADMIN,
+    rodar: async (pagina, ctx) => {
+      // Índice em cards (um por documento).
+      await pagina.goto(`${ctx.url}#/normas/ordem-interna`);
+      await pagina.getByRole('heading', { name: 'Ordem Interna e POP' }).waitFor();
+      await ctx.foto('');
+      // Ordem Interna: texto + índice lateral com as seções do documento aberto.
+      await pagina.getByRole('button', { name: /Ordem Interna JRS\/HNRe/ }).click();
+      await pagina.getByRole('heading', { name: 'ORDEM INTERNA Nº 02-05D', level: 1 }).waitFor();
+      await ctx.foto('ordem-interna');
+      // Fluxograma do Anexo A (imagem extraída do PDF assinado, em public/ordem-interna/).
+      await verFigura(pagina, 0);
+      await ctx.foto('anexo-fluxograma', pagina.locator('.md-figura').first());
+      // POP 1/2026: capturas da planilha no corpo do documento.
+      await pagina.goto(`${ctx.url}#/normas/ordem-interna?doc=pop-1-2026`);
+      await pagina.getByRole('heading', { name: 'POP JRS/HNRe nº 1/2026', level: 1 }).waitFor();
+      await verFigura(pagina, 0);
+      await ctx.foto('pop-1', pagina.locator('.md-figura').first());
+      // Celular: barra fixa com o documento atual e o índice em drawer.
+      await pagina.setViewportSize({ width: 390, height: 844 });
+      await pagina.goto(`${ctx.url}#/normas/ordem-interna`);
+      await pagina.getByRole('heading', { name: 'Ordem Interna e POP' }).waitFor();
+      await ctx.foto('celular-indice-cards');
+      await pagina.goto(`${ctx.url}#/normas/ordem-interna?doc=pop-3-2026`);
+      await pagina.getByRole('heading', { name: 'POP JRS/HNRe nº 3/2026', level: 1 }).waitFor();
+      await ctx.foto('celular');
+      await pagina.getByRole('button', { name: /POP 3\/2026/ }).click();
+      await pagina.getByRole('dialog', { name: 'Índice' }).waitFor();
+      await pagina.waitForTimeout(600); // o bottom sheet termina de subir
       await ctx.foto('celular-indice');
       await pagina.setViewportSize({ width: 1440, height: 960 });
     },

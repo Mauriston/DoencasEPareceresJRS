@@ -76,7 +76,7 @@ const ROTULO_FORA: Partial<Record<NavItem, string>> = {
   militares: 'Inspecion.', concursosJRS: 'Concursos', concursos: 'Índices', exames: 'Exames', apresentacoes: 'Slides',
   pareceres: 'Pareceres', inspecoes: 'Inspeções', videos: 'Vídeos', 'pericia-menor': 'Perícias', mensagens: 'Mensagens',
   usuarios: 'Usuários', perfil: 'Perfil', escala: 'Escala', configuracoes: 'Config.', ferias: 'Férias', sobre: 'Sobre',
-  painel: 'Painel', feedback: 'Feedback', 'instalar-app': 'Instalar', chat: 'Chat', guide: 'Doenças', laws: 'Legislação',
+  painel: 'Painel', feedback: 'Feedback', 'instalar-app': 'Instalar', chat: 'Chat', guide: 'Doenças', laws: 'Legislação', 'ordem-interna': 'OI e POP',
   dgpm406: 'DGPM-406', 'dgpm406-anexos': 'DGPM-406', portaria: 'Portaria',
 };
 

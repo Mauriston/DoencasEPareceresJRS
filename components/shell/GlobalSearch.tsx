@@ -1,6 +1,7 @@
 // Ficheiro: components/shell/GlobalSearch.tsx
 // Busca global (desktop: campo na topbar; celular: campo "Ir para…" no topo do menu, auditoria v3.2/1.1): páginas que o perfil pode acessar (a mesma matriz de
-// permissões do menu) e doenças/diagnósticos de Doenças de Lei. Combobox
+// permissões do menu), doenças/diagnósticos de Doenças de Lei, seções da Portaria
+// GM-MD 3.551 e os documentos da Ordem Interna e POP. Combobox
 // acessível: setas, Enter e Esc; atalho "/" ou Ctrl+K foca o campo.
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -11,6 +12,9 @@ import { doencaPath, pathForView } from '../../config/routes';
 import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { DISEASES } from '../../constants';
 import { DOENCAS_PORTARIA, portariaPathSecao } from '../../utils/portaria';
+// Índice LEVE (só metadados): o markdown dos documentos fica em components/ordemInterna/catalogo.ts,
+// carregado só pela própria página, para não entrar no bundle principal.
+import { DOCUMENTOS_OI, docPath } from '../ordemInterna/indice';
 
 interface Resultado {
   id: string;
@@ -60,7 +64,12 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ className = '', vari
     const portaria = !canAccessPage('portaria', perfil) ? [] : DOENCAS_PORTARIA.map(d => ({
       id: `pt-${d.secao}`, rotulo: d.nome, contexto: 'Portaria GM-MD 3.551', icone: 'article', to: portariaPathSecao(pathForView('portaria'), d.secao),
     }));
-    return [...paginas, ...doencas, ...portaria];
+    // Ordem Interna da JRS/HNRe e POP JRS/HNRe — abrem a página já no documento (?doc=…).
+    const ordemInterna = !canAccessPage('ordem-interna', perfil) ? [] : DOCUMENTOS_OI.map(d => ({
+      id: `oi-${d.id}`, rotulo: d.titulo, contexto: d.subtitulo, icone: d.icone,
+      to: docPath(pathForView('ordem-interna'), d.id),
+    }));
+    return [...paginas, ...doencas, ...portaria, ...ordemInterna];
   };
 
   const resultados = (() => {

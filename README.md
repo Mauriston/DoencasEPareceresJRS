@@ -99,6 +99,7 @@ Escala de serviço do SPA: **supervisão** de 24 h (escalado + retém) e **plant
 * **DGPM-406 e Portaria:** leitura navegável das normas (a Portaria também tem página pública).
 * **Protocolos Clínicos:** os Protocolos Clínico-Assistenciais do HNRe (2025) — 18 seções, 35 protocolos, com tabelas e figuras extraídas do PDF (`components/ProtocolosGuide.tsx`); o PDF integral abre pelo botão **Download**.
 * **Legislação:** lista da coleção `legislacao` (Firestore) com o PDF de cada norma no Firebase Storage, aberto em modal de tela cheia; o Admin cadastra novas normas pela própria página.
+* **Ordem Interna e POP:** a Ordem Interna nº 02-05D da JRS/HNRe e os três POP JRS/HNRe de 2026 (`components/OrdemInternaGuide.tsx`). Índice em cards (um por documento) e, com `?doc=<id>`, o documento transcrito do PDF assinado (`content/ordem-interna/*.md`), com os fluxogramas dos anexos e as capturas do corpo dos POP em `public/ordem-interna/`; o PDF assinado de cada documento abre pelo botão **Download** (Firebase Storage, prefixo `ordem-interna/`). Proveniência das transcrições e das imagens em `scripts/ordem-interna/README.md`.
 * Documentos em Markdown são renderizados por `MarkdownDocPage.tsx`/`MarkdownContent.tsx`.
 
 ### 7. Início (painel de trabalho)
@@ -133,7 +134,7 @@ Página do menu *Ajuda* (começa oculta: só o Admin vê; o Admin libera por per
 Menu lateral fixo (recolhível; drawer no celular) com as categorias:
 
 1. **Trabalho:** Inspeções de Saúde, Inspecionados, Concursos, Perícia Menor (*Atestados* para MPI e médicos gerais), Escala SVÇ, Pareceres e Mensagens.
-2. **Consulta:** Doenças de Lei, Exames, Índices, DGPM-406, Portaria, Legislação e Protocolos Clínicos.
+2. **Consulta:** Doenças de Lei, Exames, Índices, DGPM-406, Portaria, Legislação, Ordem Interna e POP, e Protocolos Clínicos.
 3. **Formação:** Vídeos e Apresentações.
 4. **Administração** (Admin): Usuários.
 
