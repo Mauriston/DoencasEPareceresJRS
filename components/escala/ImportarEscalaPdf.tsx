@@ -58,18 +58,23 @@ export const ImportarEscalaPdf: React.FC<Props> = ({ onClose, onImportado }) => 
   const meses = [...new Set(lidos.map(l => l.resultado.mes))];
   const avisosMes = meses.length > 1 ? ['Os PDFs são de meses diferentes.'] : [];
 
+  // Agenda SPA HNRe (servidor): também pelo "Tentar de novo" se falhar — a escala já está gravada.
+  const sincronizar = async (n: number, ms: string[]) => {
+    setGravado({ n, meses: ms });
+    try {
+      setGravado({ n, meses: ms, agenda: await sincronizarAgendaEscala(ms.map(String)) });
+    } catch (e: any) {
+      setGravado({ n, meses: ms, erroAgenda: e?.message || 'Não foi possível atualizar a agenda.' });
+    }
+  };
+
   const gravar = async () => {
     if (!lidos.length) return;
     setGravando(true); setErro('');
     try {
       const n = await gravarEscala(dias);
       for (const l of lidos) await enviarPdfEscala(l.resultado.mes, l.resultado.tipo, l.file);
-      setGravado({ n, meses });
-      try {
-        setGravado({ n, meses, agenda: await sincronizarAgendaEscala(meses.map(String)) });
-      } catch (e: any) {
-        setGravado({ n, meses, erroAgenda: e?.message || 'Não foi possível atualizar a agenda.' });
-      }
+      await sincronizar(n, meses.map(String));
       setGravando(false);
     } catch (e: any) {
       setErro(e?.message || 'Não foi possível gravar a escala.');
@@ -84,7 +89,12 @@ export const ImportarEscalaPdf: React.FC<Props> = ({ onClose, onImportado }) => 
     const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
     return (
       <Dialog title="Enviar Escala" icon="upload_file" size="md" onClose={() => onImportado(gravado.n, gravado.meses)}
-        footer={<Button icon="check" onClick={() => onImportado(gravado.n, gravado.meses)}>Concluir</Button>}>
+        footer={(
+          <>
+            {erroAgenda && <Button variant="secondary" icon="refresh" onClick={() => void sincronizar(gravado.n, gravado.meses)}>Tentar de novo</Button>}
+            <Button icon="check" onClick={() => onImportado(gravado.n, gravado.meses)} disabled={!agenda && !erroAgenda}>Concluir</Button>
+          </>
+        )}>
         <div className="space-y-2 text-sm" role="status">
           <p className="font-semibold text-navy">Escala gravada: {plural(gravado.n, 'dia', 'dias')}.</p>
           {!agenda && !erroAgenda && <p className="text-ink-3">Atualizando a agenda SPA HNRe…</p>}
