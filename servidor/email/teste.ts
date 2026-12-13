@@ -21,7 +21,9 @@ import { DADOS_FICTICIOS_GUIAS, REMETENTE_FICTICIO_GUIAS, montarEmailGuiasInspec
 import { montarEmailAberturaFicticio } from './aberturaIS';
 import { DADOS_FICTICIOS_DOCUMENTO, montarEmailDocumentoSecretaria } from './documentoIS';
 import { montarEmailResultadoBeneficios } from './resultadoBeneficios';
-import { htmlGuiasExames } from '../documentos/guiasExames/documento';
+import { htmlGuiasExames, type DadosGuiasExames } from '../documentos/guiasExames/documento';
+import { pdfGuiasExames } from '../documentos/guiasExames/pdf';
+import { partesDoInspecionado } from '../../utils/inspecionadoGuia';
 import { paginasDasGuias } from '../../utils/guiasExames';
 import { MODELOS_RESULTADO_BENEFICIOS } from '../../utils/emailResultadoBeneficios';
 import type { VarianteAbertura } from '../../utils/emailAberturaIS';
@@ -95,13 +97,17 @@ export const ficticios = (rnd: Aleatorio = Math.random) => {
   return { int, um, varios, nome, nip, pessoa, numeroIs, dia, hora, matricula, sexoDe, perito: () => um(PERITOS), om: () => um(OMS), finalidade: () => um(FINALIDADES_VT), laudo: () => um(LAUDOS), concurso: () => um(CONCURSOS), restricoes: (n: number) => varios(RESTRICOES, n) };
 };
 
-/** HTML do PDF de guias fictício (as guias de DADOS_FICTICIOS_GUIAS), anexado aos testes dos e-mails das guias. */
-export const htmlGuiasFicticias = (config?: Awaited<ReturnType<typeof lerConfigEmails>>): string => htmlGuiasExames({
+/** Dados do PDF de guias fictício (as guias de DADOS_FICTICIOS_GUIAS), anexado aos testes dos e-mails das guias. */
+export const dadosGuiasFicticias = (config?: Awaited<ReturnType<typeof lerConfigEmails>>): DadosGuiasExames => ({
   numeroIS: DADOS_FICTICIOS_GUIAS.numeroIs, inspecionado: DADOS_FICTICIOS_GUIAS.inspecionado, finalidade: DADOS_FICTICIOS_GUIAS.finalidade,
   paginas: paginasDasGuias(DADOS_FICTICIOS_GUIAS.grupos),
   presidenteNome: (config ?? mesclarConfigEmails(undefined)).assinatura.presidenteNome,
   presidentePosto: (config ?? mesclarConfigEmails(undefined)).assinatura.presidentePosto,
+  ...partesDoInspecionado(DADOS_FICTICIOS_GUIAS.inspecionado), om: 'HNRe', sexo: DADOS_FICTICIOS_GUIAS.sexo === 'Feminino' ? 'Feminino' : 'Masculino', dataNascimento: '1985-03-12',
 });
+
+/** HTML das guias fictícias (o modelo em HTML; o anexo enviado nos testes é o PDF de pdfGuiasExames). */
+export const htmlGuiasFicticias = (config?: Awaited<ReturnType<typeof lerConfigEmails>>): string => htmlGuiasExames(dadosGuiasFicticias(config));
 
 const presidenteTeste = (config?: Awaited<ReturnType<typeof lerConfigEmails>>) => {
   const c = config ?? mesclarConfigEmails(undefined);
@@ -215,7 +221,12 @@ export const enviarEmailTeste = async (db: Firestore, tipoBruto: unknown, uid: s
   if (!para.length) throw new ErroContaGoogle('falha', 'Configure o destinatário dos e-mails de teste.');
   const cc = juntarEmails([config.testes.cc], para);
   const r = montarEmailTeste(tipo, await assinaturaDe(db, uid, config), config) as { assunto: string; html: string; texto: string; htmlAnexo?: string; anexoNome?: string; nomeRemetente?: string };
-  const anexo = r.htmlAnexo ? { nome: r.anexoNome || 'ANEXO_TESTE.pdf', bytes: await htmlParaPdf(r.htmlAnexo, tipo === 'agendaIS' ? { script: SCRIPT_PAGINACAO_ANEXO_AGENDA_IS } : {}) } : undefined;
+  // As guias fictícias saem do mesmo montador do PDF de produção (modelos Saúde Naval); os demais anexos, do HTML.
+  const ehGuias = ['guiasInspecionado', 'guiasSecretaria', 'documentoSecretaria', 'documentoIS'].includes(tipo);
+  const anexo = r.htmlAnexo ? {
+    nome: r.anexoNome || 'ANEXO_TESTE.pdf',
+    bytes: ehGuias ? Buffer.from(await pdfGuiasExames(dadosGuiasFicticias(config))) : await htmlParaPdf(r.htmlAnexo, tipo === 'agendaIS' ? { script: SCRIPT_PAGINACAO_ANEXO_AGENDA_IS } : {}),
+  } : undefined;
   await enviarEmail(db, {
     para: para.join(', '), cc: cc.length ? cc.join(', ') : undefined, responderPara: config.responderPara,
     assunto: `[TESTE] ${r.assunto}`, html: r.html, texto: `*** E-MAIL DE TESTE — dados fictícios ***\n\n${r.texto}`,

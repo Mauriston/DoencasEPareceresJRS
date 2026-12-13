@@ -1,6 +1,6 @@
 // Regras puras das guias de exames da IS (utils/guiasExames.ts).
 import { describe, expect, it } from 'vitest';
-import { examesDasGuias, finalidadeTemExamesMinimos, GRUPOS_GUIA, idadeEm, paginasDasGuias } from '../guiasExames';
+import { examesDasGuias, finalidadeTemExamesMinimos, folhasDasGuias, GRUPOS_GUIA, idadeEm, paginasDasGuias } from '../guiasExames';
 
 const exames = (f: string, sexo: 'Masculino' | 'Feminino', idade: number, grupo: string) =>
   examesDasGuias(f, sexo, idade).find(g => g.grupo === grupo)?.exames ?? [];
@@ -116,4 +116,17 @@ describe('paginasDasGuias', () => {
     expect(p.slice(5).every(x => x.tipo === 'exame' && x.exames.length === 1)).toBe(true);
     expect(GRUPOS_GUIA[0]).toBe('Exames laboratoriais');
   });
+});
+
+describe('folhasDasGuias', () => {
+  const guias = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
+  it('total par: todas as folhas duplas', () => {
+    expect(folhasDasGuias(guias(4))).toEqual([[1, 2], [3, 4]]);
+    expect(folhasDasGuias(guias(2))).toEqual([[1, 2]]);
+  });
+  it('total ímpar: a última folha tem página única', () => {
+    expect(folhasDasGuias(guias(5))).toEqual([[1, 2], [3, 4], [5]]);
+    expect(folhasDasGuias(guias(1))).toEqual([[1]]);
+  });
+  it('sem guias: nenhuma folha', () => expect(folhasDasGuias([])).toEqual([]));
 });

@@ -12,6 +12,7 @@ import type { Firestore, Timestamp } from 'firebase-admin/firestore';
 import { FieldValue } from 'firebase-admin/firestore';
 import type { getStorage } from 'firebase-admin/storage';
 import { ehFinalidadeAnexoO, examesDasGuias, finalidadeTemExamesMinimos, idadeEm, paginasDasGuias, type GrupoExamesGuia, type SexoGuia } from '../../../utils/guiasExames';
+import { partesDoInspecionado } from '../../../utils/inspecionadoGuia';
 import { registrarUsoServidor } from '../../email/registroEmailsIS';
 import { contentDisposition, nomeArquivoDocumento } from '../../../utils/nomeArquivoDocumento';
 
@@ -65,7 +66,7 @@ export const gerarGuiasExames = async (
   // Sexo e data de nascimento: o informado no formulário vale; senão, o do cadastro.
   const refMilitar = is.inspecionadoId ? db.collection('militares').doc(String(is.inspecionadoId)) : null;
   const snapMilitar = refMilitar ? await refMilitar.get() : null;
-  const militar = (snapMilitar?.exists ? snapMilitar.data() : undefined) as { sexo?: string; dataNascimento?: string } | undefined;
+  const militar = (snapMilitar?.exists ? snapMilitar.data() : undefined) as { sexo?: string; dataNascimento?: string; om?: string; pgq?: string; nip?: string; nome?: string } | undefined;
   const sexo = sexoGuia(corpo.sexo) ?? sexoGuia(militar?.sexo);
   const nascInformado = dataValida(corpo.dataNascimento);
   const dataNascimento = nascInformado || dataValida(militar?.dataNascimento);
@@ -81,15 +82,16 @@ export const gerarGuiasExames = async (
 
   const { lerConfigEmails } = await import('../../email/comum');
   const { assinatura } = await lerConfigEmails(db);
-  const { htmlGuiasExames } = await import('./documento');
-  const { htmlParaPdf } = await import('../gerarPdf');
-  const pdf = await htmlParaPdf(htmlGuiasExames({
+  const { pdfGuiasExames } = await import('./pdf');
+  const partes = partesDoInspecionado(String(is.inspecionado || ''), militar);
+  const pdf = await pdfGuiasExames({
     numeroIS: is.is ?? isId, inspecionado: String(is.inspecionado || ''), finalidade: String(is.finalidade || '').trim() || finalidade, paginas,
     presidenteNome: assinatura.presidenteNome, presidentePosto: assinatura.presidentePosto,
-  }));
+    nome: partes.nome, nip: partes.nip, posto: partes.posto, om: String(militar?.om || '').trim(), sexo, dataNascimento,
+  });
 
   const caminho = caminhoGuias(isId);
-  await bucket.file(caminho).save(pdf, { contentType: 'application/pdf', resumable: false, metadata: {
+  await bucket.file(caminho).save(Buffer.from(pdf), { contentType: 'application/pdf', resumable: false, metadata: {
     cacheControl: 'private, max-age=0, no-store',
     contentDisposition: contentDisposition(nomeArquivoDocumento({ tipo: 'GUIA_DE_EXAMES', nome: is.inspecionado, is: is.is ?? isId })),
   } });
