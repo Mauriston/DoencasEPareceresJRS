@@ -6,7 +6,8 @@
 //   dgpm406/portaria-gm-md-3551-2021.pdf
 //   dgpm406/dgpm-406-9rev.pdf (norma na íntegra)
 //   protocolos-hnre/protocolos-clinicos-hnre-2025.pdf (scripts/protocolos/upload-protocolos-storage.ts)
-//   ordem-interna/ordem-interna-hnre-02-05d.pdf e ordem-interna/pop-jrs-hnre-0N-2026.pdf
+//   ordem-interna/ordem-interna-hnre-02-05d.pdf, ordem-interna/pop-jrs-hnre-0N-2026.pdf e
+//   ordem-interna/regimento-interno-hnre-107-2025.pdf
 //     (scripts/ordem-interna/upload-ordem-interna-storage.ts)
 // Retorna null quando o arquivo ainda não está no Storage.
 import { getStorage, ref, getDownloadURL } from 'firebase/storage';
@@ -39,3 +40,5 @@ export const PROTOCOLOS_HNRE_PDF_PATH = 'protocolos-hnre/protocolos-clinicos-hnr
 export const ORDEM_INTERNA_PDF_PATH = 'ordem-interna/ordem-interna-hnre-02-05d.pdf';
 /** POP JRS/HNRe assinado (1/2026, 2/2026, 3/2026) — carga por scripts/ordem-interna/upload-ordem-interna-storage.ts. */
 export const popJrsPdfPath = (numero: 1 | 2 | 3) => `ordem-interna/pop-jrs-hnre-0${numero}-2026.pdf`;
+/** Regimento Interno do HNRe (Portaria nº 107/HNRe, de 23OUT2025) — referência A da Ordem Interna. */
+export const REGIMENTO_INTERNO_PDF_PATH = 'ordem-interna/regimento-interno-hnre-107-2025.pdf';

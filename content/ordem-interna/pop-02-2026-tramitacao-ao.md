@@ -108,11 +108,9 @@ Tanto a lavratura do AO (Campos I a III) quanto a escrituração do Exame de San
 
 ## REFERÊNCIAS
 
-A) DGPM-406 (9ª Revisão);
-
-B) SGM-105 (6ª Revisão); e
-
-C) Manual Técnico de Produção de Documentos da MB.
+- A) [DGPM-406 (9ª Revisão)](app:dgpm406);
+- B) SGM-105 (6ª Revisão); e
+- C) Manual Técnico de Produção de Documentos da MB.
 
 ---
 

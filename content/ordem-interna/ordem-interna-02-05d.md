@@ -8,20 +8,20 @@ Processo nº 63066.001699/2026-28 · Recife, PE, 31 de julho de 2026.
 
 **Referências:**
 
-A) Regimento Interno do HNRe;
-B) DGPM-406 (9ª Revisão);
-C) DGPM-401 (4ª Revisão);
-D) Resolução CFM nº 2.430/2025;
-E) SGM-303 (7ª Revisão); e
-F) SGM-107 (10ª Revisão).
+- A) [Regimento Interno do HNRe](storage:ordem-interna/regimento-interno-hnre-107-2025.pdf);
+- B) [DGPM-406 (9ª Revisão)](app:dgpm406);
+- C) DGPM-401 (4ª Revisão);
+- D) [Resolução CFM nº 2.430/2025](app:laws?doc=res-cfm-2430-2025&grupo=cfm);
+- E) SGM-303 (7ª Revisão); e
+- F) SGM-107 (10ª Revisão).
 
 **Anexos:**
 
-A) Fluxograma de Inspeções de Saúde da JRS;
-B) Fluxograma de Inspeções de Saúde do MPI;
-C) Fluxograma de Inspeções de Saúde do MPIQ;
-D) Fluxograma da tramitação dos Atestados de Origem; e
-E) Fluxograma de cancelamento de IS por não comparecimento.
+- A) [Fluxograma de Inspeções de Saúde da JRS](#anexo-a);
+- B) [Fluxograma de Inspeções de Saúde do MPI](#anexo-b);
+- C) [Fluxograma de Inspeções de Saúde do MPIQ](#anexo-c);
+- D) [Fluxograma da tramitação dos Atestados de Origem](#anexo-d); e
+- E) [Fluxograma de cancelamento de IS por não comparecimento](#anexo-e).
 
 ## 1. PROPÓSITO
 

@@ -138,9 +138,8 @@ Etapa realizada pelo Presidente da JRS/HNRe, que fará as seguintes etapas de *c
 
 ## REFERÊNCIAS
 
-A) DGPM-406, 9ª Revisão; e
-
-B) Mensagem R-051858Z/SET/2025 de TERDIS.
+- A) [DGPM-406, 9ª Revisão](app:dgpm406); e
+- B) Mensagem R-051858Z/SET/2025 de TERDIS.
 
 ---
 

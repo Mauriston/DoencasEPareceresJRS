@@ -8,14 +8,20 @@
 //   • com ?doc=  → o documento, no layout dos Protocolos Clínicos (components/ProtocolosGuide.tsx):
 //     desktop com índice em 3/12 colunas, fixo e com rolagem própria, e texto em 9/12;
 //     celular com barra fixa (documento atual) e o índice em drawer.
-// O índice lateral troca de documento E navega pelas seções do documento aberto
-// (os <h2> recebem `id` em utils/ordemInternaMarkdown.ts).
+// O índice lateral é um ACORDEÃO: o primeiro nível são os quatro documentos (as
+// subpáginas) e o painel de cada um traz as seções daquele documento.
 // Busca no texto (como na DGPM-406 e nos Protocolos): destaca no documento aberto e mostra,
 // no índice, quantas ocorrências há em cada documento.
+// O texto renderizado tem três elementos interativos, todos tratados por delegação de
+// clique no contêiner (o HTML vem do marked, o React não o reconcilia):
+//   [data-secao]  → rola até a seção (lista de Anexos da Ordem Interna);
+//   [data-rota]   → navega para outra página do app (DGPM-406, Legislação);
+//   [data-storage]→ abre um PDF do Storage numa aba nova (Regimento Interno do HNRe);
+//   [data-ampliar]→ abre a imagem no modal (Lightbox).
 // O PDF assinado de cada documento abre numa nova aba pelo botão "Download" do cabeçalho
 // (Firebase Storage, prefixo ordem-interna/ — exige login).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Container, PageHeader } from './ui/Page';
 import { Button, ButtonLink } from './ui/Button';
 import { Card } from './ui/Card';
@@ -25,8 +31,10 @@ import { MenuAcoes } from './ui/MenuAcoes';
 import { Drawer } from './ui/Drawer';
 import { SearchField } from './ui/Field';
 import { TextLink } from './ui/TextLink';
+import { Toast } from './ui/Toast';
 import { CampoBusca, ContadorBusca, useBuscaNoTexto } from './normas/BuscaNoTexto';
 import { DOCUMENTOS, documentoPorId, type DocumentoComTexto } from './ordemInterna/catalogo';
+import { Lightbox } from './ordemInterna/Lightbox';
 import { acharOcorrencias } from '../utils/normaMarkdown';
 import { renderizarOrdemInterna } from '../utils/ordemInternaMarkdown';
 import { getMainScroller } from '../utils/dom';
@@ -56,55 +64,80 @@ const CardDocumento: React.FC<{ doc: DocumentoComTexto; onAbrir: (id: string) =>
   </Card>
 );
 
-// ─── Índice lateral (com ?doc=) ──────────────────────────────────────────────
+// ─── Índice lateral: acordeão de documentos (com ?doc=) ──────────────────────
 
 interface IndiceProps {
+  /** Documento exibido na página. */
   aberto: DocumentoComTexto;
-  onIrDocumento: (id: string) => void;
+  /** Documento com o painel de seções expandido (nem sempre é o exibido). */
+  expandido: string | null;
+  onExpandir: (id: string) => void;
+  onIrDocumento: (id: string, secao?: string) => void;
   onIrSecao: (idSecao: string) => void;
   contagens?: Record<string, number> | null;
+  /** Prefixo dos ids ARIA (o índice aparece duas vezes: aside do desktop e drawer do celular). */
+  idBase: string;
 }
 
-const ListaIndice: React.FC<IndiceProps> = ({ aberto, onIrDocumento, onIrSecao, contagens }) => (
-  <nav aria-label="Índice da Ordem Interna e dos POP" className="flex flex-col gap-1">
-    {DOCUMENTOS.map((doc, i) => {
-      const ativo = doc.id === aberto.id;
-      const ocorrencias = contagens ? contagens[doc.id] ?? 0 : undefined;
-      return (
-        <React.Fragment key={doc.id}>
-          <button
-            type="button"
-            onClick={() => onIrDocumento(doc.id)}
-            aria-current={ativo ? 'page' : undefined}
-            className={`w-full text-left grid ${ocorrencias !== undefined ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-1'} gap-1.5 items-baseline px-2.5 py-1.5 min-h-9 rounded-md text-sm transition-colors ${
-              i ? 'mt-1' : ''
-            } ${ativo ? 'bg-thead text-navy font-bold shadow-[inset_3px_0_0_#FAB932]' : 'text-ink font-semibold hover:bg-paper'}`}
-          >
-            <span>{doc.rotulo}</span>
-            {ocorrencias !== undefined && (
-              <span className={`text-xs tabular-nums px-1.5 rounded-full ${ocorrencias ? 'bg-gold/20 text-navy font-bold' : 'text-ink-4'}`}>
-                {ocorrencias}<span className="sr-only"> ocorrências</span>
-              </span>
+const ListaIndice: React.FC<IndiceProps> = ({ aberto, expandido, onExpandir, onIrDocumento, onIrSecao, contagens, idBase }) => (
+  <nav aria-label="Índice da Ordem Interna e dos POP">
+    <ul className="flex flex-col gap-1">
+      {DOCUMENTOS.map(doc => {
+        const ativo = doc.id === aberto.id;
+        const expandidoAqui = expandido === doc.id;
+        const ocorrencias = contagens ? contagens[doc.id] ?? 0 : undefined;
+        const painelId = `${idBase}-painel-${doc.id}`;
+        return (
+          <li key={doc.id}>
+            <div className={`flex items-center gap-0.5 rounded-md transition-colors ${ativo ? 'bg-thead shadow-[inset_3px_0_0_#FAB932]' : 'hover:bg-paper'}`}>
+              <button
+                type="button"
+                onClick={() => onIrDocumento(doc.id)}
+                aria-current={ativo ? 'page' : undefined}
+                className={`flex-1 min-w-0 text-left flex items-baseline gap-1.5 px-2.5 py-1.5 min-h-9 rounded-md text-sm ${ativo ? 'text-navy font-bold' : 'text-ink font-semibold'}`}
+              >
+                <span className="flex-1 min-w-0">{doc.rotulo}</span>
+                {ocorrencias !== undefined && (
+                  <span className={`text-xs tabular-nums px-1.5 rounded-full ${ocorrencias ? 'bg-gold/20 text-navy font-bold' : 'text-ink-4'}`}>
+                    {ocorrencias}<span className="sr-only"> ocorrências</span>
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => onExpandir(doc.id)}
+                aria-expanded={expandidoAqui}
+                aria-controls={painelId}
+                aria-label={`${expandidoAqui ? 'Recolher' : 'Expandir'} as seções de ${doc.rotulo}`}
+                className="shrink-0 w-9 h-9 flex items-center justify-center rounded-md text-ink-3 hover:text-navy"
+              >
+                <span
+                  className={`material-symbols-outlined text-[20px] transition-transform ${expandidoAqui ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                >
+                  expand_more
+                </span>
+              </button>
+            </div>
+            {expandidoAqui && (
+              <ul id={painelId} className="flex flex-col border-l border-line ml-3 pl-1 mt-0.5 mb-1">
+                {doc.secoes.map(secao => (
+                  <li key={secao.id}>
+                    <button
+                      type="button"
+                      onClick={() => (ativo ? onIrSecao(secao.id) : onIrDocumento(doc.id, secao.id))}
+                      className="w-full text-left px-2.5 py-1.5 min-h-9 rounded-md text-xs font-medium text-ink-3 hover:bg-paper hover:text-navy transition-colors"
+                    >
+                      {secao.rotulo}
+                    </button>
+                  </li>
+                ))}
+              </ul>
             )}
-          </button>
-          {ativo && doc.secoes.length > 0 && (
-            <ul className="flex flex-col border-l border-line ml-3 pl-1">
-              {doc.secoes.map(secao => (
-                <li key={secao.id}>
-                  <button
-                    type="button"
-                    onClick={() => onIrSecao(secao.id)}
-                    className="w-full text-left px-2.5 py-1.5 min-h-9 rounded-md text-xs font-medium text-ink-3 hover:bg-paper hover:text-navy transition-colors"
-                  >
-                    {secao.rotulo}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </React.Fragment>
-      );
-    })}
+          </li>
+        );
+      })}
+    </ul>
   </nav>
 );
 
@@ -115,13 +148,19 @@ export const OrdemInternaGuide: React.FC = () => {
   // sem ele, o índice em cards. Abrir/trocar pelo índice reescreve o parâmetro no lugar
   // (replace), como nos Protocolos — o Voltar do navegador sai da página.
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const aberto = documentoPorId(searchParams.get('doc'));
   const [indiceAberto, setIndiceAberto] = useState(false);
+  const [expandido, setExpandido] = useState<string | null>(aberto?.id ?? null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [pdfFalhou, setPdfFalhou] = useState(false);
   const [termo, setTermo] = useState('');
   const [buscaMobile, setBuscaMobile] = useState(false);
+  const [ampliada, setAmpliada] = useState<{ src: string; legenda: string } | null>(null);
+  const [erroArquivo, setErroArquivo] = useState<string | null>(null);
   const conteudo = useRef<HTMLDivElement>(null);
+  // Seção a rolar depois que o próximo documento terminar de renderizar.
+  const secaoPendente = useRef<string | null>(null);
 
   // URL do PDF assinado do documento aberto (Storage, exige login) obtida de antemão: o botão
   // do cabeçalho é um <a target="_blank"> de verdade, sem pop-up bloqueado.
@@ -154,10 +193,47 @@ export const OrdemInternaGuide: React.FC = () => {
     if (scroller) scroller.scrollTo({ top: 0 });
     else window.scrollTo({ top: 0 });
   };
-  const abrir = (id: string) => {
+  // As figuras entram com loading="lazy" e sem altura reservada: enquanto não carregam, o
+  // documento é mais curto do que será e um destino abaixo delas fica no lugar errado. Antes
+  // de rolar até uma seção, força o carregamento e espera (no máximo 1,5 s) a altura final.
+  const alturaFinalDasFiguras = async () => {
+    const raiz = conteudo.current;
+    if (!raiz) return;
+    const imgs: HTMLImageElement[] = Array.from(raiz.querySelectorAll('.md-figura-img'));
+    const pendentes = imgs.filter(img => !img.complete || img.naturalWidth === 0);
+    if (!pendentes.length) return;
+    pendentes.forEach(img => { img.loading = 'eager'; });
+    await Promise.race([
+      Promise.all(pendentes.map(img => new Promise<void>(resolve => {
+        img.addEventListener('load', () => resolve(), { once: true });
+        img.addEventListener('error', () => resolve(), { once: true });
+      }))),
+      new Promise<void>(resolve => { window.setTimeout(resolve, 1500); }),
+    ]);
+  };
+
+  // Rola até a seção (<h2 id>) deixando folga para a barra fixa do celular.
+  const rolarAteSecao = (idSecao: string, suave = true) => {
+    const el = document.getElementById(idSecao);
+    if (!el) return false;
+    const topo = el.getBoundingClientRect().top;
+    const comportamento: ScrollBehavior = suave ? 'smooth' : 'auto';
+    const scroller = getMainScroller();
+    if (scroller) scroller.scrollTo({ top: scroller.scrollTop + topo - scroller.getBoundingClientRect().top - 72, behavior: comportamento });
+    else window.scrollTo({ top: window.scrollY + topo - 72, behavior: comportamento });
+    return true;
+  };
+  const abrir = (id: string, secao?: string) => {
     setIndiceAberto(false);
+    setExpandido(id);
+    secaoPendente.current = secao ?? null;
     mudarParams(p => p.set('doc', id));
-    rolarAoTopo();
+    if (!secao) rolarAoTopo();
+  };
+  const irParaSecao = async (idSecao: string) => {
+    setIndiceAberto(false);
+    await alturaFinalDasFiguras();
+    rolarAteSecao(idSecao);
   };
   const voltar = () => {
     setIndiceAberto(false);
@@ -166,15 +242,43 @@ export const OrdemInternaGuide: React.FC = () => {
     mudarParams(p => p.delete('doc'));
     rolarAoTopo();
   };
-  // Rola até a seção (<h2 id>) deixando folga para a barra fixa do celular.
-  const irParaSecao = (idSecao: string) => {
-    setIndiceAberto(false);
-    const el = document.getElementById(idSecao);
-    if (!el) return;
-    const topo = el.getBoundingClientRect().top;
-    const scroller = getMainScroller();
-    if (scroller) scroller.scrollTo({ top: scroller.scrollTop + topo - scroller.getBoundingClientRect().top - 72, behavior: 'smooth' });
-    else window.scrollTo({ top: window.scrollY + topo - 72, behavior: 'smooth' });
+
+  // Troca de documento pedida com uma seção de destino: o HTML novo só existe depois do render.
+  useEffect(() => {
+    if (!secaoPendente.current || !aberto) return;
+    const alvo = secaoPendente.current;
+    secaoPendente.current = null;
+    requestAnimationFrame(() => { void alturaFinalDasFiguras().then(() => rolarAteSecao(alvo, false)); });
+  }, [aberto?.id]);
+
+  // PDF do Storage citado no texto (referência A): a URL assinada só existe em tempo de
+  // execução, então a aba é aberta na hora (sem pré-carregar todos os arquivos citados).
+  const abrirArquivo = async (caminho: string, rotulo: string) => {
+    const avisar = (msg: string) => {
+      setErroArquivo(msg);
+      window.setTimeout(() => setErroArquivo(null), 6000);
+    };
+    try {
+      const url = await getStoragePdfUrl(caminho);
+      if (url) window.open(url, '_blank', 'noopener,noreferrer');
+      else avisar(`${rotulo}: arquivo indisponível no momento.`);
+    } catch {
+      avisar(`${rotulo}: não foi possível abrir o arquivo agora.`);
+    }
+  };
+
+  // Delegação de clique no HTML do marked: âncoras de seção, links para outras páginas
+  // do app e imagens ampliáveis (ver utils/ordemInternaMarkdown.ts).
+  const aoClicarNoTexto = (e: React.MouseEvent<HTMLDivElement>) => {
+    const alvo = e.target as HTMLElement;
+    const ancora = alvo.closest<HTMLElement>('[data-secao]');
+    if (ancora) { e.preventDefault(); irParaSecao(ancora.dataset.secao!); return; }
+    const rota = alvo.closest<HTMLElement>('[data-rota]');
+    if (rota) { e.preventDefault(); navigate(rota.dataset.rota!); return; }
+    const arquivo = alvo.closest<HTMLElement>('[data-storage]');
+    if (arquivo) { e.preventDefault(); abrirArquivo(arquivo.dataset.storage!, arquivo.textContent ?? 'o arquivo'); return; }
+    const figura = alvo.closest<HTMLElement>('[data-ampliar]');
+    if (figura) { e.preventDefault(); setAmpliada({ src: figura.dataset.ampliar!, legenda: figura.dataset.legenda ?? '' }); }
   };
 
   // ── Índice em cards ──
@@ -195,6 +299,12 @@ export const OrdemInternaGuide: React.FC = () => {
   const posicao = DOCUMENTOS.indexOf(aberto);
   const anterior = posicao > 0 ? DOCUMENTOS[posicao - 1] : null;
   const proximo = posicao < DOCUMENTOS.length - 1 ? DOCUMENTOS[posicao + 1] : null;
+  const propsIndice = {
+    aberto, expandido, contagens,
+    onExpandir: (id: string) => setExpandido(a => (a === id ? null : id)),
+    onIrDocumento: abrir,
+    onIrSecao: irParaSecao,
+  };
 
   const download = pdfUrl ? (
     <ButtonLink href={pdfUrl} target="_blank" rel="noopener noreferrer" variant="primary" icon="download" className="hidden md:inline-flex">
@@ -276,7 +386,7 @@ export const OrdemInternaGuide: React.FC = () => {
               <CampoBusca valor={termo} onChange={setTermo} placeholder="Buscar no texto" onEnter={s => (s ? busca.anterior() : busca.proxima())} />
               <ContadorBusca {...busca} termo={termo} />
             </div>
-            <ListaIndice aberto={aberto} onIrDocumento={abrir} onIrSecao={irParaSecao} contagens={contagens} />
+            <ListaIndice {...propsIndice} idBase="oi-aside" />
           </aside>
 
           {/* Texto: 9 colunas, largura total do card. No celular, sem card (16 px de margem). */}
@@ -286,7 +396,8 @@ export const OrdemInternaGuide: React.FC = () => {
             </p>
             <div
               key={aberto.id}
-              className="md-content md-protocolos !max-w-none"
+              onClick={aoClicarNoTexto}
+              className="md-content md-protocolos md-ordem-interna !max-w-none"
               dangerouslySetInnerHTML={{ __html: html }}
             />
             {/* Celular (BT6): anterior/próximo no fim do documento, não na barra. */}
@@ -301,9 +412,13 @@ export const OrdemInternaGuide: React.FC = () => {
 
       {indiceAberto && (
         <Drawer title="Índice" icon="toc" onClose={() => setIndiceAberto(false)}>
-          <ListaIndice aberto={aberto} onIrDocumento={abrir} onIrSecao={irParaSecao} contagens={contagens} />
+          <ListaIndice {...propsIndice} idBase="oi-drawer" />
         </Drawer>
       )}
+
+      <Toast message={erroArquivo} tone="error" />
+
+      {ampliada && <Lightbox src={ampliada.src} legenda={ampliada.legenda} onFechar={() => setAmpliada(null)} />}
     </div>
   );
 };

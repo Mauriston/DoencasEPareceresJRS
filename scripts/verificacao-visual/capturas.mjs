@@ -282,9 +282,30 @@ const CAPTURAS = [
       await pagina.getByRole('button', { name: /Ordem Interna JRS\/HNRe/ }).click();
       await pagina.getByRole('heading', { name: 'ORDEM INTERNA Nº 02-05D', level: 1 }).waitFor();
       await ctx.foto('ordem-interna');
+      // Referências e Anexos em alíneas por letra; os Anexos levam à própria seção e
+      // as referências B e D levam à DGPM-406 e à Resolução CFM na Legislação.
+      await ctx.foto('referencias-anexos', pagina.locator('.md-alineas').first().locator('xpath=..'));
+      // Clicar no Anexo C rola até a seção do Anexo C.
+      await pagina.locator('.md-ordem-interna').getByRole('button', { name: 'Fluxograma de Inspeções de Saúde do MPIQ' }).click();
+      // O clique espera as figuras carregarem (altura final) e a rolagem é suave: dar tempo às duas.
+      await pagina.waitForTimeout(3000);
+      await ctx.foto('ancora-anexo-c');
       // Fluxograma do Anexo A (imagem extraída do PDF assinado, em public/ordem-interna/).
       await verFigura(pagina, 0);
       await ctx.foto('anexo-fluxograma', pagina.locator('.md-figura').first());
+      // Tocar na imagem abre o modal só com a imagem; o botão de lupa mostra em tamanho real.
+      await pagina.locator('.md-figura-zoom').first().click();
+      await pagina.getByRole('dialog', { name: /Imagem ampliada/ }).waitFor();
+      await pagina.waitForTimeout(400);
+      await ctx.foto('imagem-ampliada');
+      await pagina.getByRole('button', { name: 'Ver a imagem em tamanho real' }).click();
+      await pagina.waitForTimeout(400);
+      await ctx.foto('imagem-tamanho-real');
+      await pagina.getByRole('button', { name: 'Fechar a imagem' }).click();
+      // Índice em acordeão: recolher a Ordem Interna e expandir o POP 2/2026 sem sair do documento.
+      await pagina.getByRole('button', { name: /Expandir as seções de POP 2\/2026/ }).click();
+      await pagina.waitForTimeout(300);
+      await ctx.foto('indice-acordeao', pagina.locator('aside:has([id^="oi-aside-painel-"])'));
       // POP 1/2026: capturas da planilha no corpo do documento.
       await pagina.goto(`${ctx.url}#/normas/ordem-interna?doc=pop-1-2026`);
       await pagina.getByRole('heading', { name: 'POP JRS/HNRe nº 1/2026', level: 1 }).waitFor();
@@ -298,7 +319,7 @@ const CAPTURAS = [
       await pagina.goto(`${ctx.url}#/normas/ordem-interna?doc=pop-3-2026`);
       await pagina.getByRole('heading', { name: 'POP JRS/HNRe nº 3/2026', level: 1 }).waitFor();
       await ctx.foto('celular');
-      await pagina.getByRole('button', { name: /POP 3\/2026/ }).click();
+      await pagina.locator('.sticky').getByRole('button', { name: /POP 3\/2026/ }).click();
       await pagina.getByRole('dialog', { name: 'Índice' }).waitFor();
       await pagina.waitForTimeout(600); // o bottom sheet termina de subir
       await ctx.foto('celular-indice');
