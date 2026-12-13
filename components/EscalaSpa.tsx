@@ -1,12 +1,10 @@
 // Ficheiro: components/EscalaSpa.tsx
-// Página "Escala de Serviço": escala de serviço do SPA (coleção "escalaSpa", enviada pelo Admin em CSV).
-//  - Desktop: calendário do mês no mesmo estilo da página de supervisão (github.com/Mauriston/escalasupervisao):
-//    grade navy, dias úteis em branco, sábados/domingos/feriados em vinho claro e festas maiores em azul claro, hoje com
-//    contorno dourado. Tocar num dia GIRA todos os cards (como um jogo da memória): numa face a supervisão
-//    (escalado + retém), na outra os plantões de 12 h (D: … · N: …). A face inicial é a do serviço do usuário.
+// Página "Escala de Serviço": escala de serviço do SPA (coleção "escalaSpa", enviada pelo Admin em PDF).
+//  - Desktop: calendário do mês (components/escala/CalendarioEscala): Supervisão, Dia 07–19 e Noite 19–07 em chips
+//    por médico; o retém aparece no tooltip.
 //  - Celular: abas "Todos · Meus serviços" e a lista por dia, como a "Programação" do Google Agenda
 //    (Supervisão · Dia · Noite): escalados um por linha, sem o retém — que fica num ícone de info (toque abre).
-//  - Admin: baixa o modelo CSV e envia a escala do mês.
+//  - Admin: envia os PDFs da escala; todos podem baixar o PDF do mês.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Container, PageHeader } from './ui/Page';
@@ -19,22 +17,18 @@ import { Toast } from './ui/Toast';
 import { useNav } from '../context/NavContext';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { observarEscalaPeriodo, type EscalaDia } from '../services/firestoreEscala';
-import { chaveDia, chaveNome, corDoDia, faceInicial, feriados, nomeExibicao, type CorDia } from '../utils/escalaSpa';
-import { ImportarEscalaCsv, baixarModeloEscala } from './escala/ImportarEscalaCsv';
+import { chaveDia, chaveNome, corDoDia, feriados, nomeExibicao, type CorDia } from '../utils/escalaSpa';
+import { ImportarEscalaPdf, BotaoBaixarEscalaPdf } from './escala/ImportarEscalaPdf';
+import { CalendarioEscala } from './escala/CalendarioEscala';
 import { AbasSublinhadas } from './ui/AbasSublinhadas';
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-const MES_ABR = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
 const SEMANA = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'];
 const pad = (n: number) => String(n).padStart(2, '0');
 const CHAVE_MES = 'jrs_escala_mes';
 
-/** Fundo do card por cor do dia — tokens do DS (seguem o tema escuro), mantendo a distinção da página
- *  de supervisão: fim de semana/feriado em vinho claro (era #F3DEDA) e festas maiores em azul claro (era #E6DDF5). */
-const FUNDO: Record<CorDia, string> = { branca: 'bg-white', vermelha: 'bg-wine-50', roxa: 'bg-blue-50' };
+/** Ponto de cor do dia na lista do celular (mesma distinção de fim de semana/feriado/festa maior). */
 const PONTO: Record<CorDia, string> = { branca: 'bg-line', vermelha: 'bg-wine-300', roxa: 'bg-blue-300' };
-
-type Face = 'supervisao' | 'plantao';
 
 const hojeChave = () => { const d = new Date(); return chaveDia(d.getFullYear(), d.getMonth(), d.getDate()); };
 
@@ -55,7 +49,6 @@ export const EscalaSpa: React.FC = () => {
   });
   const [dias, setDias] = useState<EscalaDia[] | null>(null);
   const [erro, setErro] = useState('');
-  const [virado, setVirado] = useState(false);
   const [importando, setImportando] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   // Celular: "Todos" os dias ou só os "Meus serviços" (dias em que o usuário está escalado, retém incluído).
@@ -74,7 +67,7 @@ export const EscalaSpa: React.FC = () => {
 
   const irPara = (y: number, m: number) => {
     if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; }
-    setMes({ y, m }); setVirado(false);
+    setMes({ y, m });
     try { localStorage.setItem(CHAVE_MES, JSON.stringify({ y, m })); } catch { /* sem localStorage */ }
   };
 
@@ -87,9 +80,6 @@ export const EscalaSpa: React.FC = () => {
   }, [inicio, fim]);
 
   const porData = useMemo(() => new Map((dias ?? []).map(d => [d.data, d])), [dias]);
-  const temPlantao = (dias ?? []).some(d => (d.dia?.length ?? 0) > 0 || (d.noite?.length ?? 0) > 0);
-  const inicial: Face = useMemo(() => (dias ? faceInicial(dias, usuario) : 'supervisao'), [dias, usuario]);
-  const face: Face = virado ? (inicial === 'supervisao' ? 'plantao' : 'supervisao') : inicial;
   const fer = useMemo(() => feriados(mes.y), [mes.y]);
   const anos = useMemo(() => { const a = new Date().getFullYear(); return [...new Set([a - 1, a, a + 1, mes.y])].sort(); }, [mes.y]);
 
@@ -102,10 +92,6 @@ export const EscalaSpa: React.FC = () => {
       <span title={n ? texto : undefined} className={`inline-block max-w-full truncate align-bottom ${souEu(n) ? 'bg-gold/30 rounded px-0.5 -mx-0.5' : ''} ${forte ? 'font-extrabold text-navy' : 'font-semibold text-ink'}`}>{texto}</span>
     );
   };
-  const dupla = (lista?: string[]) => (lista && lista.length
-    ? lista.map((n, i) => <React.Fragment key={n + i}>{i > 0 && <span className="text-ink-4"> - </span>}<Nome n={n} forte /></React.Fragment>)
-    : <span className="text-ink-4">—</span>);
-
   // ---- Seletor de mês (‹ Mês/Ano ›) ----
   const seletor = (
     <div className="flex items-center gap-2">
@@ -118,59 +104,6 @@ export const EscalaSpa: React.FC = () => {
       </select>
       <IconButton icon="chevron_right" label="Próximo mês" variant="ghost" onClick={() => irPara(mes.y, mes.m + 1)} />
     </div>
-  );
-
-  // ---- Desktop: calendário com cards que giram ----
-  const offset = new Date(mes.y, mes.m, 1).getDay();
-  const celulas = Math.ceil((offset + totalDias) / 7) * 7;
-  const calendario = (
-    <Card padding="none">
-      <div className="grid grid-cols-7 gap-2 px-3.5 py-2 bg-thead border-b border-line">
-        {SEMANA.map(s => <div key={s} className="text-center text-xs font-bold tracking-wide text-ink-3">{s}</div>)}
-      </div>
-      <div className="bg-navy p-3.5 grid grid-cols-7 gap-2 [perspective:1400px]" role="grid" aria-label={`Escala de ${MESES[mes.m]} de ${mes.y}`}>
-        {Array.from({ length: celulas }, (_, i) => {
-          const d = i - offset + 1;
-          if (d < 1 || d > totalDias) return <div key={i} aria-hidden="true" />;
-          const k = chaveDia(mes.y, mes.m, d);
-          const e = porData.get(k);
-          const cor = corDoDia(k);
-          const rotulo = `${pad(d)}/${MES_ABR[mes.m]}`;
-          const faceBase = `[grid-area:1/1] [backface-visibility:hidden] rounded-md px-2 pt-1.5 pb-1 flex flex-col gap-1 min-w-0 ${FUNDO[cor]} ${k === hoje ? 'outline outline-2 outline-gold -outline-offset-2' : ''}`;
-          const data = <div className="text-center text-xs font-semibold text-ink mb-0.5"><span title={fer[k] ? `Feriado: ${fer[k]}` : undefined} className={fer[k] ? 'cursor-help' : ''}>{rotulo}</span></div>;
-          const frenteSupervisao = (
-            <>
-              {data}
-              <span className="text-sm leading-tight text-navy text-pretty"><Nome n={e?.supervisor} forte /></span>
-              <span className="text-xs leading-snug text-ink-3 text-pretty">Retém: <Nome n={e?.retemSupervisao} /></span>
-            </>
-          );
-          const frentePlantao = (
-            <>
-              {data}
-              <span className="text-xs leading-snug text-pretty"><b className="text-ink-3">D: </b>{dupla(e?.dia)}</span>
-              <span className="text-xs leading-snug text-pretty"><b className="text-ink-3">N: </b>{dupla(e?.noite)}</span>
-            </>
-          );
-          const [frente, verso] = inicial === 'supervisao' ? [frenteSupervisao, frentePlantao] : [frentePlantao, frenteSupervisao];
-          return (
-            <button
-              key={i} type="button" role="gridcell" onClick={() => setVirado(v => !v)}
-              aria-label={`${rotulo}: supervisão ${nomeExibicao(e?.supervisor) || 'sem escala'}${e?.retemSupervisao ? `, retém ${nomeExibicao(e.retemSupervisao)}` : ''}; dia ${(e?.dia ?? []).map(nomeExibicao).join(' e ') || '—'}; noite ${(e?.noite ?? []).map(nomeExibicao).join(' e ') || '—'}. Toque para girar os cards.`}
-              className="text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold rounded-md"
-            >
-              <div
-                className={`grid min-h-[96px] h-full transition-transform duration-300 motion-reduce:transition-none [transform-style:preserve-3d] ${virado ? '[transform:rotateY(180deg)]' : ''}`}
-                style={{ transitionDelay: `${(i % 7) * 25 + Math.floor(i / 7) * 15}ms` }}
-              >
-                <div className={faceBase}>{frente}</div>
-                <div className={`${faceBase} [transform:rotateY(180deg)]`}>{verso}</div>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-    </Card>
   );
 
   // ---- Celular: lista por dia (Supervisão · Dia · Noite) ----
@@ -254,8 +187,7 @@ export const EscalaSpa: React.FC = () => {
           title="Escala de Serviço"
           description="Supervisão do SPA (24 h, com retém) e plantões de 12 h (dia e noite)."
           // Ações do Admin: no celular vão para o FAB (Enviar escala é a principal), não para a topbar.
-          fab={ehAdmin ? { icon: 'upload_file', label: 'Enviar escala', onClick: () => setImportando(true) } : undefined}
-          secundarias={[{ id: 'modelo', rotulo: 'Modelo CSV', icone: 'download', onClick: baixarModeloEscala, permitido: ehAdmin }]}
+          fab={ehAdmin ? { icon: 'upload_file', label: 'Enviar PDFs da escala', onClick: () => setImportando(true) } : undefined}
         />
 
         {!isDesktop && (
@@ -267,12 +199,10 @@ export const EscalaSpa: React.FC = () => {
         )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           {seletor}
-          {isDesktop && dias && dias.length > 0 && (
-            <p className="text-xs text-ink-3 flex items-center gap-1.5" role="status">
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">touch_app</span>
-              {face === 'supervisao' ? 'Supervisão' : 'Plantões dia/noite'} · toque num dia para ver {face === 'supervisao' ? (temPlantao ? 'os plantões' : 'os plantões (não registrados neste mês)') : 'a supervisão'}
-            </p>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {ehAdmin && isDesktop && <Button variant="secondary" icon="picture_as_pdf" onClick={() => setImportando(true)}>Enviar PDFs da escala</Button>}
+            <BotaoBaixarEscalaPdf mes={`${mes.y}-${pad(mes.m + 1)}`} />
+          </div>
         </div>
 
         {erro ? (
@@ -281,17 +211,17 @@ export const EscalaSpa: React.FC = () => {
           <Card role="status" className="p-10 text-center text-sm text-ink-3">Carregando a escala…</Card>
         ) : dias.length === 0 ? (
           <Card padding="none">
-            <EmptyState icon="calendar_month" title={`Sem escala para ${MESES[mes.m].toLowerCase()} de ${mes.y}`} description={ehAdmin ? 'Envie o CSV da escala do mês para publicá-la.' : 'A escala deste mês ainda não foi publicada.'}
-              acao={ehAdmin ? { rotulo: 'Enviar escala', icone: 'upload_file', onClick: () => setImportando(true) } : undefined} />
+            <EmptyState icon="calendar_month" title={`Sem escala para ${MESES[mes.m].toLowerCase()} de ${mes.y}`} description={ehAdmin ? 'Envie os PDFs da escala do mês para publicá-la.' : 'A escala deste mês ainda não foi publicada.'}
+              acao={ehAdmin ? { rotulo: 'Enviar PDFs da escala', icone: 'upload_file', onClick: () => setImportando(true) } : undefined} />
           </Card>
-        ) : isDesktop ? calendario : (
+        ) : isDesktop ? <CalendarioEscala dias={dias} ano={mes.y} mes0={mes.m} usuario={usuario} /> : (
           // Painel das abas "Todos · Meus serviços" (celular): liga o tablist à lista (aria-controls).
           <div id="escala-dias-painel" role="tabpanel" aria-labelledby={`escala-dias-aba-${filtroDias}`}>{lista}</div>
         )}
       </Container>
 
       {importando && ehAdmin && (
-        <ImportarEscalaCsv
+        <ImportarEscalaPdf
           onClose={() => setImportando(false)}
           onImportado={(n, meses) => {
             setImportando(false);
