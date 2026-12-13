@@ -7,7 +7,8 @@
 // copia o nome completo; clique no perito troca o perito.
 // Celular: um cartão por grupo, com o dia no cabeçalho, os avisos do dia (bloqueios, turno de concurso, férias) e,
 // para quem agenda, linhas tracejadas "HH:MM livre · Agendar" entre as IS do dia.
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { MenuAcoes, type ItemMenu } from '../ui/MenuAcoes';
 import { StatusTag } from '../ui/StatusTag';
@@ -34,8 +35,8 @@ export interface TabelaAgendaISProps {
   onTrocarPerito?: (is: InspecaoRecord) => void;
   podeTrocarPerito: (is: InspecaoRecord) => boolean;
   itensDe: (is: InspecaoRecord) => ItemMenu[];
-  /** Resultado da cópia do nome (clique no nome do inspecionado), para o aviso da página. */
-  onNomeCopiado?: (nome: string, ok: boolean) => void;
+  /** Resultado de uma cópia feita pelo menu "Copiar" (clique direito na linha), para o aviso da página. */
+  onCopiado?: (rotulo: string, ok: boolean) => void;
   /** Avisos do cabeçalho de um dia (AAAA-MM-DD). */
   avisosDe?: (data: string) => AvisoDiaIS[];
   /** Celular, quem agenda: horário livre a mostrar logo depois de cada IS do dia (id da IS → hh:mm). */
@@ -57,9 +58,9 @@ const AvatarPerito: React.FC<{ nome: string; imageProfile?: string }> = ({ nome,
       <motion.span
         className="inline-flex"
         style={{ transformOrigin: 'center' }}
-        whileHover={reduzirMovimento ? undefined : { scale: 1.35 }}
-        whileFocus={reduzirMovimento ? undefined : { scale: 1.35 }}
-        transition={{ type: 'spring', stiffness: 450, damping: 22 }}
+        whileHover={reduzirMovimento ? undefined : { scale: 2.2 }}
+        whileFocus={reduzirMovimento ? undefined : { scale: 2.2 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 20 }}
       >
         {src
           ? <img src={src} alt="" className="w-8 h-8 rounded-full object-cover border border-line" />
@@ -77,9 +78,69 @@ const AvatarPerito: React.FC<{ nome: string; imageProfile?: string }> = ({ nome,
 
 const ICONE_GRUPO: Record<Exclude<TipoGrupoIS, 'dia'>, string> = { aguardando: 'pending_actions', abertas: 'event_busy', mes: 'event_available' };
 
+interface ItemCopiar { rotulo: string; valor: string }
+interface EstadoMenuContexto { x: number; y: number; itens: ItemCopiar[] }
+
+/** Menu "Copiar" que abre no clique direito, na posição do ponteiro. Fecha com Esc, clique fora ou rolagem. */
+const MenuContextoLinha: React.FC<{ estado: EstadoMenuContexto; onFechar: () => void; onCopiar: (item: ItemCopiar) => void }> = ({ estado, onFechar, onCopiar }) => {
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    const fora = (e: MouseEvent) => { if (!menu.current?.contains(e.target as Node)) onFechar(); };
+    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onFechar(); } };
+    const soltar = () => onFechar();
+    document.addEventListener('mousedown', fora);
+    document.addEventListener('keydown', tecla, true);
+    window.addEventListener('scroll', soltar, true);
+    window.addEventListener('resize', soltar);
+    return () => {
+      document.removeEventListener('mousedown', fora);
+      document.removeEventListener('keydown', tecla, true);
+      window.removeEventListener('scroll', soltar, true);
+      window.removeEventListener('resize', soltar);
+    };
+  }, [estado, onFechar]);
+
+  const altura = estado.itens.length * 40 + 8;
+  const top = Math.min(estado.y, window.innerHeight - altura - 8);
+  const left = Math.min(estado.x, window.innerWidth - 220 - 8);
+
+  return createPortal(
+    <div ref={menu} role="menu" aria-label="Copiar" style={{ position: 'fixed', top, left }} className="z-dialog min-w-[200px] bg-white border border-line rounded-lg shadow-xl py-1">
+      {estado.itens.map(item => (
+        <button
+          key={item.rotulo} type="button" role="menuitem"
+          onClick={() => { onFechar(); onCopiar(item); }}
+          className="w-full min-h-10 px-4 py-1.5 flex items-center gap-3 text-sm font-semibold text-left text-ink hover:bg-thead focus:bg-thead focus:outline-none"
+        >
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">content_copy</span>
+          Copiar {item.rotulo}
+        </button>
+      ))}
+    </div>,
+    document.body,
+  );
+};
+
 export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
-  grupos, hoje, nomeDe, peritos, omDe, onAbrir, onTrocarPerito, podeTrocarPerito, itensDe, onNomeCopiado, avisosDe, livresDe, onAgendarHorario, rodape,
+  grupos, hoje, nomeDe, peritos, omDe, onAbrir, onTrocarPerito, podeTrocarPerito, itensDe, onCopiado, avisosDe, livresDe, onAgendarHorario, rodape,
 }) => {
+  const [menuContexto, setMenuContexto] = useState<EstadoMenuContexto | null>(null);
+
+  const abrirMenuContexto = (e: React.MouseEvent, is: InspecaoRecord) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const nome = nomeDe(is);
+    const itens: ItemCopiar[] = [
+      { rotulo: 'IS', valor: String(is.is) },
+      { rotulo: 'NIP', valor: is.inspecionadoId },
+      { rotulo: 'Nome', valor: nome },
+    ];
+    if (is.tis?.trim()) itens.push({ rotulo: 'TIS', valor: is.tis.trim() });
+    setMenuContexto({ x: e.clientX, y: e.clientY, itens });
+  };
+
+  const copiarItem = async (item: ItemCopiar) => { onCopiado?.(item.rotulo, await copiarTexto(item.valor)); };
   const perito = (is: InspecaoRecord) => {
     if (!is.peritoNome) return null;
     const avatar = <AvatarPerito nome={is.peritoNome} imageProfile={peritos?.find(p => p.uid === is.peritoUid)?.imageProfile} />;
@@ -96,8 +157,6 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
     return <span aria-label={`Perito ${is.peritoNome}`}>{avatar}</span>;
   };
 
-  const copiarNome = async (e: React.MouseEvent, nome: string) => { e.stopPropagation(); onNomeCopiado?.(nome, await copiarTexto(nome)); };
-
   return (
     <>
       {/* Desktop: uma tabela só; os grupos são linhas de cabeçalho (colunas alinhadas entre grupos). */}
@@ -106,8 +165,8 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
         <colgroup>
           <col className="w-24" />
           <col className="w-24" />
-          <col />
-          <col className="w-48" />
+          <col className="w-56" />
+          <col className="w-60" />
           <col className="w-44" />
           <col className="w-16" />
           <col className="w-12" />
@@ -149,7 +208,10 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
                 const itens = itensDe(is);
                 const q = quandoIS(is, g.tipo, hoje);
                 return (
-                  <tr key={is.id} onClick={() => onAbrir(is)} className="border-t border-line cursor-pointer hover:bg-thead/60 transition-colors">
+                  <tr
+                    key={is.id} onClick={() => onAbrir(is)} onContextMenu={e => abrirMenuContexto(e, is)}
+                    className="border-t border-line cursor-pointer hover:bg-thead/60 transition-colors"
+                  >
                     <td className="px-4 py-2 leading-tight">
                       <span className="block font-bold text-navy tabular-nums whitespace-nowrap">{q.linha1}</span>
                       {q.linha2 && g.tipo !== 'dia' && <span className="block text-xs text-ink-3 tabular-nums whitespace-nowrap">{q.linha2}</span>}
@@ -163,15 +225,7 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
                       {(() => {
                         const om = omDe(is);
                         const texto = om ? `${nome} (${om})` : nome;
-                        return (
-                          <button
-                            type="button" onClick={e => copiarNome(e, nome)}
-                            title={`${nome} · clique para copiar o nome`} aria-label={`Copiar o nome ${nome}`}
-                            className="block max-w-full font-semibold text-navy truncate text-left cursor-copy rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
-                          >
-                            {texto}
-                          </button>
-                        );
+                        return <span className="block max-w-full font-semibold text-navy truncate" title={texto}>{texto}</span>;
                       })()}
                     </td>
                     <td className="px-2 py-1.5 align-top">
@@ -240,6 +294,9 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
         })}
         {rodape && <div className="px-1">{rodape}</div>}
       </div>
+      {menuContexto && (
+        <MenuContextoLinha estado={menuContexto} onFechar={() => setMenuContexto(null)} onCopiar={copiarItem} />
+      )}
     </>
   );
 };

@@ -11,7 +11,8 @@
     "start": "node dist/server.cjs",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:e2e": "firebase emulators:exec --only auth,firestore --project demo-jrs \"node e2e/executar.mjs\""
+    "test:e2e": "firebase emulators:exec --only auth,firestore --project demo-jrs \"node e2e/executar.mjs\"",
+    "dev:seeded": "firebase emulators:exec --only auth,firestore --project demo-jrs \"node scripts/verificacao-visual/orquestrar.mjs\""
   },
   "dependencies": {
     "@animate-ui/react": "^2.4.6",
