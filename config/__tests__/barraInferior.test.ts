@@ -7,7 +7,7 @@ const views = (perfil: string, concursoEmAndamento: boolean, viewAtual?: any) =>
 
 describe('barra inferior (NV1) — página aberta por fora da barra', () => {
   it('não entra como destino: as posições são fixas', () => {
-    expect(views('admin', true, 'dgpm406')).toEqual(['home', 'inspecoes', 'concursosJRS', 'pericia-menor']);
+    expect(views('admin', true, 'laws')).toEqual(['home', 'inspecoes', 'concursosJRS', 'pericia-menor']);
     expect(views('admin', true, 'militares')).toEqual(views('admin', true, 'home'));
   });
   it('acende o Menu com rótulo curto (≤ 10) — inclusive Perfil e Chat', () => {

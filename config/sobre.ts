@@ -205,13 +205,13 @@ export const AREAS_SOBRE: AreaSobre[] = [
     },
   },
   {
-    id: 'consulta', titulo: 'Consulta', chip: 'Consulta', icone: 'manage_search', paginas: ['dgpm406', 'exames', 'concursos', 'guide', 'laws', 'ordem-interna', 'protocolos', 'bizus'], destaque: false,
+    id: 'consulta', titulo: 'Consulta', chip: 'Consulta', icone: 'manage_search', paginas: ['guide', 'exames', 'concursos', 'laws', 'ordem-interna', 'protocolos', 'bizus'], destaque: false,
     resumo: 'Normas e critérios à mão durante a inspeção.',
     resumoCurto: 'Doenças de Lei, DGPM-406, Portaria e Legislação.',
     itens: [
       'Doenças de Lei, com critérios, exames, documentos e calculadoras (CDR, Webster, Child-Pugh)',
       'Índices mínimos dos concursos e exames mínimos por finalidade de IS',
-      'DGPM-406 e Legislação (leis, portarias — inclusive a GM-MD nº 3.551/2021 —, DGPM, resoluções do CFM e normas da MB)',
+      'Normas e Legislação (leis, portarias — inclusive a GM-MD nº 3.551/2021 —, DGPM — inclusive a DGPM-406 —, resoluções do CFM e normas da MB)',
       'Protocolos Clínico-Assistenciais do HNRe (2025), com fluxogramas, quadros e radiografias',
       'Bizus Ortop: radiografia ortopédica (com radiografias de exemplo), lombalgia aguda e cuidados peri-operatórios',
     ],

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { DOCUMENTOS, documentoPorId } from '../../components/ordemInterna/catalogo';
 import { DOCUMENTOS_OI, docPath } from '../../components/ordemInterna/indice';
 import { idSecao, renderizarOrdemInterna, resolverAncora, resolverRota, resolverStorage, secoesDoMarkdown } from '../ordemInternaMarkdown';
-import { pathForView } from '../../config/routes';
+import { DGPM_406_LEGISLACAO, pathForView } from '../../config/routes';
 import { REGIMENTO_INTERNO_PDF_PATH } from '../../services/firebaseStorageNormas';
 
 const RAIZ = path.resolve(__dirname, '..', '..');
@@ -154,7 +154,7 @@ describe('renderização da Ordem Interna e dos POP (utils/ordemInternaMarkdown.
   });
 
   it('resolverRota converte "app:<página>" no caminho da rota', () => {
-    expect(resolverRota('app:dgpm406')).toBe(pathForView('dgpm406'));
+    expect(resolverRota('app:laws?grupo=dgpm&doc=dgpm-406')).toBe(DGPM_406_LEGISLACAO);
     expect(resolverRota('app:laws?doc=res-cfm-2430-2025&grupo=cfm'))
       .toBe(`${pathForView('laws')}?doc=res-cfm-2430-2025&grupo=cfm`);
     expect(resolverRota('app:pagina-que-nao-existe')).toBeNull();
@@ -168,7 +168,7 @@ describe('renderização da Ordem Interna e dos POP (utils/ordemInternaMarkdown.
     expect(resolverStorage('storage:sem-pasta.pdf')).toBeNull();
     expect(resolverStorage('storage:pasta/../fora.pdf')).toBeNull();
     expect(resolverStorage('storage:pasta/arq uivo.pdf')).toBeNull();
-    expect(resolverStorage('app:dgpm406')).toBeNull();
+    expect(resolverStorage('app:laws?grupo=dgpm&doc=dgpm-406')).toBeNull();
     expect(resolverStorage('#anexo-a')).toBeNull();
   });
 
@@ -197,7 +197,7 @@ describe('renderização da Ordem Interna e dos POP (utils/ordemInternaMarkdown.
   });
 
   it('as referências levam à DGPM-406 (OI e os 3 POP) e à Resolução CFM 2.430 na Legislação', () => {
-    const rotaDgpm = `data-rota="${pathForView('dgpm406')}"`;
+    const rotaDgpm = `data-rota="${DGPM_406_LEGISLACAO.replace('&', '&amp;')}"`;
     for (const d of DOCUMENTOS) {
       expect(renderizarOrdemInterna(d.markdown), `documento ${d.id}`).toContain(rotaDgpm);
     }

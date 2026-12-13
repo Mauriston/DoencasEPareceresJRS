@@ -662,7 +662,7 @@ O roteamento por URL (`react-router-dom`, `HashRouter` por causa do GitHub Pages
 
 ```text
 /doencas → /beneficios/doencas     /portaria → /normas/legislacao?grupo=portarias&doc=portaria-gm-md-3551-2021   /exames → /concursos/exames
-/indices → /concursos/indices      /dgpm-406 → /normas/dgpm-406       /legislacao → /normas/legislacao
+/indices → /concursos/indices      /dgpm-406 → /normas/legislacao?grupo=dgpm&doc=dgpm-406       /legislacao → /normas/legislacao
 /estudo  → /extras/roteiro         /casos, /videos, /infograficos, /apresentacoes → /extras/…
 /concursos, /pareceres, /pericia-menor e /inspecoes já eram estáveis
 ```

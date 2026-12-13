@@ -76,14 +76,13 @@ const ROTULO_FORA: Partial<Record<NavItem, string>> = {
   militares: 'Inspecion.', concursosJRS: 'Concursos', concursos: 'Índices', exames: 'Exames', apresentacoes: 'Slides',
   pareceres: 'Pareceres', inspecoes: 'Inspeções', videos: 'Vídeos', 'pericia-menor': 'Perícias', mensagens: 'Mensagens',
   usuarios: 'Usuários', perfil: 'Perfil', escala: 'Escala', configuracoes: 'Config.', ferias: 'Férias', sobre: 'Sobre',
-  painel: 'Painel', feedback: 'Feedback', 'instalar-app': 'Instalar', chat: 'Chat', guide: 'Doenças', laws: 'Legislação', 'ordem-interna': 'OI e POP',
-  dgpm406: 'DGPM-406', 'dgpm406-anexos': 'DGPM-406',
+  painel: 'Painel', feedback: 'Feedback', 'instalar-app': 'Instalar', chat: 'Chat', guide: 'Doenças', laws: 'Normas', 'ordem-interna': 'OI e POP',
 };
 
 /** Página aberta que não é destino da barra (nem a Início): o Menu acende com "Menu · <rotuloCurto>". Perfil e Chat entram aqui. */
 export const paginaForaDaBarra = (view: NavItem | undefined, destinos: DestinoBarra[]): { rotuloCurto: string; nome: string } | null => {
   if (!view || view === 'home' || view === 'splash' || destinos.some(d => d.view === view)) return null;
   const nome = view === 'perfil' ? 'Meu perfil' : view === 'chat' ? 'Chat' : view === 'configuracoes' ? 'Configurações'
-    : view === 'militares' ? 'Inspecionados' : view === 'dgpm406-anexos' ? 'DGPM-406' : (PAGE_DEFS.find(p => p.id === view)?.label ?? view);
+    : view === 'militares' ? 'Inspecionados' : (PAGE_DEFS.find(p => p.id === view)?.label ?? view);
   return { rotuloCurto: ROTULO_FORA[view] ?? nome.slice(0, 10), nome };
 };

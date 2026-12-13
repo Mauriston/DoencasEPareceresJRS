@@ -56,7 +56,6 @@ const Feedback = paginaLazy(() => import('./components/Feedback'), 'Feedback');
 const Chat = paginaLazy(() => import('./components/Chat'), 'Chat');
 const DiseaseGuide = paginaLazy(() => import('./components/DiseaseGuide'), 'DiseaseGuide');
 const LawReference = paginaLazy(() => import('./components/LawReference'), 'LawReference');
-const DGPM406Guide = paginaLazy(() => import('./components/DGPM406Guide'), 'DGPM406Guide');
 const ProtocolosGuide = paginaLazy(() => import('./components/ProtocolosGuide'), 'ProtocolosGuide');
 const OrdemInternaGuide = paginaLazy(() => import('./components/OrdemInternaGuide'), 'OrdemInternaGuide');
 const BizusOrtopGuide = paginaLazy(() => import('./components/BizusOrtopGuide'), 'BizusOrtopGuide');
@@ -392,7 +391,6 @@ const App: React.FC<AppProps> = ({ handoffToken = null }) => {
       case 'perfil': return <Perfil />;
       case 'guide': return can('guide') ? <DiseaseGuide /> : <AccessDenied pagina={paginaLabel('guide')} />;
       case 'laws': return can('laws') ? <LawReference podeCadastrar={authUser?.perfil === 'admin'} /> : <AccessDenied pagina={paginaLabel('laws')} />;
-      case 'dgpm406': return can('dgpm406') ? <DGPM406Guide /> : <AccessDenied pagina={paginaLabel('dgpm406')} />;
       case 'ordem-interna': return can('ordem-interna') ? <OrdemInternaGuide /> : <AccessDenied pagina={paginaLabel('ordem-interna')} />;
       case 'protocolos': return can('protocolos') ? <ProtocolosGuide /> : <AccessDenied pagina={paginaLabel('protocolos')} />;
       case 'bizus': return can('bizus') ? <BizusOrtopGuide /> : <AccessDenied pagina={paginaLabel('bizus')} />;

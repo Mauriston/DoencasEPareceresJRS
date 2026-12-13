@@ -508,7 +508,7 @@ test('aliases estáveis redirecionam para a rota canônica (/dgpm-406, /doencas)
   const p = await novaPagina();
   await entrar(p, MEDICO);
   await p.goto(`${BASE}#/dgpm-406`);
-  await p.waitForURL(/#\/normas\/dgpm-406$/);
+  await p.waitForURL(/#\/normas\/legislacao\?grupo=dgpm&doc=dgpm-406$/);
   await p.goto(`${BASE}#/doencas`);
   await p.waitForURL(/#\/beneficios\/doencas$/);
   await p.context().close();
@@ -630,7 +630,7 @@ test('NV1 · barra inferior: os alvos ficam na mesma coordenada x com e sem bot�
   const barra = p.getByRole('navigation', { name: 'Navegação principal' });
   const medidas = {};
   // Com flutuante: Inspeções e Perícia Menor ("Abrir IS"/"Registrar"). Sem flutuante: DGPM-406 e Doenças de Lei.
-  for (const rota of ['inspecoes', 'pericia-menor', 'normas/dgpm-406', 'beneficios/doencas']) {
+  for (const rota of ['inspecoes', 'pericia-menor', 'normas/legislacao?grupo=dgpm&doc=dgpm-406', 'beneficios/doencas']) {
     await p.goto(`${BASE}#/${rota}`);
     await barra.waitFor();
     await p.waitForTimeout(600); // a barra entra em spring
@@ -648,7 +648,7 @@ test('NV1 · barra inferior: os alvos ficam na mesma coordenada x com e sem bot�
   // Página fora da barra: o Menu acende com o nome da página; nenhum 6º destino.
   await p.goto(`${BASE}#/normas/legislacao`);
   await barra.waitFor();
-  await barra.getByRole('button', { name: /^Menu/ }).getByText('Menu · Legislação').waitFor();
+  await barra.getByRole('button', { name: /^Menu/ }).getByText('Menu · Normas').waitFor();
   assert.equal(await barra.getByRole('button', { name: /^Menu/ }).count(), 1);
   assert.deepEqual((await colunasDaBarra(p)).map(c => c.x), ref.map(c => c.x));
   await p.context().close();
@@ -665,8 +665,8 @@ test('Busca global no celular: sem lupa na topbar; "Ir para…" no topo do menu 
   await p.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: /^Menu/ }).click();
   const campo = p.getByRole('complementary', { name: 'Menu principal' }).getByRole('combobox', { name: 'Ir para…' });
   await campo.fill('dgpm');
-  await p.getByRole('option', { name: /DGPM/i }).first().click();
-  await p.waitForURL(/#\/normas\/dgpm-406/);
+  await p.getByRole('option', { name: /DGPM-406 REV 9/i }).first().click();
+  await p.waitForURL(/#\/normas\/legislacao\?grupo=dgpm&doc=dgpm-406/);
   await p.locator('aside#menu-principal-drawer:not([inert])').waitFor({ state: 'detached' }); // fechado = inert (fora da tela)
   await p.context().close();
 });
@@ -687,7 +687,7 @@ test('TP1 · o h1 (topbar) é o maior título de Início, Painel, Ficha, Concurs
     ['Painel', 'painel', /^Painel$/],
     ['Ficha', `inspecionados/${INSPECIONADO.nip}`, /^Inspecionado$/],
     ['Concursos', 'concursos', /^Concursos$/],
-    ['DGPM-406', 'normas/dgpm-406', /^DGPM-406$/],
+    ['DGPM-406', 'normas/legislacao?grupo=dgpm&doc=dgpm-406', /^DGPM-406$/],
   ];
   for (const [nome, rota, titulo] of telas) {
     await p.goto(`${BASE}#/${rota}`);

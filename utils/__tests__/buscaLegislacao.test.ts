@@ -2,11 +2,11 @@ import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 vi.mock('../../services/firestorePermissions', () => ({ salvarPermissoesRemoto: vi.fn() }));
-import { buscar, entradasDoIndice, entradasLegislacao, legislacaoPath, type ResultadoBusca } from '../buscaLegislacao';
+import { buscar, entradasDgpm406, entradasDoIndice, entradasLegislacao, legislacaoPath, type ResultadoBusca } from '../buscaLegislacao';
 import { gerarIndiceLegislacao, serializarIndice } from '../legislacaoIndiceGerador';
 import { INDICE_LEGISLACAO } from '../legislacaoIndice.generated';
 import { METADADOS_NORMAS } from '../legislacaoIndice';
-import { PORTARIA_3551_LEGISLACAO } from '../../config/routes';
+import { DGPM_406_LEGISLACAO, PORTARIA_3551_LEGISLACAO } from '../../config/routes';
 
 const pastaMd = path.resolve(__dirname, '../../content/legislacao');
 const idsMd = fs.readdirSync(pastaMd).filter(f => f.endsWith('.md')).map(f => f.replace(/\.md$/, '')).sort();
@@ -63,6 +63,23 @@ describe('entradas da Legislação na busca', () => {
     expect(entradasLegislacao('user_medicos_geral')).toEqual([]);
     expect(entradasLegislacao('perfil_desconhecido')).toEqual([]);
     expect(entradasLegislacao(undefined)).toEqual([]);
+  });
+});
+
+describe('DGPM-406 na busca da Legislação', () => {
+  it('a norma e cada capítulo/anexo levam à subpágina da aba DGPM, com ?cap=', () => {
+    const e = entradasDgpm406();
+    expect(e[0]).toMatchObject({ id: 'lg-dgpm-406', rotulo: 'DGPM-406 REV 9', icone: 'anchor', to: DGPM_406_LEGISLACAO });
+    expect(e.find(r => r.id === 'lg-dgpm-406-c12')).toMatchObject({ to: `${DGPM_406_LEGISLACAO}&cap=12`, contexto: 'DGPM-406 REV 9 · DGPM' });
+    expect(e.find(r => r.id === 'lg-dgpm-406-a10')!.to).toBe(`${DGPM_406_LEGISLACAO}&cap=a10`);
+    expect(e.find(r => r.id === 'lg-dgpm-406-a10')!.rotulo).toBe('Anexo N — Padrões psicofísicos admissionais');
+    expect(e).toHaveLength(1 + 18 + 19);
+  });
+  it('só quem acessa a Legislação recebe; "dgpm-406 exames" encontra o Anexo O', () => {
+    expect(entradasLegislacao('admin').some(r => r.id === 'lg-dgpm-406')).toBe(true);
+    expect(entradasLegislacao('user_medicos_geral')).toEqual([]);
+    const r = buscar(entradasLegislacao('admin'), 'anexo o exames minimos', 5);
+    expect(r.map(x => x.id)).toContain('lg-dgpm-406-a11');
   });
 });
 
