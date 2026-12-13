@@ -188,7 +188,7 @@ export const EscalaSpa: React.FC = () => {
           title="Escala de Serviço"
           description="Supervisão do SPA (24 h, com retém) e plantões de 12 h (dia e noite)."
           // Ações do Admin: no celular vão para o FAB (Enviar escala é a principal), não para a topbar.
-          fab={ehAdmin ? { icon: 'upload_file', label: 'Enviar Escala', onClick: () => setImportando(true), estendido: true } : undefined}
+          fab={ehAdmin ? { icon: 'upload_file', label: 'Enviar Escala', onClick: () => setImportando(true) } : undefined}
           // Secundária à esquerda da primária: Download junta os PDFs do mês num só (só aparece se o mês tem PDF).
           secundarias={[{ id: 'download', rotulo: 'Download', icone: 'download', onClick: download.baixar, loading: download.baixando, permitido: download.tem }]}
         />
