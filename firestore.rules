@@ -213,6 +213,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Coleção "escalaSpaMeses": um documento por mês (AAAA-MM) com a referência dos PDFs da escala no Storage
+    // (pdfs.supervisao / pdfs.spa). Lê quem está autenticado; só o Admin grava.
+    match /escalaSpaMeses/{mes} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
     // Coleção "periciasMenores": Perícias Menores (um doc por perícia, id
     // automático; liga ao militar por "militarId" = NIP só dígitos; o status
     // Vigente/Concluída é derivado de "dataTermino"). Lê quem está autenticado;
