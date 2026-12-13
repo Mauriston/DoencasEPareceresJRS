@@ -49,9 +49,9 @@ export const eventosDoDia = (d: EscalaDia): EventoEscala[] => {
 };
 
 const CHIP: Record<TipoEventoEscala, string> = {
-  supervisao: 'bg-blue-50 text-navy border-blue-300',
-  dia: 'bg-gold-50 text-gold-800 border-gold-300',
-  noite: 'bg-green-50 text-green-800 border-green-300',
+  supervisao: 'bg-navy text-white border-navy',
+  dia: 'bg-gold text-navy border-gold',
+  noite: 'bg-green text-white border-green',
 };
 
 interface Dica { id: string; alvo: DOMRect; titulo: string; linhas: LinhaTooltip[] }
