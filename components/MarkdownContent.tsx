@@ -9,6 +9,7 @@
 // contêiner com rolagem. Sem a prop, o HTML é o do marked padrão (como antes).
 import React, { useMemo } from 'react';
 import { marked } from 'marked';
+import { renderizarLegislacaoComFiguras } from '../utils/legislacao';
 import { renderizarNorma, type OpcoesNorma } from '../utils/normaMarkdown';
 
 marked.setOptions({ gfm: true, breaks: false });
@@ -18,12 +19,14 @@ interface MarkdownContentProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   className?: string;
   /** Renderizador de texto normativo (true = opções padrão). As opções devem ser estáveis (useMemo/constante). */
   estruturado?: boolean | OpcoesNorma;
+  /** Imagens do .md como figuras ampliáveis (data-ampliar; a página abre o Lightbox). Opt-in da Legislação. */
+  figuras?: boolean;
 }
 
-export const MarkdownContent: React.FC<MarkdownContentProps> = ({ markdown, className, estruturado, ...rest }) => {
+export const MarkdownContent: React.FC<MarkdownContentProps> = ({ markdown, className, estruturado, figuras, ...rest }) => {
   const html = useMemo(
-    () => (estruturado ? renderizarNorma(markdown, estruturado === true ? {} : estruturado) : (marked.parse(markdown) as string)),
-    [markdown, estruturado],
+    () => (estruturado ? renderizarNorma(markdown, estruturado === true ? {} : estruturado) : figuras ? renderizarLegislacaoComFiguras(markdown) : (marked.parse(markdown) as string)),
+    [markdown, estruturado, figuras],
   );
   return (
     <div

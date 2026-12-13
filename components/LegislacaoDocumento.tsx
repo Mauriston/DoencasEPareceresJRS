@@ -4,6 +4,7 @@
 // celular) + texto em 9 colunas, na largura total do card. O PDF original abre numa nova aba
 // pelo botão "Download" do cabeçalho (<a target="_blank" rel="noopener">).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Container, PageHeader } from './ui/Page';
 import { Button, ButtonLink } from './ui/Button';
 import { Drawer } from './ui/Drawer';
@@ -11,7 +12,10 @@ import { MarkdownContent } from './MarkdownContent';
 import { DestaquesNorma } from './normas/DestaquesNorma';
 import { useBreadcrumbs } from '../context/BreadcrumbContext';
 import { getStoragePdfUrl } from '../services/firebaseStorageNormas';
+import { Lightbox } from './ordemInterna/Lightbox';
 import { itensDoIndice, titulosDoMarkdown, type TituloIndice } from '../utils/legislacao';
+import { capaDaLegislacao, ID_CAPA_DOCUMENTO } from '../utils/legislacaoCapas';
+import { urlImagem } from '../utils/protocolosMarkdown';
 import type { LegislacaoDoc } from '../services/firestoreLegislacao';
 
 interface LegislacaoDocumentoProps {
@@ -44,7 +48,13 @@ const ListaIndice: React.FC<{ itens: TituloIndice[]; ativo: string | null; onIr:
 export const LegislacaoDocumento: React.FC<LegislacaoDocumentoProps> = ({ law, markdown }) => {
   useBreadcrumbs([{ label: law.legislacao }]);
   const titulos = useMemo(() => titulosDoMarkdown(markdown), [markdown]);
-  const indice = useMemo(() => itensDoIndice(titulos), [titulos]);
+  const capa = capaDaLegislacao(law.id);
+  // "Capa" no topo do índice só quando há imagem de capa; o resto vem dos títulos do texto.
+  const indice = useMemo(() => {
+    const itens = itensDoIndice(titulos);
+    return capa ? [{ id: ID_CAPA_DOCUMENTO, texto: 'Capa', nivel: 2 }, ...itens] : itens;
+  }, [titulos, capa]);
+  const [ampliada, setAmpliada] = useState<{ src: string; legenda: string } | null>(null);
   const texto = useRef<HTMLDivElement>(null);
   const [ativo, setAtivo] = useState<string | null>(null);
   const [indiceAberto, setIndiceAberto] = useState(false);
@@ -85,6 +95,25 @@ export const LegislacaoDocumento: React.FC<LegislacaoDocumentoProps> = ({ law, m
     });
     return () => cancelAnimationFrame(quadro);
   }, [destino, indiceAberto, aplicarIds]);
+
+  // Entrada por link da busca global (?t=<id do título>): rola ao capítulo depois de o texto estar no DOM
+  // e de os ids serem aplicados (e depois do "começa no topo" do shell, como no PortariaGuide).
+  const [searchParams] = useSearchParams();
+  const tituloParam = searchParams.get('t');
+  useEffect(() => {
+    if (!tituloParam) return;
+    let raf = 0;
+    const t = setTimeout(() => {
+      raf = requestAnimationFrame(() => {
+        aplicarIds();
+        const el = document.getElementById(tituloParam);
+        if (!el) return;
+        setAtivo(tituloParam);
+        el.scrollIntoView({ behavior: 'auto', block: 'start' });
+      });
+    }, 0);
+    return () => { clearTimeout(t); cancelAnimationFrame(raf); };
+  }, [tituloParam, markdown, aplicarIds]);
 
   const download = pdfUrl ? (
     <ButtonLink href={pdfUrl} target="_blank" rel="noopener noreferrer" variant="primary" icon="download">
@@ -134,12 +163,41 @@ export const LegislacaoDocumento: React.FC<LegislacaoDocumentoProps> = ({ law, m
             className={`${indice.length > 0 ? 'md:col-span-9' : 'md:col-span-12'} -mx-4 px-4 py-5 bg-white md:mx-0 md:px-9 md:py-7 md:border md:border-line md:rounded-xl min-w-0`}
           >
             <DestaquesNorma pagina="legislacao" doc={law.id} raiz={texto} className="mb-4" />
-            <div className="[&_h2]:scroll-mt-20 [&_h3]:scroll-mt-20 [&_h4]:scroll-mt-20">
-              <MarkdownContent markdown={markdown} className="!max-w-none" />
+            {/* Capa: primeira página do PDF, antes do texto. Sem títulos aqui dentro (aplicarIds casa h2–h6 por posição). */}
+            {capa && (
+              <div id={ID_CAPA_DOCUMENTO} className="scroll-mt-20 flex justify-center mb-8">
+                <button
+                  type="button"
+                  onClick={() => setAmpliada({ src: urlImagem(capa.src), legenda: capa.alt })}
+                  aria-label={`Ampliar a imagem: ${capa.alt}`}
+                  className="block w-full max-w-[794px] cursor-zoom-in rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                >
+                  <img
+                    src={urlImagem(capa.src)}
+                    alt={capa.alt}
+                    width={capa.largura}
+                    height={capa.altura}
+                    loading="eager"
+                    decoding="async"
+                    className="w-full h-auto rounded-lg border border-line bg-white"
+                  />
+                </button>
+              </div>
+            )}
+            <div
+              className="[&_h2]:scroll-mt-20 [&_h3]:scroll-mt-20 [&_h4]:scroll-mt-20"
+              onClick={e => {
+                const figura = (e.target as HTMLElement).closest<HTMLElement>('[data-ampliar]');
+                if (figura) { e.preventDefault(); setAmpliada({ src: figura.dataset.ampliar!, legenda: figura.dataset.legenda ?? '' }); }
+              }}
+            >
+              <MarkdownContent markdown={markdown} figuras className="!max-w-none md-legislacao" />
             </div>
           </div>
         </div>
       </Container>
+
+      {ampliada && <Lightbox src={ampliada.src} legenda={ampliada.legenda} onFechar={() => setAmpliada(null)} />}
 
       {indiceAberto && (
         <Drawer title="Índice" icon="toc" onClose={() => setIndiceAberto(false)}>

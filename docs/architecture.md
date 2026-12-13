@@ -661,7 +661,7 @@ O roteamento por URL (`react-router-dom`, `HashRouter` por causa do GitHub Pages
 - **aliases estáveis** em `ALIASES`, com redirecionamento (*replace*) para a rota canônica e sem tocar nas rotas atuais:
 
 ```text
-/doencas → /beneficios/doencas     /portaria → /beneficios/portaria   /exames → /concursos/exames
+/doencas → /beneficios/doencas     /portaria → /normas/legislacao?grupo=portarias&doc=portaria-gm-md-3551-2021   /exames → /concursos/exames
 /indices → /concursos/indices      /dgpm-406 → /normas/dgpm-406       /legislacao → /normas/legislacao
 /estudo  → /extras/roteiro         /casos, /videos, /infograficos, /apresentacoes → /extras/…
 /concursos, /pareceres, /pericia-menor e /inspecoes já eram estáveis

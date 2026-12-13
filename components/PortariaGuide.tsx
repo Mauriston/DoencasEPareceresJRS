@@ -14,7 +14,7 @@
 // - Busca no texto: destaca as ocorrências e navega "3 de 12".
 // - Um único botão flutuante ("voltar ao topo"); o PDF fica no cabeçalho (⋮ no celular).
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Container, PageHeader } from './ui/Page';
 import { Button, ButtonLink } from './ui/Button';
 import { IconButton } from './ui/IconButton';
@@ -27,7 +27,8 @@ import { useStoragePdf } from '../hooks/useStoragePdf';
 import { PORTARIA_PDF_PATH } from '../services/firebaseStorageNormas';
 import { NavContext } from '../context/NavContext';
 import { canAccessPage } from '../config/permissions';
-import { doencaPath, pathForView, PUBLICO_DOENCAS, PUBLICO_PORTARIA } from '../config/routes';
+import { doencaPath, PORTARIA_3551_LEGISLACAO, PUBLICO_DOENCAS, PUBLICO_PORTARIA } from '../config/routes';
+import { useBreadcrumbs } from '../context/BreadcrumbContext';
 import { getMainScroller } from '../utils/dom';
 import { idItem, type OpcoesNorma } from '../utils/normaMarkdown';
 import { SearchField } from './ui/Field';
@@ -162,8 +163,9 @@ export const PortariaGuide: React.FC<PortariaGuideProps> = ({ publico = false })
   const baixar = () => openPdf(PORTARIA_PDF_PATH, 'Portaria GM-MD nº 3.551/2021');
   const nav = useContext(NavContext);
   const podeVerCriterios = publico || canAccessPage('guide', nav?.authUser?.perfil);
-  const basePath = publico ? PUBLICO_PORTARIA : pathForView('portaria');
-  const { pathname } = useLocation();
+  // Logada, a Portaria é um item da Legislação (aba Portarias); a base já tem '?', os demais parâmetros entram com '&'.
+  const basePath = publico ? PUBLICO_PORTARIA : PORTARIA_3551_LEGISLACAO;
+  useBreadcrumbs(publico ? null : [{ label: 'Portaria 3.551/2021' }]);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -197,9 +199,9 @@ export const PortariaGuide: React.FC<PortariaGuideProps> = ({ publico = false })
   /** Grava ?secao= (e &item=) na URL sem nova entrada no histórico nem re-render do roteador. */
   const gravarUrl = useCallback((secao: string | null, item?: string) => {
     try {
-      window.history.replaceState(window.history.state, '', `#${portariaPathSecao(pathname, secao ?? undefined, item)}`);
+      window.history.replaceState(window.history.state, '', `#${portariaPathSecao(basePath, secao ?? undefined, item)}`);
     } catch { /* ambiente sem history */ }
-  }, [pathname]);
+  }, [basePath]);
 
   const irPara = useCallback((id: string, opcoes: { item?: string; suave?: boolean } = {}) => {
     const secao = secaoDaAncora(id);

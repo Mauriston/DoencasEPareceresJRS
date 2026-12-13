@@ -10,7 +10,6 @@ export type Role = 'user_medicos' | 'user_secretaria' | 'user_medicos_mpi' | 'us
 // user_medicos — o Admin ajusta a matriz depois conforme a necessidade.
 export const DEFAULT_PAGE_PERMISSIONS: Record<string, Record<Role, boolean>> = {
   guide: { user_medicos: true, user_secretaria: true, user_medicos_mpi: true, user_medicos_geral: false },
-  portaria: { user_medicos: true, user_secretaria: true, user_medicos_mpi: true, user_medicos_geral: false },
   concursosJRS: { user_medicos: true, user_secretaria: true, user_medicos_mpi: true, user_medicos_geral: false },
   concursos: { user_medicos: true, user_secretaria: true, user_medicos_mpi: true, user_medicos_geral: false },
   exames: { user_medicos: true, user_secretaria: true, user_medicos_mpi: true, user_medicos_geral: true },

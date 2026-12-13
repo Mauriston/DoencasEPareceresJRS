@@ -1,6 +1,6 @@
 // Ficheiro: components/LawReference.tsx
 // Página Legislação: itens vindos do Firestore (coleção "legislacao"), agrupados
-// em abas (Leis e Decretos · Portarias · DGPM · Res CFM, ?grupo=). O clique abre o
+// em abas (Leis e Decretos · Portarias · DGPM · Res CFM · Outras MB, ?grupo=). O clique abre o
 // texto da norma (?doc=<id>, content/legislacao/<id>.md) com índice e botão Download;
 // sem texto convertido, abre o PDF do Storage em nova aba.
 import React, { useEffect, useMemo, useState } from 'react';
@@ -14,7 +14,11 @@ import { IconButton } from './ui/IconButton';
 import { Toast } from './ui/Toast';
 import { AbasSublinhadas } from './ui/AbasSublinhadas';
 import { LegislacaoDocumento } from './LegislacaoDocumento';
-import { GRUPOS_LEGISLACAO, grupoDaLegislacao, textoDaLegislacao, type GrupoLegislacao } from '../utils/legislacao';
+import { ID_PORTARIA_3551 } from '../config/routes';
+
+// Leitor próprio da Portaria 3.551/2021 (carrega os .md eager): só entra no chunk quando o item é aberto.
+const PortariaGuide = React.lazy(() => import('./PortariaGuide').then(m => ({ default: m.PortariaGuide })));
+import { GRUPOS_LEGISLACAO, grupoDaLegislacao, carregarTextoDaLegislacao, temTextoDaLegislacao, type GrupoLegislacao } from '../utils/legislacao';
 import { getMainScroller } from '../utils/dom';
 import { LegislacaoForm } from './LegislacaoForm';
 import { listarLegislacao, LegislacaoDoc } from '../services/firestoreLegislacao';
@@ -41,7 +45,7 @@ export const LawReference: React.FC<LawReferenceProps> = ({ podeCadastrar = fals
   useEffect(() => { carregar(); }, []);
 
   const contagem = useMemo(() => {
-    const c: Record<GrupoLegislacao, number> = { leis: 0, portarias: 0, dgpm: 0, cfm: 0 };
+    const c: Record<GrupoLegislacao, number> = { leis: 0, portarias: 0, dgpm: 0, cfm: 0, outras: 0 };
     (itens ?? []).forEach(i => { c[grupoDaLegislacao(i.id, i.legislacao)]++; });
     return c;
   }, [itens]);
@@ -53,12 +57,12 @@ export const LawReference: React.FC<LawReferenceProps> = ({ podeCadastrar = fals
     mut(p);
     setParams(p);
   };
-  const escolherGrupo = (g: GrupoLegislacao) => mudarParams(p => { p.set('grupo', g); p.delete('doc'); });
-  const voltar = () => { mudarParams(p => p.delete('doc')); rolarAoTopo(); };
+  const escolherGrupo = (g: GrupoLegislacao) => mudarParams(p => { p.set('grupo', g); ['doc', 't', 'secao', 'item'].forEach(k => p.delete(k)); });
+  const voltar = () => { mudarParams(p => ['doc', 't', 'secao', 'item'].forEach(k => p.delete(k))); rolarAoTopo(); };
 
   const abrir = async (law: LegislacaoDoc) => {
-    if (textoDaLegislacao(law.id)) {
-      mudarParams(p => { p.set('grupo', grupoDaLegislacao(law.id, law.legislacao)); p.set('doc', law.id); });
+    if (temTextoDaLegislacao(law.id)) {
+      mudarParams(p => { p.set('grupo', grupoDaLegislacao(law.id, law.legislacao)); p.set('doc', law.id); ['t', 'secao', 'item'].forEach(k => p.delete(k)); });
       rolarAoTopo();
       return;
     }
@@ -78,8 +82,29 @@ export const LawReference: React.FC<LawReferenceProps> = ({ podeCadastrar = fals
   };
 
   const lawAberta = docId ? (itens ?? []).find(i => i.id === docId) : undefined;
-  const textoAberto = lawAberta ? textoDaLegislacao(lawAberta.id) : null;
-  if (lawAberta && textoAberto) return <LegislacaoDocumento law={lawAberta} markdown={textoAberto} onVoltar={voltar} />;
+  // Texto da norma aberta: carregado sob demanda (chunk próprio por norma).
+  const [textoAberto, setTextoAberto] = useState<{ id: string; md: string | null } | null>(null);
+  const ehPortaria3551 = docId === ID_PORTARIA_3551; // não depende do Firestore: os links antigos da Portaria sempre abrem o leitor
+  const idAberto = lawAberta && !ehPortaria3551 && temTextoDaLegislacao(lawAberta.id) ? lawAberta.id : null;
+  useEffect(() => {
+    if (!idAberto) return;
+    let vivo = true;
+    carregarTextoDaLegislacao(idAberto)
+      .then(md => { if (vivo) setTextoAberto({ id: idAberto, md }); })
+      .catch(() => { if (vivo) setTextoAberto({ id: idAberto, md: null }); });
+    return () => { vivo = false; };
+  }, [idAberto]);
+  if (ehPortaria3551) {
+    return (
+      <React.Suspense fallback={<div className="flex flex-col flex-1"><Container size="data" className="pt-4 md:pt-8"><p className="text-sm text-ink-3">Carregando…</p></Container></div>}>
+        <PortariaGuide />
+      </React.Suspense>
+    );
+  }
+  if (lawAberta && idAberto) {
+    if (textoAberto?.id !== idAberto) return <div className="flex flex-col flex-1"><Container size="data" className="pt-4 md:pt-8"><p className="text-sm text-ink-3">Carregando…</p></Container></div>;
+    if (textoAberto.md) return <LegislacaoDocumento law={lawAberta} markdown={textoAberto.md} onVoltar={voltar} />;
+  }
 
   return (
     <div className="flex flex-col flex-1">

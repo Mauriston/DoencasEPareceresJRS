@@ -8,7 +8,7 @@ import { Container, PageHeader } from './ui/Page';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { NavContext } from '../context/NavContext';
 import { canAccessPage } from '../config/permissions';
-import { pathForView, PUBLICO_DOENCAS, PUBLICO_PORTARIA } from '../config/routes';
+import { pathForView, PORTARIA_3551_LEGISLACAO, PUBLICO_DOENCAS, PUBLICO_PORTARIA } from '../config/routes';
 import { EmptyState } from './ui/EmptyState';
 import { useBreadcrumbs } from '../context/BreadcrumbContext';
 import { doencaPath } from '../config/routes';
@@ -641,9 +641,9 @@ export const DiseaseGuide: React.FC<DiseaseGuideProps> = ({ publico = false }) =
     try { localStorage.setItem(chaveDocs, JSON.stringify(Array.from(proximo))); } catch { /* sem localStorage */ }
     return proximo;
   });
-  const podeVerPortaria = publico || canAccessPage('portaria', nav?.authUser?.perfil);
+  const podeVerPortaria = publico || canAccessPage('laws', nav?.authUser?.perfil);
   // "Ler a Portaria" abre direto na doença (?secao=…), não no topo.
-  const portariaPath = portariaPathSecao(publico ? PUBLICO_PORTARIA : pathForView('portaria'), secaoDaDoenca(selectedDisease?.id));
+  const portariaPath = portariaPathSecao(publico ? PUBLICO_PORTARIA : PORTARIA_3551_LEGISLACAO, secaoDaDoenca(selectedDisease?.id));
 
   useEffect(() => {
     setIsCopied(false);

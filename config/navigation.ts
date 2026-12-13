@@ -32,7 +32,7 @@ const MOBILE_ONLY_PAGES: NavItem[] = [];
 
 const CATEGORY_DEFS: { id: string; label: string; icon: string; subtitle: string; pages: NavItem[] }[] = [
   { id: 'trabalho', label: 'Trabalho', icon: 'work', subtitle: 'Inspeções de saúde, inspecionados, concursos, perícias menores, pareceres e mensagens.', pages: ['inspecoes', 'militares', 'concursosJRS', 'pericia-menor', 'escala', 'pareceres', 'mensagens'] },
-  { id: 'consulta', label: 'Consulta', icon: 'manage_search', subtitle: 'Doenças de Lei, exames, índices, normas, ordem interna, POP e protocolos clínicos.', pages: ['dgpm406', 'exames', 'concursos', 'guide', 'portaria', 'laws', 'ordem-interna', 'protocolos', 'bizus'] },
+  { id: 'consulta', label: 'Consulta', icon: 'manage_search', subtitle: 'Doenças de Lei, exames, índices, normas, ordem interna, POP e protocolos clínicos.', pages: ['dgpm406', 'exames', 'concursos', 'guide', 'laws', 'ordem-interna', 'protocolos', 'bizus'] },
   { id: 'formacao', label: 'Formação', icon: 'school', subtitle: 'Vídeos e apresentações.', pages: ['videos', 'apresentacoes'] },
 ];
 

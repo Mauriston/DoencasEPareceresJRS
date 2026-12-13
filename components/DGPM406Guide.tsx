@@ -23,6 +23,8 @@ import { useStoragePdf } from '../hooks/useStoragePdf';
 import { getMainScroller } from '../utils/dom';
 import { anexoPdfPath, getStoragePdfUrl, NORMA_COMPLETA_PDF_PATH } from '../services/firebaseStorageNormas';
 import { TextLink } from './ui/TextLink';
+import { CAPA_DGPM406 } from '../utils/legislacaoCapas';
+import { urlImagem } from '../utils/protocolosMarkdown';
 
 interface Chapter {
   id: string;
@@ -283,6 +285,20 @@ export const DGPM406Guide: React.FC = () => {
 
           {/* Texto: 9 colunas, largura total do card. No celular, sem card (16 px de margem). */}
           <div ref={conteudo} className="md:col-span-9 -mx-4 px-4 py-5 bg-white md:mx-0 md:px-9 md:py-7 md:border md:border-line md:rounded-xl min-w-0">
+            {/* Capa (primeira página do PDF) no topo, só ao abrir o primeiro item (Capítulo 1). */}
+            {posicao === 0 && (
+              <div className="flex justify-center mb-8">
+                <img
+                  src={urlImagem(CAPA_DGPM406.src)}
+                  alt={CAPA_DGPM406.alt}
+                  width={CAPA_DGPM406.largura}
+                  height={CAPA_DGPM406.altura}
+                  loading="eager"
+                  decoding="async"
+                  className="w-full max-w-[794px] h-auto rounded-lg border border-line bg-white"
+                />
+              </div>
+            )}
             <div>
               <DestaquesNorma pagina="dgpm406" doc={item.id} raiz={conteudo} className="mb-4" />
               <p className="text-sm font-semibold text-ink-3 mb-2">

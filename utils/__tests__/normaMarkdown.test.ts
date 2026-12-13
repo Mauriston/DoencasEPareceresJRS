@@ -30,6 +30,9 @@ describe('estrutura da Portaria', () => {
     expect(doencaDoQuadro(' Cardiopatia Grave ')?.secao).toBe('cardiopatia-grave');
     expect(portariaPathSecao('/beneficios/portaria')).toBe('/beneficios/portaria');
     expect(portariaPathSecao('/beneficios/portaria', 'cardiopatia-grave', '4.2')).toBe('/beneficios/portaria?secao=cardiopatia-grave&item=4.2');
+    // Base que já tem query (Portaria dentro da Legislação): os parâmetros entram com '&'.
+    expect(portariaPathSecao('/normas/legislacao?grupo=portarias&doc=x', 'cegueira', '2'))
+      .toBe('/normas/legislacao?grupo=portarias&doc=x&secao=cegueira&item=2');
     expect(idTituloPortaria('CAPÍTULO IV')).toBe('capitulo-iv');
     expect(idTituloPortaria('Quadro sinóptico de patologias')).toBe('quadro-sinoptico');
   });
