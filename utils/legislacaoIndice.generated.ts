@@ -2551,7 +2551,7 @@ export const INDICE_LEGISLACAO: NormaIndice[] = [
   {
     "id": "portaria-gm-md-3551-2021",
     "legislacao": "PORTARIA GM-MD nº 3551/2021",
-    "titulo": "Portaria Normativa MD",
+    "titulo": "Doenças Previstas em Lei",
     "grupo": "portarias",
     "capitulos": []
   },

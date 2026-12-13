@@ -19,7 +19,7 @@ export const METADADOS_NORMAS: Record<string, MetadadosNorma> = {
   'lei-6782-1980': { legislacao: 'LEI nº 6.782/1980', titulo: 'Equiparação do Acidente de Serviço à Doença Profissional' },
   'lei-6880-1980': { legislacao: 'LEI nº 6.880/1980', titulo: 'Estatuto dos Militares' },
   'mp-2215-2001': { legislacao: 'MP nº 2.215/2001', titulo: 'Reestruturação da Remuneração das Forças Armadas' },
-  'portaria-gm-md-3551-2021': { legislacao: 'PORTARIA GM-MD nº 3551/2021', titulo: 'Portaria Normativa MD' },
+  'portaria-gm-md-3551-2021': { legislacao: 'PORTARIA GM-MD nº 3551/2021', titulo: 'Doenças Previstas em Lei' },
   'res-cfm-1658-2002': { legislacao: 'RESOLUÇÃO CFM nº 1.658/2002', titulo: 'Norma CFM Atestados Médicos' },
   'res-cfm-2381-2024': { legislacao: 'RESOLUÇÃO CFM nº 2.381/2024', titulo: 'Norma CFM Documentos Médicos' },
   'res-cfm-2430-2025': { legislacao: 'RESOLUÇÃO CFM nº 2.430/2025', titulo: 'Norma CFM Ato Médico-Pericial' },
