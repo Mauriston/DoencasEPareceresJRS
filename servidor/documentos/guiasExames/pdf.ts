@@ -24,6 +24,9 @@ export const A3_LARGURA = 2 * A4_LARGURA;
 const OM_PADRAO_UNIDADE = 'HOSPITAL NAVAL DE RECIFE';
 const CLINICA = 'JUNTA REGULAR DE SAÚDE';
 const CRM_PRESIDENTE = 'CRM-PE: 20674 | RQE: 16460';
+const crmDe = (d: DadosGuiasExames) => (d.crm === undefined ? CRM_PRESIDENTE : d.crm);
+/** Posto | CRM-PE | RQE (sem cargo); só o que existir. */
+const linhaPosto = (d: DadosGuiasExames) => [d.presidentePosto, crmDe(d)].filter(Boolean).join(' | ');
 const MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
 
 /** Tipos de guia que continuam no modelo em HTML (A4). */
@@ -92,6 +95,9 @@ const campo = (page: PDFPage, f: PDFFont, s: string, r: Ret, tam: number, centro
 const marcarX = (page: PDFPage, f: PDFFont, r: Ret) => escrever(page, f, 'X', { x: r[0] + r[2] / 2, y: r[1] + 2.6, tam: 11, centro: true });
 
 /** Duas colunas de exames: 7 linhas de 22 pt (até 14) ou 11 de 14 pt (até 22) — as duas grades do formulário original. */
+/** Quantos exames cabem numa guia laboratorial (grade de 22 linhas). */
+export const EXAMES_POR_GUIA_LAB = 22;
+
 const colunasLab = (itens: string[]) => {
   const grande = itens.length <= 14;
   const linhas = grande ? 7 : 11;
@@ -129,8 +135,8 @@ const guiaLaboratorial = async (d: DadosGuiasExames, p: PaginaGuia, rub: Uint8Ar
   const centro = 431;
   const linhaY = A4_ALTURA - 491;
   escrever(page, f.negrito, d.presidenteNome.toUpperCase(), { x: centro, y: linhaY + 20, tam: 10.5, larguraMax: 205, centro: true });
-  escrever(page, f.normal, `${d.presidentePosto} | ${CRM_PRESIDENTE}`, { x: centro, y: linhaY + 8, tam: 8.5, larguraMax: 205, centro: true });
-  rubrica(page, await doc.embedPng(rub), centro, linhaY, 60);
+  escrever(page, f.normal, linhaPosto(d), { x: centro, y: linhaY + 8, tam: 8.5, larguraMax: 205, centro: true });
+  if (d.rubrica !== false) rubrica(page, await doc.embedPng(rub), centro, linhaY, 60);
   return doc;
 };
 
@@ -180,8 +186,8 @@ const guiaComplementar = async (d: DadosGuiasExames, p: PaginaGuia, rub: Uint8Ar
   const centro = px(399.5);
   const linhaY = py(581);
   escrever(page, f.negrito, d.presidenteNome.toUpperCase(), { x: centro, y: linhaY + 17, tam: 9.5, larguraMax: px(270), centro: true });
-  escrever(page, f.normal, `${d.presidentePosto} | ${CRM_PRESIDENTE}`, { x: centro, y: linhaY + 6, tam: 8, larguraMax: px(270), centro: true });
-  rubrica(page, await doc.embedPng(rub), centro, linhaY, 56);
+  escrever(page, f.normal, linhaPosto(d), { x: centro, y: linhaY + 6, tam: 8, larguraMax: px(270), centro: true });
+  if (d.rubrica !== false) rubrica(page, await doc.embedPng(rub), centro, linhaY, 56);
   return doc;
 };
 
@@ -225,5 +231,23 @@ export const pdfGuiasExames = async (d: DadosGuiasExames, renderizar: Renderizar
     }
   }
   saida.setTitle(`Guias de exames - IS ${d.numeroIS}`);
+  return saida.save();
+};
+
+/**
+ * Solicitação de Exames da IS (lista livre digitada, Gerar Documento): no modelo laboratorial, A4, exames em duas colunas
+ * com "-". Mais de 22 exames continuam em novas páginas A4 (folha única cada; sem pares em folha dupla).
+ */
+export const pdfSolicitacaoExames = async (d: Omit<DadosGuiasExames, 'paginas'>, exames: string[]): Promise<Uint8Array> => {
+  const rub = bytes(RUBRICA_PNG_BASE64);
+  const saida = await PDFDocument.create();
+  const grupos = Array.from({ length: Math.max(1, Math.ceil(exames.length / EXAMES_POR_GUIA_LAB)) }, (_, i) => exames.slice(i * EXAMES_POR_GUIA_LAB, (i + 1) * EXAMES_POR_GUIA_LAB));
+  for (const g of grupos) {
+    const p: PaginaGuia = { tipo: 'laboratoriais', exames: g };
+    const montada = await guiaLaboratorial({ ...d, paginas: [p] }, p, rub);
+    const [pg] = await saida.embedPages((await PDFDocument.load(await montada.save())).getPages());
+    saida.addPage([A4_LARGURA, A4_ALTURA]).drawPage(pg, { x: 0, y: 0, width: A4_LARGURA, height: A4_ALTURA });
+  }
+  saida.setTitle(`Solicitação de exames - IS ${d.numeroIS}`);
   return saida.save();
 };

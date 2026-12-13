@@ -1,14 +1,17 @@
 // Ficheiro: servidor/documentos/is/solicitacaoExames.ts
-// Solicitação de Exames da IS: mesmo modelo das guias de exames da abertura da IS (servidor/documentos/guiasExames/
-// documento.ts) — brasão, título, caixa Inspecionado / Finalidade IS / SINAIS, "SOLICITO:", um exame por linha (na ordem
-// digitada) em duas colunas, "Recife, PE, {data}" à esquerda e o assinante (médico que gerou; rubrica se Admin) à direita, na
-// mesma altura fixa da página. `paginaModeloGuias` também é usada pela Declaração de Comparecimento.
-// Ajustes (Admin › templates, config/documentosIS → solicitacaoExames): titulo, solicito, instrucoes (abaixo da lista)
-// e observacao (rodapé) — só aparecem se preenchidos.
+// Solicitação de Exames da IS: PDF no modelo "Requisição de Exames Laboratoriais" (Saúde Naval), o mesmo das guias de exames
+// laboratoriais da abertura da IS (servidor/documentos/guiasExames/pdf.ts → pdfSolicitacaoExames): Nome, NIP, Posto/Graduação
+// por extenso, OM, sexo, nascimento (DD/MMM/AAAA), "INSPEÇÃO DE SAÚDE — IS nº", um exame por linha (na ordem digitada) em duas
+// colunas com "-", data da emissão e o assinante (médico que gerou; rubrica se Admin), sem cargo. Mais de 22 exames seguem em
+// novas páginas. Os ajustes de texto do Admin (titulo, solicito, instrucoes, observacao) não se aplicam a este modelo fixo.
+// `paginaModeloGuias` (modelo em HTML) segue sendo usada pela Declaração de Comparecimento.
 import { PERFIS_DOCUMENTO_IS, ROTULO_DOCUMENTO_IS } from '../../../utils/documentosIS';
 import { LARGURA_UTIL_PT } from '../layoutOficial';
 import { RUBRICA_PNG_BASE64 } from '../guiasExames/imagens';
 import { cabecalhoGuias, dataMilitar, documentoUmaPagina, esc, textoLongo } from './comum';
+import { pdfSolicitacaoExames } from '../guiasExames/pdf';
+import { sexoGuia } from '../guiasExames/servico';
+import { dataEmPartes, partesDoInspecionado } from '../../../utils/inspecionadoGuia';
 import { ErroDocumentoIS, type AssinanteDocumento, type ContextoDocumentoIS, type GeradorDocumentoIS } from './tipos';
 
 // ---------------------------------------------------------------- Modelo das guias (compartilhado)
@@ -84,13 +87,16 @@ export const gerador: GeradorDocumentoIS<Dados> = {
     return { exames: [...EXAMES_TESTE].sort(() => Math.random() - 0.5).slice(0, n) };
   },
   resumo: d => `${d.exames.length} exame${d.exames.length === 1 ? '' : 's'}`,
-  gerarHtml: (d, ctx) => {
-    const titulo = ajusteTexto(ctx.ajustes, 'titulo', TITULO_SOLICITACAO_EXAMES);
-    const solicito = ajusteTexto(ctx.ajustes, 'solicito', 'SOLICITO:');
-    return paginaModeloGuias(titulo, `
-      <p class="p b solicito">${esc(solicito)}</p>
-      <ul class="exames duas-colunas">${d.exames.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
-      ${[ajusteTexto(ctx.ajustes, 'instrucoes', ''), ajusteTexto(ctx.ajustes, 'observacao', '')].filter(Boolean).map(t => `<p class="p obs-guia">${esc(t)}</p>`).join('')}`,
-    ctx, `${ROTULO_DOCUMENTO_IS.solicitacaoExames} - IS ${ctx.is.is}`);
+  gerarPdf: (d, ctx) => {
+    const m = ctx.militar ?? {};
+    const a = ctx.assinante;
+    const nasc = String(m.dataNascimento ?? '').trim();
+    return pdfSolicitacaoExames({
+      numeroIS: ctx.is.is, inspecionado: ctx.is.inspecionado, finalidade: ctx.is.finalidade, hoje: ctx.agora,
+      ...partesDoInspecionado(ctx.is.inspecionado, { pgq: String(m.pgq ?? ''), nip: String(m.nip ?? ''), nome: String(m.nome ?? '') }),
+      om: String(m.om ?? '').trim(), sexo: sexoGuia(m.sexo) ?? undefined, dataNascimento: dataEmPartes(nasc).ano ? nasc : '',
+      presidenteNome: a.nome, presidentePosto: a.postoGraduacao, rubrica: a.rubrica,
+      crm: [a.crmPe && `CRM-PE: ${a.crmPe}`, a.rqe && `RQE: ${a.rqe}`].filter(Boolean).join(' | '),
+    }, d.exames);
   },
 };
