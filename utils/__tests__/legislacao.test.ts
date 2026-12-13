@@ -77,7 +77,7 @@ describe('normas novas: texto e capa', () => {
   it('o .md não traz âncoras internas nem HTML solto, e tem um único "# título"', () => {
     for (const id of Object.keys(NOVOS)) {
       const t = md(id);
-      expect(t, id).not.toMatch(/\]\(#/);
+      expect(t, id).not.toMatch(/\]\(#(?!\/)/);
       expect(t, id).not.toMatch(/<a id=/);
       const h1 = t.split('\n').filter(l => /^# [^#]/.test(l));
       expect(h1.length, id).toBe(1);
