@@ -18,7 +18,7 @@ import { useNav } from '../context/NavContext';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { observarEscalaPeriodo, type EscalaDia } from '../services/firestoreEscala';
 import { chaveDia, chaveNome, corDoDia, feriados, nomeExibicao, type CorDia } from '../utils/escalaSpa';
-import { ImportarEscalaPdf, BotaoBaixarEscalaPdf } from './escala/ImportarEscalaPdf';
+import { ImportarEscalaPdf, useBaixarEscalaPdf } from './escala/ImportarEscalaPdf';
 import { CalendarioEscala } from './escala/CalendarioEscala';
 import { AbasSublinhadas } from './ui/AbasSublinhadas';
 
@@ -47,6 +47,7 @@ export const EscalaSpa: React.FC = () => {
     } catch { /* sem localStorage */ }
     const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() };
   });
+  const download = useBaixarEscalaPdf(`${mes.y}-${pad(mes.m + 1)}`);
   const [dias, setDias] = useState<EscalaDia[] | null>(null);
   const [erro, setErro] = useState('');
   const [importando, setImportando] = useState(false);
@@ -187,8 +188,11 @@ export const EscalaSpa: React.FC = () => {
           title="Escala de Serviço"
           description="Supervisão do SPA (24 h, com retém) e plantões de 12 h (dia e noite)."
           // Ações do Admin: no celular vão para o FAB (Enviar escala é a principal), não para a topbar.
-          fab={ehAdmin ? { icon: 'upload_file', label: 'Enviar PDFs da escala', onClick: () => setImportando(true) } : undefined}
+          fab={ehAdmin ? { icon: 'upload_file', label: 'Enviar Escala', onClick: () => setImportando(true), estendido: true } : undefined}
+          // Secundária à esquerda da primária: Download junta os PDFs do mês num só (só aparece se o mês tem PDF).
+          secundarias={[{ id: 'download', rotulo: 'Download', icone: 'download', onClick: download.baixar, loading: download.baixando, permitido: download.tem }]}
         />
+        {download.erro && <p role="alert" className="text-xs font-semibold text-wine -mt-4">{download.erro}</p>}
 
         {!isDesktop && (
           <AbasSublinhadas<'todos' | 'meus'>
@@ -199,10 +203,6 @@ export const EscalaSpa: React.FC = () => {
         )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           {seletor}
-          <div className="flex flex-wrap items-center gap-2">
-            {ehAdmin && isDesktop && <Button variant="secondary" icon="picture_as_pdf" onClick={() => setImportando(true)}>Enviar PDFs da escala</Button>}
-            <BotaoBaixarEscalaPdf mes={`${mes.y}-${pad(mes.m + 1)}`} />
-          </div>
         </div>
 
         {erro ? (
@@ -212,7 +212,7 @@ export const EscalaSpa: React.FC = () => {
         ) : dias.length === 0 ? (
           <Card padding="none">
             <EmptyState icon="calendar_month" title={`Sem escala para ${MESES[mes.m].toLowerCase()} de ${mes.y}`} description={ehAdmin ? 'Envie os PDFs da escala do mês para publicá-la.' : 'A escala deste mês ainda não foi publicada.'}
-              acao={ehAdmin ? { rotulo: 'Enviar PDFs da escala', icone: 'upload_file', onClick: () => setImportando(true) } : undefined} />
+              acao={ehAdmin ? { rotulo: 'Enviar Escala', icone: 'upload_file', onClick: () => setImportando(true) } : undefined} />
           </Card>
         ) : isDesktop ? <CalendarioEscala dias={dias} ano={mes.y} mes0={mes.m} usuario={usuario} /> : (
           // Painel das abas "Todos · Meus serviços" (celular): liga o tablist à lista (aria-controls).
