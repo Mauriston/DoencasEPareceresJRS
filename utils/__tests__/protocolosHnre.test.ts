@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PROTOCOLOS, SECOES, protocoloPorId } from '../../components/protocolos/catalogo';
+import { CAPA, PROTOCOLOS, SECOES, protocoloPorId } from '../../components/protocolos/catalogo';
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 
@@ -40,17 +40,47 @@ describe('catálogo dos Protocolos Clínicos do HNRe (components/protocolos/cata
   });
 
   it('as imagens citadas no texto estão em public/protocolos/', () => {
-    const citadas = new Set<string>();
+    const citadas = new Set<string>(CAPA.paginas.map(p => p.src.replace('protocolos/', '')));
     for (const p of PROTOCOLOS) {
       for (const [, arquivo] of p.markdown.matchAll(/\]\(protocolos\/([^)]+)\)/g)) {
         citadas.add(arquivo);
         expect(fs.existsSync(path.join(RAIZ, 'public', 'protocolos', arquivo)), `${p.id}: ${arquivo}`).toBe(true);
       }
     }
-    expect(citadas.size).toBeGreaterThanOrEqual(59);
-    // Nenhuma imagem sobrando na pasta (a extração grava só o que é citado).
+    expect(citadas.size).toBeGreaterThanOrEqual(63);
+    // Nenhuma imagem sobrando na pasta (a extração grava só o que é citado, mais as 4 da capa).
     const naPasta = fs.readdirSync(path.join(RAIZ, 'public', 'protocolos'));
     expect(naPasta.filter(f => !citadas.has(f))).toEqual([]);
+  });
+
+  it('a capa traz as 4 primeiras páginas do PDF, com texto alternativo e arquivo no lugar', () => {
+    expect(CAPA.id).toBe('capa');
+    expect(CAPA.paginas).toHaveLength(4);
+    expect(PROTOCOLOS.some(p => p.id === CAPA.id)).toBe(false);
+    for (const pagina of CAPA.paginas) {
+      expect(pagina.src).toMatch(/^protocolos\/capa-\d\d\.webp$/);
+      expect(pagina.alt.length).toBeGreaterThan(20);
+      expect(fs.existsSync(path.join(RAIZ, 'public', pagina.src)), pagina.src).toBe(true);
+    }
+  });
+
+  it('cada protocolo com 2 ou mais autores põe um por linha', () => {
+    const POSTO = /^\*\*(?:1T|2T|CT|CC|CF|CMG|VA|CA|AE|GM) \([^)]+\) \S/;
+    let comVarios = 0;
+    for (const p of PROTOCOLOS) {
+      const terceira = p.markdown.split('\n')[2] ?? '';
+      if (!POSTO.test(terceira)) continue; // 11-parâmetros… segue direto no texto, sem autores
+      // Um autor por linha: a linha termina em ** e a quebra é a do Markdown (dois espaços).
+      expect(terceira, p.id).toMatch(/\*\*(?: {2})?$/);
+      const bloco = p.markdown.split('\n\n')[1] ?? '';
+      const linhas = bloco.split('\n');
+      expect(linhas.every(l => POSTO.test(l)), p.id).toBe(true);
+      if (linhas.length > 1) {
+        comVarios += 1;
+        for (const l of linhas.slice(0, -1)) expect(l.endsWith('**  '), `${p.id}: ${l}`).toBe(true);
+      }
+    }
+    expect(comVarios).toBeGreaterThanOrEqual(20);
   });
 
   it('toda imagem tem texto alternativo', () => {

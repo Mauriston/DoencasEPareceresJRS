@@ -1,6 +1,7 @@
 # NEUTROPENIA FEBRIL
 
-**CT (Md) Mauriston Renan Martins Silva GM (RM2-Md) Gustavo Magalhães Albuquerque**
+**CT (Md) Mauriston Renan Martins Silva**  
+**GM (RM2-Md) Gustavo Magalhães Albuquerque**
 
 ## DEFINIÇÃO:
 

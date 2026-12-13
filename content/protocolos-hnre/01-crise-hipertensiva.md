@@ -1,6 +1,7 @@
 # CRISE HIPERTENSIVA
 
-**1T (Md) Valeria Carnauba Teixeira Dantas GM (RM2-Md) Mateus de Souza Oliveira Carvalho**
+**1T (Md) Valeria Carnauba Teixeira Dantas**  
+**GM (RM2-Md) Mateus de Souza Oliveira Carvalho**
 
 ## INTRODUÇÃO
 

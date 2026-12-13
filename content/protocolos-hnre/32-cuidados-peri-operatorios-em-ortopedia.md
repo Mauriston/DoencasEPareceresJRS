@@ -1,6 +1,7 @@
 # CUIDADOS PERI-OPERATÓRIOS EM ORTOPEDIA
 
-**CT (Md) Mauriston Renan Martins Silva 1T (RM2-Md) Luís Eduardo Cavalcanti Antunes Filho**
+**CT (Md) Mauriston Renan Martins Silva**  
+**1T (RM2-Md) Luís Eduardo Cavalcanti Antunes Filho**
 
 ## OBJETIVO:
 

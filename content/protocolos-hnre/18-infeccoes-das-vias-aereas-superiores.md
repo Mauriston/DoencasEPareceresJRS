@@ -1,6 +1,7 @@
 # INFECÇÕES DAS VIAS AÉREAS SUPERIORES
 
-**1T (Md) Salyne Regina Martins Roberto GM (RM2-Md ) Marcelo Fulco Trindade**
+**1T (Md) Salyne Regina Martins Roberto**  
+**GM (RM2-Md ) Marcelo Fulco Trindade**
 
 ## DEFINIÇÃO:
 

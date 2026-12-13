@@ -1,9 +1,13 @@
 // Ficheiro: components/shell/Sidebar.tsx
 // Barra lateral com os menus principais (as mesmas categorias e a mesma matriz
-// de permissões da Página inicial — `getNavCategories`). No desktop ela é FIXA:
-// 240px com rótulos sempre visíveis, e um botão explícito "Recolher menu" a
-// reduz a um trilho de 64px — não há mais expansão no hover empurrando o
-// conteúdo. Abaixo de 768px vira um drawer aberto pelo botão da topbar.
+// de permissões da Página inicial — `getNavCategories`). No desktop o botão
+// "Recolher menu" alterna dois modos, e a escolha fica no localStorage:
+// - FIXA: 240px com rótulos sempre visíveis, empurrando o conteúdo;
+// - TRILHO: 64px só com ícones. Nesse modo o menu se abre sozinho ao passar o
+//   mouse (ou ao receber o foco pelo teclado) e se fecha ao sair — e essa
+//   abertura FLUTUA sobre o conteúdo, que não se mexe: o trilho continua
+//   ocupando os mesmos 64px na linha.
+// Abaixo de 768px vira um drawer aberto pelo botão da topbar.
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { NavContext } from '../../context/NavContext';
@@ -46,6 +50,11 @@ export const Sidebar: React.FC = () => {
   const categories = getNavCategories(authUser?.perfil, nav?.periciaMenorVigentes || 0, isDesktop);
 
   const [recolhida, setRecolhida] = useState<boolean>(lerPreferencia);
+  // Recolhida, o menu se abre sozinho enquanto o ponteiro está sobre ele (ou enquanto algum
+  // item dentro dele tem o foco do teclado) e volta ao trilho quando o ponteiro/foco sai.
+  const [espiando, setEspiando] = useState(false);
+  const trilho = recolhida && !espiando;
+  useEffect(() => { if (!recolhida) setEspiando(false); }, [recolhida]);
 
   // Drawer do celular (aberto pelo "Menu" da barra inferior): Esc fecha; ao abrir, o foco vai
   // para o botão de fechar; ao fechar, volta para quem o abriu.
@@ -74,7 +83,7 @@ export const Sidebar: React.FC = () => {
   // Menu plano agrupado por tarefa (auditoria v2, N1–N3): o grupo é só um rótulo de seção,
   // toda linha é um link direto — sem accordion e, no trilho recolhido, sem reexpandir a sidebar.
   const renderGrupo = (cat: NavCategory, variante: 'desktop' | 'drawer', primeiro: boolean) => {
-    const rail = variante === 'desktop' && recolhida;
+    const rail = variante === 'desktop' && trilho;
     return (
       <div key={cat.id} role="group" aria-labelledby={`grupo-${variante}-${cat.id}`}>
         {rail ? (
@@ -127,7 +136,7 @@ export const Sidebar: React.FC = () => {
   const painelDef = PAGE_DEFS.find(p => p.id === ('painel' as NavItem));
   const mostrarPainel = !!painelDef && canAccessPage('painel', authUser?.perfil);
   const renderLinkTopo = (variante: 'desktop' | 'drawer', item: { id: NavItem; to: string; label: string; icon: string }) => {
-    const rail = variante === 'desktop' && recolhida;
+    const rail = variante === 'desktop' && trilho;
     const ativo = currentView === item.id;
     return (
       <Link
@@ -164,26 +173,40 @@ export const Sidebar: React.FC = () => {
 
   return (
     <>
-      {/* DESKTOP: sidebar fixa (240) ou trilho (64) — só muda pelo botão. */}
+      {/* DESKTOP: fixa (240) ou trilho (64). Recolhida, o painel se abre sobre o conteúdo
+          enquanto o mouse/foco estiver nela — o <aside> mantém a largura do trilho, de modo
+          que nada à direita se desloque. */}
       <aside
         aria-label="Menu principal"
-        className={`hidden md:flex flex-col shrink-0 h-full bg-navy text-white z-topbar transition-[width] duration-200 ${recolhida ? 'w-16' : 'w-60'}`}
+        onMouseEnter={() => recolhida && setEspiando(true)}
+        onMouseLeave={() => setEspiando(false)}
+        onFocus={() => recolhida && setEspiando(true)}
+        onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setEspiando(false); }}
+        // Aberta por cima do conteúdo, sobe acima da topbar (z-dropdown) para não ficar recortada.
+        className={`hidden md:block shrink-0 h-full relative transition-[width] duration-200 ${recolhida && !trilho ? 'z-dropdown' : 'z-topbar'} ${recolhida ? 'w-16' : 'w-60'}`}
       >
-        <Marca rail={recolhida} />
-        <nav className="flex-1 overflow-y-auto overflow-x-hidden py-3">
-          {renderInicio('desktop')}
-          {categories.map((cat, i) => renderGrupo(cat, 'desktop', i === 0))}
-        </nav>
-        <button
-          type="button"
-          onClick={alternarRecolhida}
-          aria-label={recolhida ? 'Expandir menu' : 'Recolher menu'}
-          title={recolhida ? 'Expandir menu' : 'Recolher menu'}
-          className="shrink-0 h-12 px-5 flex items-center gap-3 border-t border-white/10 text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+        <div
+          className={`absolute inset-y-0 left-0 flex flex-col h-full bg-navy text-white transition-[width] duration-200 ${trilho ? 'w-16' : 'w-60'} ${
+            recolhida && !trilho ? 'shadow-2xl' : ''
+          }`}
         >
-          <span className="material-symbols-outlined text-[24px]" aria-hidden="true">{recolhida ? 'left_panel_open' : 'left_panel_close'}</span>
-          {!recolhida && <span className="text-sm font-semibold">Recolher menu</span>}
-        </button>
+          <Marca rail={trilho} />
+          <nav className="flex-1 overflow-y-auto overflow-x-hidden py-3">
+            {renderInicio('desktop')}
+            {categories.map((cat, i) => renderGrupo(cat, 'desktop', i === 0))}
+          </nav>
+          <button
+            type="button"
+            onClick={alternarRecolhida}
+            aria-pressed={!recolhida}
+            aria-label={recolhida ? 'Manter o menu aberto' : 'Recolher menu'}
+            title={recolhida ? 'Manter o menu aberto' : 'Recolher menu (abre ao passar o mouse)'}
+            className="shrink-0 h-12 px-5 flex items-center gap-3 border-t border-white/10 text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+          >
+            <span className="material-symbols-outlined text-[24px] shrink-0" aria-hidden="true">{recolhida ? 'left_panel_open' : 'left_panel_close'}</span>
+            {!trilho && <span className="text-sm font-semibold truncate">{recolhida ? 'Manter aberto' : 'Recolher menu'}</span>}
+          </button>
+        </div>
       </aside>
 
       {/* MOBILE: overlay + drawer aberto pelo botão da topbar. */}

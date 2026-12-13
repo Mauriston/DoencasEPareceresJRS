@@ -1,6 +1,7 @@
 # ARBOVIROSES
 
-**1T (RM2-Md) Pedro Henrique Alves de Andrade GM (RM2-Md ) Marcelo Fulco Trindade**
+**1T (RM2-Md) Pedro Henrique Alves de Andrade**  
+**GM (RM2-Md ) Marcelo Fulco Trindade**
 
 ## DEFINIÇÃO:
 

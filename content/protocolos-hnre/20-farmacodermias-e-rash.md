@@ -1,6 +1,7 @@
 # FARMACODERMIAS E “RASH”
 
-**1T (RM2-Md) Luiz Gustavo Barreto Rodrigues GM (RM2-Md) Levi Lucena Diógenes**
+**1T (RM2-Md) Luiz Gustavo Barreto Rodrigues**  
+**GM (RM2-Md) Levi Lucena Diógenes**
 
 ## DEFINIÇÕES
 

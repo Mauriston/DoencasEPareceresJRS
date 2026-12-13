@@ -1,6 +1,7 @@
 # URGÊNCIAS OFTALMOLÓGICAS
 
-**1T (Md) Lucas Luz Nunes GM (RM2-Md) Danilo Costa**
+**1T (Md) Lucas Luz Nunes**  
+**GM (RM2-Md) Danilo Costa**
 
 ## 1. INTRODUÇÃO
 

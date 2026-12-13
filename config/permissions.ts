@@ -29,7 +29,7 @@ export interface PageDef {
 
 export const PAGE_DEFS: PageDef[] = [
   { id: 'guide', label: 'Doenças de Lei', icon: 'medical_information', subtitle: 'Critérios clínicos e documentos por doença prevista em lei.' },
-  { id: 'portaria', label: 'Portaria', icon: 'article', subtitle: 'Leia a Portaria GM-MD nº 3.551/2021 na íntegra.' },
+  { id: 'portaria', label: 'Portaria GM-MD 3551/2021', icon: 'article', subtitle: 'Leia a Portaria GM-MD nº 3.551/2021 na íntegra.' },
   { id: 'concursosJRS', label: 'Concursos', icon: 'fact_check', subtitle: 'Acompanhe as planilhas de controle dos candidatos em concurso.' },
   { id: 'concursos', label: 'Índices mínimos', icon: 'emoji_events', subtitle: 'Consulte os índices mínimos exigidos por concurso.' },
   { id: 'exames', label: 'Exames mínimos', icon: 'science', subtitle: 'Veja os exames mínimos exigidos por finalidade de IS.' },
@@ -50,7 +50,7 @@ export const PAGE_DEFS: PageDef[] = [
   { id: 'protocolos', label: 'Protocolos Clínicos', icon: 'clinical_notes', subtitle: 'Protocolos Clínico-Assistenciais do HNRe (2025), por seção.' },
   { id: 'laws', label: 'Legislação', icon: 'balance', subtitle: 'Pesquise as leis que fundamentam as IS.' },
   { id: 'videos', label: 'Vídeos', icon: 'smart_display', subtitle: 'Assista vídeos sobre os processos das IS.' },
-  { id: 'apresentacoes', label: 'Apresentações', icon: 'slideshow', subtitle: 'Apresentações de slides sobre os processos das IS.' },
+  { id: 'apresentacoes', label: 'Apresentações', icon: 'co_present', subtitle: 'Apresentações de slides sobre os processos das IS.' },
   // Administração: férias e afastamentos dos usuários da JRS (criar, editar e apagar continuam só com o Admin).
   { id: 'ferias', label: 'Férias', icon: 'beach_access', subtitle: 'Férias e afastamentos dos usuários da JRS.' },
   // Painel: "como estamos no período" (tendências e comparações); na sidebar logo abaixo de Início.

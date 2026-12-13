@@ -1,16 +1,21 @@
 // Ficheiro: components/shell/GlobalSearch.tsx
 // Busca global (desktop: campo na topbar; celular: campo "Ir para…" no topo do menu, auditoria v3.2/1.1): páginas que o perfil pode acessar (a mesma matriz de
-// permissões do menu) e doenças/diagnósticos de Doenças de Lei. Combobox
-// acessível: setas, Enter e Esc; atalho "/" ou Ctrl+K foca o campo.
+// permissões do menu), doenças/diagnósticos de Doenças de Lei, seções da Portaria GM-MD
+// 3.551/2021 e as seções e protocolos dos Protocolos Clínicos do HNRe — cada bloco só entra
+// para quem pode acessar a página correspondente. Combobox acessível: setas, Enter e Esc;
+// atalho "/" ou Ctrl+K foca o campo.
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NavContext } from '../../context/NavContext';
 import { getNavCategories } from '../../config/navigation';
 import { canAccessPage } from '../../config/permissions';
-import { doencaPath, pathForView } from '../../config/routes';
+import { doencaPath, pathForView, protocoloPath } from '../../config/routes';
 import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { DISEASES } from '../../constants';
 import { DOENCAS_PORTARIA, portariaPathSecao } from '../../utils/portaria';
+// Só os rótulos dos protocolos (components/protocolos/indice.ts); o texto, bem maior, fica no
+// catálogo que só a página importa.
+import { SECOES_INDICE } from '../protocolos/indice';
 
 interface Resultado {
   id: string;
@@ -60,7 +65,15 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ className = '', vari
     const portaria = !canAccessPage('portaria', perfil) ? [] : DOENCAS_PORTARIA.map(d => ({
       id: `pt-${d.secao}`, rotulo: d.nome, contexto: 'Portaria GM-MD 3.551', icone: 'article', to: portariaPathSecao(pathForView('portaria'), d.secao),
     }));
-    return [...paginas, ...doencas, ...portaria];
+    // Protocolos Clínicos do HNRe: cada protocolo abre direto (?p=…) e leva o nome da seção no
+    // contexto, de modo que buscar pela seção ("cardiologia") traga os protocolos dela.
+    const protocolos = !canAccessPage('protocolos', perfil) ? [] : SECOES_INDICE.flatMap(s => [
+      { id: `ps-${s.romano}`, rotulo: s.nome, contexto: `Protocolos Clínicos · seção ${s.romano}`, icone: 'clinical_notes', to: protocoloPath(s.protocolos[0].id) },
+      ...s.protocolos.map(p => ({
+        id: `pc-${p.id}`, rotulo: p.rotulo, contexto: `Protocolos Clínicos · ${s.nome}`, icone: 'clinical_notes', to: protocoloPath(p.id),
+      })),
+    ]);
+    return [...paginas, ...doencas, ...portaria, ...protocolos];
   };
 
   const resultados = (() => {

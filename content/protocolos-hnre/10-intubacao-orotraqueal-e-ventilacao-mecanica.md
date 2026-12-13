@@ -1,6 +1,8 @@
 # INTUBAÇÃO OROTRAQUEAL E VENTILAÇÃO MECÂNICA
 
-**CC (Md) Maiena Elisabeth Costa Tenorio Pimentel 1T (RM2-Md) Rafael Santos Lira Rêgo GM (RM2-Md) Matheus Medeiros Cunha**
+**CC (Md) Maiena Elisabeth Costa Tenorio Pimentel**  
+**1T (RM2-Md) Rafael Santos Lira Rêgo**  
+**GM (RM2-Md) Matheus Medeiros Cunha**
 
 ## INTRODUÇÃO
 

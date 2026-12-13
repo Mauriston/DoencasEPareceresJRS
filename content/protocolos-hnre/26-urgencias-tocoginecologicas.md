@@ -1,6 +1,7 @@
 # URGÊNCIAS TOCOGINECOLÓGICAS
 
-**1T (Md) Lucas Luz Nunes GM (RM2-Md) Marco Antônio Mattos de Moraes**
+**1T (Md) Lucas Luz Nunes**  
+**GM (RM2-Md) Marco Antônio Mattos de Moraes**
 
 A Tocoginecologia é a especialidade médica que abrange a ginecologia e a obstetrícia, cuidando da saúde da mulher em todas as fases da vida, incluindo o período gestacional. No contexto clínico e de emergência, é essencial reconhecer e manejar de forma rápida e segura as principais condições ginecológicas e obstétricas, garantindo um cuidado eficaz tanto para a paciente quanto, quando gestante, para o feto.
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ALIASES, ROUTES, concursoPath, concursosDiaPath, destinoDoAlias, doencaPath, ehRotaPublica, pathForView,
-  periciaMenorPath, viewForPath,
+  periciaMenorPath, protocoloPath, viewForPath,
 } from '../routes';
 import type { NavItem } from '../../types';
 
@@ -82,6 +82,12 @@ describe('aliases estáveis', () => {
     expect(destinoDoAlias('/protocolos')).toBe('/normas/protocolos-clinicos');
     expect(destinoDoAlias('/usuarios')).toBe('/administracao/usuarios');
     expect(destinoDoAlias('/configuracoes')).toBe('/administracao/emails');
+  });
+
+  it('protocoloPath abre um protocolo em ?p= e, sem id, a capa', () => {
+    expect(protocoloPath('dor-toracica')).toBe('/normas/protocolos-clinicos?p=dor-toracica');
+    expect(protocoloPath()).toBe('/normas/protocolos-clinicos');
+    expect(viewForPath(protocoloPath().split('?')[0])).toBe('protocolos');
   });
 
   it('caminhos que não são alias não são tocados (inclusive as rotas atuais)', () => {

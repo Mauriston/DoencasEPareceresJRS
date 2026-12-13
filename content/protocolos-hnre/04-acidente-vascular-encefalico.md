@@ -1,6 +1,7 @@
 # ACIDENTE VASCULAR ENCEFÁLICO
 
-**1T (Md) Valeria Carnauba Teixeira Dantas GM (RM2-Md) Daniel Oliveira Araujo**
+**1T (Md) Valeria Carnauba Teixeira Dantas**  
+**GM (RM2-Md) Daniel Oliveira Araujo**
 
 ## DEFINIÇÃO
 

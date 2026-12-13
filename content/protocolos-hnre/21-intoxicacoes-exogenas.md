@@ -1,6 +1,7 @@
 # INTOXICAÇÕES EXÓGENAS
 
-**1T (RM2-Md) Lucas Xavier Santos GM (RM2-Md) Daniel Oliveira Araújo**
+**1T (RM2-Md) Lucas Xavier Santos**  
+**GM (RM2-Md) Daniel Oliveira Araújo**
 
 ## INTRODUÇÃO:
 
