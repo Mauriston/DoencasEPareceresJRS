@@ -114,7 +114,13 @@ export const DestaquesNorma: React.FC<{
   doc: string;
   raiz: React.RefObject<HTMLElement | null>;
   className?: string;
-}> = ({ pagina, doc, raiz, className = '' }) => {
+  /**
+   * Para páginas que exibem só parte da norma (capítulo a capítulo): devolve o texto da norma inteira, como o DOM o
+   * concatena. Um destaque que não está no trecho exibido só é "órfão" se também não estiver aqui; do contrário
+   * pertence a outro capítulo e é reaplicado quando ele abrir (nunca é apagado).
+   */
+  textoCompleto?: () => string;
+}> = ({ pagina, doc, raiz, className = '', textoCompleto }) => {
   const nav = useContext(NavContext);
   const admin = nav?.authUser?.perfil === 'admin';
   const [todos, setTodos] = useState<DestaqueRecord[]>([]);
@@ -133,7 +139,11 @@ export const DestaquesNorma: React.FC<{
   useLayoutEffect(() => {
     const el = raiz.current;
     if (!el) return;
-    const novas = aplicar(el, destaques);
+    let novas = aplicar(el, destaques);
+    if (novas.length && textoCompleto) {
+      const todo = textoCompleto();
+      novas = novas.filter(id => { const d = destaques.find(x => x.id === id); return !d || !localizarAncora(todo, d); });
+    }
     setOrfas(prev => (prev.join() === novas.join() ? prev : novas));
   });
 

@@ -156,3 +156,59 @@ describe('referências clicáveis da NORDINAVNATAL nº 90-03', () => {
     }
   });
 });
+
+// ─── Normas em capítulos ─────────────────────────────────────────────────────
+import { dividirEmCapitulos, titulosDoMarkdown, paginaDoTitulo, ID_INTRODUCAO, idsComTextoDaLegislacao, semTituloInicial } from '../legislacao';
+
+const EM_CAPITULOS = ['dgpm-308-rev4', 'dgpm-310-rev5', 'dgpm-401-rev4-mod3', 'lei-4375-1964', 'lei-6880-1980', 'matdoc', 'mp-2215-2001', 'nordinavnatal-90-03', 'rdm', 'res-cfm-2217-2018', 'res-cfm-2430-2025', 'sgm-105-rev6'];
+const ROLAGEM_UNICA = ['decreto-7003-2009', 'lei-13954-2019', 'lei-6782-1980', 'portaria-gm-md-4569-2026', 'res-cfm-1658-2002', 'res-cfm-2381-2024', 'res-cfm-2473-2026'];
+const texto = (id: string) => semTituloInicial(md(id));
+
+describe('dividirEmCapitulos', () => {
+  it('cobre todas as normas: em capítulos (≥3 `##` que não são artigos) ou rolagem única', () => {
+    const ids = fs.readdirSync(pastaMd).map(f => f.replace(/\.md$/, ''));
+    expect([...EM_CAPITULOS, ...ROLAGEM_UNICA].sort()).toEqual(ids.sort());
+  });
+  it.each(ROLAGEM_UNICA)('%s: null (rolagem única)', id => {
+    expect(dividirEmCapitulos(texto(id))).toBeNull();
+  });
+  it('a Portaria 3.551/2021 (texto composto) fica em rolagem única ou tem ids coerentes', async () => {
+    const t = (await carregarTextoDaLegislacao('portaria-gm-md-3551-2021'))!;
+    const n = dividirEmCapitulos(t);
+    if (n) expect(n.capitulos.map(c => c.id)).toEqual(titulosDoMarkdown(t).filter(x => x.nivel === 2).map(x => x.id));
+  });
+  it.each(EM_CAPITULOS)('%s: ids iguais aos globais, soma = documento, itens h3+ corretos', id => {
+    const t = texto(id);
+    const n = dividirEmCapitulos(t)!;
+    expect(n).not.toBeNull();
+    const globais = titulosDoMarkdown(t);
+    // soma dos pedaços = documento
+    expect(((n.introducao?.markdown ?? '') + n.capitulos.map(c => c.markdown).join('')).trim()).toBe(t.trim());
+    // ids dos capítulos = ids dos `##`; offset aponta o próprio título; itens = h3+ até o próximo capítulo
+    n.capitulos.forEach((c, i) => {
+      expect(globais[c.offsetTitulos].id).toBe(c.id);
+      expect(globais[c.offsetTitulos].nivel).toBe(2);
+      const fim = i + 1 < n.capitulos.length ? n.capitulos[i + 1].offsetTitulos : globais.length;
+      expect(c.itens).toEqual(globais.slice(c.offsetTitulos + 1, fim));
+      expect(c.itens.every(x => x.nivel >= 3)).toBe(true);
+      // títulos lidos do pedaço isolado, com o offset, dão os mesmos ids
+      expect(titulosDoMarkdown(c.markdown).map(x => x.texto)).toEqual(globais.slice(c.offsetTitulos, fim).map(x => x.texto));
+    });
+    expect(n.capitulos.map(c => c.id)).toEqual(globais.filter(x => x.nivel === 2).map(x => x.id));
+    expect(new Set(globais.map(x => x.id)).size).toBe(globais.length);
+  });
+  it('resolve ?t= para o capítulo que contém o título (e para o texto inicial)', () => {
+    const t = texto('dgpm-310-rev5');
+    const n = dividirEmCapitulos(t)!;
+    expect(n.introducao).not.toBeNull();
+    for (const c of n.capitulos) {
+      expect(paginaDoTitulo(n, c.id)).toBe(c.id);
+      for (const it of c.itens) expect(paginaDoTitulo(n, it.id)).toBe(c.id);
+    }
+    for (const it of n.introducao!.itens) expect(paginaDoTitulo(n, it.id)).toBe(ID_INTRODUCAO);
+    expect(paginaDoTitulo(n, 'nao-existe')).toBeNull();
+  });
+  it('as normas com texto convertido são todas cobertas pelas listas', () => {
+    expect(idsComTextoDaLegislacao().filter(i => !EM_CAPITULOS.includes(i) && !ROLAGEM_UNICA.includes(i))).toEqual(['portaria-gm-md-3551-2021']);
+  });
+});
