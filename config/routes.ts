@@ -50,6 +50,8 @@ export const ROUTES: RouteDef[] = [
   { view: 'dgpm406', path: '/normas/dgpm-406' },
   // Protocolos Clínico-Assistenciais do HNRe (2025): ?p=<id do protocolo> abre um protocolo.
   { view: 'protocolos', path: '/normas/protocolos-clinicos' },
+  // Bizus Ortop: ?aba=radiografia|lombalgia|periop abre a subpágina.
+  { view: 'bizus', path: '/normas/bizus-ortop' },
   { view: 'laws', path: '/normas/legislacao' },
   // Ordem Interna da JRS/HNRe e POP JRS/HNRe: ?doc=<id> abre um documento; sem ele, o índice em cards.
   { view: 'ordem-interna', path: '/normas/ordem-interna' },
@@ -85,6 +87,7 @@ export const ALIASES: AliasRota[] = [
   { de: '/indices', para: '/concursos/indices' },
   { de: '/dgpm-406', para: '/normas/dgpm-406' },
   { de: '/protocolos', para: '/normas/protocolos-clinicos' },
+  { de: '/bizus', para: '/normas/bizus-ortop' },
   { de: '/legislacao', para: '/normas/legislacao' },
   { de: '/ordem-interna', para: '/normas/ordem-interna' },
   { de: '/pop', para: '/normas/ordem-interna' },
@@ -126,6 +129,7 @@ const BASE_PATHS: Record<NavItem, string> = {
   dgpm406: '/normas/dgpm-406',
   'dgpm406-anexos': '/normas/dgpm-406',
   protocolos: '/normas/protocolos-clinicos',
+  bizus: '/normas/bizus-ortop',
   laws: '/normas/legislacao',
   'ordem-interna': '/normas/ordem-interna',
   videos: '/extras/videos',
@@ -163,6 +167,9 @@ export const ehRotaPublica = (pathname: string): boolean =>
 // Subníveis com nome próprio
 export const doencaPath = (doencaId: string, diagnosticoIdx?: number, base: string = BASE_PATHS.guide): string =>
   `${base}/${encodeURIComponent(doencaId)}${diagnosticoIdx === undefined ? '' : `/${diagnosticoIdx}`}`;
+/** Um protocolo dos Protocolos Clínicos do HNRe (?p=<id>; sem id, a capa). */
+export const protocoloPath = (protocoloId?: string): string =>
+  `${BASE_PATHS.protocolos}${protocoloId ? `?p=${encodeURIComponent(protocoloId)}` : ''}`;
 /** Tabela dos candidatos agendados de todos os concursos num dia (AAAA-MM-DD). */
 export const concursosDiaPath = (dataISO: string): string => `/concursos/dia/${dataISO}`;
 export const concursoPath = (concursoId: string): string => `/concursos/${encodeURIComponent(concursoId)}`;

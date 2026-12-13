@@ -1,6 +1,7 @@
 # PNEUMONIA ADQUIRIDA NA COMUNIDADE
 
-**1T (RM2-Md) Antônio Augusto Batista Neto GM (RM2-Md) Kildare Hermínio de Almeida Filho**
+**1T (RM2-Md) Antônio Augusto Batista Neto**  
+**GM (RM2-Md) Kildare Hermínio de Almeida Filho**
 
 ## INTRODUÇÃO
 

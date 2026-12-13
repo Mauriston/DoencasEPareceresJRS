@@ -46,11 +46,11 @@ Estabelecer os procedimentos atinentes às Inspeções de Saúde (IS) com finali
   - **Código DS-1A**: código alfanumérico de 11 dígitos com validação *Regex Pattern* `^[0-9]{4}[A-Z0-9]{7}$`;
   - **Data do Laudo**: data no formato *"dd/mm/aaaa"*, inserção automática, através de fórmulas do tipo excel, da data atual ao inserir dados da coluna "Código DS-1A".
 
-![Aba "Principal" da planilha de acompanhamento, com as colunas Data, Insc, Candidato, Conclusão, Observações, Recurso, Nº TIS, Código DS-1A e Data laudo, agrupadas por data de agendamento e com formatação condicional por conclusão.](ordem-interna/pop-1-planilha-aba-principal.webp)
+![Aba "Principal" da planilha de acompanhamento, com as colunas Data, Insc, Candidato, Conclusão, Observações, Recurso, Nº TIS, Código DS-1A e Data laudo, agrupadas por data de agendamento e com formatação condicional por conclusão. Os números de inscrição e os nomes dos candidatos estão borrados nesta captura.](ordem-interna/pop-1-planilha-aba-principal.webp)
 
 - **A aba "Listas por Conclusões"** é bloqueada para edições realizadas por usuários que não sejam o Presidente da JRS/HNRe. É composta por 4 subtabelas de preenchimento automático de acordo com a inserção de dados na coluna "Conclusão" da aba "Principal". Nessa aba, lançando mão da função *FILTER* combinada com a função *SEERRO* geradora de espaço em branco, os candidatos são categorizados e separados conforme a conclusão como "APTOS", "INAPTOS", "FALTAS", "IDM" e "RECURSO", conforme a imagem a seguir:
 
-![Aba "Listas por Conclusões": cinco tabelas automáticas lado a lado — APTOS, INAPTOS, FALTAS, IDM e RECURSO — cada uma com as colunas INSC e CANDIDATO, preenchidas por fórmula FILTER.](ordem-interna/pop-1-planilha-listas-por-conclusoes.webp)
+![Aba "Listas por Conclusões": cinco tabelas automáticas lado a lado — APTOS, INAPTOS, FALTAS, IDM e RECURSO — cada uma com as colunas INSC e CANDIDATO, preenchidas por fórmula FILTER. Os números de inscrição e os nomes dos candidatos estão borrados nesta captura.](ordem-interna/pop-1-planilha-listas-por-conclusoes.webp)
 
 - **A aba "Resumo"** é bloqueada para edições realizadas por usuários que não sejam o Presidente da JRS/HNRe. É composta por uma tabela dinâmica que resume quantitativamente os dados da aba "Principal", de forma a ser utilizada na última etapa de conferência e certificação dos dados antes da tramitação da mensagem com os resultados das IS para o Senhor Vice-Diretor, conforme a imagem a seguir:
 
@@ -112,9 +112,9 @@ Em conformidade com o determinado na Referência B, no último dia dedicado às 
 
 a) Gerar a minuta da mensagem (após a verificação realizada pelo Supervisor descrita no item anterior) clicando no botão próprio da planilha, que retorna automaticamente a minuta completa para ser copiada com todos os candidatos listados de acordo com as conclusões da IS e em conformidade com o padrão determinado na Referência D.
 
-![Botão "Gerar Minuta" no cabeçalho da planilha de acompanhamento, destacado no canto superior direito acima da tabela de candidatos.](ordem-interna/pop-1-botao-gerar-minuta.webp)
+![Botão "Gerar Minuta" no cabeçalho da planilha de acompanhamento, destacado no canto superior direito acima da tabela de candidatos, cujos números de inscrição e nomes estão borrados nesta captura.](ordem-interna/pop-1-botao-gerar-minuta.webp)
 
-![Janela "Gerador de Minuta" com a minuta gerada — cabeçalho da mensagem e a lista ALFA de candidatos considerados "Aptos para Ingresso" — e o botão "Copiar Minuta" destacado no rodapé.](ordem-interna/pop-1-gerador-de-minuta.webp)
+![Janela "Gerador de Minuta" com a minuta gerada — cabeçalho da mensagem e a lista ALFA de candidatos considerados "Aptos para Ingresso" — com os números de inscrição e os nomes dos candidatos borrados nesta captura — e o botão "Copiar Minuta" destacado no rodapé.](ordem-interna/pop-1-gerador-de-minuta.webp)
 
 b) Tramitar a minuta para o Supervisor JRS/HNRe, que realizará o cruzamento de dados da minuta e os presentes na aba "Listas por Conclusões". Após o cruzamento de dados, a linha da planilha referente à IS em questão será bloqueada a fim de evitar alterações tardias após a conferência **(2º FILTRO DE VERIFICAÇÃO DE DADOS)**.
 

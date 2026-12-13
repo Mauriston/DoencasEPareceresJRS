@@ -1,6 +1,7 @@
 # PARADA CARDIORRESPIRATÓRIA
 
-**1T (Md) Valeria Carnauba Teixeira Dantas GM (RM2-Md) Lucas Rodrigues Barbosa Sousa**
+**1T (Md) Valeria Carnauba Teixeira Dantas**  
+**GM (RM2-Md) Lucas Rodrigues Barbosa Sousa**
 
 ## INTRODUÇÃO
 
@@ -28,9 +29,9 @@ A abordagem do paciente grave deve ser feita de maneira rápida e sistematizada.
 
 ## DESCRIÇÃO DO ALGORITMO DE PCR ACIMA:
 
-![Descrição do algoritmo de pcr acima — Parada cardiorrespiratória](protocolos/parada-cardiorrespiratoria-02.webp)
+![Descrição do algoritmo de PCR acima — Parada cardiorrespiratória](protocolos/parada-cardiorrespiratoria-02.webp)
 
-![Descrição do algoritmo de pcr acima — Parada cardiorrespiratória (2)](protocolos/parada-cardiorrespiratoria-03.webp)
+![Descrição do algoritmo de PCR acima — Parada cardiorrespiratória (2)](protocolos/parada-cardiorrespiratoria-03.webp)
 
 ### FV/TV (Ritmos chocáveis):
 

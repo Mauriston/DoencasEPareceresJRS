@@ -1,6 +1,7 @@
 # HEMORRAGIA DIGESTIVA ALTA
 
-**1T (Md) Lucas Luz Nunes GM (RM2-Md ) Marcelo Fulco Trindade**
+**1T (Md) Lucas Luz Nunes**  
+**GM (RM2-Md ) Marcelo Fulco Trindade**
 
 ## DEFINIÇÃO:
 

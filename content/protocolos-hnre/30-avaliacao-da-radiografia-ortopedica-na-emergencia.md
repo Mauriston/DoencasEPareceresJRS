@@ -1,6 +1,7 @@
 # AVALIAÇÃO DA RADIOGRAFIA ORTOPÉDICA NA EMERGÊNCIA
 
-**CT (Md) Mauriston Renan Martins Silva 1T (Md) José de Arimateia Rodrigues França Filho**
+**CT (Md) Mauriston Renan Martins Silva**  
+**1T (Md) José de Arimateia Rodrigues França Filho**
 
 ## REGRA FUNDAMENTAL:
 

@@ -1,6 +1,7 @@
 # URGÊNCIAS UROLÓGICAS
 
-**1T (Md) Lucas Luz Nunes GM (RM2-Md) Matheus Medeiros Cunha**
+**1T (Md) Lucas Luz Nunes**  
+**GM (RM2-Md) Matheus Medeiros Cunha**
 
 ## INTRODUÇÃO
 

@@ -1,6 +1,7 @@
 # INFECÇÕES DO TRATO URINÁRIO
 
-**1T (RM2-Md) Rafael Magalhães Melo da Costa Rayol GM (RM2-Md) Pablo Camelo Pessoa Filho**
+**1T (RM2-Md) Rafael Magalhães Melo da Costa Rayol**  
+**GM (RM2-Md) Pablo Camelo Pessoa Filho**
 
 ## INTRODUÇÃO
 

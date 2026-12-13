@@ -38,6 +38,7 @@ export const PAGINA_DO_GRUPO: Record<string, IdPaginaArea> = {
   'Pareceres': 'pareceres',
   'Perícia Menor': 'pericia-menor',
   'Ficha do inspecionado': 'ficha',
+  'Bizus Ortop': 'bizus',
 };
 
 /** "Páginas" sem permissão própria: valem as funções (abas). Ligar/desligar liga/desliga todas. */
@@ -48,7 +49,7 @@ const PAGINA_FICHA = { id: 'ficha' as const, rotulo: 'Ficha do inspecionado' };
 /** Páginas por área, na ordem da sidebar (config/navigation.ts). */
 const AREAS_DEF: { id: string; rotulo: string; paginas: IdPaginaArea[] }[] = [
   { id: 'trabalho', rotulo: 'Trabalho', paginas: ['inspecoes', 'militares', 'ficha', 'concursosJRS', 'pericia-menor', 'escala', 'pareceres', 'mensagens'] },
-  { id: 'consulta', rotulo: 'Consulta', paginas: ['guide', 'exames', 'concursos', 'dgpm406', 'portaria', 'laws', 'ordem-interna', 'protocolos'] },
+  { id: 'consulta', rotulo: 'Consulta', paginas: ['guide', 'exames', 'concursos', 'dgpm406', 'portaria', 'laws', 'ordem-interna', 'protocolos', 'bizus'] },
   { id: 'formacao', rotulo: 'Formação', paginas: ['videos', 'apresentacoes'] },
   { id: 'sistema', rotulo: 'Painel, férias e ajuda', paginas: ['painel', 'ferias', 'sobre', 'feedback', 'instalar-app'] },
 ];

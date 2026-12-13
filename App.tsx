@@ -59,6 +59,7 @@ const LawReference = paginaLazy(() => import('./components/LawReference'), 'LawR
 const DGPM406Guide = paginaLazy(() => import('./components/DGPM406Guide'), 'DGPM406Guide');
 const ProtocolosGuide = paginaLazy(() => import('./components/ProtocolosGuide'), 'ProtocolosGuide');
 const OrdemInternaGuide = paginaLazy(() => import('./components/OrdemInternaGuide'), 'OrdemInternaGuide');
+const BizusOrtopGuide = paginaLazy(() => import('./components/BizusOrtopGuide'), 'BizusOrtopGuide');
 const ConcursosGuide = paginaLazy(() => import('./components/ConcursosGuide'), 'ConcursosGuide');
 const ConcursosJRS = paginaLazy(() => import('./components/ConcursosJRS'), 'ConcursosJRS');
 const PortariaGuide = paginaLazy(() => import('./components/PortariaGuide'), 'PortariaGuide');
@@ -390,6 +391,7 @@ const App: React.FC<AppProps> = ({ handoffToken = null }) => {
       case 'dgpm406': return can('dgpm406') ? <DGPM406Guide /> : <AccessDenied pagina={paginaLabel('dgpm406')} />;
       case 'ordem-interna': return can('ordem-interna') ? <OrdemInternaGuide /> : <AccessDenied pagina={paginaLabel('ordem-interna')} />;
       case 'protocolos': return can('protocolos') ? <ProtocolosGuide /> : <AccessDenied pagina={paginaLabel('protocolos')} />;
+      case 'bizus': return can('bizus') ? <BizusOrtopGuide /> : <AccessDenied pagina={paginaLabel('bizus')} />;
       case 'concursos': return can('concursos') ? <ConcursosGuide /> : <AccessDenied pagina={paginaLabel('concursos')} />;
       case 'portaria': return can('portaria') ? <PortariaGuide /> : <AccessDenied pagina={paginaLabel('portaria')} />;
       case 'exames': return can('exames') ? <ExamesGuide /> : <AccessDenied pagina={paginaLabel('exames')} />;

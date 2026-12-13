@@ -1,6 +1,6 @@
 # INSUFICIÊNCIA SUPRARRENAL AGUDA
 
-### 1T (Md) Mônica Virgínia Solano Brito Marinho
+**1T (Md) Mônica Virgínia Solano Brito Marinho**
 
 ## Diagnóstico e Tratamento da Insufciência Suprarrenal Aguda i
 

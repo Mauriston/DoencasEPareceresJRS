@@ -1,6 +1,9 @@
 # MANEJO DA DOR AGUDA NA EMERGÊNCIA
 
-**CC (Md) Ricardo Duarte Pimentel CC (Md) Maiena Elisabeth Costa Tenorio Pimentel 1T (RM2-Md) Luís Eduardo Cavalcanti Antunes Filho GM (RM2-Md) Pablo Camelo Pessoa Filho**
+**CC (Md) Ricardo Duarte Pimentel**  
+**CC (Md) Maiena Elisabeth Costa Tenorio Pimentel**  
+**1T (RM2-Md) Luís Eduardo Cavalcanti Antunes Filho**  
+**GM (RM2-Md) Pablo Camelo Pessoa Filho**
 
 ## INTRODUÇÃO
 

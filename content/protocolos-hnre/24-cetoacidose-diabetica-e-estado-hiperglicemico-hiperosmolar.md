@@ -1,6 +1,7 @@
 # CETOACIDOSE DIABÉTICA E ESTADO HIPERGLICÊMICO HIPEROSMOLAR
 
-**1T (Md) Mônica Virgínia Solano Brito Marinho GM (RM2-Md) Mateus de Souza Oliveira Carvalho**
+**1T (Md) Mônica Virgínia Solano Brito Marinho**  
+**GM (RM2-Md) Mateus de Souza Oliveira Carvalho**
 
 ## DEFINIÇÃO / QUADRO CLÍNICO
 

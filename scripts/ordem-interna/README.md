@@ -44,3 +44,14 @@ documento assinado** (cada SVG do Drive foi renderizado e comparado com a imagem
 Os SVGs do Drive são exportações do bpmn-js; antes de entrar em `public/` foram limpos dos
 elementos de edição (`djs-hit`, `djs-outline`, classe `selected`), que não fazem parte do
 desenho.
+
+## Dados pessoais nas capturas do POP 1/2026
+
+As capturas do corpo do POP 1/2026 vêm da planilha real de um concurso e mostravam
+número de inscrição e nome de candidatos. Nas quatro em que isso aparecia —
+`pop-1-planilha-aba-principal.webp`, `pop-1-planilha-listas-por-conclusoes.webp`,
+`pop-1-botao-gerar-minuta.webp` e `pop-1-gerador-de-minuta.webp` — essas colunas foram
+**pixelizadas de forma irreversível** (bloco de 9 px seguido de desfoque gaussiano),
+preservando a estrutura da planilha, as conclusões, os destaques e as setas.
+`pop-1-planilha-resumo.webp` só traz totais e não precisou de tratamento.
+O PDF assinado no Storage continua íntegro (é o documento oficial, atrás de login).
