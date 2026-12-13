@@ -102,6 +102,8 @@ service firebase.storage {
     //   ordem-interna/pop-jrs-hnre-01-2026.pdf
     //   ordem-interna/pop-jrs-hnre-02-2026.pdf
     //   ordem-interna/pop-jrs-hnre-03-2026.pdf
+    // e o Regimento Interno do HNRe, aberto pela referência A da Ordem Interna:
+    //   ordem-interna/regimento-interno-hnre-107-2025.pdf
     // Leitura para usuários autenticados (a permissão por perfil é aplicada no app, na
     // seção "ordemInterna"); escrita só pelo script de carga
     // (scripts/ordem-interna/upload-ordem-interna-storage.ts, Admin SDK, que ignora estas regras).

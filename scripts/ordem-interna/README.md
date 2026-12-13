@@ -12,8 +12,14 @@ Conteúdo da página **Consulta › Ordem Interna e POP** (`content/ordem-intern
 | POP 1/2026 | `POP JRS-HNRe 1.2026 MSG IS INGRESSO ASSINADO.pdf` (`1hlFWabLgTuORlI-GYE0q_j73646EgJ5W`) | `ordem-interna/pop-jrs-hnre-01-2026.pdf` |
 | POP 2/2026 | `POP JRS-HNRe 2.2026 ATESTADOS DE ORIGEM ASSINADO.pdf` (`16Ch5BgpgzWmtfjCpl8MN9BWNRc1ti3FR`) | `ordem-interna/pop-jrs-hnre-02-2026.pdf` |
 | POP 3/2026 | `POP JRS-HNRe 3.2026 ATESTADOS E PERICIAS MENORES ASSINADO.pdf` (`1uUunka2qOBMny2wbVvDPWDPHhx5mePOD`) | `ordem-interna/pop-jrs-hnre-03-2026.pdf` |
+| Regimento Interno do HNRe | `PORTARIA HNRe, 107/2025 - REGIMENTO INTERNO.pdf` (`1CN9YSAPTE0fOgRL11GTPaPL2274odkPb`) | `ordem-interna/regimento-interno-hnre-107-2025.pdf` |
 
-Carga: `npx tsx scripts/ordem-interna/upload-ordem-interna-storage.ts <pasta-com-os-4-pdfs>`
+O Regimento Interno (Portaria nº 107/HNRe, de 23OUT2025, 34 páginas, assinada pela
+Diretora) é a **referência A** da Ordem Interna: no texto, o link
+`[Regimento Interno do HNRe](storage:ordem-interna/regimento-interno-hnre-107-2025.pdf)`
+abre o PDF numa aba nova. Ele não tem subpágina própria — não é documento da JRS.
+
+Carga: `npx tsx scripts/ordem-interna/upload-ordem-interna-storage.ts <pasta-com-os-5-pdfs>`
 (nomes dos arquivos na pasta = nomes de destino). Regras de leitura: `storage.rules`,
 bloco `match /ordem-interna/{arquivo=**}`.
 

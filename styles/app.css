@@ -226,6 +226,109 @@
   color: var(--ink-3);
 }
 
+/* ── Ordem Interna e POP (.md-ordem-interna, sobre .md-protocolos) ───────────── */
+
+/* Âncoras das seções não ficam sob a barra fixa do celular ao rolar até elas. */
+.md-ordem-interna [id] {
+  scroll-margin-top: 72px;
+}
+
+/* Referências e Anexos em alíneas por letra: o marcador numa coluna própria
+   (utils/ordemInternaMarkdown.ts converte a lista "A) …" em ol.md-alineas). */
+.md-ordem-interna ol.md-alineas {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.4rem 0 0.85rem;
+}
+
+.md-ordem-interna ol.md-alineas > li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  margin-bottom: 0.3rem;
+}
+
+.md-ordem-interna .md-alinea-marcador {
+  font-weight: 700;
+  color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.md-ordem-interna .md-alinea-corpo > p:last-child {
+  margin-bottom: 0;
+}
+
+/* Link do texto para uma seção do próprio documento (Anexos) ou para outra página
+   do app (DGPM-406, Legislação). É <button> e não <a> porque o app usa HashRouter. */
+.md-ordem-interna .md-ancora {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.md-ordem-interna .md-ancora:hover {
+  color: var(--navy);
+}
+
+.md-ordem-interna .md-ancora::after {
+  content: " \203A"; /* › */
+  text-decoration: none;
+  font-weight: 700;
+}
+
+/* Figura ampliável: a imagem inteira é o alvo, com a lupa no canto. */
+.md-ordem-interna .md-figura-zoom {
+  display: block;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  border-radius: 10px;
+}
+
+.md-ordem-interna .md-figura-zoom:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.md-ordem-interna .md-figura-lupa {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: 20px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.md-ordem-interna .md-figura-zoom:hover .md-figura-lupa,
+.md-ordem-interna .md-figura-zoom:focus-visible .md-figura-lupa {
+  opacity: 1;
+}
+
+/* Sem hover (toque): a lupa fica sempre visível, senão não há pista de que amplia. */
+@media (hover: none) {
+  .md-ordem-interna .md-figura-lupa {
+    opacity: 1;
+  }
+}
+
 /* ── Texto normativo estruturado (.md-norma, opt-in do MarkdownContent; auditoria v3 §10) ── */
 
 /* Âncoras (seção, título, item) não ficam sob a topbar/barra fixa. */

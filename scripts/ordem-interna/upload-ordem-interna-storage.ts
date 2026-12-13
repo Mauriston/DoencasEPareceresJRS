@@ -1,14 +1,17 @@
 // Script de carga ÚNICA, reutilizável: envia ao Firebase Storage (projeto jrs-app-web) os PDFs
-// assinados da Ordem Interna da JRS e dos três POP JRS/HNRe, salvando-os em
+// assinados da Ordem Interna da JRS, dos três POP JRS/HNRe e do Regimento Interno do HNRe,
+// salvando-os em
 //   ordem-interna/ordem-interna-hnre-02-05d.pdf
 //   ordem-interna/pop-jrs-hnre-01-2026.pdf
 //   ordem-interna/pop-jrs-hnre-02-2026.pdf
 //   ordem-interna/pop-jrs-hnre-03-2026.pdf
-// caminhos lidos pelo app em services/firebaseStorageNormas.ts (ORDEM_INTERNA_PDF_PATH e
-// popPdfPath) e usados pelo botão "Download" de cada subpágina de Ordem Interna e POP.
+//   ordem-interna/regimento-interno-hnre-107-2025.pdf  (referência A da Ordem Interna)
+// caminhos lidos pelo app em services/firebaseStorageNormas.ts (ORDEM_INTERNA_PDF_PATH,
+// popJrsPdfPath e REGIMENTO_INTERNO_PDF_PATH) e usados pelo botão "Download" de cada
+// subpágina e pelo link da referência A.
 //
 // Uso: npx tsx scripts/ordem-interna/upload-ordem-interna-storage.ts <pasta-com-os-pdfs>
-// A pasta deve conter os 4 arquivos com os nomes de DESTINO abaixo (sem o prefixo).
+// A pasta deve conter os 5 arquivos com os nomes de DESTINO abaixo (sem o prefixo).
 //
 // Usa o Admin SDK com a service account já disponível na sessão
 // (GOOGLE_APPLICATION_CREDENTIALS), então ignora storage.rules.
@@ -22,6 +25,7 @@ const ARQUIVOS = [
   'pop-jrs-hnre-01-2026.pdf',
   'pop-jrs-hnre-02-2026.pdf',
   'pop-jrs-hnre-03-2026.pdf',
+  'regimento-interno-hnre-107-2025.pdf',
 ];
 
 const pasta = process.argv[2];

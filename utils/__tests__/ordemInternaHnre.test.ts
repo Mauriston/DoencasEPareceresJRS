@@ -3,7 +3,9 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DOCUMENTOS, documentoPorId } from '../../components/ordemInterna/catalogo';
 import { DOCUMENTOS_OI, docPath } from '../../components/ordemInterna/indice';
-import { idSecao, renderizarOrdemInterna, secoesDoMarkdown } from '../ordemInternaMarkdown';
+import { idSecao, renderizarOrdemInterna, resolverAncora, resolverRota, resolverStorage, secoesDoMarkdown } from '../ordemInternaMarkdown';
+import { pathForView } from '../../config/routes';
+import { REGIMENTO_INTERNO_PDF_PATH } from '../../services/firebaseStorageNormas';
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 const PASTA_IMAGENS = path.join(RAIZ, 'public', 'ordem-interna');
@@ -125,6 +127,90 @@ describe('renderização da Ordem Interna e dos POP (utils/ordemInternaMarkdown.
     expect(html).toContain('src="/ordem-interna/anexo-a-fluxograma-is-jrs.webp"');
     expect(html).toContain('<figcaption>Legenda do fluxograma</figcaption>');
     expect(html).toContain('loading="lazy"');
+  });
+
+  it('a lista "A) …" vira alíneas por letra, com o marcador fora do corpo', () => {
+    const html = renderizarOrdemInterna('- A) Regimento Interno do HNRe;\n- B) DGPM-406 (9ª Revisão).\n');
+    expect(html).toContain('<ol class="md-alineas" type="A">');
+    expect(html).toContain('<span class="md-alinea-marcador">A)</span>');
+    expect(html).toContain('<span class="md-alinea-marcador">B)</span>');
+    // O "A) " sai do corpo (fica só no marcador).
+    expect(html).toContain('>Regimento Interno do HNRe;<');
+    expect(html).not.toContain('>A) Regimento');
+  });
+
+  it('uma lista comum continua sendo <ul>', () => {
+    const html = renderizarOrdemInterna('- primeiro item\n- segundo item\n');
+    expect(html).toContain('<ul>');
+    expect(html).not.toContain('md-alineas');
+  });
+
+  it('resolverAncora casa a chave curta do .md com o id completo da seção', () => {
+    const secoes = secoesDoMarkdown(DOCUMENTOS[0].markdown);
+    expect(resolverAncora('#anexo-a', secoes)).toBe('sec-anexo-a-fluxograma-de-inspecoes-de-saude-da-jrs');
+    expect(resolverAncora('#anexo-e', secoes)).toBe(secoes.at(-1)!.id);
+    expect(resolverAncora('#nao-existe', secoes)).toBeNull();
+    expect(resolverAncora('https://exemplo.org', secoes)).toBeNull();
+  });
+
+  it('resolverRota converte "app:<página>" no caminho da rota', () => {
+    expect(resolverRota('app:dgpm406')).toBe(pathForView('dgpm406'));
+    expect(resolverRota('app:laws?doc=res-cfm-2430-2025&grupo=cfm'))
+      .toBe(`${pathForView('laws')}?doc=res-cfm-2430-2025&grupo=cfm`);
+    expect(resolverRota('app:pagina-que-nao-existe')).toBeNull();
+    expect(resolverRota('#anexo-a')).toBeNull();
+    expect(resolverRota('https://exemplo.org')).toBeNull();
+  });
+
+  it('resolverStorage aceita só um caminho de arquivo do Storage', () => {
+    expect(resolverStorage(`storage:${REGIMENTO_INTERNO_PDF_PATH}`)).toBe(REGIMENTO_INTERNO_PDF_PATH);
+    expect(resolverStorage('storage:')).toBeNull();
+    expect(resolverStorage('storage:sem-pasta.pdf')).toBeNull();
+    expect(resolverStorage('storage:pasta/../fora.pdf')).toBeNull();
+    expect(resolverStorage('storage:pasta/arq uivo.pdf')).toBeNull();
+    expect(resolverStorage('app:dgpm406')).toBeNull();
+    expect(resolverStorage('#anexo-a')).toBeNull();
+  });
+
+  it('todo link interno do texto resolve para uma seção, uma rota do app ou um arquivo do Storage', () => {
+    for (const d of DOCUMENTOS) {
+      const secoes = secoesDoMarkdown(d.markdown);
+      for (const [, href] of d.markdown.matchAll(/\]\((#[^)]+|app:[^)]+|storage:[^)]+)\)/g)) {
+        const alvo = href.startsWith('#')
+          ? resolverAncora(href, secoes)
+          : href.startsWith('storage:') ? resolverStorage(href) : resolverRota(href);
+        expect(alvo, `${d.id}: link ${href}`).not.toBeNull();
+      }
+    }
+  });
+
+  it('a referência A da Ordem Interna abre o Regimento Interno guardado no Storage', () => {
+    const html = renderizarOrdemInterna(DOCUMENTOS[0].markdown);
+    expect(html).toContain(`<button type="button" class="md-ancora md-arquivo" data-storage="${REGIMENTO_INTERNO_PDF_PATH}">Regimento Interno do HNRe</button>`);
+  });
+
+  it('a Ordem Interna lista os 5 anexos como links para as próprias seções', () => {
+    const html = renderizarOrdemInterna(DOCUMENTOS[0].markdown);
+    for (const letra of ['a', 'b', 'c', 'd', 'e']) {
+      expect(html, `anexo ${letra}`).toContain(`<button type="button" class="md-ancora" data-secao="sec-anexo-${letra}-`);
+    }
+  });
+
+  it('as referências levam à DGPM-406 (OI e os 3 POP) e à Resolução CFM 2.430 na Legislação', () => {
+    const rotaDgpm = `data-rota="${pathForView('dgpm406')}"`;
+    for (const d of DOCUMENTOS) {
+      expect(renderizarOrdemInterna(d.markdown), `documento ${d.id}`).toContain(rotaDgpm);
+    }
+    expect(renderizarOrdemInterna(DOCUMENTOS[0].markdown))
+      .toContain(`data-rota="${pathForView('laws')}?doc=res-cfm-2430-2025&amp;grupo=cfm"`);
+  });
+
+  it('as imagens ficam dentro do botão que abre o modal de ampliação', () => {
+    const html = renderizarOrdemInterna('![Legenda do fluxograma](ordem-interna/anexo-a-fluxograma-is-jrs.webp)');
+    expect(html).toContain('class="md-figura-zoom"');
+    expect(html).toContain('data-ampliar="/ordem-interna/anexo-a-fluxograma-is-jrs.webp"');
+    expect(html).toContain('data-legenda="Legenda do fluxograma"');
+    expect(html).toContain('aria-label="Ampliar a imagem: Legenda do fluxograma"');
   });
 
   it('as tabelas ficam num contêiner com rolagem lateral (celular)', () => {

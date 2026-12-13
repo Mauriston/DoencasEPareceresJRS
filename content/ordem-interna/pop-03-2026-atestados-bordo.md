@@ -87,13 +87,10 @@ Visando fornecer fontes de consulta rápida aos executores, este procedimento é
 
 ## REFERÊNCIAS
 
-A) DGPM-406 (9ª Revisão);
-
-B) DGPM-310 (9ª Revisão);
-
-C) SGM-105 (6ª Revisão); e
-
-D) Manual Técnico de Produção de Documentos da MB.
+- A) [DGPM-406 (9ª Revisão)](app:dgpm406);
+- B) DGPM-310 (9ª Revisão);
+- C) SGM-105 (6ª Revisão); e
+- D) Manual Técnico de Produção de Documentos da MB.
 
 ---
 
