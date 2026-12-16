@@ -42,10 +42,12 @@ export const PLACEHOLDERS_MSG: Record<TipoModeloMSG, PlaceholderMSG[]> = {
     { chave: 'finalidade', descricao: 'Finalidade (MAIÚSCULAS)', exemplo: 'CONTROLE PERIÓDICO DE SAÚDE' },
     { chave: 'inspecionado', descricao: 'Posto/quadro e nome do inspecionado', exemplo: '1T (MD) FULANO DE TAL' },
     { chave: 'om', descricao: 'OM do inspecionado', exemplo: 'HNRe' },
+    { chave: 'om_parte', descricao: '" (OM)" — vazio nas IS de Benefícios, que não citam a OM do inspecionado', exemplo: ' (HNRe)' },
     { chave: 'junta', descricao: 'Junta (JRS/HNRe ou MPI com o perito)', exemplo: 'JRS/HNRe' },
     { chave: 'data_laudo', descricao: 'Data do laudo (ex.: 18JUN2026)', exemplo: '18JUN2026' },
     { chave: 'laudo', descricao: 'Laudo exarado (uma linha)', exemplo: 'Apto para o SAM' },
     { chave: 'atinente', descricao: '"atinente ao" / "atinente à" (sexo)', exemplo: 'atinente ao' },
+    { chave: 'ponto', descricao: 'Ponto final após as aspas do laudo (vazio se o laudo já terminar em pontuação)', exemplo: '.' },
     { chave: 'dispensa', descricao: 'Frase de dispensa por restrições (vazia sem restrições; já traz o espaço antes)', exemplo: '' },
     { chave: 'tis', descricao: 'Nº do TIS', exemplo: '026.001.1' },
     { chave: 'ds1a', descricao: 'Código de validação do DS-1A', exemplo: 'ABC123' },
@@ -76,9 +78,9 @@ export type ModelosMSG = Record<TipoModeloMSG, ModeloMSG>;
 
 export const MODELOS_MSG_PADRAO: ModelosMSG = {
   resultado: {
-    assunto: 'INSPEÇÃO DE SAÚDE FIM {{finalidade}} - {{inspecionado}} ({{om}})',
+    assunto: 'INSPEÇÃO DE SAÚDE FIM {{finalidade}} - {{inspecionado}}{{om_parte}}',
     texto: [
-      'ALFA - PTC que a {{junta}} concluiu em {{data_laudo}} a IS FIM {{finalidade}} {{atinente}} {{inspecionado}} ({{om}}) e exarou o seguinte laudo: "{{laudo}}".{{dispensa}} ACD TIS nº {{tis}}; e',
+      'ALFA - PTC que a {{junta}} concluiu em {{data_laudo}} a IS FIM {{finalidade}} {{atinente}} {{inspecionado}}{{om_parte}} e exarou o seguinte laudo: "{{laudo}}"{{ponto}}{{dispensa}} ACD TIS nº {{tis}}; e',
       '',
       'BRAVO - O REF TIS (modelo DS-1A) pode ser verificado digitalmente por meio do acesso ao sítio https://sinais.dsm.mb/tisonline, informando o código de validação {{ds1a}} e selecionando a opção "Download do TIS" BT',
     ].join('\n'),

@@ -8,7 +8,7 @@
 // Os testes (utils/__tests__/minutasIS.test.ts) conferem o modelo contra o texto do prompt.
 
 import { destinatariosDaMensagem, normalizarTexto } from './destinatariosIS';
-import { GRUPO_VERIFICACOES } from './inspecoes';
+import { GRUPO_BENEFICIOS, GRUPO_VERIFICACOES } from './inspecoes';
 import { modeloMSG, preencherModelo } from './modelosMinutaMSG';
 
 export const PRE = (campo: string) => `[preencher: ${campo}]`;
@@ -183,16 +183,20 @@ export const camposMensagemResultado = (d: DadosMensagemResultado): MinutaCampos
   const finalidade = d.finalidade.trim().toUpperCase() || PRE('finalidade');
   const inspecionado = inspecionadoMensagem(d.inspecionado) || PRE('inspecionado');
   const om = omMensagem(d.om) || PRE('OM');
+  // Benefícios (ex.: Isenção de IR de pensionista): a minuta não cita a OM do inspecionado.
+  const omParte = d.grupoFinalidade === GRUPO_BENEFICIOS ? '' : ` (${om})`;
   const junta = juntaMensagem(d.amp, d.peritoNome);
   const data = dataMensagem(d.dataLaudo) || PRE('data do laudo');
   const tis = (d.tis || '').trim() || PRE('nº do TIS');
   const ds1a = (d.ds1a || '').trim() || PRE('código DS-1A');
   const atinente = d.feminino ? 'atinente à' : 'atinente ao';
   const dispensa = fraseDispensa(d);
+  // Se o laudo já terminar em pontuação (ex.: "…a partir de 17/05/2018."), não soma outro ponto após as aspas.
+  const ponto = /[.!?]$/.test(laudo) ? '' : '.';
   const m = modeloMSG('resultado');
   const v = {
-    is: String(d.is ?? PRE('nº da IS')), finalidade, inspecionado, om, junta, data_laudo: data, laudo: laudo || PRE('laudo'), atinente,
-    dispensa: dispensa ? ` ${dispensa}` : '', tis, ds1a,
+    is: String(d.is ?? PRE('nº da IS')), finalidade, inspecionado, om, om_parte: omParte, junta, data_laudo: data,
+    laudo: laudo || PRE('laudo'), atinente, ponto, dispensa: dispensa ? ` ${dispensa}` : '', tis, ds1a,
   };
   return { para, info, assunto: preencherModelo(m.assunto, v), texto: preencherModelo(m.texto, v) };
 };

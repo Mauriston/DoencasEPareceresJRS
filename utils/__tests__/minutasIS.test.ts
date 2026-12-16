@@ -110,7 +110,7 @@ describe('auxiliares da minuta de mensagem', () => {
       'Tem histórico médico de Seqüelas de infarto cerebral., CIDX I69.3, (Paralisia irreversível e incapacitante), doença especificada na Lei nº 7.713/1988, a partir de 17/05/2018.',
     )).toBe('Tem histórico médico de doença especificada na Lei nº 7.713/1988, a partir de 17/05/2018.');
   });
-  it('minuta de resultado (página do inspecionado) de Isenção de IR não leva diagnóstico nem CID', () => {
+  it('minuta de resultado (página do inspecionado) de Isenção de IR não leva diagnóstico, CID nem a OM do inspecionado', () => {
     const t = minutaResultadoDaIS({
       ...IS_FICTICIA, finalidade: 'Isenção de Pagamento de Imposto de Renda Civil', grupoFinalidade: 'Benefícios',
       inspecionado: 'PENS-SCNS 14.1308.58 GESSI BARROS DE OMENA', dataLaudo: '2026-10-21',
@@ -118,7 +118,15 @@ describe('auxiliares da minuta de mensagem', () => {
       tis: '026.000.54942',
     }, { om: 'HNRE', feminino: true });
     expect(t).not.toMatch(/CID|infarto cerebral|Seqüelas/i);
-    expect(t).toContain('"Tem histórico médico de doença especificada na Lei nº 7.713/1988, alterada pelas Leis nº 8.541/1992 e 9.250/1995 e 11.052/2004, a partir de 17/05/2018."');
+    expect(t).not.toMatch(/\(HNRe?\)/i);
+    expect(t).not.toContain('[preencher: OM]');
+    expect(t).toContain(
+      'ALFA - PTC que a JRS/HNRe concluiu em 21OUT2026 a IS FIM ISENÇÃO DE PAGAMENTO DE IMPOSTO DE RENDA CIVIL atinente à PENS-SCNS 14.1308.58 GESSI BARROS DE OMENA e exarou o seguinte laudo: "Tem histórico médico de doença especificada na Lei nº 7.713/1988, alterada pelas Leis nº 8.541/1992 e 9.250/1995 e 11.052/2004, a partir de 17/05/2018." ACD TIS nº 026.000.54942; e',
+    );
+  });
+  it('minuta de resultado fora de Benefícios continua citando a OM', () => {
+    const t = minutaResultadoDaIS(IS_FICTICIA, { om: 'HNRE' });
+    expect(t).toContain('FULANO DE TAL (HNRe)');
   });
 });
 
