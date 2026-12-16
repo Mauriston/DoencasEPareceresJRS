@@ -1,5 +1,4 @@
 // PDF final das guias de exames (servidor/documentos/guiasExames/pdf.ts): folhas duplas A3 / única A4, campos do modelo.
-// O Chromium (Audiometria e odontológico) é trocado por um renderizador falso: só as páginas A4 em branco.
 import { describe, expect, it } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -18,13 +17,6 @@ const base = (paginas: PaginaGuia[]): DadosGuiasExames => ({
   dataEmissao: '13DEZ2026',
 });
 
-/** Renderizador falso do Chromium: uma página A4 em branco por <section class="pagina">. */
-const renderizarFalso = async (html: string) => {
-  const doc = await PDFDocument.create();
-  for (let i = 0; i < (html.match(/<section class="pagina"/g) || []).length; i++) doc.addPage([A4_LARGURA, A4_ALTURA]).drawRectangle({ x: 1, y: 1, width: 1, height: 1 });
-  return doc.save();
-};
-
 const tamanhos = async (pdf: Uint8Array) => (await PDFDocument.load(pdf)).getPages().map(p => [Math.round(p.getWidth()), Math.round(p.getHeight())]);
 const textos = async (pdf: Uint8Array): Promise<string[]> => {
   const doc = await getDocument({ data: new Uint8Array(pdf), useSystemFonts: true }).promise;
@@ -38,21 +30,21 @@ const A4 = [Math.round(A4_LARGURA), Math.round(A4_ALTURA)];
 
 describe('pdfGuiasExames', () => {
   it('total par: todas as folhas duplas (A3), um exame por metade', async () => {
-    const pdf = await pdfGuiasExames(base([lab, exame('Mamografia'), exame('Eletrocardiograma'), audio]), renderizarFalso);
+    const pdf = await pdfGuiasExames(base([lab, exame('Mamografia'), exame('Eletrocardiograma'), audio]));
     expect(await tamanhos(pdf)).toEqual([A3, A3]);
   });
 
   it('total ímpar: pares em folha dupla e a última guia em folha única A4', async () => {
-    const pdf = await pdfGuiasExames(base([lab, exame('Mamografia'), exame('Eletrocardiograma')]), renderizarFalso);
+    const pdf = await pdfGuiasExames(base([lab, exame('Mamografia'), exame('Eletrocardiograma')]));
     expect(await tamanhos(pdf)).toEqual([A3, A4]);
   });
 
   it('uma guia só: folha única A4', async () => {
-    expect(await tamanhos(await pdfGuiasExames(base([lab]), renderizarFalso))).toEqual([A4]);
+    expect(await tamanhos(await pdfGuiasExames(base([lab])))).toEqual([A4]);
   });
 
   it('laboratorial: campos do inspecionado, datas com mês em 3 letras, exames com "-" e assinatura sem cargo', async () => {
-    const [t] = await textos(await pdfGuiasExames(base([lab]), renderizarFalso));
+    const [t] = await textos(await pdfGuiasExames(base([lab])));
     for (const esperado of ['FULANO DE TAL', '12.3456.78', 'Capitão-Tenente', 'HNRe', '05', 'FEV', '1988', '260123', '13', 'DEZ', '2026',
       '- Anti-HIV', '- Creatinina', '- TIG', '- VDRL', 'MAURISTON RENAN MARTINS SILVA', 'CRM-PE: 20674']) expect(t, esperado).toContain(esperado);
     expect(t).not.toContain('Presidente');
@@ -62,22 +54,38 @@ describe('pdfGuiasExames', () => {
     expect(t.match(/CRM-PE/g)).toHaveLength(1);
   });
 
-  it('demais exames: modelo complementar com os mesmos campos e o exame com "-"', async () => {
-    const [t] = await textos(await pdfGuiasExames({ ...base([exame('Mamografia')]), sexo: 'Feminino' }, renderizarFalso));
-    for (const esperado of ['HOSPITAL NAVAL DE RECIFE', 'JUNTA REGULAR DE SAÚDE', 'FULANO DE TAL', '12.3456.78', 'Capitão-Tenente', 'HNRe',
-      'FEV', 'INSPEÇÃO DE SAÚDE', 'IS nº 260123', '- Mamografia', 'DEZ', 'MAURISTON RENAN MARTINS SILVA']) expect(t, esperado).toContain(esperado);
+  it('demais exames: modelo complementar com os mesmos campos, exame em MAIÚSCULAS e bloco com cargo', async () => {
+    const [t] = await textos(await pdfGuiasExames({ ...base([exame('Mamografia')]), sexo: 'Feminino' }));
+    for (const esperado of ['HOSPITAL NAVAL DE RECIFE', 'JUNTA REGULAR DE SAÚDE', 'FULANO DE TAL', '12.3456.78',
+      'Capitão-Tenente', 'HNRe', 'INSPEÇÃO DE SAÚDE - SINAIS:', '260123', '13/DEZ/2026', 'MAMOGRAFIA', 'Mauriston Renan Martins Silva',
+      'Capitão-Tenente (Md)', 'Presidente', 'CRM-PE: 20674 | RQE: 16.460']) expect(t, esperado).toContain(esperado);
+    expect(t).not.toContain('- Mamografia');
+    expect(t.match(/Mauriston/g)).toHaveLength(1);
+  });
+
+  it('exames de imagem usam a redação padronizada', async () => {
+    const [t] = await textos(await pdfGuiasExames(base([exame('Eletrocardiograma com 12 derivações')])));
+    expect(t).toContain('ELETROCARDIOGRAMA DE 12 DERIVAÇÕES');
+    const [r] = await textos(await pdfGuiasExames(base([exame('Radiografia de tórax PA e perfil')])));
+    expect(r).toContain('RADIOGRAFIA DE TÓRAX EM PA E PERFIL');
+  });
+
+  it('audiometria e odontologia seguem o padrão dos complementares (modelo próprio, mesmos campos e bloco)', async () => {
+    const [t] = await textos(await pdfGuiasExames(base([audio, { tipo: 'odontologico', exames: ['Exame odontológico'] }])));
+    expect(t.match(/Presidente/g)).toHaveLength(2);
+    for (const esperado of ['FULANO DE TAL', '260123', '13/DEZ/2026', 'Presidente', 'CRM-PE: 20674 | RQE: 16.460']) expect(t, esperado).toContain(esperado);
   });
 
   it('exame de nome longo quebra em linhas dentro da caixa', async () => {
     const longo = 'Laudo detalhado do exame físico ginecológico e de mamas emitido por especialista';
-    const [t] = await textos(await pdfGuiasExames({ ...base([{ tipo: 'ginecologico', exames: [longo] }]), sexo: 'Feminino' }, renderizarFalso));
-    expect(t.replace(/\s+/g, ' ')).toContain('- Laudo detalhado do exame físico ginecológico e de mamas');
-    expect(t).toContain('emitido por especialista');
+    const [t] = await textos(await pdfGuiasExames({ ...base([{ tipo: 'ginecologico', exames: [longo] }]), sexo: 'Feminino' }));
+    expect(t.replace(/\s+/g, ' ')).toContain('LAUDO DETALHADO DO EXAME FÍSICO GINECOLÓGICO');
+    expect(t).toContain('ESPECIALISTA');
   });
 
   it('mais de 14 laboratoriais usam a grade de 22 linhas', async () => {
     const muitos = Array.from({ length: 15 }, (_, i) => `Exame ${String(i + 1).padStart(2, '0')}`);
-    const [t] = await textos(await pdfGuiasExames(base([{ tipo: 'laboratoriais', exames: muitos }]), renderizarFalso));
+    const [t] = await textos(await pdfGuiasExames(base([{ tipo: 'laboratoriais', exames: muitos }])));
     for (const e of muitos) expect(t).toContain(`- ${e}`);
   });
 });
