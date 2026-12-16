@@ -1,7 +1,6 @@
 // Ficheiro: scripts/documentos/gerar-imagens-guias.mjs
 // Gera servidor/documentos/guiasExames/imagens.ts (rubrica do Presidente e odontograma, de imagens/*.png) e
-// servidor/documentos/guiasExames/modelos.ts (os dois modelos de requisição — laboratorial em PDF e complementar em
-// JPEG —, de modelos/*), tudo em base64. O servidor é empacotado pelo esbuild
+// servidor/documentos/guiasExames/modelos.ts (os modelos de requisição em PDF, de modelos/*), tudo em base64. O servidor é empacotado pelo esbuild
 // (dist/server.cjs) e a imagem do Cloud Run só leva o dist/: as imagens precisam ir dentro do código,
 // como o brasão (servidor/documentos/brasao.ts). Rode de novo sempre que trocar um dos PNG:
 //   node scripts/documentos/gerar-imagens-guias.mjs
@@ -36,8 +35,16 @@ writeFileSync(join(pasta, 'modelos.ts'), `// Ficheiro: servidor/documentos/guias
 export const REQUISICAO_LABORATORIAL_PDF_BASE64 =
   '${modelo('requisicao-laboratorial.pdf')}';
 
-/** Requisição de Exames Complementares (A4, JPEG 558×793 px; fundo de cada via do PDF "duplicado"). */
-export const REQUISICAO_COMPLEMENTAR_JPG_BASE64 =
-  '${modelo('requisicao-complementar.jpg')}';
+/** Requisição de Exames Complementares (A4; o exame é escrito por pdf.ts). Gerado por preparar-modelos-complementares.mjs. */
+export const REQUISICAO_COMPLEMENTAR_PDF_BASE64 =
+  '${modelo('requisicao-complementar.pdf')}';
+
+/** Requisição de Exame Odontológico (A4). */
+export const MODELO_ODONTOLOGICO_PDF_BASE64 =
+  '${modelo('requisicao-odontologica.pdf')}';
+
+/** Requisição de Audiometria (A4). */
+export const MODELO_AUDIOMETRIA_PDF_BASE64 =
+  '${modelo('requisicao-audiometria.pdf')}';
 `);
 console.log('servidor/documentos/guiasExames/modelos.ts gerado.');
