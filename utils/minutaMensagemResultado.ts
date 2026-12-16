@@ -58,9 +58,29 @@ export const juntaMensagem = (amp: string | undefined, peritoNome?: string): str
   return PRE('Junta (JRS/HNRe ou MPI/HNRe …)');
 };
 
-/** Laudo preservado, numa linha só (quebras de linha viram " / ", como no agrupamento de laudos do modelo). */
+/** Prefixos de laudo (Benefícios/Isenção de IR) que podem vir seguidos de diagnóstico e CID antes de citar a Lei 7.713. */
+const PREFIXOS_LAUDO_COM_DIAGNOSTICO = [/^\s*tem\s+hist[oó]rico\s+m[eé]dico\s+de\s+/i, /^\s*[eé]\s+portador(a)?\s+de\s+/i];
+
+/**
+ * Laudo sem diagnóstico nem CID: por sigilo médico, a minuta de mensagem nunca leva o diagnóstico ou o código CID
+ * (só o Laudo Pericial/TIS, documento sigiloso, os tem). Quando o laudo começa por um dos prefixos de diagnóstico
+ * seguido de "doença especificada" (ex.: "Tem histórico médico de Neoplasia Maligna (C50.9), doença especificada
+ * na Lei nº 7.713/1988…"), remove o trecho entre o prefixo e "doença especificada". Demais laudos saem inalterados.
+ */
+export const laudoSemDiagnostico = (laudo: string): string => {
+  for (const re of PREFIXOS_LAUDO_COM_DIAGNOSTICO) {
+    const m = re.exec(laudo);
+    if (!m) continue;
+    const resto = laudo.slice(m[0].length);
+    const idx = resto.search(/doen[cç]a\s+especificada\b/i);
+    return idx > 0 ? m[0] + resto.slice(idx) : laudo;
+  }
+  return laudo;
+};
+
+/** Laudo preservado, numa linha só (quebras de linha viram " / ", como no agrupamento de laudos do modelo), sem diagnóstico nem CID. */
 export const laudoMensagem = (laudo: string | undefined): string =>
-  (laudo || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean).join(' / ');
+  (laudo || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(laudoSemDiagnostico).join(' / ');
 
 export interface DadosMensagemResultado {
   finalidade: string;

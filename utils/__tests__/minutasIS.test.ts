@@ -3,7 +3,7 @@ import { PROMPT_MINUTA_MENSAGEM } from '../../config/promptsIA';
 import { camposCancelamento, camposResultadoDaIS, minutaCancelamento, minutaResultado, minutaResultadoDaIS } from '../minutasIS';
 import {
   camposMensagemResultado, contarPreencher, dataMensagem, inspecionadoMensagem, juntaMensagem, juntarMinuta,
-  minutaMensagemResultado, omMensagem, separarMinuta,
+  laudoMensagem, laudoSemDiagnostico, minutaMensagemResultado, omMensagem, separarMinuta,
 } from '../minutaMensagemResultado';
 import { tabelaDestinatariosParaPrompt } from '../destinatariosIS';
 
@@ -91,6 +91,34 @@ describe('auxiliares da minuta de mensagem', () => {
   it('mascara NIP solto', () => {
     expect(inspecionadoMensagem('CT (Md) 12345678 FULANO')).toBe('CT (Md) 12.3456.78 FULANO');
     expect(inspecionadoMensagem('CT (Md) 12.3456.78 FULANO')).toBe('CT (Md) 12.3456.78 FULANO');
+  });
+  it('laudo de Isenção de IR sem diagnóstico nem CID (sigilo médico)', () => {
+    expect(laudoSemDiagnostico(
+      'Tem histórico médico de Seqüelas de infarto cerebral., CIDX I69.3, (Paralisia irreversível e incapacitante), doença especificada na Lei nº 7.713/1988, alterada pelas Leis nº 8.541/1992 e 9.250/1995 e 11.052/2004, a partir de 17/05/2018.',
+    )).toBe('Tem histórico médico de doença especificada na Lei nº 7.713/1988, alterada pelas Leis nº 8.541/1992 e 9.250/1995 e 11.052/2004, a partir de 17/05/2018.');
+    expect(laudoSemDiagnostico('Tem histórico médico de Neoplasia Maligna (C50.9), doença especificada na Lei nº 7.713/1988, a partir de 01/01/2025.'))
+      .toBe('Tem histórico médico de doença especificada na Lei nº 7.713/1988, a partir de 01/01/2025.');
+    expect(laudoSemDiagnostico('É portador de Cegueira no olho direito (Visão Monocular), H54.4, doença especificada na Lei n° 7.713/1988.'))
+      .toBe('É portador de doença especificada na Lei n° 7.713/1988.');
+    // Sem diagnóstico a esconder: laudo inalterado.
+    expect(laudoSemDiagnostico('Não apresenta histórico médico de doença especificada na Lei no 7.713/1988.'))
+      .toBe('Não apresenta histórico médico de doença especificada na Lei no 7.713/1988.');
+    expect(laudoSemDiagnostico('Apto para o SAM')).toBe('Apto para o SAM');
+  });
+  it('laudoMensagem aplica o sigilo médico a cada linha do laudo', () => {
+    expect(laudoMensagem(
+      'Tem histórico médico de Seqüelas de infarto cerebral., CIDX I69.3, (Paralisia irreversível e incapacitante), doença especificada na Lei nº 7.713/1988, a partir de 17/05/2018.',
+    )).toBe('Tem histórico médico de doença especificada na Lei nº 7.713/1988, a partir de 17/05/2018.');
+  });
+  it('minuta de resultado (página do inspecionado) de Isenção de IR não leva diagnóstico nem CID', () => {
+    const t = minutaResultadoDaIS({
+      ...IS_FICTICIA, finalidade: 'Isenção de Pagamento de Imposto de Renda Civil', grupoFinalidade: 'Benefícios',
+      inspecionado: 'PENS-SCNS 14.1308.58 GESSI BARROS DE OMENA', dataLaudo: '2026-10-21',
+      laudo: 'Tem histórico médico de Seqüelas de infarto cerebral., CIDX I69.3, (Paralisia irreversível e incapacitante), doença especificada na Lei nº 7.713/1988, alterada pelas Leis nº 8.541/1992 e 9.250/1995 e 11.052/2004, a partir de 17/05/2018.',
+      tis: '026.000.54942',
+    }, { om: 'HNRE', feminino: true });
+    expect(t).not.toMatch(/CID|infarto cerebral|Seqüelas/i);
+    expect(t).toContain('"Tem histórico médico de doença especificada na Lei nº 7.713/1988, alterada pelas Leis nº 8.541/1992 e 9.250/1995 e 11.052/2004, a partir de 17/05/2018."');
   });
 });
 
