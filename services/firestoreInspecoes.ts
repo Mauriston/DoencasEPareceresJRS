@@ -155,6 +155,8 @@ export interface GuiasExamesIS {
   paginas: number;
   geradoEm: Timestamp | null;
   geradoPor: string;
+  /** Exame toxicológico obrigatório (não por amostragem): guia e TCLE em PDFs à parte, no Storage. */
+  toxicologico?: { guia: string; tcle: string } | null;
 }
 
 export const observarInspecoes = (onData: (lista: InspecaoRecord[]) => void, onError?: (e: Error) => void) =>

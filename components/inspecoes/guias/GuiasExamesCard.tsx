@@ -87,6 +87,12 @@ export const GuiasExamesCard: React.FC<Props> = ({ is, onAviso }) => {
     finally { setAbrindo(false); }
   };
 
+  /** Guia ou TCLE do exame toxicológico (PDFs à parte). */
+  const abrirToxicologico = async (caminho: string, nome: string) => {
+    try { await abrirPdfNovaAba(() => urlDasGuias(caminho)); }
+    catch { onAviso(`Não foi possível abrir ${nome}.`, 'error'); }
+  };
+
   const mudarEntrega = async (marcar: boolean) => {
     if (!usuario) return;
     const antes = entrega;
@@ -125,6 +131,16 @@ export const GuiasExamesCard: React.FC<Props> = ({ is, onAviso }) => {
               </span>
             </span>
           </button>
+          {guias.toxicologico && (
+            <div className="flex flex-wrap gap-2">
+              {([['guia', 'Guia do toxicológico', 'a guia do toxicológico', 'science'], ['tcle', 'TCLE do toxicológico', 'o TCLE do toxicológico', 'signature']] as const).map(([k, rotulo, nome, icone]) => (
+                <button key={k} type="button" onClick={() => { void abrirToxicologico(guias.toxicologico![k], nome); }} className={cardConclusaoClass}>
+                  <span className="material-symbols-outlined text-[20px] text-navy shrink-0" aria-hidden="true">{icone}</span>
+                  <span className="block text-sm font-bold text-navy">{rotulo}</span>
+                </button>
+              ))}
+            </div>
+          )}
           {guias.grupos.length > 0 && (
             <dl className="space-y-1 text-xs">
               {guias.grupos.map(g => (

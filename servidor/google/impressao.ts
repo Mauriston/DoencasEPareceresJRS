@@ -62,7 +62,9 @@ export interface Email {
   cco?: string;
   /** "Responder para" (Reply-To): qualquer endereço, sem verificação. */
   responderPara?: string;
-  assunto: string; texto: string; html: string; nomeRemetente: string; anexo?: { nome: string; bytes: Buffer } }
+  assunto: string; texto: string; html: string; nomeRemetente: string; anexo?: { nome: string; bytes: Buffer };
+  /** Mais PDFs anexados, depois de `anexo` (ex.: guia e TCLE do toxicológico). */
+  anexos?: { nome: string; bytes: Buffer }[] }
 
 /** Monta a mensagem MIME (texto + HTML + PDF anexo). Exportada para os testes. */
 export const montarMime = (e: Email, contaRemetente: string): string => {
@@ -85,11 +87,11 @@ export const montarMime = (e: Email, contaRemetente: string): string => {
     `--${alt}`, 'Content-Type: text/html; charset="UTF-8"', 'Content-Transfer-Encoding: base64', '', base64Linhas(Buffer.from(e.html, 'utf8')),
     `--${alt}--`,
   ];
-  if (e.anexo) partes.push(
+  for (const a of [...(e.anexo ? [e.anexo] : []), ...(e.anexos ?? [])]) partes.push(
     `--${limite}`,
-    `Content-Type: application/pdf; name="${cabecalhoUtf8(e.anexo.nome)}"`,
-    `Content-Disposition: attachment; filename="${cabecalhoUtf8(e.anexo.nome)}"`,
-    'Content-Transfer-Encoding: base64', '', base64Linhas(e.anexo.bytes),
+    `Content-Type: application/pdf; name="${cabecalhoUtf8(a.nome)}"`,
+    `Content-Disposition: attachment; filename="${cabecalhoUtf8(a.nome)}"`,
+    'Content-Transfer-Encoding: base64', '', base64Linhas(a.bytes),
   );
   partes.push(`--${limite}--`, '');
   return partes.join('\r\n');

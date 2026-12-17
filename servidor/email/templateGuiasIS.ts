@@ -7,6 +7,7 @@
 // Placeholders:
 //  - comuns: {{titulo}} {{banner_url}} {{logo_rodape_url}} {{fecho}};
 //  - ao inspecionado: {{vocativo}} {{finalidade}} {{#exames_linhas}} {{#primeira}}{{tipo}} {{rowspan}}{{/primeira}} {{exame}} {{/exames_linhas}}
+//    {{#toxicologico}} {{aviso_tcle}} {{forma_tcle_1}} {{forma_tcle_2}} {{/toxicologico}} (aviso do TCLE do toxicológico)
 //    e a assinatura dinâmica ({{#mostrar_signatario}}…, {{presidente_nome}}, {{presidente_posto}} — servidor/email/comum.ts);
 //  - à SEC-JRS: {{finalidade}} {{inspecionado}} e só a assinatura de quem enviou ({{remetente_nome}} {{remetente_posto}} {{remetente_cargo}}).
 
@@ -96,6 +97,15 @@ export const TEMPLATE_GUIAS_INSPECIONADO = `${MOLDURA_INICIO}
 {{/exames_linhas}}
 </tbody>
 </table>
+{{#toxicologico}}
+<div style="margin:0 0 25px 0;padding:14px 16px;background:#FFF8E1;border-left:4px solid #C9A227">
+<p style="margin:0 0 8px 0;text-align:justify;font-weight:700">{{aviso_tcle}}</p>
+<ul style="margin:0;padding-left:20px">
+<li style="margin:0 0 4px 0">{{forma_tcle_1}}</li>
+<li style="margin:0">{{forma_tcle_2}}</li>
+</ul>
+</div>
+{{/toxicologico}}
 ${ASSINATURA_DUPLA}${MOLDURA_FIM}`;
 
 /** "EXAMES DE {inspecionado}" à SEC-JRS (tipo guiasSecretaria): só o texto e a assinatura de quem enviou. */

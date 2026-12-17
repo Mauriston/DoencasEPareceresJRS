@@ -7,7 +7,8 @@
 //
 // Regras do pedido do Presidente (ESPECIFICAÇÃO "Regras do negócio para gerar as guias"):
 //  - filtra por Condicao_Genero e Condicao_Idade_Minima, como a página Exames mínimos;
-//  - Exame toxicológico fica de fora (é por amostragem, não por padrão);
+//  - Exame toxicológico fica de fora das guias comuns. Quando a finalidade o exige SEM ser por amostragem (ex.: Ingresso
+//    no SMV), saem à parte a guia própria e o TCLE (exigeToxicologico; servidor/documentos/guiasExames/toxicologico.ts);
 //  - "Teste Imunológico de Gravidez (TIG)" vira só "TIG"; só os nomes, sem as observações;
 //  - Biometria e Oftalmologia geral não geram guia;
 //  - páginas: 1 dos laboratoriais (ordem alfabética, duas colunas); 1 de Audiometria; 1 do Exame
@@ -18,7 +19,7 @@ import examesData from '../data/anexoOExamesMinimos.json';
 
 export type SexoGuia = 'Masculino' | 'Feminino';
 
-interface ExameAnexo { Exame: string; Condicao_Genero: SexoGuia | null; Condicao_Idade_Minima: number | null }
+interface ExameAnexo { Exame: string; Condicao_Genero: SexoGuia | null; Condicao_Idade_Minima: number | null; Observacoes?: string | null }
 interface FinalidadeAnexo { Finalidade_Inspecao: string; Grupos_Exame: { Grupo_Exame: string; Exames: ExameAnexo[] }[] }
 interface GrupoFinalidadeAnexo { Grupo_Finalidade_Inspecao: string; Finalidades_Inspecao: FinalidadeAnexo[] }
 
@@ -97,6 +98,14 @@ export const examesDasGuias = (finalidade: string, sexo: SexoGuia, idade: number
     .map(grupo => ({ grupo, exames: ordenar(grupo, porGrupo.get(grupo) ?? []) }))
     .filter(g => g.exames.length > 0);
 };
+
+/**
+ * A finalidade exige o Exame toxicológico de todos (não "por amostragem" nas observações do Anexo O): gera a guia própria e
+ * o TCLE do Anexo J, em PDFs à parte. Finalidade desconhecida → false.
+ */
+export const exigeToxicologico = (finalidade: string): boolean =>
+  !!finalidadeDoAnexo(finalidade)?.Grupos_Exame.some(g => g.Exames.some(e =>
+    chave(e.Exame) === 'exame toxicologico' && !/amostragem/.test(chave(e.Observacoes ?? ''))));
 
 /** A finalidade tem algum exame mínimo que gera guia (para algum sexo e idade). Biometria, Oftalmologia geral e toxicológico não contam. */
 export const finalidadeTemExamesMinimos = (finalidade: string): boolean =>

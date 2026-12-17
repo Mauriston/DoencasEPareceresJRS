@@ -41,7 +41,24 @@ export interface DadosEmailGuias {
   sexo?: SexoCadastro;
   /** is.guiasExames.grupos (ordem das páginas). */
   grupos: GrupoGuia[];
+  /** Exame toxicológico obrigatório: a guia e o TCLE vão em PDFs à parte, e o e-mail ao inspecionado traz o aviso do TCLE. */
+  toxicologico?: boolean;
 }
+
+/** E-mail do TCLE devolvido assinado digitalmente. */
+export const EMAIL_DEVOLUCAO_TCLE = CONFIG_EMAIL_RESULTADO.emailJrs;
+/** Aviso do TCLE no e-mail ao inspecionado (texto simples; o HTML usa os mesmos textos). */
+export const AVISO_TCLE = 'Antes de realizar o exame toxicológico, assine o TCLE (Termo de Consentimento Livre e Esclarecido) em anexo e devolva-o à JRS de uma das 2 formas:';
+export const FORMAS_DEVOLUCAO_TCLE = [
+  'Imprimir, assinar e entregar fisicamente na JRS/HNRe;',
+  `Assinar digitalmente o TCLE em formato digital e enviá-lo para ${EMAIL_DEVOLUCAO_TCLE}.`,
+];
+
+/** Nomes dos PDFs à parte do toxicológico (guia e TCLE), na ordem dos anexos. */
+export const nomesAnexosToxicologico = (d: DadosEmailGuias): string[] => [
+  nomeArquivoDocumento({ tipo: 'GUIA_DE_EXAME_TOXICOLOGICO', nome: d.inspecionado, is: d.numeroIs }),
+  nomeArquivoDocumento({ tipo: 'TCLE_EXAME_TOXICOLOGICO', nome: d.inspecionado, is: d.numeroIs }),
+];
 
 /** Quem enviou o e-mail à SEC-JRS (assinatura única). */
 export interface RemetenteGuias { nome: string; posto?: string; cargo?: string }
@@ -56,16 +73,19 @@ const rodapeTexto = () => [
 export const montarEmailGuiasInspecionado = (d: DadosEmailGuias, assinatura: DadosAssinatura = assinaturaSemSignatario()) => {
   const finalidade = String(d.finalidade || '').trim();
   const vocativo = vocativoInspecionado(d.inspecionado, d.sexo);
-  const linhas = linhasExamesGuias(d.grupos);
+  const linhas = [...linhasExamesGuias(d.grupos),
+    ...(d.toxicologico ? [{ tipo: 'Exame toxicológico', exame: 'Guia e TCLE em anexo, à parte', primeira: true, rowspan: 1 }] : [])];
   const html = renderizarTemplate(TEMPLATE_GUIAS_INSPECIONADO, {
     titulo: 'Guia dos exames para Inspeção de Saúde - JRS/HNRe',
     vocativo, finalidade, exames_linhas: linhas as unknown as Record<string, unknown>[], fecho: FECHO_GUIAS, ...assinatura,
+    toxicologico: !!d.toxicologico, aviso_tcle: AVISO_TCLE, forma_tcle_1: FORMAS_DEVOLUCAO_TCLE[0], forma_tcle_2: FORMAS_DEVOLUCAO_TCLE[1],
     banner_url: CONFIG_EMAIL_RESULTADO.bannerUrl, logo_rodape_url: CONFIG_EMAIL_RESULTADO.logoRodapeUrl,
   });
   const texto = [
     `${vocativo},`, '',
     `participo em anexo as guias dos exames necessários para a realização da IS fim ${finalidade}, a saber:`, '',
     ...linhas.map(l => `${l.tipo}: ${l.exame}`), '',
+    ...(d.toxicologico ? [AVISO_TCLE, ...FORMAS_DEVOLUCAO_TCLE.map(f => `  • ${f}`), ''] : []),
     assinaturaTexto(assinatura, FECHO_GUIAS), '',
     ...rodapeTexto(),
   ].join('\n');
@@ -140,7 +160,7 @@ export const enviarGuiasIS = async (db: Firestore, bucket: BucketLeitura, b: Rec
   const refIs = db.collection('inspecoes').doc(isId);
   const snapIs = await refIs.get();
   if (!snapIs.exists) throw new ErroContaGoogle('falha', 'IS não encontrada.');
-  const is = snapIs.data() as { is?: number; inspecionado?: string; finalidade?: string; status?: string; inspecionadoId?: string; guiasExames?: { caminho?: string; grupos?: GrupoGuia[] } | null };
+  const is = snapIs.data() as { is?: number; inspecionado?: string; finalidade?: string; status?: string; inspecionadoId?: string; guiasExames?: { caminho?: string; grupos?: GrupoGuia[]; toxicologico?: { guia?: string; tcle?: string } | null } | null };
   if (is.status === 'cancelada') throw new ErroContaGoogle('falha', 'A IS está cancelada.');
   if (!is.guiasExames) throw new ErroContaGoogle('falha', 'Esta IS não tem guias de exames geradas.');
   const caminho = String(is.guiasExames.caminho || caminhoGuiasExames(isId));
@@ -164,10 +184,21 @@ export const enviarGuiasIS = async (db: Firestore, bucket: BucketLeitura, b: Rec
   try { [bytes] = await bucket.file(caminho).download(); } catch {
     throw new ErroContaGoogle('falha', 'O PDF das guias não foi encontrado. Gere as guias de novo.');
   }
+  // Toxicológico obrigatório: a guia e o TCLE (PDFs à parte) vão anexados junto com as guias.
+  const tox = is.guiasExames.toxicologico;
   const dados: DadosEmailGuias = {
     numeroIs: is.is ?? isId, inspecionado: String(is.inspecionado || ''), finalidade: String(is.finalidade || ''),
-    sexo: militar?.sexo, grupos: is.guiasExames.grupos ?? [],
+    sexo: militar?.sexo, grupos: is.guiasExames.grupos ?? [], toxicologico: !!(tox?.guia && tox?.tcle),
   };
+  const anexosTox: { nome: string; bytes: Buffer }[] = [];
+  if (dados.toxicologico) {
+    const nomes = nomesAnexosToxicologico(dados);
+    for (const [i, c] of [tox!.guia!, tox!.tcle!].entries()) {
+      try { anexosTox.push({ nome: nomes[i], bytes: (await bucket.file(c).download())[0] }); } catch {
+        throw new ErroContaGoogle('falha', 'O PDF da guia ou do TCLE do exame toxicológico não foi encontrado. Gere as guias de novo.');
+      }
+    }
+  }
   const resultado: ResultadoEnvioGuias = { paraSecretaria: [], emailSalvo: false };
 
   if (paraInspecionado) {
@@ -179,7 +210,7 @@ export const enviarGuiasIS = async (db: Firestore, bucket: BucketLeitura, b: Rec
     await enviarEmail(db, {
       para: para.join(', '), cc: cc.length ? cc.join(', ') : undefined, cco: cco.length ? cco.join(', ') : undefined,
       responderPara: fixos.responderPara, assunto, html, texto, nomeRemetente: CONFIG_EMAIL_RESULTADO.nomeRemetente,
-      anexo: { nome: anexoNome, bytes },
+      anexo: { nome: anexoNome, bytes }, anexos: anexosTox,
     });
     resultado.emailSalvo = !cadastrado && !!refMilitar && !!militar;
     if (resultado.emailSalvo) await refMilitar!.update({ email: emailInspecionado, atualizadoEm: FieldValue.serverTimestamp() });
@@ -191,7 +222,7 @@ export const enviarGuiasIS = async (db: Firestore, bucket: BucketLeitura, b: Rec
       // Marca própria do envio AO INSPECIONADO (Ficha › Guias: o item "Para o Inspecionado" fica com ✓ e desabilitado).
       emailGuiasInspecionadoEm: FieldValue.serverTimestamp(),
     });
-    await registrarEmailIS(db, isId, uid, { tipo: 'guiasInspecionado', assunto, para, cc, html, texto, anexo: anexoNome });
+    await registrarEmailIS(db, isId, uid, { tipo: 'guiasInspecionado', assunto, para, cc, html, texto, anexo: [anexoNome, ...anexosTox.map(a => a.nome)].join(', ') });
     resultado.paraInspecionado = emailInspecionado;
   }
 
@@ -207,10 +238,10 @@ export const enviarGuiasIS = async (db: Firestore, bucket: BucketLeitura, b: Rec
     await enviarEmail(db, {
       para: para.join(', '), cc: cc.length ? cc.join(', ') : undefined, cco: cco.length ? cco.join(', ') : undefined,
       responderPara: institucionalQuem || fixos.responderPara, assunto, html, texto, nomeRemetente: remetente.nome,
-      anexo: { nome: anexoNome, bytes },
+      anexo: { nome: anexoNome, bytes }, anexos: anexosTox,
     });
     if (!paraInspecionado) await refIs.update({ emailGuiasEnviadoEm: FieldValue.serverTimestamp() });
-    await registrarEmailIS(db, isId, uid, { tipo: 'guiasSecretaria', assunto, para, cc, html, texto, anexo: anexoNome });
+    await registrarEmailIS(db, isId, uid, { tipo: 'guiasSecretaria', assunto, para, cc, html, texto, anexo: [anexoNome, ...anexosTox.map(a => a.nome)].join(', ') });
     resultado.paraSecretaria = para;
   }
   return resultado;
