@@ -13,6 +13,7 @@
 //  - Remetente "JRS-HNRe", Reply-To = caixa da JRS (configuração), assinatura dinâmica (servidor/email/comum.ts).
 //  - Um envio por data/hora de entrevista (emailAgendamentoDataEntrevista); registra no histórico da IS
 //    (registrarEmailIS, com a variante).
+import { emailsDoCadastro } from '../../utils/emailsInspecionado';
 import type { Firestore } from 'firebase-admin/firestore';
 import { FieldValue } from 'firebase-admin/firestore';
 import { ErroContaGoogle } from '../google/contaGoogle';
@@ -154,18 +155,22 @@ export const enviarAgendamentoIS = async (
 
   const refMilitar = is.inspecionadoId ? db.collection('militares').doc(String(is.inspecionadoId)) : null;
   const militar = refMilitar ? ((await refMilitar.get()).data() as { email?: string; emailPessoal?: string; om?: string; sexo?: string; nome?: string } | undefined) : undefined;
-  const cadastrado = String(militar?.email || militar?.emailPessoal || '').trim().toLowerCase();
+  const cadastrados = emailsDoCadastro(militar);
+  const cadastrado = cadastrados[0] ?? '';
   const informado = String(emailInformadoBruto ?? '').trim().toLowerCase();
-  const para = cadastrado || informado;
-  if (!para) throw new ErroContaGoogle('falha', 'O inspecionado não tem e-mail cadastrado. Informe o e-mail.');
-  if (!emailValido(para)) throw new ErroContaGoogle('falha', 'E-mail do inspecionado inválido.');
+  const primeiro = cadastrado || informado;
+  if (!primeiro) throw new ErroContaGoogle('falha', 'O inspecionado não tem e-mail cadastrado. Informe o e-mail.');
+  if (!emailValido(primeiro)) throw new ErroContaGoogle('falha', 'E-mail do inspecionado inválido.');
+  // Os dois e-mails do cadastro (institucional e pessoal), quando houver; senão, o informado.
+  const destinos = cadastrados.length ? cadastrados : [informado];
+  const para = destinos.join(', ');
 
   const tipo = tipoEmailAgendamento(is.grupoFinalidade);
   const variante = varianteAgendamento(is);
   const fixos = await destinatariosFixos(db, tipo);
   const secretaria = (await institucionaisSecretaria(db)).map(u => u.email);
   const { assunto, html, texto } = montarEmailAgendamento(is, await assinaturaDe(db, uid, fixos.config), variante, { sexo: militar?.sexo, nome: militar?.nome });
-  const paraTodos = juntarEmails([para, fixos.para]);
+  const paraTodos = juntarEmails([destinos, fixos.para]);
   const cc = juntarEmails([ccAgendamento(tipo, secretaria, militar?.om), fixos.cc], paraTodos);
   const cco = juntarEmails([fixos.cco], [...paraTodos, ...cc]);
   await enviarEmail(db, {
@@ -174,7 +179,7 @@ export const enviarAgendamentoIS = async (
   });
 
   const emailSalvo = !cadastrado && !!refMilitar && !!militar;
-  if (emailSalvo) await refMilitar!.update({ email: para, atualizadoEm: FieldValue.serverTimestamp() });
+  if (emailSalvo) await refMilitar!.update({ email: informado, atualizadoEm: FieldValue.serverTimestamp() });
   await refIs.update({
     emailAgendamentoPara: para, emailAgendamentoDataEntrevista: String(is.dataEntrevista), emailAgendamentoEnviadoEm: FieldValue.serverTimestamp(),
   });

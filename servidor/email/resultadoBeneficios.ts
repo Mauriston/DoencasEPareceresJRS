@@ -10,6 +10,7 @@
 //  - Remetente "JRS-HNRe"; assinatura dinâmica (servidor/email/comum.ts).
 //  - Grava emailResultadoBeneficiosEnviadoEm/Modelo na IS e registra no histórico (registrarEmailIS, variante = modelo).
 //    Reenvio permitido (ex.: modelo trocado); cada envio fica no histórico.
+import { emailsDoCadastro } from '../../utils/emailsInspecionado';
 import type { Firestore } from 'firebase-admin/firestore';
 import { FieldValue } from 'firebase-admin/firestore';
 import { ErroContaGoogle } from '../google/contaGoogle';
@@ -143,16 +144,20 @@ export const enviarResultadoBeneficios = async (
 
   const refMilitar = is.inspecionadoId ? db.collection('militares').doc(String(is.inspecionadoId)) : null;
   const militar = refMilitar ? ((await refMilitar.get()).data() as { email?: string; emailPessoal?: string; nome?: string } | undefined) : undefined;
-  const cadastrado = String(militar?.email || militar?.emailPessoal || '').trim().toLowerCase();
+  const cadastrados = emailsDoCadastro(militar);
+  const cadastrado = cadastrados[0] ?? '';
   const informado = String(emailInformadoBruto ?? '').trim().toLowerCase();
-  const para = cadastrado || informado;
-  if (!para) throw new ErroContaGoogle('falha', 'O inspecionado não tem e-mail cadastrado. Informe o e-mail.');
-  if (!emailValido(para)) throw new ErroContaGoogle('falha', 'E-mail do inspecionado inválido.');
+  const primeiro = cadastrado || informado;
+  if (!primeiro) throw new ErroContaGoogle('falha', 'O inspecionado não tem e-mail cadastrado. Informe o e-mail.');
+  if (!emailValido(primeiro)) throw new ErroContaGoogle('falha', 'E-mail do inspecionado inválido.');
+  // Os dois e-mails do cadastro (institucional e pessoal), quando houver; senão, o informado.
+  const destinos = cadastrados.length ? cadastrados : [informado];
+  const para = destinos.join(', ');
 
   const fixos = await destinatariosFixos(db, 'resultadoBeneficios');
   const secretaria = (await institucionaisSecretaria(db)).map(u => u.email);
   const { assunto, html, texto } = montarEmailResultadoBeneficios(is, modelo, await assinaturaDe(db, uid, fixos.config), militar?.nome);
-  const paraTodos = juntarEmails([para, fixos.para]);
+  const paraTodos = juntarEmails([destinos, fixos.para]);
   const cc = juntarEmails([secretaria, fixos.cc], paraTodos);
   const cco = juntarEmails([fixos.cco], [...paraTodos, ...cc]);
   await enviarEmail(db, {
@@ -161,7 +166,7 @@ export const enviarResultadoBeneficios = async (
   });
 
   const emailSalvo = !cadastrado && !!refMilitar && !!militar;
-  if (emailSalvo) await refMilitar!.update({ email: para, atualizadoEm: FieldValue.serverTimestamp() });
+  if (emailSalvo) await refMilitar!.update({ email: informado, atualizadoEm: FieldValue.serverTimestamp() });
   await refIs.update({ emailResultadoBeneficiosEnviadoEm: FieldValue.serverTimestamp(), emailResultadoBeneficiosModelo: modelo });
   await registrarEmailIS(db, isId, uid, { tipo: 'resultadoBeneficios', assunto, para: paraTodos, cc, variante: modelo, html, texto });
   return { para, emailSalvo, modelo };
