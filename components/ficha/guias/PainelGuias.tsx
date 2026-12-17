@@ -23,6 +23,7 @@ import { canUseFeature } from '../../../config/permissions';
 import { registrarEntregaGuias, type InspecaoRecord } from '../../../services/firestoreInspecoes';
 import { caminhoGuiasExames, urlDasGuias } from '../../../services/guiasExames';
 import { baixarDoServidor } from '../../../services/apiClient';
+import { abrirPdf } from '../../../services/abrirPdf';
 import { entregaEditavel, guiasEnviadasAoInspecionado, situacaoGuias } from '../../../utils/guiasExamesIS';
 import { dataBr, hojeISO } from '../../../utils/inspecoes';
 
@@ -116,6 +117,19 @@ export const PainelGuias: React.FC<Props> = ({ is, emailCadastrado, onAviso }) =
               onClick: () => setEnvio('inspecionado'),
             },
             { rotulo: 'Para SEC-JRS', icone: 'groups', onClick: () => setEnvio('secretaria') },
+          ]} />
+        ),
+      });
+    }
+    // Exame toxicológico obrigatório: guia e TCLE em PDFs à parte.
+    const tox = guias.toxicologico;
+    if (tox) {
+      acoes.push({
+        id: 'toxicologico',
+        node: (
+          <MenuAcoes rotulo="Guia e TCLE do exame toxicológico" classeGatilho="w-full sm:w-auto" botao={{ texto: 'Toxicológico', icone: 'science' }} itens={[
+            { rotulo: 'Guia do toxicológico', icone: 'lab_profile', onClick: () => { abrirPdf(() => urlDasGuias(tox.guia)).catch(() => undefined); } },
+            { rotulo: 'TCLE do toxicológico', icone: 'signature', onClick: () => { abrirPdf(() => urlDasGuias(tox.tcle)).catch(() => undefined); } },
           ]} />
         ),
       });

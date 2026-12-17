@@ -46,5 +46,9 @@ export const MODELO_ODONTOLOGICO_PDF_BASE64 =
 /** Requisição de Audiometria (A4). */
 export const MODELO_AUDIOMETRIA_PDF_BASE64 =
   '${modelo('requisicao-audiometria.pdf')}';
+
+/** Guia do Exame toxicológico (pág. 1) e TCLE do Anexo J da DGPM-406 (págs. 2 e 3), formulário com campos (toxicologico.ts). */
+export const MODELO_TOXICOLOGICO_PDF_BASE64 =
+  '${modelo('exame-toxicologico.pdf')}';
 `);
 console.log('servidor/documentos/guiasExames/modelos.ts gerado.');

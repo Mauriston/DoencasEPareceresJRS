@@ -11,7 +11,7 @@
 import type { Firestore, Timestamp } from 'firebase-admin/firestore';
 import { FieldValue } from 'firebase-admin/firestore';
 import type { getStorage } from 'firebase-admin/storage';
-import { ehFinalidadeAnexoO, examesDasGuias, finalidadeTemExamesMinimos, idadeEm, paginasDasGuias, type GrupoExamesGuia, type SexoGuia } from '../../../utils/guiasExames';
+import { ehFinalidadeAnexoO, examesDasGuias, exigeToxicologico, finalidadeTemExamesMinimos, idadeEm, paginasDasGuias, type GrupoExamesGuia, type SexoGuia } from '../../../utils/guiasExames';
 import { partesDoInspecionado } from '../../../utils/inspecionadoGuia';
 import { registrarUsoServidor } from '../../email/registroEmailsIS';
 import { contentDisposition, nomeArquivoDocumento } from '../../../utils/nomeArquivoDocumento';
@@ -25,9 +25,24 @@ export class ErroGuias extends Error {
 export const DIAS_GUARDA_GUIAS = 15;
 
 export const caminhoGuias = (isId: string) => `inspecoes/${isId}/guias/guias-exames.pdf`;
+/** PDFs à parte do Exame toxicológico obrigatório: a guia e o TCLE (toxicologico.ts). */
+export const caminhosToxicologico = (isId: string) => ({
+  guia: `inspecoes/${isId}/guias/toxicologico-guia.pdf`,
+  tcle: `inspecoes/${isId}/guias/toxicologico-tcle.pdf`,
+});
 
 /** Resposta da rota (GuiasExamesIS sem o Timestamp). */
-export interface GuiasGeradas { caminho: string; grupos: GrupoExamesGuia[]; paginas: number; geradoPor: string }
+export interface GuiasGeradas {
+  caminho: string; grupos: GrupoExamesGuia[]; paginas: number; geradoPor: string;
+  /** Só quando a finalidade exige o toxicológico (não por amostragem): caminhos da guia e do TCLE. */
+  toxicologico?: { guia: string; tcle: string } | null;
+}
+
+/** Apaga do Storage o PDF das guias e os do toxicológico (os que existirem). */
+const apagarPdfs = async (bucket: Bucket, isId: string) => {
+  const tox = caminhosToxicologico(isId);
+  for (const c of [caminhoGuias(isId), tox.guia, tox.tcle]) await bucket.file(c).delete({ ignoreNotFound: true });
+};
 
 /** Bucket do Admin SDK (tipo derivado do firebase-admin, como em servidor/entrevistas/fluxo.ts). */
 export type Bucket = ReturnType<ReturnType<typeof getStorage>['bucket']>;
@@ -90,12 +105,29 @@ export const gerarGuiasExames = async (
     nome: partes.nome, nip: partes.nip, posto: partes.posto, om: String(militar?.om || '').trim(), sexo, dataNascimento,
   });
 
-  const caminho = caminhoGuias(isId);
-  await bucket.file(caminho).save(Buffer.from(pdf), { contentType: 'application/pdf', resumable: false, metadata: {
+  const gravar = (c: string, bytes: Uint8Array, tipo: string) => bucket.file(c).save(Buffer.from(bytes), { contentType: 'application/pdf', resumable: false, metadata: {
     cacheControl: 'private, max-age=0, no-store',
-    contentDisposition: contentDisposition(nomeArquivoDocumento({ tipo: 'GUIA_DE_EXAMES', nome: is.inspecionado, is: is.is ?? isId })),
+    contentDisposition: contentDisposition(nomeArquivoDocumento({ tipo, nome: is.inspecionado, is: is.is ?? isId })),
   } });
-  const guias: GuiasGeradas = { caminho, grupos, paginas: paginas.length, geradoPor: uid };
+  const caminho = caminhoGuias(isId);
+  await gravar(caminho, pdf, 'GUIA_DE_EXAMES');
+
+  // Toxicológico obrigatório (não por amostragem): guia e TCLE em PDFs à parte. Senão, apaga os de uma geração anterior.
+  let toxicologico: GuiasGeradas['toxicologico'] = null;
+  const tox = caminhosToxicologico(isId);
+  if (exigeToxicologico(finalidade)) {
+    const { pdfGuiaToxicologico, pdfTcleToxicologico } = await import('./toxicologico');
+    const dadosTox = {
+      numeroIS: is.is ?? isId, inspecionado: String(is.inspecionado || ''), finalidade: String(is.finalidade || '').trim() || finalidade,
+      nome: partes.nome, nip: partes.nip, posto: partes.posto, om: String(militar?.om || '').trim(), sexo,
+    };
+    await gravar(tox.guia, await pdfGuiaToxicologico(dadosTox), 'GUIA_DE_EXAME_TOXICOLOGICO');
+    await gravar(tox.tcle, await pdfTcleToxicologico(dadosTox), 'TCLE_EXAME_TOXICOLOGICO');
+    toxicologico = tox;
+  } else {
+    for (const c of [tox.guia, tox.tcle]) await bucket.file(c).delete({ ignoreNotFound: true });
+  }
+  const guias: GuiasGeradas = { caminho, grupos, paginas: paginas.length, geradoPor: uid, toxicologico };
   await refIs.update({ guiasExames: { ...guias, geradoEm: FieldValue.serverTimestamp() } });
   await registrarUsoServidor(db, uid, { guias: true });
   return { gerado: true, guias };
@@ -105,7 +137,7 @@ export const gerarGuiasExames = async (
 export const apagarGuiasExames = async (db: Firestore, bucket: Bucket, isIdBruto: unknown): Promise<{ apagado: boolean }> => {
   const isId = idDaIs(isIdBruto);
   if (!isId) throw new ErroGuias(400, 'Informe a IS.');
-  await bucket.file(caminhoGuias(isId)).delete({ ignoreNotFound: true });
+  await apagarPdfs(bucket, isId);
   const ref = db.collection('inspecoes').doc(isId);
   if ((await ref.get()).exists) await ref.update({ guiasExames: null });
   return { apagado: true };
@@ -127,7 +159,7 @@ export const limparGuiasVencidas = async (db: Firestore, bucket: Bucket, agora: 
     if (is.situacao !== 'finalizada') continue;
     const quando = ms(is.finalizadaEm) ?? ms(is.atualizadoEm);
     if (quando === null || quando > limite) continue;
-    await bucket.file(caminhoGuias(d.id)).delete({ ignoreNotFound: true });
+    await apagarPdfs(bucket, d.id);
     await d.ref.update({ guiasExames: null });
     apagadas++;
   }
