@@ -28,6 +28,8 @@ export interface LinhaLoteIS {
   is: string; finalidade: string; nome: string; nip: string; posto: string; amp: string;
   /** AAAA-MM-DD ou '' se ausente/ilegível. */
   inicio: string; laudo: string; tis: string;
+  /** Coluna "Situação" do SINAIS (opcional); usada só para decidir se a linha vira IS "Aberta" sem agendamento. */
+  situacao: string;
 }
 
 const COLUNAS_OBRIGATORIAS = ['codigo', 'finalidade', 'inspecionado', 'amp', 'inicio', 'laudo', 'tis'] as const;
@@ -95,6 +97,7 @@ export const lerCsvLoteIS = (texto: string, arquivo = ''): { linhas: LinhaLoteIS
       is: numeroDaIs(get(cols, 'codigo')), finalidade: get(cols, 'finalidade'),
       nome: insp.nome, nip: insp.nip, posto: insp.posto, amp: get(cols, 'amp'),
       inicio: dataDoSinais(get(cols, 'inicio')), laudo: dataDoSinais(get(cols, 'laudo')), tis: get(cols, 'tis'),
+      situacao: get(cols, 'situacao'),
     });
   });
   return { linhas };
@@ -188,6 +191,16 @@ export const chaveFinalidadeTexto = (t: string): string => normalizarBusca(t).to
 /** Chave de `respostasAbertaJrs`: arquivo + linha (uma linha pode repetir o nº entre arquivos diferentes). */
 export const chaveLinha = (l: Pick<LinhaLoteIS, 'arquivo' | 'linha'>): string => `${l.arquivo}:${l.linha}`;
 
+const chaveStatus = (t: string): string => normalizarBusca(t).toLowerCase().replace(/[^a-z0-9]/g, '');
+const STATUS_RECONHECIDOS = new Set(['assinaturaspendentes', 'tisassinado']);
+
+/**
+ * Situação do SINAIS fora de "Assinaturas Pendentes"/"TIS Assinado" (ex.: "Em Andamento", "Cancelada"): a IS ainda
+ * não está pronta para ser tratada como finalizada ou agendada, então vira "Aberta" sem agendamento (sem data nem
+ * médico), independente de haver ou não dado na coluna TIS.
+ */
+const statusForaDoPadrao = (l: LinhaLoteIS): boolean => !!l.situacao && !STATUS_RECONHECIDOS.has(chaveStatus(l.situacao));
+
 /** Primeiro horário do 1º turno do dia, ignorando turno configurado, bloqueios e horários já ocupados (overbooking: só para IS do passado já finalizadas, onde não há agenda real a proteger). */
 const horaDeOverbooking = (): string => {
   for (const t of TURNOS) {
@@ -235,6 +248,22 @@ export const proporLote = (linhas: LinhaLoteIS[], ctx: ContextoLote): ResultadoL
 
     const junta = ampDaJunta(l.amp);
     const avisosFinalidade = viaIA ? ['finalidade via IA: confira'] : [];
+
+    // Situação do SINAIS fora de "Assinaturas Pendentes"/"TIS Assinado": IS Aberta, sem agendamento (sem data nem médico).
+    if (statusForaDoPadrao(l)) {
+      if (!l.inicio) return recusa('Data de início inválida');
+      existentes.add(l.is);
+      return {
+        linha: l, ok: true, avisos: avisosFinalidade, novoCadastro,
+        dados: {
+          dataAbertura: l.inicio, dataEntrevista: '', finalidade: achada.finalidade, grupoFinalidade: achada.grupo,
+          amp: (junta || achada.amp) as AmpIS,
+          peritoUid: '', peritoNome: '', peritoGmail: '',
+          inspecionadoId: militar.id, inspecionado: militar.inspecionado,
+          laudo: '', dataLaudo: '', restricoes: '', tis: '', ds1a: '', status: 'aberta', criadoPor: ctx.usuario, importadaEmLote: true,
+        } as DadosImportacaoIS,
+      };
+    }
 
     // TIS vazio: IS Aberta e não agendada (médico já selecionado quando identificável).
     if (!l.tis) {

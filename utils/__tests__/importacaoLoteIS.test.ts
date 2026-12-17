@@ -26,7 +26,7 @@ describe('lerCsvLoteIS', () => {
     expect(r.linhas).toHaveLength(1);
     expect(r.linhas[0]).toMatchObject({
       linha: 2, arquivo: 'a.csv', is: '1248200', nome: 'ESTHER FARIAS', nip: '26211521', posto: 'AM',
-      inicio: '2026-10-19', laudo: '2026-10-27', tis: '026.000.56199', amp: 'MPI/HNRE CASSUNDE',
+      inicio: '2026-10-19', laudo: '2026-10-27', tis: '026.000.56199', amp: 'MPI/HNRE CASSUNDE', situacao: 'TIS Assinado',
     });
   });
   it('TIS vazio', () => {
@@ -142,7 +142,7 @@ const ctxLote = (p: Partial<ContextoLote> = {}): ContextoLote => ({
 });
 const linha = (p: Partial<LinhaLoteIS> = {}): LinhaLoteIS => ({
   linha: 2, arquivo: 't.csv', is: '1248200', finalidade: 'Controle trienal', nome: 'FULANO', nip: '26211521', posto: 'CT (Md)', amp: 'MPI/HNRE CASSUNDE',
-  inicio: '2026-10-19', laudo: '2026-10-27', tis: '026.000.56199', ...p,
+  inicio: '2026-10-19', laudo: '2026-10-27', tis: '026.000.56199', situacao: 'TIS Assinado', ...p,
 });
 
 describe('proporLote — finalizada (TIS preenchido)', () => {
@@ -237,7 +237,8 @@ describe('proporLote — finalizada (TIS preenchido)', () => {
 
 describe('proporLote — IS "Aberta" (TIS vazio)', () => {
   const aberta = (p: Partial<LinhaLoteIS> = {}) => linha({
-    is: '1257534', finalidade: 'IS para conclusão de Curso de Formação', amp: '1T OLIVEIRA', inicio: '2026-09-23', laudo: '', tis: '', ...p,
+    is: '1257534', finalidade: 'IS para conclusão de Curso de Formação', amp: '1T OLIVEIRA', inicio: '2026-09-23', laudo: '', tis: '',
+    situacao: 'Assinaturas Pendentes', ...p,
   });
   it('vira IS Aberta, não agendada, com o médico já selecionado e sem horário', () => {
     const [r] = proporLote([aberta()], ctxLote());
@@ -287,5 +288,40 @@ describe('proporLote — IS "Aberta" (TIS vazio)', () => {
     expect(r.ok).toBe(true);
     expect(r.ok === true && r.dados.dataEntrevista.startsWith('2026-12-01T')).toBe(true);
     expect(r.ok === true && r.dados.peritoUid).toBe('b');
+  });
+});
+
+describe('proporLote — Situação fora de "Assinaturas Pendentes"/"TIS Assinado"', () => {
+  it('TIS vazio e situação "Em Andamento": Aberta, sem data nem médico', () => {
+    const [r] = proporLote([linha({ tis: '', situacao: 'Em Andamento' })], ctxLote());
+    expect(r.ok).toBe(true);
+    if (r.ok !== true) return;
+    expect(r.dados).toMatchObject({
+      status: 'aberta', dataAbertura: '2026-10-19', dataEntrevista: '', peritoUid: '', peritoNome: '', peritoGmail: '',
+      laudo: '', dataLaudo: '', tis: '', ds1a: '',
+    });
+    expect(r.dados.dataConclusao).toBeUndefined();
+    expect(r.avisos).toEqual([]);
+  });
+  it('TIS preenchido mas situação "Cancelada": ainda assim Aberta, sem agendamento (ignora o TIS)', () => {
+    const [r] = proporLote([linha({ situacao: 'Cancelada' })], ctxLote());
+    expect(r.ok).toBe(true);
+    if (r.ok !== true) return;
+    expect(r.dados.status).toBe('aberta');
+    expect(r.dados.dataEntrevista).toBe('');
+    expect(r.dados.peritoUid).toBe('');
+  });
+  it('situação ausente: segue a regra normal (pelo TIS)', () => {
+    const [r] = proporLote([linha({ situacao: '' })], ctxLote());
+    expect(r.ok === true && r.dados.status).toBe('tis_assinado');
+  });
+  it('situação reconhecida mas sem acento/maiúsculas ("tis assinado"): segue a regra normal', () => {
+    const [r] = proporLote([linha({ situacao: 'tis assinado' })], ctxLote());
+    expect(r.ok === true && r.dados.status).toBe('tis_assinado');
+  });
+  it('sem Início: ignorada mesmo com situação fora do padrão', () => {
+    const [r] = proporLote([linha({ situacao: 'Em Andamento', inicio: '' })], ctxLote());
+    expect(r.ok).toBe(false);
+    expect(r.ok === false && r.motivo).toBe('Data de início inválida');
   });
 });
