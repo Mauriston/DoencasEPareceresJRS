@@ -17,8 +17,15 @@ import { tipoServicoDoCadastro, vinculoDoCadastro } from './contextoLaudo';
 import { chavesOcupadas, duracaoDoGrupo, TURNOS, slotsDoTurno, type BloqueioAgenda, type ConfigAgenda } from './inspecoes';
 import { slotsLivresDoDia } from './disponibilidadeAgenda';
 import type { MilitarDoc, MilitarRecord } from '../services/firestoreMilitares';
-import type { AmpIS, DadosImportacaoIS } from '../services/firestoreInspecoes';
+import type { AmpIS, DadosImportacaoIS, InspecaoRecord } from '../services/firestoreInspecoes';
 import type { PeritoIS } from '../services/peritosIS';
+import { camposMinutaMsgIS, type CamposMsgIS } from './mensagensIS';
+
+/** Placeholders literais do Código DS-1A na minuta (IS finalizada por importação/atualização em lote, sem o código real). */
+export const DS1A_PLACEHOLDER_MSG_ENVIADA = '[xxxxx]';
+export const DS1A_PLACEHOLDER_MSG_PENDENTE = '[xxxxxx]';
+/** Motivo de `pendente_resposta` quando falta a resposta do lote (Sim/Não) "a MSG de resultado já foi enviada?". */
+export const MOTIVO_PENDENTE_MSG_LOTE = 'Atualização finaliza a IS sem DS-1A: responda se a MSG de resultado já foi enviada (lote)';
 
 export interface LinhaLoteIS {
   /** Nº da linha no arquivo (cabeçalho = 1). */
@@ -161,8 +168,8 @@ export interface ContextoLote {
   formas: FormasConclusao;
   militares: MilitarRecord[];
   peritos: PeritoIS[];
-  /** Ids (nº) das IS já cadastradas. */
-  existentes: Set<string>;
+  /** IS já cadastradas (nº → registro atual); a linha vira atualização (merge-patch) em vez de recusada. */
+  existentes: Map<string, InspecaoRecord>;
   config: ConfigAgenda;
   bloqueios: BloqueioAgenda[];
   /** Slots já ocupados por outras IS (ocupadosDe). */
@@ -175,12 +182,26 @@ export interface ContextoLote {
   respostasAbertaJrs?: Map<string, { data: string; peritoUid: string }>;
   /** Hoje (AAAA-MM-DD); usado só para decidir se uma IS aberta "JRS/HNRE" precisa de resposta do Admin. */
   hoje: string;
+  /**
+   * "As MSGs de resultado dessas IS já foram enviadas (fora do app)?" — uma pergunta por lote, só quando alguma
+   * linha atualiza (não cria) uma IS que estava aberta e agora finaliza sem DS-1A. `undefined` = ainda não respondida.
+   */
+  respostaMsgJaEnviada?: boolean;
 }
 
 export type ResultadoLinha =
-  | { linha: LinhaLoteIS; ok: true; dados: DadosImportacaoIS; avisos: string[]; novoCadastro?: MilitarDoc }
+  | {
+      linha: LinhaLoteIS; ok: true; dados: DadosImportacaoIS; avisos: string[]; novoCadastro?: MilitarDoc;
+      /** IS já cadastrada que esta linha atualiza (merge-patch); ausente = criação. */
+      atual?: InspecaoRecord;
+      /** Minuta MSG de resultado pronta para registrar (resposta "MSG já enviada" do lote; ver DS1A_PLACEHOLDER_MSG_ENVIADA). */
+      minutaParaRegistrar?: CamposMsgIS;
+    }
   | { linha: LinhaLoteIS; ok: false; motivo: string }
-  /** IS aberta, AMP "JRS/HNRE", data de hoje ou futura: falta o Admin escolher data de agendamento e perito na prévia. */
+  /**
+   * Falta resposta do Admin na prévia: IS aberta "JRS/HNRE" de hoje/futura (data+perito), ou lote com atualização
+   * que finaliza uma IS sem DS-1A (a MSG já foi enviada?).
+   */
   | { linha: LinhaLoteIS; ok: 'pendente_resposta'; motivo: string };
 
 const TURNOS_TODOS_OS_DIAS = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [String(d), { manha: true, tarde: true }]));
@@ -217,13 +238,29 @@ const horaDeOverbooking = (): string => {
  */
 export const proporLote = (linhas: LinhaLoteIS[], ctx: ContextoLote): ResultadoLinha[] => {
   const ocupados = new Set(ctx.ocupados);
-  const existentes = new Set(ctx.existentes);
+  const vistos = new Set<string>();
   const militaresPorNip = new Map(ctx.militares.map(m => [m.id, m]));
 
   return linhas.map((l): ResultadoLinha => {
     const recusa = (motivo: string): ResultadoLinha => ({ linha: l, ok: false, motivo });
     if (!l.is) return recusa('Nº da IS ausente');
-    if (existentes.has(l.is)) return recusa('IS já cadastrada');
+    if (vistos.has(l.is)) return recusa('IS repetida no lote');
+    const atual = ctx.existentes.get(l.is);
+
+    // IS existente já finalizada: atualização de segurança — não recalcula horário, laudo nem entrevista já
+    // gravados (reimportar o mesmo CSV não causa churn de agenda nem apaga o que já foi concluído).
+    if (atual && atual.situacao === 'finalizada') {
+      vistos.add(l.is);
+      return {
+        linha: l, ok: true, atual, avisos: ['IS já finalizada: nenhuma alteração aplicada'],
+        dados: {
+          dataAbertura: atual.dataAbertura, dataEntrevista: atual.dataEntrevista, finalidade: atual.finalidade, grupoFinalidade: atual.grupoFinalidade,
+          amp: atual.amp, peritoUid: atual.peritoUid, peritoNome: atual.peritoNome, peritoGmail: atual.peritoGmail,
+          inspecionadoId: atual.inspecionadoId, inspecionado: atual.inspecionado, laudo: atual.laudo, dataLaudo: atual.dataLaudo,
+          restricoes: atual.restricoes, tis: atual.tis, ds1a: atual.ds1a, status: atual.status, criadoPor: ctx.usuario,
+        } as DadosImportacaoIS,
+      };
+    }
 
     let militar = militaresPorNip.get(l.nip) ?? null;
     let novoCadastro: MilitarDoc | undefined;
@@ -252,9 +289,9 @@ export const proporLote = (linhas: LinhaLoteIS[], ctx: ContextoLote): ResultadoL
     // Situação do SINAIS fora de "Assinaturas Pendentes"/"TIS Assinado": IS Aberta, sem agendamento (sem data nem médico).
     if (statusForaDoPadrao(l)) {
       if (!l.inicio) return recusa('Data de início inválida');
-      existentes.add(l.is);
+      vistos.add(l.is);
       return {
-        linha: l, ok: true, avisos: avisosFinalidade, novoCadastro,
+        linha: l, ok: true, avisos: avisosFinalidade, novoCadastro, atual,
         dados: {
           dataAbertura: l.inicio, dataEntrevista: '', finalidade: achada.finalidade, grupoFinalidade: achada.grupo,
           amp: (junta || achada.amp) as AmpIS,
@@ -278,9 +315,9 @@ export const proporLote = (linhas: LinhaLoteIS[], ctx: ContextoLote): ResultadoL
         const hora = slotsLivresDoDia(perito.uid, resposta.data, ctx.config, ctx.bloqueios, ocupados, duracao)[0];
         const dataEntrevista = hora ? `${resposta.data}T${hora}` : '';
         if (hora) chavesOcupadas(perito.uid, dataEntrevista, duracao).forEach(k => ocupados.add(k));
-        existentes.add(l.is);
+        vistos.add(l.is);
         return {
-          linha: l, ok: true, avisos: [...avisosFinalidade, ...(hora ? [] : ['sem horário'])], novoCadastro,
+          linha: l, ok: true, avisos: [...avisosFinalidade, ...(hora ? [] : ['sem horário'])], novoCadastro, atual,
           dados: {
             dataAbertura: l.inicio, dataEntrevista, finalidade: achada.finalidade, grupoFinalidade: achada.grupo,
             amp: (junta || achada.amp) as AmpIS,
@@ -291,9 +328,9 @@ export const proporLote = (linhas: LinhaLoteIS[], ctx: ContextoLote): ResultadoL
         };
       }
       const perito = peritoDaLinha(l.amp, ctx.peritos);
-      existentes.add(l.is);
+      vistos.add(l.is);
       return {
-        linha: l, ok: true, avisos: perito ? avisosFinalidade : [...avisosFinalidade, 'sem médico'], novoCadastro,
+        linha: l, ok: true, avisos: perito ? avisosFinalidade : [...avisosFinalidade, 'sem médico'], novoCadastro, atual,
         dados: {
           dataAbertura: l.inicio, dataEntrevista: '', finalidade: achada.finalidade, grupoFinalidade: achada.grupo,
           amp: (junta || achada.amp) as AmpIS,
@@ -318,20 +355,37 @@ export const proporLote = (linhas: LinhaLoteIS[], ctx: ContextoLote): ResultadoL
     const livres = (config: ConfigAgenda) => slotsLivresDoDia(perito.uid, dataLaudo, config, ctx.bloqueios, ocupados, duracao);
     const hora = livres(ctx.config)[0] ?? livres({ [perito.uid]: TURNOS_TODOS_OS_DIAS })[0] ?? horaDeOverbooking();
     const dataEntrevista = `${dataLaudo}T${hora}`;
-    chavesOcupadas(perito.uid, dataEntrevista, duracao).forEach(k => ocupados.add(k));
 
-    existentes.add(l.is);
-    return {
-      linha: l, ok: true, avisos, novoCadastro,
-      dados: {
-        dataAbertura: l.inicio || dataLaudo, dataEntrevista, finalidade: achada.finalidade, grupoFinalidade: achada.grupo,
-        amp: (junta || achada.amp) as AmpIS,
-        peritoUid: perito.uid, peritoNome: perito.usuario, peritoGmail: perito.gmail,
-        inspecionadoId: militar.id, inspecionado: militar.inspecionado,
-        laudo, dataLaudo, dataConclusao: dataLaudo, restricoes: '', tis: l.tis, ds1a: '',
-        status: 'tis_assinado', criadoPor: ctx.usuario,
-        importadaEmLote: true, emailsDispensados: { agendamento: dataEntrevista },
-      } as DadosImportacaoIS,
-    };
+    // Atualização que finaliza a IS agora (não é criação) sem DS-1A: falta saber se a MSG de resultado já foi
+    // enviada (fora do app) — uma pergunta só para o lote inteiro, não por linha.
+    if (atual && ctx.respostaMsgJaEnviada === undefined) {
+      return { linha: l, ok: 'pendente_resposta', motivo: MOTIVO_PENDENTE_MSG_LOTE };
+    }
+
+    chavesOcupadas(perito.uid, dataEntrevista, duracao).forEach(k => ocupados.add(k));
+    vistos.add(l.is);
+
+    const ds1aPendenteLote = !!atual && ctx.respostaMsgJaEnviada === false;
+    const dados = {
+      dataAbertura: l.inicio || dataLaudo, dataEntrevista, finalidade: achada.finalidade, grupoFinalidade: achada.grupo,
+      amp: (junta || achada.amp) as AmpIS,
+      peritoUid: perito.uid, peritoNome: perito.usuario, peritoGmail: perito.gmail,
+      inspecionadoId: militar.id, inspecionado: militar.inspecionado,
+      laudo, dataLaudo, dataConclusao: dataLaudo, restricoes: '', tis: l.tis, ds1a: '',
+      status: 'tis_assinado', criadoPor: ctx.usuario,
+      importadaEmLote: true, emailsDispensados: { agendamento: dataEntrevista },
+      ...(ds1aPendenteLote ? { ds1aPendenteLote: true } : {}),
+    } as DadosImportacaoIS;
+
+    const minutaParaRegistrar = atual && ctx.respostaMsgJaEnviada === true
+      ? camposMinutaMsgIS(
+          { is: Number(l.is), finalidade: achada.finalidade, grupoFinalidade: achada.grupo, inspecionado: militar.inspecionado,
+            dataAbertura: dados.dataAbertura, amp: dados.amp, dataLaudo, laudo, tis: l.tis, ds1a: DS1A_PLACEHOLDER_MSG_ENVIADA,
+            peritoNome: perito.usuario, dataEntrevista, restricoes: '' },
+          { om: militar.om, feminino: militar.sexo === 'Feminino', vinculo: vinculoDoCadastro(militar) },
+        )
+      : undefined;
+
+    return { linha: l, ok: true, avisos, novoCadastro, atual, dados, minutaParaRegistrar };
   });
 };

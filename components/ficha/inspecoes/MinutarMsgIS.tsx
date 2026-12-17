@@ -12,6 +12,7 @@ import { useNav } from '../../../context/NavContext';
 import { camposMinutaMsgIS, faltaDestinatario, linhasMinuta, type CamposMsgIS } from '../../../utils/mensagensIS';
 import { postoDoInspecionado, sugerirDestinatariosIA } from '../../../services/destinatariosIA';
 import { registrarMensagemIS } from '../../../services/mensagensIS';
+import { DS1A_PLACEHOLDER_MSG_PENDENTE } from '../../../utils/importacaoLoteIS';
 import type { InspecaoRecord } from '../../../services/firestoreInspecoes';
 
 type Modo = 'ver' | 'registrar';
@@ -35,9 +36,11 @@ export const MinutarMsgIS: React.FC<Props> = ({ is, om, vinculo, feminino, onClo
   const [preparando, setPreparando] = useState(false);
   const [registrando, setRegistrando] = useState(false);
 
+  const semDs1aLote = !!is.ds1aPendenteLote && !(is.ds1a || '').trim();
+
   const preparar = async () => {
     setPreparando(true);
-    let c = camposMinutaMsgIS(is, { om, vinculo, feminino });
+    let c = camposMinutaMsgIS(semDs1aLote ? { ...is, ds1a: DS1A_PLACEHOLDER_MSG_PENDENTE } : is, { om, vinculo, feminino });
     if (faltaDestinatario(c)) {
       try {
         const s = await sugerirDestinatariosIA({ finalidade: is.finalidade, grupoFinalidade: is.grupoFinalidade, vinculo, posto: postoDoInspecionado(is.inspecionado), laudo: is.laudo || '' });
@@ -75,6 +78,11 @@ export const MinutarMsgIS: React.FC<Props> = ({ is, om, vinculo, feminino, onClo
         )}
       >
         {pendente && <p className="mb-3 text-xs font-semibold text-wine">PARA/INFO não definidos pela tabela do Anexo M: confira antes de tramitar.</p>}
+        {semDs1aLote && (
+          <p className="mb-3 text-xs font-semibold text-wine">
+            IS finalizada por atualização em lote, sem Código DS-1A: a minuta usa "{DS1A_PLACEHOLDER_MSG_PENDENTE}" no lugar — substitua pelo código correto antes de tramitar.
+          </p>
+        )}
         {/* Só leitura e sem cópia (a mensagem é copiada pela aba Mensagens, depois de registrada). */}
         <div className="space-y-3 select-none" onCopy={e => e.preventDefault()}>
           {linhasMinuta(campos).map(l => (

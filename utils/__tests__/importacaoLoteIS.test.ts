@@ -125,19 +125,27 @@ describe('peritoMauriston / peritoDaLinha', () => {
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { proporLote, chaveLinha, type ContextoLote, type LinhaLoteIS } from '../importacaoLoteIS';
+import { proporLote, chaveLinha, DS1A_PLACEHOLDER_MSG_ENVIADA, MOTIVO_PENDENTE_MSG_LOTE, type ContextoLote, type LinhaLoteIS } from '../importacaoLoteIS';
 import { agendamentoPendente } from '../emailAgendamentoIS';
 import { aberturaPendente } from '../pendenciasHomeIS';
 import type { GrupoFinalidadeIS } from '../corposQuadros';
 import type { ConfigAgenda } from '../inspecoes';
 import type { MilitarRecord } from '../../services/firestoreMilitares';
+import type { InspecaoRecord } from '../../services/firestoreInspecoes';
 
 const grupos = (JSON.parse(fs.readFileSync(path.join(__dirname, '../../public/finalidadesIS.json'), 'utf8')) as { grupos: GrupoFinalidadeIS[] }).grupos;
 const TODOS_OS_DIAS = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [String(d), { manha: true, tarde: true }]));
 const militar = (nip: string, extra: object = {}) => ({ id: nip, nip, nome: 'FULANO', pgq: 'CT (Md)', om: 'HNRe', temporario: false, inspecionado: `CT (Md) ${nip} FULANO`, ...extra }) as unknown as MilitarRecord;
+/** IS já cadastrada (registro atual), para os testes de atualização. */
+const isAtual = (is: string, extra: object = {}): InspecaoRecord => ({
+  id: is, is: Number(is), situacao: 'aberta', status: 'aberta', dataAbertura: '2026-09-01', dataEntrevista: '',
+  finalidade: 'Controle trienal', grupoFinalidade: 'Controle Periódico', amp: 'MPI', peritoUid: 'a', peritoNome: '2T CASSUNDÉ', peritoGmail: '',
+  inspecionadoId: '26211521', inspecionado: 'CT (Md) 26211521 FULANO', laudo: '', dataLaudo: '', observacoes: '', restricoes: '', tis: '', ds1a: '',
+  criadoPor: 'ADMIN', criadoEm: null, ...extra,
+} as unknown as InspecaoRecord);
 const ctxLote = (p: Partial<ContextoLote> = {}): ContextoLote => ({
   grupos, formas: F, militares: [militar('26211521'), militar('05034507')], peritos: PERITOS,
-  existentes: new Set<string>(), config: { a: TODOS_OS_DIAS, b: TODOS_OS_DIAS } as ConfigAgenda, bloqueios: [], ocupados: new Set<string>(),
+  existentes: new Map<string, InspecaoRecord>(), config: { a: TODOS_OS_DIAS, b: TODOS_OS_DIAS } as ConfigAgenda, bloqueios: [], ocupados: new Set<string>(),
   usuario: 'ADMIN', hoje: '2026-11-01', ...p,
 });
 const linha = (p: Partial<LinhaLoteIS> = {}): LinhaLoteIS => ({
@@ -193,20 +201,19 @@ describe('proporLote — finalizada (TIS preenchido)', () => {
   });
   it('motivos de linha ignorada', () => {
     const rs = proporLote([
-      linha({ is: '9' }),
       linha({ is: '10', nip: '' }),
       linha({ is: '11', finalidade: 'Finalidade que não existe' }),
       linha({ is: '12', amp: 'MPI/HNRE FULANO' }),
       linha({ is: '13', laudo: '', inicio: '' }),
-    ], ctxLote({ existentes: new Set(['9']) }));
+    ], ctxLote());
     expect(rs.map(r => (r.ok === true ? 'ok' : (r as { motivo: string }).motivo))).toEqual([
-      'IS já cadastrada', 'Inspecionado sem NIP: cadastre manualmente', 'Finalidade não reconhecida', 'Perito não identificado', 'Data do laudo inválida',
+      'Inspecionado sem NIP: cadastre manualmente', 'Finalidade não reconhecida', 'Perito não identificado', 'Data do laudo inválida',
     ]);
   });
   it('repetir o mesmo número no lote: só a primeira entra', () => {
     const rs = proporLote([linha(), linha({ linha: 3 })], ctxLote());
     expect(rs[0].ok).toBe(true);
-    expect(rs[1].ok === true ? '' : (rs[1] as { motivo: string }).motivo).toBe('IS já cadastrada');
+    expect(rs[1].ok === true ? '' : (rs[1] as { motivo: string }).motivo).toBe('IS repetida no lote');
   });
   it('finalidade sem laudo apto simples: importa sem laudo e avisa', () => {
     const [r] = proporLote([linha({ finalidade: 'Finalidade que não existe' })], ctxLote());
@@ -265,9 +272,9 @@ describe('proporLote — IS "Aberta" (TIS vazio)', () => {
     expect(aberturaPendente({ ...r.dados, situacao: 'aberta' })).toBe(false);
     expect(aberturaPendente({ situacao: 'aberta' })).toBe(true);
   });
-  it('início inválido e IS repetida continuam ignoradas', () => {
-    const rs = proporLote([aberta({ inicio: '' }), aberta({ is: '9' })], ctxLote({ existentes: new Set(['9']) }));
-    expect(rs.map(r => (r.ok === true ? 'ok' : (r as { motivo: string }).motivo))).toEqual(['Data de início inválida', 'IS já cadastrada']);
+  it('início inválido e IS repetida (dentro do lote) continuam ignoradas', () => {
+    const rs = proporLote([aberta({ inicio: '' }), aberta({ is: '9' }), aberta({ is: '9' })], ctxLote());
+    expect(rs.map(r => (r.ok === true ? 'ok' : (r as { motivo: string }).motivo))).toEqual(['Data de início inválida', 'ok', 'IS repetida no lote']);
   });
   it('"Aberta" mas com TIS preenchido segue o caminho das finalizadas', () => {
     const [r] = proporLote([aberta({ laudo: '2026-09-24', tis: '026.000.1', finalidade: 'Controle trienal' })], ctxLote());
@@ -323,5 +330,63 @@ describe('proporLote — Situação fora de "Assinaturas Pendentes"/"TIS Assinad
     const [r] = proporLote([linha({ situacao: 'Em Andamento', inicio: '' })], ctxLote());
     expect(r.ok).toBe(false);
     expect(r.ok === false && r.motivo).toBe('Data de início inválida');
+  });
+});
+
+describe('proporLote — atualização de IS já cadastrada', () => {
+  it('IS já finalizada: atualização de segurança, sem mexer em horário/laudo/entrevista já gravados', () => {
+    const atual = isAtual('1248200', {
+      situacao: 'finalizada', status: 'tis_assinado', laudo: 'Apto para X', dataLaudo: '2026-09-10',
+      dataEntrevista: '2026-09-10T09:00', tis: '026.000.1', ds1a: '12345',
+    });
+    const existentes = new Map([['1248200', atual]]);
+    const [r] = proporLote([linha()], ctxLote({ existentes }));
+    expect(r.ok).toBe(true);
+    if (r.ok !== true) return;
+    expect(r.atual).toBe(atual);
+    expect(r.avisos).toContain('IS já finalizada: nenhuma alteração aplicada');
+    expect(r.dados).toMatchObject({
+      dataEntrevista: '2026-09-10T09:00', laudo: 'Apto para X', dataLaudo: '2026-09-10', tis: '026.000.1', ds1a: '12345', status: 'tis_assinado',
+    });
+    expect(r.minutaParaRegistrar).toBeUndefined();
+  });
+  it('IS existente ainda não finalizada + TIS preenchido: pendente de resposta (MSG já enviada?) até o Admin responder', () => {
+    const existentes = new Map([['1248200', isAtual('1248200')]]);
+    const [r] = proporLote([linha()], ctxLote({ existentes }));
+    expect(r.ok).toBe('pendente_resposta');
+    expect(r.ok === 'pendente_resposta' && r.motivo).toBe(MOTIVO_PENDENTE_MSG_LOTE);
+  });
+  it('linhas de criação (sem IS existente) no mesmo lote não dependem da resposta da atualização', () => {
+    const existentes = new Map([['1248200', isAtual('1248200')]]);
+    const rs = proporLote([linha(), linha({ is: '1248201', nip: '05034507' })], ctxLote({ existentes }));
+    expect(rs[0].ok).toBe('pendente_resposta');
+    expect(rs[1].ok).toBe(true);
+  });
+  it('resposta "Sim" (MSG já enviada): finaliza, sem flag de pendência, com minuta pronta (DS-1A "[xxxxx]")', () => {
+    const existentes = new Map([['1248200', isAtual('1248200')]]);
+    const [r] = proporLote([linha()], ctxLote({ existentes, respostaMsgJaEnviada: true }));
+    expect(r.ok).toBe(true);
+    if (r.ok !== true) return;
+    expect(r.atual).toBeDefined();
+    expect(r.dados.status).toBe('tis_assinado');
+    expect(r.dados.ds1aPendenteLote).toBeUndefined();
+    expect(r.minutaParaRegistrar).toBeDefined();
+    expect(r.minutaParaRegistrar!.texto).toContain(DS1A_PLACEHOLDER_MSG_ENVIADA);
+  });
+  it('resposta "Não" (MSG ainda não enviada): finaliza com ds1aPendenteLote, sem minuta automática', () => {
+    const existentes = new Map([['1248200', isAtual('1248200')]]);
+    const [r] = proporLote([linha()], ctxLote({ existentes, respostaMsgJaEnviada: false }));
+    expect(r.ok).toBe(true);
+    if (r.ok !== true) return;
+    expect(r.dados.status).toBe('tis_assinado');
+    expect(r.dados.ds1aPendenteLote).toBe(true);
+    expect(r.minutaParaRegistrar).toBeUndefined();
+  });
+  it('criação (sem IS existente) finalizando sem DS-1A: nunca pergunta nem marca ds1aPendenteLote', () => {
+    const [r] = proporLote([linha()], ctxLote());
+    expect(r.ok).toBe(true);
+    if (r.ok !== true) return;
+    expect(r.dados.ds1aPendenteLote).toBeUndefined();
+    expect(r.minutaParaRegistrar).toBeUndefined();
   });
 });

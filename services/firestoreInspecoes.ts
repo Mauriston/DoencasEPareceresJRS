@@ -97,6 +97,12 @@ export interface InspecaoDoc {
   emailsDispensados?: EmailsDispensados | null;
   /** IS finalizada importada em lote por CSV (Admin; utils/importacaoLoteIS.ts). */
   importadaEmLote?: boolean;
+  /**
+   * IS finalizada por ATUALIZAÇÃO em lote (CSV), sem Código DS-1A, cuja MSG de resultado ainda não foi enviada
+   * (resposta "Não" à pergunta do lote): entra na pendência "Minuta MSG" mesmo sem DS-1A, e a minuta gerada depois
+   * (Minutar MSG) usa "[xxxxxx]" no lugar do código, com aviso na tela.
+   */
+  ds1aPendenteLote?: boolean;
   // ----- Guias de exames (só finalidades com exames mínimos no Anexo O; utils/guiasExames.ts) -----
   /** Guias em PDF geradas no servidor (servidor/documentos/guiasExames/; Storage inspecoes/{id}/guias/guias-exames.pdf). */
   guiasExames?: GuiasExamesIS | null;
@@ -328,7 +334,7 @@ export const agendarInspecao = async (atual: InspecaoRecord, novo: Agendamento):
 export type DadosImportacaoIS = Pick<InspecaoDoc,
   'dataAbertura' | 'dataEntrevista' | 'finalidade' | 'grupoFinalidade' | 'amp' | 'peritoUid' | 'peritoNome' | 'peritoGmail'
   | 'inspecionadoId' | 'inspecionado' | 'laudo' | 'dataLaudo' | 'restricoes' | 'tis' | 'ds1a' | 'status' | 'criadoPor'
-  | 'cid' | 'cidCodigo' | 'dataConclusao' | 'finalidades' | 'laudosFinalidades'> & Partial<Pick<InspecaoDoc, 'importadaEmLote' | 'emailsDispensados'>>;
+  | 'cid' | 'cidCodigo' | 'dataConclusao' | 'finalidades' | 'laudosFinalidades'> & Partial<Pick<InspecaoDoc, 'importadaEmLote' | 'emailsDispensados' | 'ds1aPendenteLote'>>;
 
 /**
  * Cria a IS (`atual` nulo) ou atualiza a já cadastrada com o que veio das fotos. Na atualização, campo
@@ -365,34 +371,42 @@ export const importarInspecao = async (id: string, dados: DadosImportacaoIS, atu
  * criados automaticamente como pendência do Admin) são gravados antes das IS, numa só vez.
  */
 export const importarLoteIS = async (
-  propostas: { is: string; dados: DadosImportacaoIS }[],
+  propostas: { is: string; dados: DadosImportacaoIS; atual?: InspecaoRecord | null; minutaParaRegistrar?: import('../utils/mensagensIS').CamposMsgIS }[],
   onProgresso?: (feitas: number, total: number) => void,
   novosCadastros: import('./firestoreMilitares').MilitarDoc[] = [],
-): Promise<{ gravadas: string[]; semHorario: string[]; falhas: { is: string; erro: string }[]; cadastrosCriados: number }> => {
+  quem?: { uid: string; usuario: string },
+): Promise<{ gravadas: string[]; semHorario: string[]; falhas: { is: string; erro: string }[]; cadastrosCriados: number; semMinuta: string[] }> => {
   let cadastrosCriados = 0;
   if (novosCadastros.length) {
     const { criarMilitaresEmLote } = await import('./firestoreMilitares');
     cadastrosCriados = await criarMilitaresEmLote(novosCadastros);
   }
-  const gravadas: string[] = []; const semHorario: string[] = []; const falhas: { is: string; erro: string }[] = [];
+  const gravadas: string[] = []; const semHorario: string[] = []; const falhas: { is: string; erro: string }[] = []; const semMinuta: string[] = [];
   for (const [i, p] of propostas.entries()) {
     try {
+      const atual = p.atual ?? null;
       const comHora = p.dados.dataEntrevista.includes('T');
       try {
-        await importarInspecao(p.is, p.dados, null, comHora, { semNotificacao: true });
+        await importarInspecao(p.is, p.dados, atual, comHora, { semNotificacao: true });
       } catch (e: any) {
         if (!comHora || !/hor[aá]rio acabou de ser ocupado/i.test(String(e?.message))) throw e;
         const data = p.dados.dataEntrevista.slice(0, 10);
-        await importarInspecao(p.is, { ...p.dados, dataEntrevista: data, emailsDispensados: { agendamento: data } }, null, false, { semNotificacao: true });
+        await importarInspecao(p.is, { ...p.dados, dataEntrevista: data, emailsDispensados: { agendamento: data } }, atual, false, { semNotificacao: true });
         semHorario.push(p.is);
       }
       gravadas.push(p.is);
+      if (p.minutaParaRegistrar && quem) {
+        try {
+          const { registrarMensagemIS } = await import('./mensagensIS');
+          await registrarMensagemIS({ id: p.is, is: Number(p.is), inspecionadoId: p.dados.inspecionadoId, finalidade: p.dados.finalidade }, p.minutaParaRegistrar, quem);
+        } catch { semMinuta.push(p.is); }
+      }
     } catch (e: any) {
       falhas.push({ is: p.is, erro: e?.message || 'Não foi possível gravar.' });
     }
     onProgresso?.(i + 1, propostas.length);
   }
-  return { gravadas, semHorario, falhas, cadastrosCriados };
+  return { gravadas, semHorario, falhas, cadastrosCriados, semMinuta };
 };
 
 /** Cancela a IS (situação Finalizada) e libera o horário reservado. */

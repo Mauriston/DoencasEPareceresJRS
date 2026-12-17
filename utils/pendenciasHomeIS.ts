@@ -29,6 +29,8 @@ export interface ISPendenciaHome {
   inspecionadoId?: string;
   /** IS importada em lote por CSV (Admin): não entra na pendência do e-mail de abertura. */
   importadaEmLote?: boolean;
+  /** Finalizada por ATUALIZAÇÃO em lote sem DS-1A, com a MSG ainda não enviada: entra na pendência "Minuta MSG" mesmo sem DS-1A. */
+  ds1aPendenteLote?: boolean;
 }
 
 const dia = (s?: string) => String(s || '').slice(0, 10);
@@ -56,10 +58,13 @@ export const finalizadaPelaJSD = (is: ISPendenciaHome, militar: { tipo?: unknown
 
 /**
  * IS finalizada (não cancelada) sem minuta MSG de resultado registrada; exceto as finalizadas pela JSD e as sem Código
- * DS-1A (ex.: importadas por CSV só com o Nº do TIS) — o BRAVO da minuta depende do código de validação.
+ * DS-1A (ex.: importadas por CSV só com o Nº do TIS) — o BRAVO da minuta depende do código de validação. Exceção à
+ * exceção: `ds1aPendenteLote` (atualização em lote que finalizou a IS sem DS-1A e a MSG ainda não foi enviada) entra
+ * na pendência mesmo sem DS-1A — a minuta usa "[xxxxxx]" no lugar do código quando for gerada.
  */
 export const semMinutaMsg = (is: ISPendenciaHome, temMensagem: boolean, militar?: { tipo?: unknown; rm1?: unknown; refo?: unknown } | null): boolean =>
-  is.situacao === 'finalizada' && is.status !== 'cancelada' && !temMensagem && !!(is.ds1a || '').trim() && podeMinutarMsg(is) && !finalizadaPelaJSD(is, militar);
+  is.situacao === 'finalizada' && is.status !== 'cancelada' && !temMensagem
+  && (!!(is.ds1a || '').trim() || !!is.ds1aPendenteLote) && podeMinutarMsg(is) && !finalizadaPelaJSD(is, militar);
 
 /** Segunda linha da pendência "Minuta MSG" no card Pendências: "IS 123 · <finalidade>". */
 export const detalheMinutaMsg = (is: { is: number | string; finalidade?: string }): string =>
