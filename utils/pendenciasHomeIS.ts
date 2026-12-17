@@ -7,6 +7,8 @@ import { ehGrupoBeneficios, ehVdfOuTermino, laudoEnquadramento, ehMilitarInativo
 import { laudoIncapazDefinitivoSAM } from './minutaMensagemResultado';
 import { podeMinutarMsg } from './mensagensIS';
 import { pendentesNac, type ISParaNac } from './emailNac';
+import { casarFinalidadeAnexoO, guiasEnviadasAoInspecionado, situacaoGuias } from './guiasExamesIS';
+import { finalidadeTemExamesMinimos } from './guiasExames';
 
 export const PERFIL_MPI = 'user_medicos_mpi';
 export const DIAS_NAC_PENDENTE = 7;
@@ -27,17 +29,38 @@ export interface ISPendenciaHome {
   emailAberturaPara?: string;
   emailAberturaEnviadoEm?: unknown;
   inspecionadoId?: string;
-  /** IS importada em lote por CSV (Admin): não entra na pendência do e-mail de abertura. */
+  /** IS importada em lote por CSV (Admin). */
   importadaEmLote?: boolean;
   /** Finalizada por ATUALIZAÇÃO em lote sem DS-1A, com a MSG ainda não enviada: entra na pendência "Minuta MSG" mesmo sem DS-1A. */
   ds1aPendenteLote?: boolean;
+  guiasExames?: unknown;
+  emailGuiasInspecionadoEm?: unknown;
+  emailGuiasEnviadoEm?: unknown;
+  guiasEntreguesVia?: string;
 }
 
 const dia = (s?: string) => String(s || '').slice(0, 10);
 
 /** E-mail de abertura ainda não enviado (IS aberta, antes do agendamento). */
 export const aberturaPendente = (is: ISPendenciaHome): boolean =>
-  is.situacao === 'aberta' && !is.importadaEmLote && !is.emailAberturaEnviadoEm && !is.emailAberturaPara;
+  is.situacao === 'aberta' && !is.emailAberturaEnviadoEm && !is.emailAberturaPara;
+
+/**
+ * Guias de exames ainda não geradas (IS importada em lote, ainda aberta, finalidade com exames mínimos): a
+ * importação em lote (CSV) não passa pelo assistente de pós-criação (PosCriacaoIS) que gera as guias logo após
+ * abrir a IS manualmente, então essas IS ficam sem o lembrete — a geração manual já existe no detalhe da IS
+ * (GuiasExamesCard · "Gerar guias"), só falta o lembrete na Início.
+ */
+export const guiasPendenteLote = (is: ISPendenciaHome): boolean => {
+  if (!is.importadaEmLote || is.situacao !== 'aberta') return false;
+  const f = casarFinalidadeAnexoO(is.finalidade || '');
+  const temExames = !!f && finalidadeTemExamesMinimos(f);
+  return situacaoGuias(is, temExames) === 'sem_guias';
+};
+
+/** Guias já geradas (IS importada em lote, ainda ativa) mas ainda não enviadas por e-mail ao inspecionado. */
+export const guiasEnvioPendenteLote = (is: ISPendenciaHome): boolean =>
+  !!is.importadaEmLote && is.situacao !== 'finalizada' && !!is.guiasExames && !guiasEnviadasAoInspecionado(is);
 
 /** IS aberta há mais de 7 dias úteis (60 dias corridos em Benefícios), sem agendamento e sem guias entregues. */
 export const semAgendamentoNoPrazo = (is: ISPendenciaHome, hoje: string): boolean => {

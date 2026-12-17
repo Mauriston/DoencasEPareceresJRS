@@ -1,12 +1,31 @@
 import { describe, it, expect } from 'vitest';
-import { aberturaPendente, conclusaoPendenteAntiga, faltaNaoCancelada, detalheMinutaMsg, finalizadaPelaJSD, nacAtrasado, semAgendamentoNoPrazo, semMinutaMsg } from '../pendenciasHomeIS';
+import { aberturaPendente, conclusaoPendenteAntiga, faltaNaoCancelada, detalheMinutaMsg, finalizadaPelaJSD, guiasEnvioPendenteLote, guiasPendenteLote, nacAtrasado, semAgendamentoNoPrazo, semMinutaMsg } from '../pendenciasHomeIS';
 
 const HOJE = '2026-11-23'; // segunda
+const FINALIDADE_COM_EXAMES = 'Deixar o SAM';
 describe('pendências da Início (IS)', () => {
-  it('e-mail de abertura: IS aberta sem e-mail enviado', () => {
+  it('e-mail de abertura: IS aberta sem e-mail enviado (inclusive importada em lote)', () => {
     expect(aberturaPendente({ situacao: 'aberta' })).toBe(true);
     expect(aberturaPendente({ situacao: 'aberta', emailAberturaPara: 'a@b.c' })).toBe(false);
     expect(aberturaPendente({ situacao: 'andamento' })).toBe(false);
+    expect(aberturaPendente({ situacao: 'aberta', importadaEmLote: true })).toBe(true);
+  });
+  it('guias de exames pendentes de gerar: só IS importada em lote, ainda aberta, com exames mínimos', () => {
+    const is = { situacao: 'aberta', finalidade: FINALIDADE_COM_EXAMES, importadaEmLote: true };
+    expect(guiasPendenteLote(is)).toBe(true);
+    expect(guiasPendenteLote({ ...is, importadaEmLote: false })).toBe(false);
+    expect(guiasPendenteLote({ ...is, situacao: 'finalizada' })).toBe(false);
+    expect(guiasPendenteLote({ ...is, guiasExames: { caminho: 'x' } })).toBe(false);
+    expect(guiasPendenteLote({ ...is, finalidade: 'Verificação qualquer' })).toBe(false);
+  });
+  it('envio de guias pendente: só IS importada em lote, ativa, com guias geradas e não enviadas', () => {
+    const is = { situacao: 'aberta', importadaEmLote: true, guiasExames: { caminho: 'x' } };
+    expect(guiasEnvioPendenteLote(is)).toBe(true);
+    expect(guiasEnvioPendenteLote({ ...is, importadaEmLote: false })).toBe(false);
+    expect(guiasEnvioPendenteLote({ ...is, guiasExames: undefined })).toBe(false);
+    expect(guiasEnvioPendenteLote({ ...is, emailGuiasInspecionadoEm: '2026-12-10' })).toBe(false);
+    expect(guiasEnvioPendenteLote({ ...is, guiasEntregues: true, guiasEntreguesVia: 'email' })).toBe(false);
+    expect(guiasEnvioPendenteLote({ ...is, situacao: 'finalizada' })).toBe(false);
   });
   it('sem agendamento: >7 dias úteis, sem guias; Benefícios 60 dias', () => {
     const is = { situacao: 'aberta', dataAbertura: '2026-11-03', grupoFinalidade: 'Verificações e Términos' };
