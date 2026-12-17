@@ -286,6 +286,10 @@ export const FichaInspecionado: React.FC = () => {
   });
 
   useEffect(() => (podeFicha && nip ? observarMilitar(nip, setMilitar, () => setMilitar(null)) : undefined), [nip, podeFicha]);
+  // "Completar cadastro" (Pendências do Admin, ?editar=1): abre a edição direto, já com os campos pendentes destacados.
+  useEffect(() => {
+    if (params.get('editar') === '1' && perfil === 'admin' && militar) { setEditando(true); definir({ editar: null }); }
+  }, [params, perfil, militar]);
   // A aba Afastamentos (só leitura) lê IS e perícias mesmo sem acesso às páginas de origem (ex.: User Médicos Geral).
   const comAfastamentos = estadoAbas.afastamentos.visivel;
   const lerPericias = secoes.pericias || comAfastamentos;

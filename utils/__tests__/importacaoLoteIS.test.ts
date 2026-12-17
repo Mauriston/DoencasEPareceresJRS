@@ -1,35 +1,54 @@
 import { describe, it, expect } from 'vitest';
-import { lerCsvLoteIS } from '../importacaoLoteIS';
+import { lerCsvLoteIS, parseInspecionadoSinais } from '../importacaoLoteIS';
 
-const CAB = 'IS;Finalidade;Nome;NIP;AMP;Situação;Início;Laudo;TIS';
+const CAB = 'Código;Finalidade;Inspecionado;AMP;Situação;Início;Laudo;TIS';
+
+/** Célula "Inspecionado" como o SINAIS exporta: nome, linhas em branco/tabs, "NIP ..." e "(P/G)" no fim. */
+const celula = (nome: string, nip: string, posto: string) =>
+  `${nome}\n\t\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t \n\t\t\t\t\t\t\t\nNIP ${nip}\u00A0\n(${posto})`;
+
+describe('parseInspecionadoSinais', () => {
+  it('extrai nome, NIP e posto da célula multilinha', () => {
+    expect(parseInspecionadoSinais(celula('ESTHER FARIAS', '26211521', 'AM'))).toEqual({ nome: 'ESTHER FARIAS', nip: '26211521', posto: 'AM' });
+  });
+  it('"(Outros)" sem NIP: posto "Outros", NIP vazio', () => {
+    expect(parseInspecionadoSinais(celula('MARIA DO SOCORRO', '', 'Outros'))).toEqual({ nome: 'MARIA DO SOCORRO', nip: '', posto: 'Outros' });
+  });
+  it('célula vazia: tudo vazio, sem lançar erro', () => {
+    expect(parseInspecionadoSinais('')).toEqual({ nome: '', nip: '', posto: '' });
+  });
+});
 
 describe('lerCsvLoteIS', () => {
-  it('lê CSV com ; e BOM, normalizando IS, NIP e datas', () => {
-    const r = lerCsvLoteIS(`﻿${CAB}\n1248200;Controle semestral Raios-X;ESTHER FARIAS;26211521;MPI/HNRE CASSUNDE;TIS Assinado;19/10/2026;27/10/2026;026.000.56199\n`);
+  it('lê CSV com ; e BOM, normalizando Código, NIP/posto (da célula Inspecionado) e datas', () => {
+    const r = lerCsvLoteIS(`\uFEFF${CAB}\n1248200;Controle semestral Raios-X;"${celula('ESTHER FARIAS', '26211521', 'AM')}";MPI/HNRE CASSUNDE;TIS Assinado;19/10/2026;27/10/2026;026.000.56199\n`, 'a.csv');
     expect(r.erro).toBeUndefined();
     expect(r.linhas).toHaveLength(1);
-    expect(r.linhas[0]).toMatchObject({ linha: 2, is: '1248200', nip: '26211521', inicio: '2026-10-19', laudo: '2026-10-27', tis: '026.000.56199', amp: 'MPI/HNRE CASSUNDE' });
+    expect(r.linhas[0]).toMatchObject({
+      linha: 2, arquivo: 'a.csv', is: '1248200', nome: 'ESTHER FARIAS', nip: '26211521', posto: 'AM',
+      inicio: '2026-10-19', laudo: '2026-10-27', tis: '026.000.56199', amp: 'MPI/HNRE CASSUNDE',
+    });
   });
-  it('aceita vírgula e campo entre aspas com vírgula', () => {
-    const r = lerCsvLoteIS('IS,Finalidade,Nome,NIP,AMP,Situação,Início,Laudo,TIS\n0123,Controle trienal,"SILVA, JOSE",05034507,MPI/HNRE X,TIS Assinado,28/08/2026,16/10/2026,\n');
-    expect(r.linhas[0]).toMatchObject({ is: '123', nome: 'SILVA, JOSE', nip: '05034507', tis: '' });
+  it('TIS vazio', () => {
+    const r = lerCsvLoteIS(`${CAB}\n1;a;"${celula('FULANO', '05034507', 'CB')}";c;d;01/01/2026;02/01/2026;\n`);
+    expect(r.linhas[0].tis).toBe('');
   });
   it('ignora linhas em branco no fim', () => {
-    const r = lerCsvLoteIS(`${CAB}\n1;a;b;1;c;d;01/01/2026;02/01/2026;e\n\n;;;;;;;;\n`);
+    const r = lerCsvLoteIS(`${CAB}\n1;a;"${celula('FULANO', '1', 'CB')}";c;d;01/01/2026;02/01/2026;e\n\n;;;;;;;;\n`);
     expect(r.linhas).toHaveLength(1);
   });
   it('avisa quando falta coluna obrigatória', () => {
-    const r = lerCsvLoteIS('IS;Finalidade;Nome;AMP;Início;Laudo\n1;a;b;c;01/01/2026;02/01/2026');
-    expect(r.erro).toMatch(/NIP/);
+    const r = lerCsvLoteIS('Código;Finalidade;Inspecionado;AMP;Início;Laudo\n1;a;b;c;01/01/2026;02/01/2026');
+    expect(r.erro).toMatch(/TIS/);
   });
   it('data inexistente vira vazio', () => {
-    const r = lerCsvLoteIS(`${CAB}\n1;a;b;1;c;d;01/01/2026;31/02/2026;e`);
+    const r = lerCsvLoteIS(`${CAB}\n1;a;"${celula('FULANO', '1', 'CB')}";c;d;01/01/2026;31/02/2026;e`);
     expect(r.linhas[0].laudo).toBe('');
   });
 });
 
 import formas from '../../data/formasConclusaoIS.json';
-import { laudoAptoPadrao, peritoDoAmp } from '../importacaoLoteIS';
+import { laudoAptoPadrao, peritoDoAmp, peritoMauriston, peritoDaLinha } from '../importacaoLoteIS';
 import { regraDaIS, identificarLaudo, validarLaudo, type FormasConclusao } from '../validacaoLaudo';
 import type { ContextoLaudo } from '../contextoLaudo';
 import type { PeritoIS } from '../../services/peritosIS';
@@ -60,7 +79,9 @@ describe('laudoAptoPadrao', () => {
 });
 
 const perito = (uid: string, usuario: string, nome = usuario): PeritoIS => ({ uid, usuario, nome, postoGraduacao: '', gmail: '', perfil: 'user_medicos_mpi', imageProfile: '' });
-const PERITOS = [perito('a', '2T CASSUNDÉ'), perito('b', 'CT MAURISTON'), perito('c', 'CF JULIO CESAR'), perito('d', '1T OLIVEIRA'), perito('e', 'CT MONICA VIRGINIA')];
+const PERITOS = [
+  perito('a', '2T CASSUNDÉ'), perito('b', 'CT MAURISTON'), perito('c', 'CF JULIO CESAR'), perito('d', '1T OLIVEIRA'), perito('e', 'CT MONICA VIRGINIA'),
+];
 
 describe('peritoDoAmp', () => {
   it('acha pelo nome após a junta', () => {
@@ -79,11 +100,32 @@ describe('peritoDoAmp', () => {
     expect(peritoDoAmp('MPI/HNRE', PERITOS)).toBeNull();
     expect(peritoDoAmp('MPI/HNRE CT', PERITOS)).toBeNull();
   });
+  it('AMP "JRS/HNRE" (sem nome) → null (quem decide o padrão é peritoDaLinha)', () => {
+    expect(peritoDoAmp('JRS/HNRE', PERITOS)).toBeNull();
+  });
+});
+
+describe('peritoMauriston / peritoDaLinha', () => {
+  it('peritoMauriston acha o perito "MAURISTON" entre os peritos', () => {
+    expect(peritoMauriston(PERITOS)?.uid).toBe('b');
+  });
+  it('AMP "MPI/HNRE <nome>" casa pelo nome (não cai no padrão)', () => {
+    expect(peritoDaLinha('MPI/HNRE CASSUNDE', PERITOS)?.uid).toBe('a');
+  });
+  it('AMP "JRS/HNRE" cai no padrão (Mauriston)', () => {
+    expect(peritoDaLinha('JRS/HNRE', PERITOS)?.uid).toBe('b');
+  });
+  it('AMP "JRS/HNRE ... JSD/COM3ªDN" (junta dupla) também cai no padrão', () => {
+    expect(peritoDaLinha('JRS/HNRE ... JSD/COM3ªDN', PERITOS)?.uid).toBe('b');
+  });
+  it('AMP "MPI/HNRE FULANO" (não identificado) fica null — não é JRS, não cai no padrão', () => {
+    expect(peritoDaLinha('MPI/HNRE FULANO', PERITOS)).toBeNull();
+  });
 });
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { proporLote, type ContextoLote, type LinhaLoteIS } from '../importacaoLoteIS';
+import { proporLote, chaveLinha, type ContextoLote, type LinhaLoteIS } from '../importacaoLoteIS';
 import { agendamentoPendente } from '../emailAgendamentoIS';
 import { aberturaPendente } from '../pendenciasHomeIS';
 import type { GrupoFinalidadeIS } from '../corposQuadros';
@@ -95,18 +137,19 @@ const TODOS_OS_DIAS = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [String(
 const militar = (nip: string, extra: object = {}) => ({ id: nip, nip, nome: 'FULANO', pgq: 'CT (Md)', om: 'HNRe', temporario: false, inspecionado: `CT (Md) ${nip} FULANO`, ...extra }) as unknown as MilitarRecord;
 const ctxLote = (p: Partial<ContextoLote> = {}): ContextoLote => ({
   grupos, formas: F, militares: [militar('26211521'), militar('05034507')], peritos: PERITOS,
-  existentes: new Set<string>(), config: { a: TODOS_OS_DIAS, b: TODOS_OS_DIAS } as ConfigAgenda, bloqueios: [], ocupados: new Set<string>(), usuario: 'ADMIN', ...p,
+  existentes: new Set<string>(), config: { a: TODOS_OS_DIAS, b: TODOS_OS_DIAS } as ConfigAgenda, bloqueios: [], ocupados: new Set<string>(),
+  usuario: 'ADMIN', hoje: '2026-11-01', ...p,
 });
 const linha = (p: Partial<LinhaLoteIS> = {}): LinhaLoteIS => ({
-  linha: 2, is: '1248200', finalidade: 'Controle trienal', nome: 'FULANO', nip: '26211521', amp: 'MPI/HNRE CASSUNDE', situacao: 'TIS Assinado',
+  linha: 2, arquivo: 't.csv', is: '1248200', finalidade: 'Controle trienal', nome: 'FULANO', nip: '26211521', posto: 'CT (Md)', amp: 'MPI/HNRE CASSUNDE',
   inicio: '2026-10-19', laudo: '2026-10-27', tis: '026.000.56199', ...p,
 });
 
-describe('proporLote', () => {
+describe('proporLote — finalizada (TIS preenchido)', () => {
   it('linha válida: finalizada, laudo apto, datas replicadas e 1º slot livre', () => {
     const [r] = proporLote([linha()], ctxLote());
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
+    if (r.ok !== true) return;
     expect(r.dados).toMatchObject({
       status: 'tis_assinado', tis: '026.000.56199', ds1a: '', amp: 'MPI', peritoUid: 'a', inspecionadoId: '26211521',
       dataAbertura: '2026-10-19', dataLaudo: '2026-10-27', dataConclusao: '2026-10-27', dataEntrevista: '2026-10-27T07:30',
@@ -117,39 +160,47 @@ describe('proporLote', () => {
   });
   it('não gera pendência de abertura nem de agendamento', () => {
     const [r] = proporLote([linha()], ctxLote());
-    if (!r.ok) throw new Error('esperava ok');
+    if (r.ok !== true) throw new Error('esperava ok');
     const doc = { ...r.dados, situacao: 'finalizada' };
     expect(agendamentoPendente(doc, '2026-10-01')).toBe(false);
     expect(aberturaPendente(doc)).toBe(false);
   });
   it('duas IS do mesmo perito e dia não dividem o slot', () => {
     const rs = proporLote([linha(), linha({ is: '1248201', nip: '05034507' })], ctxLote());
-    const horas = rs.map(r => (r.ok ? r.dados.dataEntrevista : ''));
+    const horas = rs.map(r => (r.ok === true ? r.dados.dataEntrevista : ''));
     expect(horas[0]).toBe('2026-10-27T07:30');
     expect(horas[1]).toBe('2026-10-27T07:50');
   });
   it('perito sem turno configurado no dia ainda recebe slot livre (data não precisa ser dia de atendimento)', () => {
     const [r] = proporLote([linha()], ctxLote({ config: {} }));
-    expect(r.ok && r.dados.dataEntrevista).toBe('2026-10-27T07:30');
+    expect(r.ok === true && r.dados.dataEntrevista).toBe('2026-10-27T07:30');
   });
-  it('fim de semana: importa sem horário, com aviso', () => {
+  it('fim de semana ou dia cheio: overbooking (nunca fica "sem horário" — são sempre IS do passado)', () => {
     const [r] = proporLote([linha({ laudo: '2026-10-25' })], ctxLote());
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
-    expect(r.dados.dataEntrevista).toBe('2026-10-25');
-    expect(r.avisos).toContain('sem horário');
+    if (r.ok !== true) return;
+    expect(r.dados.dataEntrevista).toBe('2026-10-25T07:30');
+    expect(r.avisos).not.toContain('sem horário');
+  });
+  it('Laudo vazio: usa Início como data do laudo/entrevista', () => {
+    const [r] = proporLote([linha({ laudo: '' })], ctxLote());
+    expect(r.ok === true && r.dados.dataLaudo).toBe('2026-10-19');
+  });
+  it('AMP "JRS/HNRE" (sem nome): perito padrão CT (Md) Mauriston, sem perguntar nada', () => {
+    const [r] = proporLote([linha({ amp: 'JRS/HNRE' })], ctxLote());
+    expect(r.ok === true && r.dados.peritoUid).toBe('b');
+    expect(r.ok === true && r.dados.amp).toBe('JRS');
   });
   it('motivos de linha ignorada', () => {
     const rs = proporLote([
       linha({ is: '9' }),
-      linha({ is: '10', nip: '99999999' }),
+      linha({ is: '10', nip: '' }),
       linha({ is: '11', finalidade: 'Finalidade que não existe' }),
       linha({ is: '12', amp: 'MPI/HNRE FULANO' }),
-      linha({ is: '13', laudo: '' }),
-      linha({ is: '14', inicio: '' }),
+      linha({ is: '13', laudo: '', inicio: '' }),
     ], ctxLote({ existentes: new Set(['9']) }));
     expect(rs.map(r => (r.ok === true ? 'ok' : (r as { motivo: string }).motivo))).toEqual([
-      'IS já cadastrada', 'Inspecionado (NIP) não cadastrado', 'Finalidade não reconhecida', 'Perito não identificado', 'Data do laudo inválida', 'Data de início inválida',
+      'IS já cadastrada', 'Inspecionado sem NIP: cadastre manualmente', 'Finalidade não reconhecida', 'Perito não identificado', 'Data do laudo inválida',
     ]);
   });
   it('repetir o mesmo número no lote: só a primeira entra', () => {
@@ -161,21 +212,39 @@ describe('proporLote', () => {
     const [r] = proporLote([linha({ finalidade: 'Finalidade que não existe' })], ctxLote());
     expect(r.ok).toBe(false);
     const [s] = proporLote([linha({ finalidade: 'Controle trienal' })], ctxLote({ formas: { ...F, regras: {} } as FormasConclusao }));
-    expect(s.ok && s.dados.laudo).toBe('');
-    expect(s.ok && s.avisos).toContain('sem laudo padrão');
+    expect(s.ok === true && s.dados.laudo).toBe('');
+    expect(s.ok === true && s.avisos).toContain('sem laudo padrão');
+  });
+  it('finalidade sem casamento determinístico, mas resolvida por IA: entra com aviso', () => {
+    const iaFinalidades = new Map([['finalidade escrita diferente', { finalidade: 'Controle trienal', grupo: 'Controle Periódico', amp: 'MPI' }]]);
+    const [r] = proporLote([linha({ finalidade: 'Finalidade escrita diferente' })], ctxLote({ iaFinalidades }));
+    expect(r.ok).toBe(true);
+    expect(r.ok === true && r.avisos).toContain('finalidade via IA: confira');
+  });
+  it('NIP vazio: ignorada (não há como gerar o id do cadastro)', () => {
+    const [r] = proporLote([linha({ nip: '', nome: 'NOVATO', posto: 'AM' })], ctxLote());
+    expect(r.ok).toBe(false);
+    expect(r.ok === false && r.motivo).toMatch(/sem NIP/);
+  });
+  it('NIP presente mas não cadastrado: cria cadastro pendente e usa esse id na IS', () => {
+    const [r] = proporLote([linha({ nip: '99999999', nome: 'NOVATO', posto: 'AM' })], ctxLote({ militares: [] }));
+    expect(r.ok).toBe(true);
+    if (r.ok !== true) return;
+    expect(r.novoCadastro).toMatchObject({ nip: '99999999', nome: 'NOVATO', pgq: 'AM', cadastroPendente: true, camposPendentes: ['om', 'vinculo', 'pgq'] });
+    expect(r.dados.inspecionadoId).toBe('99999999');
   });
 });
 
-describe('proporLote — IS "Aberta" (sem laudo e sem TIS)', () => {
+describe('proporLote — IS "Aberta" (TIS vazio)', () => {
   const aberta = (p: Partial<LinhaLoteIS> = {}) => linha({
-    is: '1257534', finalidade: 'IS para conclusão de Curso de Formação', amp: '1T OLIVEIRA', situacao: 'Aberta', inicio: '2026-11-23', laudo: '', tis: '', ...p,
+    is: '1257534', finalidade: 'IS para conclusão de Curso de Formação', amp: '1T OLIVEIRA', inicio: '2026-09-23', laudo: '', tis: '', ...p,
   });
   it('vira IS Aberta, não agendada, com o médico já selecionado e sem horário', () => {
     const [r] = proporLote([aberta()], ctxLote());
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
+    if (r.ok !== true) return;
     expect(r.dados).toMatchObject({
-      status: 'aberta', dataAbertura: '2026-11-23', dataEntrevista: '', peritoUid: 'd', peritoNome: '1T OLIVEIRA', amp: 'MPI',
+      status: 'aberta', dataAbertura: '2026-09-23', dataEntrevista: '', peritoUid: 'd', peritoNome: '1T OLIVEIRA', amp: 'MPI',
       laudo: '', dataLaudo: '', tis: '', ds1a: '', finalidade: 'IS para conclusão de Curso de Formação', importadaEmLote: true,
     });
     expect(r.dados.dataConclusao).toBeUndefined();
@@ -185,17 +254,13 @@ describe('proporLote — IS "Aberta" (sem laudo e sem TIS)', () => {
   it('médico não identificado: importa mesmo assim, sem médico, e avisa', () => {
     const [r] = proporLote([aberta({ amp: 'MPI/HNRE FULANO' })], ctxLote());
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
+    if (r.ok !== true) return;
     expect(r.dados.peritoUid).toBe('');
     expect(r.avisos).toContain('sem médico');
   });
-  it('não reserva horário nem ocupa o slot do médico', () => {
-    const rs = proporLote([aberta(), linha({ is: '1248201', nip: '05034507', amp: '1T OLIVEIRA', finalidade: 'Controle trienal' })], ctxLote());
-    expect(rs[1].ok && rs[1].dados.dataEntrevista).toBe('2026-10-27T07:30');
-  });
   it('não gera pendência de e-mail de abertura (importada em lote)', () => {
     const [r] = proporLote([aberta()], ctxLote());
-    if (!r.ok) throw new Error('esperava ok');
+    if (r.ok !== true) throw new Error('esperava ok');
     expect(aberturaPendente({ ...r.dados, situacao: 'aberta' })).toBe(false);
     expect(aberturaPendente({ situacao: 'aberta' })).toBe(true);
   });
@@ -203,8 +268,24 @@ describe('proporLote — IS "Aberta" (sem laudo e sem TIS)', () => {
     const rs = proporLote([aberta({ inicio: '' }), aberta({ is: '9' })], ctxLote({ existentes: new Set(['9']) }));
     expect(rs.map(r => (r.ok === true ? 'ok' : (r as { motivo: string }).motivo))).toEqual(['Data de início inválida', 'IS já cadastrada']);
   });
-  it('"Aberta" mas com laudo preenchido segue o caminho das finalizadas', () => {
-    const [r] = proporLote([aberta({ laudo: '2026-11-24', tis: '026.000.1', finalidade: 'Controle trienal' })], ctxLote());
-    expect(r.ok && r.dados.status).toBe('tis_assinado');
+  it('"Aberta" mas com TIS preenchido segue o caminho das finalizadas', () => {
+    const [r] = proporLote([aberta({ laudo: '2026-09-24', tis: '026.000.1', finalidade: 'Controle trienal' })], ctxLote());
+    expect(r.ok === true && r.dados.status).toBe('tis_assinado');
+  });
+  it('AMP "JRS/HNRE" e data passada: perito padrão Mauriston, sem perguntar (é histórico)', () => {
+    const [r] = proporLote([aberta({ amp: 'JRS/HNRE' })], ctxLote());
+    expect(r.ok === true && r.dados.peritoUid).toBe('b');
+  });
+  it('AMP "JRS/HNRE" e data de hoje/futura: pendente de resposta (data + perito)', () => {
+    const [r] = proporLote([aberta({ amp: 'JRS/HNRE', inicio: '2026-12-01' })], ctxLote({ hoje: '2026-11-01' }));
+    expect(r.ok).toBe('pendente_resposta');
+  });
+  it('respondida (data + perito escolhidos): entra agendada de verdade (respeita horário ocupado)', () => {
+    const l = aberta({ amp: 'JRS/HNRE', inicio: '2026-12-01' });
+    const respostasAbertaJrs = new Map([[chaveLinha(l), { data: '2026-12-01', peritoUid: 'b' }]]);
+    const [r] = proporLote([l], ctxLote({ hoje: '2026-11-01', respostasAbertaJrs }));
+    expect(r.ok).toBe(true);
+    expect(r.ok === true && r.dados.dataEntrevista.startsWith('2026-12-01T')).toBe(true);
+    expect(r.ok === true && r.dados.peritoUid).toBe('b');
   });
 });

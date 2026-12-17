@@ -344,6 +344,10 @@ export const Militares: React.FC = () => {
 
 /** Edição do cadastro (só Admin) — também usada pelo ⋮ da Ficha do inspecionado. */
 export const MilitarEdicao: React.FC<{ militar: MilitarRecord; oms: OrganizacaoMilitar[]; postos?: CorposQuadros['postos']; onClose: () => void; onSalvo: (nome: string) => void }> = ({ militar, oms, postos, onClose, onSalvo }) => {
+  // Cadastro parcial (importação em lote de IS): campos obrigatórios ainda por preencher, destacados (ring dourado + aviso).
+  const pendentes = new Set(militar.cadastroPendente ? militar.camposPendentes ?? [] : []);
+  const destaque = (campo: string) => (pendentes.has(campo) ? 'ring-2 ring-gold rounded-lg p-2 -m-2' : '');
+  const ajudaPendente = (campo: string, help?: string) => (pendentes.has(campo) ? 'Pendente: complete este campo (cadastro criado pela importação em lote de IS).' : help);
   const [nome, setNome] = useState(militar.nome);
   const [sexo, setSexo] = useState<SexoInspecionado | ''>(militar.sexo ?? '');
   const [nip, setNip] = useState(formatNip(militar.nip));
@@ -393,6 +397,8 @@ export const MilitarEdicao: React.FC<{ militar: MilitarRecord; oms: OrganizacaoM
         celular: celular.replace(/\D/g, ''), dataNascimento,
         inspecionado: montarInspecionado(pgqFinal, nip, nomeFinal),
         ...(ehMilitar ? { om: omSigla, temporario: vinculo === 'Temporário', rm1: situacao === 'RM1', refo: situacao === 'Refº' } : {}),
+        // Cadastro parcial (importação em lote de IS) completado: sai das Pendências do Admin.
+        ...(militar.cadastroPendente ? { cadastroPendente: false, camposPendentes: [] } : {}),
       };
       // O id do cadastro é o NIP só com dígitos: NIP novo = documento movido para o id novo.
       const idNovo = nip.replace(/\D/g, '');
@@ -431,7 +437,7 @@ export const MilitarEdicao: React.FC<{ militar: MilitarRecord; oms: OrganizacaoM
               {a => <input {...a} type="text" value={`${militar.titularPosto ?? ''} ${militar.titularNome ?? ''}`.trim()} readOnly disabled />}
             </Field>
           ) : (
-            <Field label={ehMilitar ? 'Posto/Graduação/Quadro' : 'Posto/Graduação do pensionista'} required error={erros.pgq} help={ehMilitar ? 'Ex.: "CT (Md)", "1SG-EF".' : 'Ex.: "PENS-CMG".'}>
+            <Field className={destaque('pgq')} label={ehMilitar ? 'Posto/Graduação/Quadro' : 'Posto/Graduação do pensionista'} required error={erros.pgq} help={ajudaPendente('pgq', ehMilitar ? 'Ex.: "CT (Md)", "1SG-EF".' : 'Ex.: "PENS-CMG".')}>
               {a => <input {...a} type="text" value={pgq} onChange={e => setPgq(e.target.value)} autoComplete="off" />}
             </Field>
           )}
@@ -441,7 +447,8 @@ export const MilitarEdicao: React.FC<{ militar: MilitarRecord; oms: OrganizacaoM
         </div>
         {ehMilitar && (
           <Autocomplete
-            label="OM" required={!situacao} error={erros.om}
+            className={destaque('om')}
+            label="OM" required={!situacao} error={erros.om} help={ajudaPendente('om')}
             valor={omTexto} opcoes={opcoesOm}
             onDigitar={t => { setOmTexto(t); setOmSigla(t === militar.om ? militar.om : ''); }}
             onSelecionar={o => { setOmTexto(`${o.principal} — ${o.secundaria}`); setOmSigla(o.principal); }}
@@ -458,7 +465,12 @@ export const MilitarEdicao: React.FC<{ militar: MilitarRecord; oms: OrganizacaoM
             {a => <input {...a} type="tel" inputMode="numeric" placeholder="(00) 00000-0000" value={celular} onChange={e => setCelular(formatCelular(e.target.value))} maxLength={15} autoComplete="off" />}
           </Field>
         </div>
-        {ehMilitar && <ChoiceGroup<'Carreira' | 'Temporário' | 'Inativo'> label="Vínculo" value={vinculo} onChange={v => { setVinculo(v); if (v !== 'Inativo') { setSituacao(''); if (postos) setPgq(p => aplicarSituacaoAoPgq(p, '', postos)); } }} options={[{ value: 'Carreira', label: 'Carreira' }, { value: 'Temporário', label: 'Temporário' }, { value: 'Inativo', label: 'Inativo' }]} />}
+        {ehMilitar && (
+          <div className={destaque('vinculo')}>
+            <ChoiceGroup<'Carreira' | 'Temporário' | 'Inativo'> label="Vínculo" value={vinculo} onChange={v => { setVinculo(v); if (v !== 'Inativo') { setSituacao(''); if (postos) setPgq(p => aplicarSituacaoAoPgq(p, '', postos)); } }} options={[{ value: 'Carreira', label: 'Carreira' }, { value: 'Temporário', label: 'Temporário' }, { value: 'Inativo', label: 'Inativo' }]} />
+            {pendentes.has('vinculo') && <p className="mt-1 text-xs font-semibold text-gold-ink">Pendente: confirme o vínculo (cadastro criado pela importação em lote de IS).</p>}
+          </div>
+        )}
         {ehMilitar && vinculo === 'Inativo' && (
           <div className="flex flex-wrap items-center gap-x-6" role="group" aria-label="Situação na carreira">
             {(['RM1', 'Refº'] as const).map(v => (
