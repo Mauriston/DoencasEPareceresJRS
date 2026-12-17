@@ -33,7 +33,8 @@ export interface MilitarDoc {
   titularNome?: string;
   titularPosto?: string;
   om: string;
-  temporario: boolean;
+  /** Opcional só em cadastro parcial (`cadastroPendente`); demais cadastros sempre gravam um valor. */
+  temporario?: boolean;
   /** Posto/graduação/quadro, ex.: "CT (Md)", "1SG-EF". */
   pgq: string;
   nip: string;
@@ -62,6 +63,11 @@ export interface MilitarDoc {
   crm?: string;
   rqe?: string;
   fotoUrl?: string;
+  /** Cadastro criado automaticamente pela importação em lote de IS (CSV do SINAIS), com dados incompletos
+   * (sem OM, sem vínculo definido): entra nas Pendências do Admin até os `camposPendentes` serem preenchidos. */
+  cadastroPendente?: boolean;
+  /** Nomes dos campos obrigatórios ainda por preencher ('om', 'vinculo', 'pgq'), destacados na edição do cadastro. */
+  camposPendentes?: string[];
 }
 export type MilitarRecord = MilitarDoc & { id: string };
 

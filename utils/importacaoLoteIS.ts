@@ -1,34 +1,43 @@
 // Ficheiro: utils/importacaoLoteIS.ts
-// Importação em lote de IS já finalizadas a partir de CSV (botão exclusivo do Admin em Inspeções).
-// Regras puras: leitor do CSV, laudo apto padrão, perito pelo AMP e proposta por linha (com horário retroativo
-// no primeiro slot livre do perito). A gravação fica em services/firestoreInspecoes.ts (importarLoteIS).
-// Design: docs/superpowers/specs/2026-11-30-importacao-lote-is-csv-design.md. Testes: utils/__tests__/importacaoLoteIS.test.ts.
+// Importação em lote de IS a partir do CSV exportado do SINAIS (botão exclusivo do Admin em Inspeções).
+// Regras puras: leitor do CSV (inclusive a célula multilinha "Inspecionado"), laudo apto padrão, perito
+// pelo AMP (com CT (Md) Mauriston como perito padrão do AMP "JRS/HNRE" sem nome) e proposta por linha
+// (com horário retroativo no primeiro slot livre do perito, e overbooking quando o dia já está cheio).
+// A gravação fica em services/firestoreInspecoes.ts (importarLoteIS) e services/firestoreMilitares.ts
+// (criarMilitaresEmLote, para os cadastros parciais). Finalidade sem casamento determinístico é resolvida
+// por IA antes de chamar proporLote (services/finalidadeIA.ts), e o resultado entra em `ContextoLote.iaFinalidades`.
+// Design: docs/superpowers/specs/2026-12-17-importacao-lote-is-csv-sinais-design.md.
+// Testes: utils/__tests__/importacaoLoteIS.test.ts.
 import { normalizarNip } from './dados';
+import { formatNip } from './format';
 import { acharFinalidade, ampDaJunta, dataDoSinais, numeroDaIs } from './importacaoIS';
-import { normalizarBusca, type GrupoFinalidadeIS } from './corposQuadros';
-import { normalizarTexto } from './destinatariosIS';
+import { normalizarBusca, montarInspecionado, type GrupoFinalidadeIS } from './corposQuadros';
 import { regraDaIS, type FormasConclusao, type TipoServico } from './validacaoLaudo';
 import { tipoServicoDoCadastro, vinculoDoCadastro } from './contextoLaudo';
-import { chavesOcupadas, duracaoDoGrupo, type BloqueioAgenda, type ConfigAgenda } from './inspecoes';
+import { chavesOcupadas, duracaoDoGrupo, TURNOS, slotsDoTurno, type BloqueioAgenda, type ConfigAgenda } from './inspecoes';
 import { slotsLivresDoDia } from './disponibilidadeAgenda';
-import type { MilitarRecord } from '../services/firestoreMilitares';
+import type { MilitarDoc, MilitarRecord } from '../services/firestoreMilitares';
 import type { AmpIS, DadosImportacaoIS } from '../services/firestoreInspecoes';
 import type { PeritoIS } from '../services/peritosIS';
 
 export interface LinhaLoteIS {
   /** Nº da linha no arquivo (cabeçalho = 1). */
   linha: number;
-  is: string; finalidade: string; nome: string; nip: string; amp: string; situacao: string;
+  /** Nome do arquivo de origem (vários CSVs podem ser importados juntos). */
+  arquivo: string;
+  is: string; finalidade: string; nome: string; nip: string; posto: string; amp: string;
   /** AAAA-MM-DD ou '' se ausente/ilegível. */
   inicio: string; laudo: string; tis: string;
 }
 
-const COLUNAS_OBRIGATORIAS = ['is', 'finalidade', 'nip', 'amp', 'inicio', 'laudo'] as const;
-const ROTULOS: Record<string, string> = { is: 'IS', finalidade: 'Finalidade', nip: 'NIP', amp: 'AMP', inicio: 'Início', laudo: 'Laudo' };
+const COLUNAS_OBRIGATORIAS = ['codigo', 'finalidade', 'inspecionado', 'amp', 'inicio', 'laudo', 'tis'] as const;
+const ROTULOS: Record<string, string> = {
+  codigo: 'Código', finalidade: 'Finalidade', inspecionado: 'Inspecionado', amp: 'AMP', inicio: 'Início', laudo: 'Laudo', tis: 'TIS',
+};
 
 const chaveColuna = (t: string): string => normalizarBusca(t).toLowerCase().replace(/[^a-z0-9]/g, '');
 
-/** Divide o texto em linhas de campos, respeitando aspas ("" = aspas literal). */
+/** Divide o texto em linhas de campos, respeitando aspas ("" = aspas literal; quebra de linha dentro de aspas faz parte do campo). */
 const dividirCsv = (texto: string, sep: string): string[][] => {
   const linhas: string[][] = [];
   let campo = ''; let linha: string[] = []; let aspas = false;
@@ -46,9 +55,28 @@ const dividirCsv = (texto: string, sep: string): string[][] => {
   return linhas;
 };
 
-/** Lê o CSV do lote. `erro` quando falta coluna obrigatória. Linhas totalmente em branco são descartadas. */
-export const lerCsvLoteIS = (texto: string): { linhas: LinhaLoteIS[]; erro?: string } => {
-  const limpo = texto.replace(/^﻿/, '');
+/**
+ * Nome, NIP e posto/graduação da célula "Inspecionado" do SINAIS: 1ª linha não vazia = nome; a 1ª linha que
+ * começa com "NIP" traz o NIP (só dígitos); a última linha não vazia, entre parênteses, traz o posto/graduação
+ * ("(AM)", "(Outros)" = sem posto reconhecido — civil/dependente/pensionista sem NIP, neste export).
+ */
+export const parseInspecionadoSinais = (celula: string): { nome: string; nip: string; posto: string } => {
+  const linhas = String(celula || '')
+    .split('\n')
+    .map(l => l.replace(/[\u00A0\t]/g, ' ').trim())
+    .filter(Boolean);
+  const nome = (linhas[0] || '').toUpperCase();
+  const linhaNip = linhas.find(l => /^NIP\b/i.test(l));
+  const nip = normalizarNip((linhaNip || '').replace(/^NIP\s*/i, ''));
+  const ultima = linhas[linhas.length - 1] || '';
+  const m = ultima.match(/^\(([^)]*)\)$/);
+  const posto = (m ? m[1] : '').trim();
+  return { nome, nip, posto };
+};
+
+/** Lê o CSV do SINAIS (encoding e separador já tratados por quem chama). `erro` quando falta coluna obrigatória. */
+export const lerCsvLoteIS = (texto: string, arquivo = ''): { linhas: LinhaLoteIS[]; erro?: string } => {
+  const limpo = texto.replace(/^\uFEFF/, '');
   const primeira = limpo.split('\n', 1)[0] || '';
   const sep = (primeira.match(/;/g) || []).length >= (primeira.match(/,/g) || []).length ? ';' : ',';
   const todas = dividirCsv(limpo, sep);
@@ -61,10 +89,11 @@ export const lerCsvLoteIS = (texto: string): { linhas: LinhaLoteIS[]; erro?: str
   const linhas: LinhaLoteIS[] = [];
   todas.slice(1).forEach((cols, i) => {
     if (cols.every(c => !c.trim())) return;
+    const insp = parseInspecionadoSinais(get(cols, 'inspecionado'));
     linhas.push({
-      linha: i + 2,
-      is: numeroDaIs(get(cols, 'is')), finalidade: get(cols, 'finalidade'), nome: get(cols, 'nome'),
-      nip: normalizarNip(get(cols, 'nip')), amp: get(cols, 'amp'), situacao: get(cols, 'situacao'),
+      linha: i + 2, arquivo,
+      is: numeroDaIs(get(cols, 'codigo')), finalidade: get(cols, 'finalidade'),
+      nome: insp.nome, nip: insp.nip, posto: insp.posto, amp: get(cols, 'amp'),
       inicio: dataDoSinais(get(cols, 'inicio')), laudo: dataDoSinais(get(cols, 'laudo')), tis: get(cols, 'tis'),
     });
   });
@@ -105,6 +134,21 @@ export const peritoDoAmp = (amp: string, peritos: PeritoIS[]): PeritoIS | null =
   return casam.length === 1 ? casam[0] : null;
 };
 
+/** CT (Md) Mauriston (Presidente da JRS): perito padrão do AMP "JRS/HNRE" quando a coluna não nomeia ninguém. */
+export const peritoMauriston = (peritos: PeritoIS[]): PeritoIS | null =>
+  peritos.find(p => palavras(`${p.usuario} ${p.nome}`).some(w => w.startsWith('mauriston'))) ?? null;
+
+/**
+ * Perito da linha: `AMP` "MPI/HNRE <nome>" casa pelo nome (peritoDoAmp); "JRS/HNRE" (ou com outra junta
+ * em seguida, ex. "JRS/HNRE ... JSD/COM3ªDN", ou qualquer AMP sem nome identificável de uma junta JRS)
+ * cai no perito padrão (CT (Md) Mauriston).
+ */
+export const peritoDaLinha = (amp: string, peritos: PeritoIS[]): PeritoIS | null => {
+  const nomeado = peritoDoAmp(amp, peritos);
+  if (nomeado) return nomeado;
+  return ampDaJunta(amp) === 'JRS' ? peritoMauriston(peritos) : null;
+};
+
 // ---------------------------------------------------------------------------
 // Proposta por linha
 // ---------------------------------------------------------------------------
@@ -122,41 +166,108 @@ export interface ContextoLote {
   ocupados: Set<string>;
   /** Login do Admin que importa (criadoPor). */
   usuario: string;
+  /** Finalidade (texto do CSV) → casamento achado por IA quando `acharFinalidade` não achou nada; `null` = IA também não achou. */
+  iaFinalidades?: Map<string, { finalidade: string; grupo: string; amp: string } | null>;
+  /** IS abertas de hoje/futuro com AMP "JRS/HNRE" que o Admin já respondeu na prévia (data + perito escolhidos). */
+  respostasAbertaJrs?: Map<string, { data: string; peritoUid: string }>;
+  /** Hoje (AAAA-MM-DD); usado só para decidir se uma IS aberta "JRS/HNRE" precisa de resposta do Admin. */
+  hoje: string;
 }
 
 export type ResultadoLinha =
-  | { linha: LinhaLoteIS; ok: true; dados: DadosImportacaoIS; avisos: string[] }
-  | { linha: LinhaLoteIS; ok: false; motivo: string };
+  | { linha: LinhaLoteIS; ok: true; dados: DadosImportacaoIS; avisos: string[]; novoCadastro?: MilitarDoc }
+  | { linha: LinhaLoteIS; ok: false; motivo: string }
+  /** IS aberta, AMP "JRS/HNRE", data de hoje ou futura: falta o Admin escolher data de agendamento e perito na prévia. */
+  | { linha: LinhaLoteIS; ok: 'pendente_resposta'; motivo: string };
 
 const TURNOS_TODOS_OS_DIAS = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [String(d), { manha: true, tarde: true }]));
 
+/** Chave de `iaFinalidades`/duplicatas: texto da finalidade normalizado (maiúsculas/acentos fora). */
+export const chaveFinalidadeTexto = (t: string): string => normalizarBusca(t).toLowerCase().trim();
+
+/** Chave de `respostasAbertaJrs`: arquivo + linha (uma linha pode repetir o nº entre arquivos diferentes). */
+export const chaveLinha = (l: Pick<LinhaLoteIS, 'arquivo' | 'linha'>): string => `${l.arquivo}:${l.linha}`;
+
+/** Primeiro horário do 1º turno do dia, ignorando turno configurado, bloqueios e horários já ocupados (overbooking: só para IS do passado já finalizadas, onde não há agenda real a proteger). */
+const horaDeOverbooking = (): string => {
+  for (const t of TURNOS) {
+    const slots = slotsDoTurno(t.id);
+    if (slots.length) return slots[0];
+  }
+  return '08:00';
+};
+
 /**
  * Propõe a gravação de cada linha, em ordem. A entrevista ocupa o 1º slot livre do perito na Data Laudo (retroativo);
- * se o perito não atende naquele dia, vale qualquer turno útil livre (a data não precisa ser dia de atendimento dele).
- * Os slots tomados por linhas anteriores do lote contam como ocupados.
+ * sem slot livre (fora do turno dele, dia cheio etc.), usa overbooking (qualquer horário do 1º turno do dia) — são
+ * sempre IS do passado (TIS já assinado). Os slots tomados por linhas anteriores do lote contam como ocupados.
  */
 export const proporLote = (linhas: LinhaLoteIS[], ctx: ContextoLote): ResultadoLinha[] => {
   const ocupados = new Set(ctx.ocupados);
   const existentes = new Set(ctx.existentes);
+  const militaresPorNip = new Map(ctx.militares.map(m => [m.id, m]));
+
   return linhas.map((l): ResultadoLinha => {
     const recusa = (motivo: string): ResultadoLinha => ({ linha: l, ok: false, motivo });
     if (!l.is) return recusa('Nº da IS ausente');
     if (existentes.has(l.is)) return recusa('IS já cadastrada');
-    const militar = ctx.militares.find(m => m.id === l.nip);
-    if (!militar) return recusa('Inspecionado (NIP) não cadastrado');
-    const achada = acharFinalidade(l.finalidade, ctx.grupos);
-    if (!achada) return recusa('Finalidade não reconhecida');
-    const perito = peritoDoAmp(l.amp, ctx.peritos);
 
-    // Situação "Aberta" sem laudo e sem TIS: IS Aberta e não agendada, com o médico já selecionado (se for identificado).
-    if (normalizarTexto(l.situacao) === 'aberta' && !l.laudo && !l.tis) {
+    let militar = militaresPorNip.get(l.nip) ?? null;
+    let novoCadastro: MilitarDoc | undefined;
+    if (!militar) {
+      if (!l.nip || l.nip.length !== 8) return recusa('Inspecionado sem NIP: cadastre manualmente');
+      const nipFormatado = formatNip(l.nip);
+      novoCadastro = {
+        nip: l.nip, nome: l.nome, pgq: l.posto, inspecionado: montarInspecionado(l.posto, nipFormatado, l.nome),
+        om: '', temporario: undefined, ativo: true, email: '',
+        cadastroPendente: true, camposPendentes: ['om', 'vinculo', 'pgq'],
+      };
+      militar = { id: l.nip, ...novoCadastro } as MilitarRecord;
+    }
+
+    let achada = acharFinalidade(l.finalidade, ctx.grupos);
+    let viaIA = false;
+    if (!achada && ctx.iaFinalidades) {
+      const achadaIA = ctx.iaFinalidades.get(chaveFinalidadeTexto(l.finalidade));
+      if (achadaIA) { achada = achadaIA; viaIA = true; }
+    }
+    if (!achada) return recusa('Finalidade não reconhecida');
+
+    const junta = ampDaJunta(l.amp);
+    const avisosFinalidade = viaIA ? ['finalidade via IA: confira'] : [];
+
+    // TIS vazio: IS Aberta e não agendada (médico já selecionado quando identificável).
+    if (!l.tis) {
       if (!l.inicio) return recusa('Data de início inválida');
+      const futuraOuHoje = l.inicio >= ctx.hoje;
+      if (junta === 'JRS' && futuraOuHoje) {
+        const resposta = ctx.respostasAbertaJrs?.get(chaveLinha(l));
+        if (!resposta) return { linha: l, ok: 'pendente_resposta', motivo: 'IS aberta de hoje/futura (JRS): escolha data e perito' };
+        const perito = ctx.peritos.find(p => p.uid === resposta.peritoUid) ?? null;
+        if (!perito) return recusa('Perito escolhido não encontrado');
+        const duracao = duracaoDoGrupo(achada.grupo);
+        const hora = slotsLivresDoDia(perito.uid, resposta.data, ctx.config, ctx.bloqueios, ocupados, duracao)[0];
+        const dataEntrevista = hora ? `${resposta.data}T${hora}` : '';
+        if (hora) chavesOcupadas(perito.uid, dataEntrevista, duracao).forEach(k => ocupados.add(k));
+        existentes.add(l.is);
+        return {
+          linha: l, ok: true, avisos: [...avisosFinalidade, ...(hora ? [] : ['sem horário'])], novoCadastro,
+          dados: {
+            dataAbertura: l.inicio, dataEntrevista, finalidade: achada.finalidade, grupoFinalidade: achada.grupo,
+            amp: (junta || achada.amp) as AmpIS,
+            peritoUid: perito.uid, peritoNome: perito.usuario, peritoGmail: perito.gmail,
+            inspecionadoId: militar.id, inspecionado: militar.inspecionado,
+            laudo: '', dataLaudo: '', restricoes: '', tis: '', ds1a: '', status: 'aberta', criadoPor: ctx.usuario, importadaEmLote: true,
+          } as DadosImportacaoIS,
+        };
+      }
+      const perito = peritoDaLinha(l.amp, ctx.peritos);
       existentes.add(l.is);
       return {
-        linha: l, ok: true, avisos: perito ? [] : ['sem médico'],
+        linha: l, ok: true, avisos: perito ? avisosFinalidade : [...avisosFinalidade, 'sem médico'], novoCadastro,
         dados: {
           dataAbertura: l.inicio, dataEntrevista: '', finalidade: achada.finalidade, grupoFinalidade: achada.grupo,
-          amp: (ampDaJunta(l.amp) || achada.amp) as AmpIS,
+          amp: (junta || achada.amp) as AmpIS,
           peritoUid: perito?.uid ?? '', peritoNome: perito?.usuario ?? '', peritoGmail: perito?.gmail ?? '',
           inspecionadoId: militar.id, inspecionado: militar.inspecionado,
           laudo: '', dataLaudo: '', restricoes: '', tis: '', ds1a: '', status: 'aberta', criadoPor: ctx.usuario, importadaEmLote: true,
@@ -164,32 +275,31 @@ export const proporLote = (linhas: LinhaLoteIS[], ctx: ContextoLote): ResultadoL
       };
     }
 
+    // TIS preenchido: IS Finalizada (TIS assinado), mesmo sem DS-1a.
+    const perito = peritoDaLinha(l.amp, ctx.peritos);
     if (!perito) return recusa('Perito não identificado');
-    if (!l.laudo) return recusa('Data do laudo inválida');
-    if (!l.inicio) return recusa('Data de início inválida');
+    const dataLaudo = l.laudo || l.inicio;
+    if (!dataLaudo) return recusa('Data do laudo inválida');
 
-    const avisos: string[] = [];
+    const avisos = [...avisosFinalidade];
     const laudo = laudoAptoPadrao(ctx.formas, achada.finalidade, vinculoDoCadastro(militar), tipoServicoDoCadastro(militar)) ?? '';
     if (!laudo) avisos.push('sem laudo padrão');
 
     const duracao = duracaoDoGrupo(achada.grupo);
-    const livres = (config: ConfigAgenda) => slotsLivresDoDia(perito.uid, l.laudo, config, ctx.bloqueios, ocupados, duracao);
-    const hora = livres(ctx.config)[0] ?? livres({ [perito.uid]: TURNOS_TODOS_OS_DIAS })[0];
-    let dataEntrevista = l.laudo;
-    if (hora) {
-      dataEntrevista = `${l.laudo}T${hora}`;
-      chavesOcupadas(perito.uid, dataEntrevista, duracao).forEach(k => ocupados.add(k));
-    } else avisos.push('sem horário');
+    const livres = (config: ConfigAgenda) => slotsLivresDoDia(perito.uid, dataLaudo, config, ctx.bloqueios, ocupados, duracao);
+    const hora = livres(ctx.config)[0] ?? livres({ [perito.uid]: TURNOS_TODOS_OS_DIAS })[0] ?? horaDeOverbooking();
+    const dataEntrevista = `${dataLaudo}T${hora}`;
+    chavesOcupadas(perito.uid, dataEntrevista, duracao).forEach(k => ocupados.add(k));
 
     existentes.add(l.is);
     return {
-      linha: l, ok: true, avisos,
+      linha: l, ok: true, avisos, novoCadastro,
       dados: {
-        dataAbertura: l.inicio, dataEntrevista, finalidade: achada.finalidade, grupoFinalidade: achada.grupo,
-        amp: (ampDaJunta(l.amp) || achada.amp) as AmpIS,
+        dataAbertura: l.inicio || dataLaudo, dataEntrevista, finalidade: achada.finalidade, grupoFinalidade: achada.grupo,
+        amp: (junta || achada.amp) as AmpIS,
         peritoUid: perito.uid, peritoNome: perito.usuario, peritoGmail: perito.gmail,
         inspecionadoId: militar.id, inspecionado: militar.inspecionado,
-        laudo, dataLaudo: l.laudo, dataConclusao: l.laudo, restricoes: '', tis: l.tis, ds1a: '',
+        laudo, dataLaudo, dataConclusao: dataLaudo, restricoes: '', tis: l.tis, ds1a: '',
         status: 'tis_assinado', criadoPor: ctx.usuario,
         importadaEmLote: true, emailsDispensados: { agendamento: dataEntrevista },
       } as DadosImportacaoIS,

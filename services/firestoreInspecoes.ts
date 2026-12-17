@@ -359,12 +359,19 @@ export const importarInspecao = async (id: string, dados: DadosImportacaoIS, atu
 /**
  * Importação em lote (CSV, Admin): grava cada proposta de utils/importacaoLoteIS.ts em sequência, sem push por IS.
  * O horário (dataEntrevista com hora) é reservado; se outra IS o tomou no meio-tempo, regrava só com a data
- * (relatado em `semHorario`). Erro numa IS não interrompe o lote.
+ * (relatado em `semHorario`). Erro numa IS não interrompe o lote. `novosCadastros` (inspecionados sem cadastro,
+ * criados automaticamente como pendência do Admin) são gravados antes das IS, numa só vez.
  */
 export const importarLoteIS = async (
   propostas: { is: string; dados: DadosImportacaoIS }[],
   onProgresso?: (feitas: number, total: number) => void,
-): Promise<{ gravadas: string[]; semHorario: string[]; falhas: { is: string; erro: string }[] }> => {
+  novosCadastros: import('./firestoreMilitares').MilitarDoc[] = [],
+): Promise<{ gravadas: string[]; semHorario: string[]; falhas: { is: string; erro: string }[]; cadastrosCriados: number }> => {
+  let cadastrosCriados = 0;
+  if (novosCadastros.length) {
+    const { criarMilitaresEmLote } = await import('./firestoreMilitares');
+    cadastrosCriados = await criarMilitaresEmLote(novosCadastros);
+  }
   const gravadas: string[] = []; const semHorario: string[] = []; const falhas: { is: string; erro: string }[] = [];
   for (const [i, p] of propostas.entries()) {
     try {
@@ -383,7 +390,7 @@ export const importarLoteIS = async (
     }
     onProgresso?.(i + 1, propostas.length);
   }
-  return { gravadas, semHorario, falhas };
+  return { gravadas, semHorario, falhas, cadastrosCriados };
 };
 
 /** Cancela a IS (situação Finalizada) e libera o horário reservado. */

@@ -439,6 +439,16 @@ export const Home: React.FC = () => {
       detalhe: 'E-mails · Abertura de IS', tag: { rotulo: 'Enviar', tom: 'attention' }, to: '/inspecoes?situacao=aberta', ordem: 805,
     });
   }
+  // Cadastros criados pela importação em lote de IS (CSV do SINAIS) com OM/Vínculo pendentes: só Admin.
+  if (perfil === 'admin') {
+    militares.filter(m => m.cadastroPendente).forEach(m => {
+      pendencias.push({
+        id: `cadastro-pendente:${m.id}`, icone: 'person_edit', titulo: `Completar cadastro — ${m.nome}`,
+        detalhe: 'Inspecionado criado pela importação em lote de IS · OM e Vínculo pendentes',
+        tag: { rotulo: 'Completar', tom: 'attention' }, to: `${fichaPath(m.id)}?editar=1`, ordem: 870,
+      });
+    });
+  }
   // IS de concurso atrasadas: quando o contador não está na faixa do perfil, a pendência entra aqui (agregada).
   if (qtdConcursoAtrasadas > 0 && !naFaixa('concurso-atrasadas')) {
     const nomes = [...new Set(diasAtrasados.map(d => d.nome))];
