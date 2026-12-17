@@ -33,7 +33,7 @@ interface Props {
 }
 
 export const AgendarDialog: React.FC<Props> = ({ inspecao, peritos, config, bloqueios: bloqueiosReais, inspecoes, onClose, onAgendada, dataInicial, horaInicial, peritoInicial }) => {
-  // IS do MPI: na janela de dezembro os médicos da JRS também entram (depois dos do MPI); fora dela ficam bloqueados.
+  // IS do MPI: os médicos da JRS também entram, permanentemente, depois dos do MPI.
   const candidatos = useMemo(() => candidatosAgendaDoAmp(peritos, inspecao.amp), [peritos, inspecao.amp]);
   const bloqueios = useMemo(() => bloqueiosParaAmp(bloqueiosReais, peritos, inspecao.amp), [bloqueiosReais, peritos, inspecao.amp]);
   const [peritoUid, setPeritoUid] = useState('');

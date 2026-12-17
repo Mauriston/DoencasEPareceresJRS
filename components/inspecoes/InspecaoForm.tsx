@@ -185,7 +185,7 @@ export const InspecaoForm: React.FC<Props> = ({ militares, peritos, config, bloq
 
   // O AMP é o da competência da finalidade; trocar de finalidade pode invalidar o perito.
   const peritosDoAmpAtual = useMemo(() => (ampCompetente ? peritosDoAmp(peritos, ampCompetente) : []), [peritos, ampCompetente]);
-  // Agenda da entrevista: IS do MPI também aceita os médicos da JRS na janela de dezembro (utils/agendaJrsMpi.ts); fora dela eles ficam bloqueados.
+  // Agenda da entrevista: IS do MPI também aceita os médicos da JRS, permanentemente (utils/agendaJrsMpi.ts).
   const candidatosAgenda = useMemo(() => (ampCompetente ? candidatosAgendaDoAmp(peritos, ampCompetente) : []), [peritos, ampCompetente]);
   const bloqueios = useMemo(() => (ampCompetente ? bloqueiosParaAmp(bloqueiosReais, peritos, ampCompetente) : bloqueiosReais), [bloqueiosReais, peritos, ampCompetente]);
   useEffect(() => {
