@@ -41,6 +41,12 @@ describe('pendências da Início (IS)', () => {
     expect(semMinutaMsg({ ...csv, ds1a: '   ' }, false)).toBe(false);
     expect(semMinutaMsg({ ...csv, ds1a: '2026Z12DAEA' }, false)).toBe(true);
   });
+  it('sem minuta MSG: exceção à exceção — ds1aPendenteLote entra na pendência mesmo sem DS-1A', () => {
+    const csv = { situacao: 'finalizada', status: 'tis_assinado', finalidade: 'Controle trienal', grupoFinalidade: 'Controle Periódico', laudo: 'Apto para Controle trienal', tis: '026.000.56199', ds1a: '' };
+    expect(semMinutaMsg({ ...csv, ds1aPendenteLote: true }, false)).toBe(true);
+    expect(semMinutaMsg({ ...csv, ds1aPendenteLote: true }, true)).toBe(false);
+    expect(semMinutaMsg({ ...csv, ds1aPendenteLote: true, status: 'cancelada' }, false)).toBe(false);
+  });
   it('linha da pendência de Minuta MSG: nº da IS e a finalidade', () => {
     expect(detalheMinutaMsg({ is: 1224732, finalidade: 'Controle trienal' })).toBe('IS 1224732 · Controle trienal');
     expect(detalheMinutaMsg({ is: 1224732, finalidade: '' })).toBe('IS 1224732');

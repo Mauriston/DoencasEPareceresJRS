@@ -793,7 +793,7 @@ export const Inspecoes: React.FC = () => {
 
       {importandoLote && ehAdmin && usuario && (
         <ImportarLoteISDialog
-          militares={militares} peritos={peritos} config={config} bloqueios={bloqueiosTodos} inspecoes={lista ?? []} usuario={usuario.usuario}
+          militares={militares} peritos={peritos} config={config} bloqueios={bloqueiosTodos} inspecoes={lista ?? []} usuario={usuario.usuario} uid={usuario.uid}
           onClose={() => setImportandoLote(false)}
           onConcluido={n => avisar(`${n} IS importada${n !== 1 ? 's' : ''} em lote.`)}
         />

@@ -12,7 +12,7 @@ import type { PeritoIS } from '../../services/peritosIS';
 import { carregarFinalidadesIS } from '../../utils/corposQuadros';
 import { carregarFormasConclusao } from '../../utils/validacaoLaudo';
 import {
-  lerCsvLoteIS, proporLote, chaveLinha,
+  lerCsvLoteIS, proporLote, chaveLinha, MOTIVO_PENDENTE_MSG_LOTE,
   type LinhaLoteIS, type ResultadoLinha,
 } from '../../utils/importacaoLoteIS';
 import { ocupadosDe, hojeISO, type BloqueioAgenda, type ConfigAgenda } from '../../utils/inspecoes';
@@ -25,12 +25,13 @@ interface Props {
   bloqueios: BloqueioAgenda[];
   inspecoes: InspecaoRecord[];
   usuario: string;
+  uid: string;
   onClose: () => void;
   /** Lote gravado (≥ 1 IS): a página avisa e recarrega. */
   onConcluido: (gravadas: number) => void;
 }
 
-interface Relatorio { gravadas: number; semHorario: string[]; falhas: { is: string; erro: string }[]; cadastrosCriados: number }
+interface Relatorio { gravadas: number; semHorario: string[]; falhas: { is: string; erro: string }[]; cadastrosCriados: number; semMinuta: string[] }
 
 const fmt = (iso: string) => (iso ? iso.split('-').reverse().join('/') : '—');
 
@@ -42,7 +43,7 @@ const lerArquivoTexto = async (f: File): Promise<string> => {
   return t;
 };
 
-export const ImportarLoteISDialog: React.FC<Props> = ({ militares, peritos, config, bloqueios, inspecoes, usuario, onClose, onConcluido }) => {
+export const ImportarLoteISDialog: React.FC<Props> = ({ militares, peritos, config, bloqueios, inspecoes, usuario, uid, onClose, onConcluido }) => {
   const entrada = useRef<HTMLInputElement>(null);
   const [arrastando, setArrastando] = useState(false);
   const [lendo, setLendo] = useState(false);
@@ -50,6 +51,8 @@ export const ImportarLoteISDialog: React.FC<Props> = ({ militares, peritos, conf
   const [linhas, setLinhas] = useState<LinhaLoteIS[] | null>(null);
   const [iaFinalidades, setIaFinalidades] = useState<Map<string, { finalidade: string; grupo: string; amp: string } | null>>(new Map());
   const [respostas, setRespostas] = useState<Map<string, { data: string; peritoUid: string }>>(new Map());
+  /** "As MSGs de resultado dessas IS já foram enviadas?" — uma resposta só para o lote inteiro. */
+  const [respostaMsgJaEnviada, setRespostaMsgJaEnviada] = useState<boolean | undefined>(undefined);
   const [progresso, setProgresso] = useState<{ feitas: number; total: number } | null>(null);
   const [relatorio, setRelatorio] = useState<Relatorio | null>(null);
 
@@ -61,13 +64,14 @@ export const ImportarLoteISDialog: React.FC<Props> = ({ militares, peritos, conf
     if (!linhas || !grupos || !formas) return null;
     return proporLote(linhas, {
       grupos, formas, militares, peritos, config, bloqueios, usuario,
-      existentes: new Set(inspecoes.map(i => i.id)), ocupados: ocupadosDe(inspecoes),
-      iaFinalidades, respostasAbertaJrs: respostas, hoje: hojeISO(),
+      existentes: new Map(inspecoes.map(i => [i.id, i])), ocupados: ocupadosDe(inspecoes),
+      iaFinalidades, respostasAbertaJrs: respostas, hoje: hojeISO(), respostaMsgJaEnviada,
     });
-  }, [linhas, grupos, formas, militares, peritos, config, bloqueios, inspecoes, usuario, iaFinalidades, respostas]);
+  }, [linhas, grupos, formas, militares, peritos, config, bloqueios, inspecoes, usuario, iaFinalidades, respostas, respostaMsgJaEnviada]);
 
   const aceitas = useMemo(() => (resultados ?? []).filter((r): r is Extract<ResultadoLinha, { ok: true }> => r.ok === true), [resultados]);
   const pendentesResposta = useMemo(() => (resultados ?? []).filter((r): r is Extract<ResultadoLinha, { ok: 'pendente_resposta' }> => r.ok === 'pendente_resposta'), [resultados]);
+  const pendenteMsgLote = pendentesResposta.some(r => r.motivo === MOTIVO_PENDENTE_MSG_LOTE);
   const ignoradas = (resultados?.length ?? 0) - aceitas.length - pendentesResposta.length;
   const novosCadastros = useMemo(() => {
     const porNip = new Map<string, MilitarDoc>();
@@ -78,7 +82,7 @@ export const ImportarLoteISDialog: React.FC<Props> = ({ militares, peritos, conf
   const escolher = async (arquivos: FileList | File[] | null) => {
     const lista = arquivos ? Array.from(arquivos).filter(f => /\.csv$/i.test(f.name) || f.type.includes('csv')) : [];
     if (!lista.length) return;
-    setErro(''); setLendo(true); setLinhas(null); setRelatorio(null); setRespostas(new Map());
+    setErro(''); setLendo(true); setLinhas(null); setRelatorio(null); setRespostas(new Map()); setRespostaMsgJaEnviada(undefined);
     try {
       const todasLinhas: LinhaLoteIS[] = [];
       const erros: string[] = [];
@@ -111,12 +115,13 @@ export const ImportarLoteISDialog: React.FC<Props> = ({ militares, peritos, conf
   const gravar = async () => {
     setProgresso({ feitas: 0, total: aceitas.length });
     const r = await importarLoteIS(
-      aceitas.map(a => ({ is: a.linha.is, dados: a.dados })),
+      aceitas.map(a => ({ is: a.linha.is, dados: a.dados, atual: a.atual, minutaParaRegistrar: a.minutaParaRegistrar })),
       (feitas, total) => setProgresso({ feitas, total }),
       novosCadastros,
+      { uid, usuario },
     );
     setProgresso(null);
-    setRelatorio({ gravadas: r.gravadas.length, semHorario: r.semHorario, falhas: r.falhas, cadastrosCriados: r.cadastrosCriados });
+    setRelatorio({ gravadas: r.gravadas.length, semHorario: r.semHorario, falhas: r.falhas, cadastrosCriados: r.cadastrosCriados, semMinuta: r.semMinuta });
     if (r.gravadas.length) onConcluido(r.gravadas.length);
   };
 
@@ -156,7 +161,9 @@ export const ImportarLoteISDialog: React.FC<Props> = ({ militares, peritos, conf
               assinado), mesmo sem DS-1a, com o laudo apto padrão da finalidade — a Data Laudo vira Data
               Entrevista/Conclusão, na 1ª hora livre do perito naquele dia (ou qualquer hora do turno, se o dia já
               estiver cheio). Inspecionado sem cadastro (mas com NIP) é cadastrado automaticamente como pendência do
-              Admin. Nenhum e-mail de abertura ou agendamento fica pendente.
+              Admin. Nenhum e-mail de abertura ou agendamento fica pendente. IS já cadastrada é atualizada (não
+              recusada); se a atualização finalizar a IS agora, sem DS-1A, a prévia pergunta se a MSG de resultado
+              já foi enviada.
             </p>
             <div
               role="button" tabIndex={0} aria-label="Escolher CSVs"
@@ -184,6 +191,21 @@ export const ImportarLoteISDialog: React.FC<Props> = ({ militares, peritos, conf
               {ignoradas > 0 ? ` · ${ignoradas} ignorada${ignoradas !== 1 ? 's' : ''}` : ''}
               {novosCadastros.length > 0 ? ` · ${novosCadastros.length} cadastro${novosCadastros.length !== 1 ? 's' : ''} novo${novosCadastros.length !== 1 ? 's' : ''} (pendente)` : ''}
             </p>
+            {pendenteMsgLote && (
+              <div className="rounded-lg border border-gold/60 bg-gold/5 p-3 space-y-2">
+                <p className="text-sm font-semibold text-navy">
+                  Esta atualização finaliza IS já cadastradas sem Código DS-1A. As MSGs de resultado dessas IS já foram enviadas (fora do app)?
+                </p>
+                <div className="flex gap-2">
+                  <Button variant={respostaMsgJaEnviada === true ? 'primary' : 'secondary'} onClick={() => setRespostaMsgJaEnviada(true)}>
+                    Sim — minutar e registrar agora
+                  </Button>
+                  <Button variant={respostaMsgJaEnviada === false ? 'primary' : 'secondary'} onClick={() => setRespostaMsgJaEnviada(false)}>
+                    Não — deixar pendente
+                  </Button>
+                </div>
+              </div>
+            )}
             <ul className="space-y-2">
               {resultados.map(r => (
                 <li key={`${r.linha.arquivo}:${r.linha.linha}`} className={`rounded-lg border p-3 text-sm ${r.ok === true ? 'border-line' : r.ok === 'pendente_resposta' ? 'border-gold/60 bg-gold/5' : 'border-wine/40 bg-wine/5'}`}>
@@ -201,7 +223,10 @@ export const ImportarLoteISDialog: React.FC<Props> = ({ militares, peritos, conf
                           <p className="text-ink">{r.dados.laudo || 'Sem laudo padrão (campo Laudo fica vazio)'}</p>
                         </>
                       )}
+                      {r.atual && <p className="font-semibold text-gold-ink">Atualiza IS já cadastrada</p>}
                       {r.novoCadastro && <p className="font-semibold text-gold-ink">Cadastro novo (pendente): OM e Vínculo a completar</p>}
+                      {r.minutaParaRegistrar && <p className="font-semibold text-green-700">Minuta MSG será registrada automaticamente (DS-1A pendente)</p>}
+                      {r.dados.ds1aPendenteLote && <p className="font-semibold text-gold-ink">Minuta MSG fica pendente (sem DS-1A)</p>}
                       {r.avisos.length > 0 && <p className="font-semibold text-navy">{r.avisos.join(' · ')}</p>}
                     </>
                   ) : r.ok === 'pendente_resposta' ? (
@@ -242,6 +267,7 @@ export const ImportarLoteISDialog: React.FC<Props> = ({ militares, peritos, conf
               <p className="text-sm text-ink">{relatorio.cadastrosCriados} cadastro{relatorio.cadastrosCriados !== 1 ? 's' : ''} novo{relatorio.cadastrosCriados !== 1 ? 's' : ''} criado{relatorio.cadastrosCriados !== 1 ? 's' : ''} como pendência (completar OM e Vínculo na página Início).</p>
             )}
             {relatorio.semHorario.length > 0 && <p className="text-sm text-ink">Gravadas só com a data (horário tomado por outra IS): {relatorio.semHorario.join(', ')}.</p>}
+            {relatorio.semMinuta.length > 0 && <p className="text-sm font-semibold text-wine">IS gravadas, mas sem registrar a minuta MSG automaticamente: {relatorio.semMinuta.join(', ')}.</p>}
             {relatorio.falhas.length > 0 && (
               <ul role="alert" className="text-sm font-semibold text-wine space-y-1">
                 {relatorio.falhas.map(f => <li key={f.is}>IS {f.is}: {f.erro}</li>)}
