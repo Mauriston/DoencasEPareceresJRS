@@ -11,6 +11,7 @@
 //    institucionais dos user_secretaria escolhidos; Reply-To = institucional de quem disparou; só a assinatura dele.
 //  - Grava emailGuiasEnviadoEm e registra cada envio no histórico da IS (registrarEmailIS).
 // POST /api/secretaria/usuarios: listarUsuariosSecretaria (caixas de seleção do dialog; rótulo = usuario).
+import { emailsDoCadastro } from '../../utils/emailsInspecionado';
 import { nomeArquivoDocumento } from '../../utils/nomeArquivoDocumento';
 import type { Firestore } from 'firebase-admin/firestore';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -167,7 +168,8 @@ export const enviarGuiasIS = async (db: Firestore, bucket: BucketLeitura, b: Rec
 
   const refMilitar = is.inspecionadoId ? db.collection('militares').doc(String(is.inspecionadoId)) : null;
   const militar = refMilitar ? ((await refMilitar.get()).data() as { email?: string; emailPessoal?: string; sexo?: string } | undefined) : undefined;
-  const cadastrado = String(militar?.email || militar?.emailPessoal || '').trim().toLowerCase();
+  const cadastrados = emailsDoCadastro(militar);
+  const cadastrado = cadastrados[0] ?? '';
   const informado = String(b.email ?? '').trim().toLowerCase();
   const emailInspecionado = cadastrado || informado;
   if (paraInspecionado) {
@@ -204,7 +206,7 @@ export const enviarGuiasIS = async (db: Firestore, bucket: BucketLeitura, b: Rec
   if (paraInspecionado) {
     const fixos = await destinatariosFixos(db, 'guiasInspecionado');
     const { assunto, html, texto, anexoNome } = montarEmailGuiasInspecionado(dados, await assinaturaDe(db, uid, fixos.config));
-    const para = juntarEmails([emailInspecionado, fixos.para]);
+    const para = juntarEmails([cadastrados.length ? cadastrados : [emailInspecionado], fixos.para]);
     const cc = juntarEmails([fixos.cc, institucionalQuem], para);
     const cco = juntarEmails([fixos.cco], [...para, ...cc]);
     await enviarEmail(db, {
@@ -223,7 +225,7 @@ export const enviarGuiasIS = async (db: Firestore, bucket: BucketLeitura, b: Rec
       emailGuiasInspecionadoEm: FieldValue.serverTimestamp(),
     });
     await registrarEmailIS(db, isId, uid, { tipo: 'guiasInspecionado', assunto, para, cc, html, texto, anexo: [anexoNome, ...anexosTox.map(a => a.nome)].join(', ') });
-    resultado.paraInspecionado = emailInspecionado;
+    resultado.paraInspecionado = (cadastrados.length ? cadastrados : [emailInspecionado]).join(', ');
   }
 
   if (secretaria.length) {

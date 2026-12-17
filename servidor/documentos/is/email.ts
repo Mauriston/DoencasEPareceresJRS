@@ -4,6 +4,7 @@
 // (militares/{id}.email ou emailPessoal) + fixos; CC = fixos + o que o gerador do tipo pedir (AjusteEmailDocumento);
 // Reply-To = caixa da JRS; assinatura dinâmica ("Por ordem de:" quem disparou + Presidente), como nas guias.
 // Registra o envio no histórico da IS (registrarEmailIS → aba E-mails da Ficha).
+import { emailsDoCadastro } from '../../../utils/emailsInspecionado';
 import { enviarEmail } from '../../google/impressao';
 import { renderizarTemplate } from '../../email/template';
 import { CONFIG_EMAIL_RESULTADO, emailValido } from '../../email/resultadoIS';
@@ -51,8 +52,8 @@ export const enviarDocumentoAoInspecionado = async (
   ctx: ContextoDocumentoIS, titulo: string, pdf: Buffer, ajuste: AjusteEmailDocumento = {}, nomeArquivo?: string,
 ): Promise<string[]> => {
   const { db, is, militar, uid } = ctx;
-  const emailInspecionado = String(militar?.email || militar?.emailPessoal || '').trim().toLowerCase();
-  if (!emailInspecionado || !emailValido(emailInspecionado)) throw new Error('O inspecionado não tem e-mail válido cadastrado.');
+  const emailsInspecionado = emailsDoCadastro(militar);
+  if (!emailsInspecionado.length) throw new Error('O inspecionado não tem e-mail válido cadastrado.');
 
   const fixos = await destinatariosFixos(db, 'documentoIS');
   const assinatura = await assinaturaDe(db, uid, fixos.config);
@@ -61,7 +62,7 @@ export const enviarDocumentoAoInspecionado = async (
     paragrafos: ajuste.paragrafos, assunto: ajuste.assunto,
   }, assinatura);
   const anexoNome = nomeArquivo || anexoPadrao;
-  const para = juntarEmails([emailInspecionado, ajuste.para, fixos.para]);
+  const para = juntarEmails([emailsInspecionado, ajuste.para, fixos.para]);
   const cc = juntarEmails([ajuste.cc, fixos.cc], para);
   const cco = juntarEmails([fixos.cco], [...para, ...cc]);
   await enviarEmail(db, {

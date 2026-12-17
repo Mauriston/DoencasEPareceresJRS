@@ -5,6 +5,7 @@
 // `emailFaltaDataEntrevista` (a falta comunicada) e `emailFaltaEnviadoEm`.
 // Destinatários: PARA e CC fixos de config/emails (editáveis em Configurações) + CC com os e-mails cadastrados
 // dos inspecionados. Reply-To = caixa da JRS. 1ª assinatura = quem enviou (servidor/email/comum.ts).
+import { emailsDoCadastro } from '../../utils/emailsInspecionado';
 import type { Firestore } from 'firebase-admin/firestore';
 import { FieldValue } from 'firebase-admin/firestore';
 import { ErroContaGoogle } from '../google/contaGoogle';
@@ -78,7 +79,7 @@ export const enviarFaltasHNRe = async (db: Firestore, isIdsBruto: unknown, uid: 
   if (!pendentes.length) throw new ErroContaGoogle('falha', 'Nenhuma das IS escolhidas tem falta pendente de comunicação (inspecionados do HNRe).');
 
   const fixos = await destinatariosFixos(db, 'faltasHNRe');
-  const emailsInspecionados = pendentes.map(i => { const m = militares.get(String(i.inspecionadoId || '')); return String(m?.email || m?.emailPessoal || ''); });
+  const emailsInspecionados = pendentes.map(i => { const m = militares.get(String(i.inspecionadoId || '')); return emailsDoCadastro(m); }).flat();
   const para = juntarEmails([fixos.para]);
   if (!para.length) throw new ErroContaGoogle('falha', 'Configure ao menos um destinatário (PARA) do e-mail de faltas em Configurações.');
   const cc = juntarEmails([fixos.cc, emailsInspecionados], para);

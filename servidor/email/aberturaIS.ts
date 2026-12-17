@@ -8,6 +8,7 @@
 //    comparecer em 7 dias úteis para obter as guias; sem → agendar em 7 dias úteis; Benefícios → agendar em 60 dias),
 //    DGPM-406 item 2.1.2 b/c e 2.3.3 e, e o card do cancelamento/contravenção. Assinatura "Por ordem de:" + Presidente.
 //  - Grava emailAberturaPara/EmailAberturaEnviadoEm e registra no histórico da IS (registrarEmailIS).
+import { emailsDoCadastro } from '../../utils/emailsInspecionado';
 import type { Firestore } from 'firebase-admin/firestore';
 import { FieldValue } from 'firebase-admin/firestore';
 import { ErroContaGoogle } from '../google/contaGoogle';
@@ -90,7 +91,8 @@ export const enviarAberturaIS = async (db: Firestore, isIdBruto: unknown, emailI
 
   const refMilitar = is.inspecionadoId ? db.collection('militares').doc(String(is.inspecionadoId)) : null;
   const militar = refMilitar ? ((await refMilitar.get()).data() as { email?: string; emailPessoal?: string; om?: string; sexo?: string } | undefined) : undefined;
-  const cadastrado = String(militar?.email || militar?.emailPessoal || '').trim().toLowerCase();
+  const cadastrados = emailsDoCadastro(militar);
+  const cadastrado = cadastrados[0] ?? '';
   const informado = String(emailInformadoBruto ?? '').trim().toLowerCase();
   const emailInspecionado = cadastrado || informado;
   if (!emailInspecionado) throw new ErroContaGoogle('falha', 'O inspecionado não tem e-mail cadastrado. Informe o e-mail.');
@@ -102,7 +104,7 @@ export const enviarAberturaIS = async (db: Firestore, isIdBruto: unknown, emailI
     inspecionado: String(is.inspecionado || ''), finalidade: String(is.finalidade || ''), grupoFinalidade: is.grupoFinalidade,
     dataAbertura: String(is.dataAbertura), sexo: militar?.sexo, temExamesMinimos: finalidadeTemExamesMinimos(String(is.finalidade || '')),
   }, await assinaturaDe(db, uid, fixos.config));
-  const para = juntarEmails([emailInspecionado, fixos.para]);
+  const para = juntarEmails([cadastrados.length ? cadastrados : [emailInspecionado], fixos.para]);
   const cc = juntarEmails([fixos.cc, secretaria, copiasPorOM(militar?.om)], para);
   const cco = juntarEmails([fixos.cco], [...para, ...cc]);
   await enviarEmail(db, {
@@ -112,7 +114,7 @@ export const enviarAberturaIS = async (db: Firestore, isIdBruto: unknown, emailI
 
   const emailSalvo = !cadastrado && !!refMilitar && !!militar;
   if (emailSalvo) await refMilitar!.update({ email: emailInspecionado, atualizadoEm: FieldValue.serverTimestamp() });
-  await refIs.update({ emailAberturaPara: emailInspecionado, emailAberturaEnviadoEm: FieldValue.serverTimestamp() });
+  await refIs.update({ emailAberturaPara: (cadastrados.length ? cadastrados : [emailInspecionado]).join(', '), emailAberturaEnviadoEm: FieldValue.serverTimestamp() });
   await registrarEmailIS(db, isId, uid, { tipo: 'aberturaIS', assunto, para, cc, variante, html, texto });
-  return { para: emailInspecionado, emailSalvo };
+  return { para: (cadastrados.length ? cadastrados : [emailInspecionado]).join(', '), emailSalvo };
 };

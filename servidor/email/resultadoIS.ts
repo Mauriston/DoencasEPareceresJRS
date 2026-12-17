@@ -6,6 +6,7 @@
 // cópia oculta para a caixa da JRS e "Responder para" a mesma caixa. HTML puro (Zimbra não roda JavaScript).
 // CC: cópias pela OM do inspecionado (copiasPorOMResultado — config/emails.ts): HNRe → Divisão de
 // Pessoal; EAMPE → saskia.pordeus; CPPE → lucio.borges.
+import { emailsDoCadastro } from '../../utils/emailsInspecionado';
 import type { Firestore } from 'firebase-admin/firestore';
 import { FieldValue } from 'firebase-admin/firestore';
 import { ErroContaGoogle } from '../google/contaGoogle';
@@ -140,15 +141,19 @@ export const enviarResultadoIS = async (db: Firestore, isIdBruto: unknown, email
 
   const refMilitar = is.inspecionadoId ? db.collection('militares').doc(String(is.inspecionadoId)) : null;
   const militar = refMilitar ? ((await refMilitar.get()).data() as { email?: string; emailPessoal?: string; om?: string } | undefined) : undefined;
-  const cadastrado = String(militar?.email || militar?.emailPessoal || '').trim().toLowerCase();
+  const cadastrados = emailsDoCadastro(militar);
+  const cadastrado = cadastrados[0] ?? '';
   const informado = String(emailInformadoBruto ?? '').trim().toLowerCase();
-  const para = cadastrado || informado;
-  if (!para) throw new ErroContaGoogle('falha', 'O inspecionado não tem e-mail cadastrado. Informe o e-mail.');
-  if (!emailValido(para)) throw new ErroContaGoogle('falha', 'E-mail do inspecionado inválido.');
+  const primeiro = cadastrado || informado;
+  if (!primeiro) throw new ErroContaGoogle('falha', 'O inspecionado não tem e-mail cadastrado. Informe o e-mail.');
+  if (!emailValido(primeiro)) throw new ErroContaGoogle('falha', 'E-mail do inspecionado inválido.');
+  // Os dois e-mails do cadastro (institucional e pessoal), quando houver; senão, o informado.
+  const destinos = cadastrados.length ? cadastrados : [informado];
+  const para = destinos.join(', ');
 
   const fixos = await destinatariosFixos(db, 'resultadoIS');
   const { assunto, html, texto } = montarEmailResultado(is, militar?.om, await assinaturaDe(db, uid, fixos.config));
-  const paraTodos = juntarEmails([para, fixos.para]);
+  const paraTodos = juntarEmails([destinos, fixos.para]);
   const cc = juntarEmails([fixos.cc, copiasPorOMResultado(militar?.om)], paraTodos);
   const cco = juntarEmails([fixos.cco], [...paraTodos, ...cc]);
   await enviarEmail(db, {
@@ -158,7 +163,7 @@ export const enviarResultadoIS = async (db: Firestore, isIdBruto: unknown, email
 
   // O e-mail informado passa a ser o do cadastro (só quando o cadastro não tinha nenhum).
   const emailSalvo = !cadastrado && !!refMilitar && !!militar;
-  if (emailSalvo) await refMilitar!.update({ email: para, atualizadoEm: FieldValue.serverTimestamp() });
+  if (emailSalvo) await refMilitar!.update({ email: informado, atualizadoEm: FieldValue.serverTimestamp() });
   await refIs.update({ emailResultadoEnviadoEm: FieldValue.serverTimestamp(), emailResultadoPara: para, emailResultadoEnviadoPor: uid });
   await registrarEmailIS(db, isId, uid, { tipo: 'resultadoIS', assunto, para: paraTodos, cc, html, texto });
   return { para, emailSalvo };
