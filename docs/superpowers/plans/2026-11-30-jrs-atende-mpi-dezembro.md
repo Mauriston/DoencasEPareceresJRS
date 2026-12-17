@@ -1,5 +1,9 @@
 # Médicos da JRS atendem IS do MPI na 1ª semana de dezembro/2026 — plano
 
+> **Atualização (17/12/2026):** a extensão deixou de depender de janela — os médicos da JRS (Admin e
+> user_medicos) atendem IS de competência do MPI permanentemente (depois dos médicos do MPI). `utils/agendaJrsMpi.ts`
+> não tem mais `JANELAS_JRS_ATENDE_MPI`/`dataNaJanelaJrsMpi`; as funções abaixo continuam, só que sem depender de data.
+
 > Execução nativa. Decisões do usuário (30/11/2026): janela 01/12–04/12/2026; o perito de uma IS pode agir sobre ela mesmo sendo de outro AMP; Admin entra como médico da JRS; MPI continua preferencial.
 
 **Goal:** Na janela, médicos da JRS (perfis `user_medicos` e `admin`) aparecem como candidatos nas IS de competência MPI, depois dos médicos do MPI, com os próprios turnos/bloqueios; fora dela nada muda.

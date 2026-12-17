@@ -41,18 +41,18 @@ describe('visibilidade dos documentos da IS (oculta, não desabilita)', () => {
     expect(documentoISVisivel('laudoPericial', 'user_secretaria', { ...pend, laudo: NAO, tags: [] })).toBe(false);
     expect(documentoISVisivel('laudoPericial', 'user_secretaria', { ...pend, situacao: 'andamento' })).toBe(false);
   });
-  it('competência: médicos só na própria junta', () => {
+  it('competência: user_medicos_mpi só na própria junta; user_medicos e admin também atendem o MPI (extensão permanente)', () => {
     expect(perfilCompetenteIS('user_medicos', 'JRS')).toBe(true);
-    expect(perfilCompetenteIS('user_medicos', 'MPI')).toBe(false);
+    expect(perfilCompetenteIS('user_medicos', 'MPI')).toBe(true);
     expect(perfilCompetenteIS('user_medicos_mpi', 'MPI')).toBe(true);
     expect(perfilCompetenteIS('user_medicos_mpi', 'JRS')).toBe(false);
     expect(perfilCompetenteIS('admin', 'MPI')).toBe(true);
   });
-  it('o perito da própria IS pode agir mesmo sendo do outro AMP (médico da JRS que atende IS do MPI na janela de dezembro)', () => {
+  it('o perito da própria IS pode agir mesmo sendo do outro AMP (ex.: médico do MPI perito de uma IS da JRS)', () => {
     expect(perfilCompetenteIS('user_medicos', 'MPI', true)).toBe(true);
     expect(perfilCompetenteIS('user_medicos_mpi', 'JRS', true)).toBe(true);
-    expect(perfilCompetenteIS('user_medicos', 'MPI', false)).toBe(false);
-    expect(perfilCompetenteIS('user_medicos', 'MPI')).toBe(false);
+    expect(perfilCompetenteIS('user_medicos_mpi', 'JRS', false)).toBe(false);
+    expect(perfilCompetenteIS('user_medicos_mpi', 'JRS')).toBe(false);
   });
 });
 

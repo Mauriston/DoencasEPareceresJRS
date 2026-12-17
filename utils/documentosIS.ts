@@ -81,12 +81,10 @@ export const temTagLaudoPericialPendente = (is: { tags?: unknown }) => Array.isA
 /** Laudo de apto (inclui "apto com restrições…"). */
 export const laudoApto = (laudo: string | undefined) => /^\s*apto\b/.test(normalizarTexto(laudo || ''));
 
-/** Quem age sobre a IS: user_medicos só nas de JRS e user_medicos_mpi só nas de MPI; os demais perfis não são limitados.
- *  O perito da própria IS (`ehPeritoDaIS`) sempre age sobre ela — ex.: médico da JRS que atende IS do MPI na janela de
- *  dezembro (utils/agendaJrsMpi.ts). */
+/** Quem age sobre a IS: user_medicos_mpi só nas de MPI; user_medicos (e admin) agem nas de JRS e, permanentemente,
+ *  também nas do MPI (utils/agendaJrsMpi.ts). O perito da própria IS (`ehPeritoDaIS`) sempre age sobre ela. */
 export const perfilCompetenteIS = (perfil: string | undefined | null, amp: string | undefined, ehPeritoDaIS = false): boolean => {
   if (ehPeritoDaIS) return true;
-  if (perfil === 'user_medicos') return amp === 'JRS';
   if (perfil === 'user_medicos_mpi') return amp === 'MPI';
   return true;
 };
