@@ -266,11 +266,10 @@ describe('proporLote — IS "Aberta" (TIS vazio)', () => {
     expect(r.dados.peritoUid).toBe('');
     expect(r.avisos).toContain('sem médico');
   });
-  it('não gera pendência de e-mail de abertura (importada em lote)', () => {
+  it('IS "Aberta" importada em lote entra na pendência de e-mail de abertura, como qualquer IS aberta', () => {
     const [r] = proporLote([aberta()], ctxLote());
     if (r.ok !== true) throw new Error('esperava ok');
-    expect(aberturaPendente({ ...r.dados, situacao: 'aberta' })).toBe(false);
-    expect(aberturaPendente({ situacao: 'aberta' })).toBe(true);
+    expect(aberturaPendente({ ...r.dados, situacao: 'aberta' })).toBe(true);
   });
   it('início inválido e IS repetida (dentro do lote) continuam ignoradas', () => {
     const rs = proporLote([aberta({ inicio: '' }), aberta({ is: '9' }), aberta({ is: '9' })], ctxLote());

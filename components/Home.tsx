@@ -51,7 +51,7 @@ import { observarMilitares, vinculoDoInspecionado, type MilitarRecord } from '..
 import { MinutarMsgLoteDialog } from './home/MinutarMsgLoteDialog';
 import type { EntradaLote } from '../utils/minutaMsgLote';
 import { pendenciasEmailIS, TIPOS_EMAIL_PENDENTE } from '../utils/pendenciasEmailIS';
-import { aberturaPendente, conclusaoPendenteAntiga, detalheMinutaMsg, faltaNaoCancelada, nacAtrasado, PERFIL_MPI, semAgendamentoNoPrazo, semMinutaMsg } from '../utils/pendenciasHomeIS';
+import { aberturaPendente, conclusaoPendenteAntiga, detalheMinutaMsg, faltaNaoCancelada, guiasEnvioPendenteLote, guiasPendenteLote, nacAtrasado, PERFIL_MPI, semAgendamentoNoPrazo, semMinutaMsg } from '../utils/pendenciasHomeIS';
 import { observarIdsISComMensagem } from '../services/mensagensIS';
 import { PERFIS_DOCUMENTO_IS, perfilCompetenteIS, temTagLaudoPericialPendente } from '../utils/documentosIS';
 import { observarDocumentosISRecentes, type RegistroDocumentoIS } from '../services/documentosIS';
@@ -437,6 +437,23 @@ export const Home: React.FC = () => {
     if (abertura.length) pendencias.push({
       id: 'email:abertura', icone: 'outgoing_mail', titulo: `${abertura.length} ${abertura.length === 1 ? 'e-mail de abertura pendente' : 'e-mails de abertura pendentes'}`,
       detalhe: 'E-mails · Abertura de IS', tag: { rotulo: 'Enviar', tom: 'attention' }, to: '/inspecoes?situacao=aberta', ordem: 805,
+    });
+    // Guias de exames de IS importadas em lote (CSV): a importação não passa pelo assistente de pós-criação que
+    // gera as guias logo após abrir a IS manualmente, então essas IS ficam sem o lembrete de gerar (e, depois,
+    // de enviar por e-mail) — a ação em si já existe no detalhe da IS (GuiasExamesCard).
+    inspecoes.filter(guiasPendenteLote).forEach(i => {
+      pendencias.push({
+        id: `guias-gerar:${i.id}`, icone: 'lab_profile', titulo: nomeCurtoInspecionado(i.inspecionado),
+        detalhe: `IS ${i.is} · importada em lote · guias de exames ainda não geradas`,
+        tag: { rotulo: 'Gerar guias', tom: 'attention' }, to: `/inspecoes/${encodeURIComponent(i.id)}`, ordem: 810,
+      });
+    });
+    inspecoes.filter(guiasEnvioPendenteLote).forEach(i => {
+      pendencias.push({
+        id: `guias-enviar:${i.id}`, icone: 'forward_to_inbox', titulo: nomeCurtoInspecionado(i.inspecionado),
+        detalhe: `IS ${i.is} · importada em lote · guias geradas, e-mail ao inspecionado ainda não enviado`,
+        tag: { rotulo: 'Enviar guias', tom: 'attention' }, to: `/inspecoes/${encodeURIComponent(i.id)}`, ordem: 807,
+      });
     });
   }
   // Cadastros criados pela importação em lote de IS (CSV do SINAIS) com OM/Vínculo pendentes: só Admin.
