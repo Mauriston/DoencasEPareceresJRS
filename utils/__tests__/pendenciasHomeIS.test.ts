@@ -18,13 +18,16 @@ describe('pendências da Início (IS)', () => {
     expect(guiasPendenteLote({ ...is, guiasExames: { caminho: 'x' } })).toBe(false);
     expect(guiasPendenteLote({ ...is, finalidade: 'Verificação qualquer' })).toBe(false);
   });
-  it('envio de guias pendente: só IS importada em lote, ativa, com guias geradas e não enviadas', () => {
+  it('envio de guias pendente: só IS importada em lote, "Aberta" (sem agendamento), com guias geradas e não enviadas', () => {
     const is = { situacao: 'aberta', importadaEmLote: true, guiasExames: { caminho: 'x' } };
     expect(guiasEnvioPendenteLote(is)).toBe(true);
     expect(guiasEnvioPendenteLote({ ...is, importadaEmLote: false })).toBe(false);
     expect(guiasEnvioPendenteLote({ ...is, guiasExames: undefined })).toBe(false);
     expect(guiasEnvioPendenteLote({ ...is, emailGuiasInspecionadoEm: '2026-12-10' })).toBe(false);
     expect(guiasEnvioPendenteLote({ ...is, guiasEntregues: true, guiasEntreguesVia: 'email' })).toBe(false);
+    // Agendada (já tem data de entrevista) ou finalizada: as guias pedem os exames para o dia da entrevista, então
+    // não fazem mais sentido depois do agendamento.
+    expect(guiasEnvioPendenteLote({ ...is, situacao: 'andamento' })).toBe(false);
     expect(guiasEnvioPendenteLote({ ...is, situacao: 'finalizada' })).toBe(false);
   });
   it('sem agendamento: >7 dias úteis, sem guias; Benefícios 60 dias', () => {

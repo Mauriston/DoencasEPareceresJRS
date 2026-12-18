@@ -58,9 +58,13 @@ export const guiasPendenteLote = (is: ISPendenciaHome): boolean => {
   return situacaoGuias(is, temExames) === 'sem_guias';
 };
 
-/** Guias já geradas (IS importada em lote, ainda ativa) mas ainda não enviadas por e-mail ao inspecionado. */
+/**
+ * Guias já geradas mas ainda não enviadas por e-mail (IS importada em lote, ainda "Aberta" — sem agendamento):
+ * as guias pedem os exames mínimos para o dia da entrevista, então não fazem sentido depois que a IS é agendada
+ * (a entrevista já tem data marcada) nem, com mais razão, depois de finalizada.
+ */
 export const guiasEnvioPendenteLote = (is: ISPendenciaHome): boolean =>
-  !!is.importadaEmLote && is.situacao !== 'finalizada' && !!is.guiasExames && !guiasEnviadasAoInspecionado(is);
+  !!is.importadaEmLote && is.situacao === 'aberta' && !!is.guiasExames && !guiasEnviadasAoInspecionado(is);
 
 /** IS aberta há mais de 7 dias úteis (60 dias corridos em Benefícios), sem agendamento e sem guias entregues. */
 export const semAgendamentoNoPrazo = (is: ISPendenciaHome, hoje: string): boolean => {
