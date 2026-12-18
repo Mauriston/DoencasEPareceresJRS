@@ -144,9 +144,15 @@ export const textoTranscricao = (itens: ReadonlyArray<ItemExame>): string => ite
 
 const ROTULO_EMAIL: Record<ClasseExame, string> = { laudo_exame: 'EXAME', atestado_relatorio: 'ATESTADO/LAUDO' };
 
-/** "EXAME DE {inspecionado} - IMPRESSÃO" / "ATESTADO/LAUDO DE {inspecionado} - IMPRESSÃO". */
-export const assuntoDocumentoSecretaria = (classe: ClasseExame, nomeInspecionado: string): string =>
-  `${ROTULO_EMAIL[classe]} DE ${String(nomeInspecionado || '').trim()} - IMPRESSÃO`.replace(/\s{2,}/g, ' ').trim();
+/**
+ * "EXAME DE {inspecionado} - IMPRESSÃO" / "ATESTADO/LAUDO DE {inspecionado} - IMPRESSÃO" (classe de exame); para os
+ * demais documentos gerados na IS (ex.: Laudo Pericial), passe o rótulo já pronto em maiúsculas
+ * ("LAUDO PERICIAL") em vez de uma `ClasseExame`.
+ */
+export const assuntoDocumentoSecretaria = (classeOuRotulo: ClasseExame | string, nomeInspecionado: string): string => {
+  const rotulo = classeOuRotulo in ROTULO_EMAIL ? ROTULO_EMAIL[classeOuRotulo as ClasseExame] : classeOuRotulo;
+  return `${rotulo} DE ${String(nomeInspecionado || '').trim()} - IMPRESSÃO`.replace(/\s{2,}/g, ' ').trim();
+};
 
 /** Nome do PDF anexado: "<título> - IS 1234567.pdf" (sem caracteres que atrapalham o nome do arquivo). */
 export const nomeAnexoDocumento = (titulo: string, numeroIs: number | string): string => {

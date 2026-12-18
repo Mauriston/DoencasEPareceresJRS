@@ -21,6 +21,7 @@ import { ehInstitucional } from '../../utils/emailAgendaIS';
 import { inspecionadoSemNip } from '../../utils/emailGuiasIS';
 import { assuntoDocumentoSecretaria, nomeAnexoDocumento, nomeDoItem } from '../../utils/examesFicha';
 import { classeDoExame, ROTULO_CLASSE, type ClasseExame, type ItemExame } from '../../utils/examesIS';
+import { caminhoDocumentoIS, ehTipoDocumentoIS, ROTULO_DOCUMENTO_IS, SUBCOL_DOCUMENTOS_IS } from '../../utils/documentosIS';
 
 /** "{rótulo}: {documento}" à SEC-JRS: o texto, o documento e só a assinatura de quem enviou. */
 export const TEMPLATE_DOCUMENTO_SECRETARIA = `${MOLDURA_INICIO}
@@ -46,7 +47,11 @@ export interface DadosEmailDocumento {
   /** "POSTO (QUADRO) NIP NOME" (texto da IS). */
   inspecionado: string;
   finalidade: string;
-  classe: ClasseExame;
+  /** Classe do exame (abas Exames/Atestados). Para os demais documentos gerados na IS (ex.: Laudo Pericial),
+   *  omita e informe `rotulo` com o rótulo já pronto ("Laudo Pericial"). */
+  classe?: ClasseExame;
+  /** Rótulo do documento (corpo do e-mail); exigido quando não há `classe`. */
+  rotulo?: string;
   /** Nome do(s) documento(s) do PDF ("RM DO JOELHO · HEMOGRAMA COMPLETO"). */
   documento: string;
 }
@@ -55,7 +60,7 @@ export interface DadosEmailDocumento {
 export const montarEmailDocumentoSecretaria = (d: DadosEmailDocumento, remetente: RemetenteGuias) => {
   const finalidade = String(d.finalidade || '').trim();
   const inspecionado = String(d.inspecionado || '').trim();
-  const rotulo = ROTULO_CLASSE[d.classe];
+  const rotulo = d.classe ? ROTULO_CLASSE[d.classe] : String(d.rotulo || '');
   const html = renderizarTemplate(TEMPLATE_DOCUMENTO_SECRETARIA, {
     titulo: `${rotulo} para impressão - JRS/HNRe`,
     finalidade, inspecionado, rotulo, documento: d.documento, fecho: FECHO_GUIAS,
@@ -72,7 +77,7 @@ export const montarEmailDocumentoSecretaria = (d: DadosEmailDocumento, remetente
     'Avenida Cruz Cabugá 1200, Santo Amaro, Recife/PE',
   ].join('\n');
   return {
-    assunto: assuntoDocumentoSecretaria(d.classe, inspecionadoSemNip(inspecionado)), html, texto,
+    assunto: assuntoDocumentoSecretaria(d.classe ?? rotulo.toUpperCase(), inspecionadoSemNip(inspecionado)), html, texto,
     anexoNome: nomeAnexoDocumento(d.documento, d.numeroIs),
   };
 };
@@ -88,11 +93,16 @@ export interface ResultadoEnvioDocumento { paraSecretaria: string[] }
 interface UsuarioDoc { usuario?: string; nome?: string; email?: string; postoGraduacao?: string; cargo?: string }
 const idSeguro = (v: unknown) => String(v ?? '').trim().replace(/[^A-Za-z0-9_-]/g, '');
 
-/** Envia o PDF `exameId` da IS `isId` aos membros da SEC-JRS escolhidos. Valida tudo antes do envio. */
+/**
+ * Envia o PDF de um documento da IS `isId` aos membros da SEC-JRS escolhidos: `exameId` (exame/atestado-laudo,
+ * inspecoes/{isId}/exames/) ou `documentoId` (documento gerado na IS, ex.: Laudo Pericial,
+ * inspecoes/{isId}/documentos/ — utils/documentosIS.ts). Valida tudo antes do envio.
+ */
 export const enviarDocumentoSecretaria = async (db: Firestore, bucket: BucketLeitura, b: Record<string, unknown>, uid: string): Promise<ResultadoEnvioDocumento> => {
   const isId = idSeguro(b.isId);
   const exameId = idSeguro(b.exameId);
-  if (!isId || !exameId) throw new ErroContaGoogle('falha', 'Informe a IS e o documento.');
+  const documentoId = idSeguro(b.documentoId);
+  if (!isId || (!exameId && !documentoId)) throw new ErroContaGoogle('falha', 'Informe a IS e o documento.');
   const uids = Array.from(new Set((Array.isArray(b.secretariaUids) ? b.secretariaUids : []).map(v => String(v ?? '').trim()).filter(v => v && !v.includes('/'))));
   if (!uids.length) throw new ErroContaGoogle('falha', 'Escolha ao menos um membro da SEC-JRS.');
 
@@ -100,11 +110,29 @@ export const enviarDocumentoSecretaria = async (db: Firestore, bucket: BucketLei
   const snapIs = await refIs.get();
   if (!snapIs.exists) throw new ErroContaGoogle('falha', 'IS não encontrada.');
   const is = snapIs.data() as { is?: number; inspecionado?: string; finalidade?: string };
-  const snapEx = await refIs.collection('exames').doc(exameId).get();
-  if (!snapEx.exists) throw new ErroContaGoogle('falha', 'Documento não encontrado.');
-  const exame = snapEx.data() as { caminho?: string; nomeArquivo?: string; itens?: ItemExame[]; classificacao?: unknown };
-  const caminho = String(exame.caminho || `inspecoes/${isId}/exames/${exameId}.pdf`);
-  if (!caminho.startsWith(`inspecoes/${isId}/exames/`)) throw new ErroContaGoogle('falha', 'Documento inválido.');
+
+  let caminho: string;
+  let documento: string;
+  let classe: ClasseExame | undefined;
+  let rotulo: string | undefined;
+  if (documentoId) {
+    const snapDoc = await refIs.collection(SUBCOL_DOCUMENTOS_IS).doc(documentoId).get();
+    if (!snapDoc.exists) throw new ErroContaGoogle('falha', 'Documento não encontrado.');
+    const reg = snapDoc.data() as { tipo?: string; titulo?: string };
+    if (!ehTipoDocumentoIS(reg.tipo)) throw new ErroContaGoogle('falha', 'Documento inválido.');
+    caminho = caminhoDocumentoIS(isId, reg.tipo, documentoId);
+    rotulo = ROTULO_DOCUMENTO_IS[reg.tipo];
+    documento = String(reg.titulo || rotulo);
+  } else {
+    const snapEx = await refIs.collection('exames').doc(exameId).get();
+    if (!snapEx.exists) throw new ErroContaGoogle('falha', 'Documento não encontrado.');
+    const exame = snapEx.data() as { caminho?: string; nomeArquivo?: string; itens?: ItemExame[]; classificacao?: unknown };
+    caminho = String(exame.caminho || `inspecoes/${isId}/exames/${exameId}.pdf`);
+    if (!caminho.startsWith(`inspecoes/${isId}/exames/`)) throw new ErroContaGoogle('falha', 'Documento inválido.');
+    const itens = Array.isArray(exame.itens) ? exame.itens : [];
+    documento = itens.map(i => nomeDoItem(i)).filter(Boolean).join(' · ') || String(exame.nomeArquivo || 'Documento');
+    classe = classeDoExame({ classificacao: exame.classificacao, itens });
+  }
 
   const secretaria = await institucionaisSecretaria(db, uids);
   if (!secretaria.length) throw new ErroContaGoogle('falha', 'Nenhum dos membros da SEC-JRS escolhidos tem e-mail institucional cadastrado.');
@@ -119,11 +147,9 @@ export const enviarDocumentoSecretaria = async (db: Firestore, bucket: BucketLei
   const remetente: RemetenteGuias = {
     nome: String(quem.nome || quem.usuario || 'JRS/HNRe').trim(), posto: String(quem.postoGraduacao || '').trim(), cargo: cargoSemJrs(quem.cargo || ''),
   };
-  const itens = Array.isArray(exame.itens) ? exame.itens : [];
-  const documento = itens.map(i => nomeDoItem(i)).filter(Boolean).join(' · ') || String(exame.nomeArquivo || 'Documento');
   const { assunto, html, texto, anexoNome } = montarEmailDocumentoSecretaria({
     numeroIs: is.is ?? isId, inspecionado: String(is.inspecionado || ''), finalidade: String(is.finalidade || ''),
-    classe: classeDoExame({ classificacao: exame.classificacao, itens }), documento,
+    classe, rotulo, documento,
   }, remetente);
 
   const fixos = await destinatariosFixos(db, 'documentoSecretaria');

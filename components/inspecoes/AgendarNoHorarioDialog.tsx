@@ -9,10 +9,12 @@ import { Dialog } from '../ui/Dialog';
 import { Button } from '../ui/Button';
 import { Segmented } from '../ui/Segmented';
 import { AvatarRadioGroup } from '../ui/AvatarRadioGroup';
+import { AvatarCheckboxGroup } from '../ui/AvatarCheckboxGroup';
 import { opcaoAvatarDoPerito } from './InspecaoForm';
 import { StatusTag } from '../ui/StatusTag';
 import { SearchField } from '../ui/Field';
-import { estadoDoSlot, slotsLivresDoDia, SeletorHorario } from './SeletorHorario';
+import { slotsLivresDoDia, SeletorHorario } from './SeletorHorario';
+import { estadoDoSlotJuntaComMonica } from '../../utils/disponibilidadeAgenda';
 import { agendarInspecao, type InspecaoRecord } from '../../services/firestoreInspecoes';
 import { sincronizarAgendaIS } from '../../services/agendaGoogleIS';
 import { avisarAgendamento } from '../../services/emailAgendamentoIS';
@@ -21,7 +23,7 @@ import { candidatosAgendaNaData } from '../../utils/agendaJrsMpi';
 import { normalizarBusca } from '../../utils/corposQuadros';
 import {
   STATUS_IS, aguardaAgendamento, statusEfetivoIS, ocupadosDe, duracaoDaIS, peritoAtendeNoTurno, turnoDoSlot, dataBr, dataDeEntrevista, horaDeEntrevista, nomeDiaSemana, dataHoraBr,
-  type BloqueioAgenda, type ConfigAgenda,
+  montarJuntaDaSelecao, type BloqueioAgenda, type ConfigAgenda,
 } from '../../utils/inspecoes';
 
 type Modo = 'aberta' | 'nova';
@@ -57,16 +59,19 @@ export const AgendarNoHorarioDialog: React.FC<Props> = ({ dataHora, peritoFiltro
   const [busca, setBusca] = useState('');
   const [escolhida, setEscolhida] = useState<InspecaoRecord | null>(null);
   const [peritoUid, setPeritoUid] = useState('');
+  // Admin: demais peritos da junta (seleção múltipla), além do `peritoUid` (o 1º escolhido).
+  const [extras, setExtras] = useState<string[]>([]);
   const [horaEscolhida, setHoraEscolhida] = useState('');
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
 
+  const usuarioDoUid = (uid: string) => peritos.find(p => p.uid === uid)?.usuario || '';
   const ocupados = useMemo(() => ocupadosDe(inspecoes), [inspecoes]);
   // Livre para a IS (que dura 20, 30 ou 60 min conforme a finalidade); sem IS escolhida, vale 1 slot.
   const livre = (p: PeritoIS, is: InspecaoRecord | null = escolhida) => {
     if (soDia) return slotsLivresDoDia(p.uid, data, config, bloqueios, ocupados, is ? duracaoDaIS(is) : 20).length > 0;
     const t = turnoDoSlot(hora);
-    return estadoDoSlot(p.uid, data, hora, !!t && peritoAtendeNoTurno(config, p.uid, data, t), bloqueios, ocupados, is ? duracaoDaIS(is) : 20) === 'livre';
+    return estadoDoSlotJuntaComMonica([p.uid], data, hora, uid => !!t && peritoAtendeNoTurno(config, uid, data, t), usuarioDoUid, bloqueios, ocupados, souAdmin, is ? duracaoDaIS(is) : 20) === 'livre';
   };
 
   const filtradas = useMemo(() => {
@@ -78,20 +83,33 @@ export const AgendarNoHorarioDialog: React.FC<Props> = ({ dataHora, peritoFiltro
   const candidatos = useMemo(() => (escolhida ? candidatosAgendaNaData<PeritoIS>(peritos, escolhida.amp, data, souAdmin).filter(p => (!peritoFiltro || p.uid === peritoFiltro) && livre(p)) : []), [escolhida, peritos, peritoFiltro, souAdmin, config, bloqueios, ocupados]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const escolher = (is: InspecaoRecord) => {
-    setEscolhida(is); setErro(''); setHoraEscolhida('');
+    setEscolhida(is); setErro(''); setHoraEscolhida(''); setExtras([]);
     const possiveis = candidatosAgendaNaData<PeritoIS>(peritos, is.amp, data, souAdmin).filter(p => (!peritoFiltro || p.uid === peritoFiltro) && livre(p, is));
     setPeritoUid(possiveis.length === 1 ? possiveis[0].uid : possiveis.find(p => p.uid === is.peritoUid)?.uid ?? '');
   };
 
+  const peritoUids = useMemo(() => [...new Set([peritoUid, ...extras].filter(Boolean))], [peritoUid, extras]);
+
   const confirmar = async () => {
-    const perito = candidatos.find(p => p.uid === peritoUid);
+    const { principal, peritosJunta } = montarJuntaDaSelecao(peritoUids, candidatos);
     if (!escolhida) { setErro('Escolha a IS.'); return; }
-    if (!perito) { setErro('Escolha o perito.'); return; }
+    if (!principal) { setErro('Escolha o perito.'); return; }
     if (soDia && !horaEscolhida) { setErro('Escolha o horário.'); return; }
     const dataEntrevista = soDia ? `${data}T${horaEscolhida}` : dataHora;
+    if (!soDia) {
+      const t = turnoDoSlot(hora);
+      const estado = estadoDoSlotJuntaComMonica(peritoUids, data, hora, uid => !!t && peritoAtendeNoTurno(config, uid, data, t), usuarioDoUid, bloqueios, ocupados, souAdmin, duracaoDaIS(escolhida));
+      if (estado !== 'livre') {
+        setErro(estado === 'ocupado' ? 'Um dos peritos da junta já tem IS neste horário.' : estado === 'bloqueado' ? 'Esse horário está bloqueado.' : 'Um dos peritos da junta não atende neste turno.');
+        return;
+      }
+    }
     setSalvando(true); setErro('');
     try {
-      const novo = { peritoUid: perito.uid, peritoNome: perito.usuario, peritoGmail: perito.gmail, amp: escolhida.amp, dataEntrevista };
+      const novo = {
+        peritoUid: principal.uid, peritoNome: principal.nome, peritoGmail: principal.gmail, amp: escolhida.amp, dataEntrevista,
+        ...(peritosJunta ? { peritosJunta } : {}),
+      };
       const status = await agendarInspecao(escolhida, novo);
       const sync = await sincronizarAgendaIS({ ...escolhida, ...novo, status, situacao: 'andamento' });
       const base = `IS ${escolhida.is} agendada para ${dataHoraBr(dataEntrevista)}.`;
@@ -162,15 +180,22 @@ export const AgendarNoHorarioDialog: React.FC<Props> = ({ dataHora, peritoFiltro
             )}
             {escolhida && (candidatos.length === 0
               ? <p role="alert" className="text-sm font-semibold text-wine">Nenhum perito do AMP {escolhida.amp} está disponível {soDia ? 'neste dia' : 'neste horário'} (turno não configurado, bloqueio ou horário ocupado).</p>
-              : (
+              : souAdmin ? (
+                <AvatarCheckboxGroup<string>
+                  label="Perito(s) (junta: escolha 1 ou mais)" value={peritoUids}
+                  onChange={uids => { setPeritoUid(uids[0] || ''); setExtras(uids.slice(1)); setHoraEscolhida(''); setErro(''); }}
+                  options={candidatos.map(opcaoAvatarDoPerito)}
+                />
+              ) : (
                 <AvatarRadioGroup<string>
                   label="Perito" value={peritoUid} onChange={v => { if (v !== peritoUid) { setPeritoUid(v); setHoraEscolhida(''); } setErro(''); }}
                   options={candidatos.map(opcaoAvatarDoPerito)}
                 />
               ))}
-            {soDia && escolhida && peritoUid && candidatos.some(p => p.uid === peritoUid) && (
+            {soDia && escolhida && peritoUids.length > 0 && (
               <SeletorHorario
-                semCampoData duracao={duracaoDaIS(escolhida)} peritoUid={peritoUid} data={data} onData={() => undefined}
+                semCampoData duracao={duracaoDaIS(escolhida)} peritoUid={peritoUid} extrasUid={extras} admin={souAdmin} usuarioDoUid={usuarioDoUid}
+                data={data} onData={() => undefined}
                 hora={horaEscolhida} onHora={h => { setHoraEscolhida(h); setErro(''); }} config={config} bloqueios={bloqueios} ocupados={ocupados}
               />
             )}

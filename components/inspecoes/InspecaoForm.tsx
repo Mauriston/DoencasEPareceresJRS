@@ -23,7 +23,9 @@ import { estadoDoSlot } from './SeletorHorario';
 import { EscolhaEntrevista } from './EscolhaEntrevista';
 import { carregarFinalidadesIS, normalizarBusca, type GrupoFinalidadeIS } from '../../utils/corposQuadros';
 import { formatNip } from '../../utils/format';
-import { hojeISO, ocupadosDe, duracaoDoGrupo, peritoAtendeNoTurno, turnoDoSlot, type BloqueioAgenda, type ConfigAgenda } from '../../utils/inspecoes';
+import {
+  hojeISO, ocupadosDe, duracaoDoGrupo, peritoAtendeNoTurno, turnoDoSlot, montarJuntaDaSelecao, type BloqueioAgenda, type ConfigAgenda,
+} from '../../utils/inspecoes';
 import { atualizarMilitar, OPCOES_SEXO, type MilitarRecord, type SexoInspecionado } from '../../services/firestoreMilitares';
 import { casarFinalidadeAnexoO, erroDataNascimento } from '../../utils/guiasExamesIS';
 import { finalidadeTemExamesMinimos } from '../../utils/guiasExames';
@@ -32,6 +34,7 @@ import { sugerirSexoPeloNome } from '../../services/guiasExamesIA';
 import { criarInspecao, idDaIs, type AmpIS, type InspecaoRecord } from '../../services/firestoreInspecoes';
 import { peritosDoAmp, ampDaFinalidade, perfilAtendeAmp, type PeritoIS } from '../../services/peritosIS';
 import { bloqueiosParaAmp, candidatosAgendaDoAmp } from '../../utils/agendaJrsMpi';
+import { estadoDoSlotJuntaComMonica } from '../../utils/disponibilidadeAgenda';
 
 /** Card do perito (AvatarRadioGroup): login em destaque e, na 2ª linha, o AMP do perfil (user_medicos_mpi → MPI; Admin e user_medicos → JRS). */
 export const opcaoAvatarDoPerito = (p: PeritoIS): AvatarRadioOption<string> => ({
@@ -137,6 +140,9 @@ export const InspecaoForm: React.FC<Props> = ({ militares, peritos, config, bloq
   const finalidade = juntarFinalidades(finalidades);
   const [amp, setAmp] = useState<AmpIS | ''>('');
   const [peritoUid, setPeritoUid] = useState(inicial?.peritoUid ?? '');
+  // Admin: demais peritos da junta, além de peritoUid (IS agendada para mais de um médico ao mesmo tempo).
+  const admin = usuario.perfil === 'admin';
+  const [extras, setExtras] = useState<string[]>([]);
   const [data, setData] = useState(inicial?.dataEntrevista?.slice(0, 10) ?? '');
   const [hora, setHora] = useState(inicial?.dataEntrevista?.slice(11, 16) ?? '');
   const [observacoes, setObservacoes] = useState('');
@@ -191,6 +197,7 @@ export const InspecaoForm: React.FC<Props> = ({ militares, peritos, config, bloq
   const bloqueios = useMemo(() => (ampCompetente ? bloqueiosParaAmp(bloqueiosReais, peritos, ampCompetente) : bloqueiosReais), [bloqueiosReais, peritos, ampCompetente]);
   useEffect(() => {
     setAmp(ampCompetente);
+    setExtras([]);
     if (!ampCompetente) { setPeritoUid(''); return; }
     setPeritoUid(atual => {
       if (atual && candidatosAgenda.some(p => p.uid === atual)) return atual;
@@ -200,8 +207,10 @@ export const InspecaoForm: React.FC<Props> = ({ militares, peritos, config, bloq
   }, [ampCompetente, peritosDoAmpAtual, candidatosAgenda]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Entrevista em data passada (registro retroativo) só para o Admin.
-  const podeDataPassada = usuario.perfil === 'admin';
-  const perito = peritos.find(p => p.uid === peritoUid);
+  const podeDataPassada = admin;
+  const usuarioDoUid = (uid: string) => candidatosAgenda.find(p => p.uid === uid)?.usuario || '';
+  const { principal, peritosJunta } = useMemo(() => montarJuntaDaSelecao([peritoUid, ...extras], candidatosAgenda), [peritoUid, extras, candidatosAgenda]);
+  const perito = peritos.find(p => p.uid === principal?.uid);
   const ocupados = useMemo(() => ocupadosDe(inspecoes), [inspecoes]);
   // Entrevista de 20 min (padrão), 30 (Verificações e Términos) ou 60 (Benefícios), conforme a finalidade.
   const duracao = duracaoDoGrupo(achada?.grupo);
@@ -222,8 +231,9 @@ export const InspecaoForm: React.FC<Props> = ({ militares, peritos, config, bloq
     if (data && data < hojeISO() && !podeDataPassada) e.hora = 'Só o Admin pode cadastrar IS com entrevista em data anterior a hoje.';
     if (perito && data && hora) {
       const t = turnoDoSlot(hora);
-      const estado = estadoDoSlot(perito.uid, data, hora, !!t && peritoAtendeNoTurno(config, perito.uid, data, t), bloqueios, ocupados, duracao);
-      if (estado !== 'livre') e.hora = estado === 'ocupado' ? `${perito.usuario} já tem IS neste horário.` : estado === 'bloqueado' ? 'Esse horário está bloqueado.' : estado === 'nao_cabe' ? `A entrevista (${duracao} min) não cabe no turno a partir deste horário.` : `${perito.usuario} não atende neste turno; escolha outro perito ou horário.`;
+      const peritoUids = [peritoUid, ...extras];
+      const estado = estadoDoSlotJuntaComMonica(peritoUids, data, hora, uid => !!t && peritoAtendeNoTurno(config, uid, data, t), usuarioDoUid, bloqueios, ocupados, admin, duracao);
+      if (estado !== 'livre') e.hora = estado === 'ocupado' ? `${peritoUids.length > 1 ? 'Um dos peritos da junta' : perito.usuario} já tem IS neste horário.` : estado === 'bloqueado' ? 'Esse horário está bloqueado.' : estado === 'nao_cabe' ? `A entrevista (${duracao} min) não cabe no turno a partir deste horário.` : `${peritoUids.length > 1 ? 'Um dos peritos da junta não atende' : `${perito.usuario} não atende`} neste turno; escolha outro perito ou horário.`;
     }
     return e;
   };
@@ -240,10 +250,12 @@ export const InspecaoForm: React.FC<Props> = ({ militares, peritos, config, bloq
     setSalvando(true);
     try {
       const dataEntrevista = podeAgendar && data && hora ? `${data}T${hora}` : '';
+      // Junta (2+ peritos no mesmo horário, só Admin): só faz sentido com a entrevista já marcada.
+      const junta = dataEntrevista ? peritosJunta : undefined;
       const id = await criarInspecao({
         is: Number(idDaIs(numero)), dataAbertura, dataEntrevista,
         finalidade, ...(finalidades.length > 1 ? { finalidades } : {}), grupoFinalidade: achada.grupo, amp,
-        peritoUid: perito?.uid ?? '', peritoNome: perito?.usuario ?? '', peritoGmail: perito?.gmail ?? '',
+        peritoUid: perito?.uid ?? '', peritoNome: perito?.usuario ?? '', peritoGmail: perito?.gmail ?? '', ...(junta ? { peritosJunta: junta } : {}),
         inspecionadoId: militar.id, inspecionado: militar.inspecionado,
         dataLaudo: '', laudo: '', observacoes: observacoes.trim(), restricoes: '', tis: '', ds1a: '',
         criadoPor: usuario.usuario,
@@ -257,7 +269,7 @@ export const InspecaoForm: React.FC<Props> = ({ militares, peritos, config, bloq
       };
       onCriada({
         id, is: Number(id), dataAbertura, dataEntrevista, finalidade, ...(finalidades.length > 1 ? { finalidades } : {}), grupoFinalidade: achada.grupo, amp,
-        peritoUid: perito?.uid ?? '', peritoNome: perito?.usuario ?? '', peritoGmail: perito?.gmail ?? '',
+        peritoUid: perito?.uid ?? '', peritoNome: perito?.usuario ?? '', peritoGmail: perito?.gmail ?? '', ...(junta ? { peritosJunta: junta } : {}),
         inspecionadoId: militar.id, inspecionado: militar.inspecionado,
         situacao: dataEntrevista ? 'andamento' : 'aberta', status: dataEntrevista ? 'agendada' : 'aberta',
         dataLaudo: '', laudo: '', observacoes: observacoes.trim(), restricoes: '', tis: '', ds1a: '', criadoPor: usuario.usuario, criadoEm: null,
@@ -340,6 +352,7 @@ export const InspecaoForm: React.FC<Props> = ({ militares, peritos, config, bloq
                   amp={ampCompetente} candidatos={candidatosAgenda} config={config} bloqueios={bloqueios} ocupados={ocupados}
                   inspecoes={inspecoes} duracao={duracao} permitirDataPassada={podeDataPassada} permitirLimpar
                   data={data} peritoUid={peritoUid} hora={hora} erroPerito={erros.perito} erroHora={erros.hora}
+                  admin={admin} extras={extras} onExtras={setExtras}
                   onData={d => { setData(d); limpar('hora'); }} onPerito={uid => { setPeritoUid(uid); limpar('perito'); }} onHora={h => { setHora(h); limpar('hora'); }}
                 />
                 {hora && data && <p className="text-xs font-semibold text-green-700">A IS será cadastrada já como Agendada.</p>}

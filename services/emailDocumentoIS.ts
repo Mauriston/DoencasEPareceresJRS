@@ -6,12 +6,13 @@ import { ApiError, chamarServidor } from './apiClient';
 
 export { listarUsuariosSecretaria, type UsuarioSecretaria } from './emailGuiasIS';
 
-export interface PedidoEmailDocumento { isId: string; exameId: string; secretariaUids: string[] }
+/** `exameId` (exame/atestado-laudo) OU `documentoId` (documento gerado na IS, ex.: Laudo Pericial). */
+export interface PedidoEmailDocumento { isId: string; exameId?: string; documentoId?: string; secretariaUids: string[] }
 
 export const enviarDocumentoSecretaria = async (p: PedidoEmailDocumento): Promise<{ paraSecretaria: string[] }> => {
   try {
     const r = await chamarServidor<{ success: boolean; paraSecretaria?: string[] }>('/api/email/documento-is', {
-      isId: p.isId, exameId: p.exameId, secretariaUids: p.secretariaUids,
+      isId: p.isId, exameId: p.exameId, documentoId: p.documentoId, secretariaUids: p.secretariaUids,
     });
     return { paraSecretaria: r.paraSecretaria ?? [] };
   } catch (e) {

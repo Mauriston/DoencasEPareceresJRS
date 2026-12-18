@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bloqueioNoDia, cabeNoTurno, chaveSlot, chavesOcupadas, diasEntre, duracaoDoGrupo, slotsCobertos, slotsDoTurno,
   statusEfetivoIS, tisValido, turnoDoSlot, aguardaAgendamento, podeCancelarIS, statusAoAgendar, statusComGuiasExames,
-  peritosDaIS, ehPresidenteJRS, principalDaJunta, ocupadosDe,
+  peritosDaIS, ehPresidenteJRS, principalDaJunta, ocupadosDe, alternarPeritoNaJunta, montarJuntaDaSelecao,
 } from '../inspecoes';
 import { cpfValido, extrairNomeInspecionado, formatCelular, formatNip } from '../format';
 
@@ -93,6 +93,41 @@ describe('IS em junta (agendamento para mais de um médico)', () => {
     const ocupados = ocupadosDe([is]);
     expect(ocupados.has(chaveSlot('julio', '2026-12-03T08:00'))).toBe(true);
     expect(ocupados.has(chaveSlot('mauriston', '2026-12-03T08:00'))).toBe(true);
+  });
+
+  it('alternarPeritoNaJunta: acrescenta se ausente, remove se já escolhido, preserva a ordem', () => {
+    expect(alternarPeritoNaJunta([], 'julio')).toEqual(['julio']);
+    expect(alternarPeritoNaJunta(['julio'], 'mauriston')).toEqual(['julio', 'mauriston']);
+    expect(alternarPeritoNaJunta(['julio', 'mauriston'], 'julio')).toEqual(['mauriston']);
+  });
+
+  // montarJuntaDaSelecao recebe candidatos como PeritoIS (uid/usuario/gmail); o "nome" da junta vem do login (usuario).
+  const candJulio = { uid: 'julio', usuario: 'CT JÚLIO CÉSAR', gmail: 'julio@x.com' };
+  const candMauriston = { uid: 'mauriston', usuario: 'CT MAURISTON', gmail: 'mauriston@x.com' };
+
+  it('montarJuntaDaSelecao: sem ninguém, principal nulo', () => {
+    expect(montarJuntaDaSelecao([], [candJulio, candMauriston])).toEqual({ principal: null });
+  });
+
+  it('montarJuntaDaSelecao: um só perito, sem peritosJunta (não é uma junta)', () => {
+    const r = montarJuntaDaSelecao(['julio'], [candJulio, candMauriston]);
+    expect(r.principal).toEqual({ uid: 'julio', nome: 'CT JÚLIO CÉSAR', gmail: 'julio@x.com' });
+    expect(r.peritosJunta).toBeUndefined();
+  });
+
+  it('montarJuntaDaSelecao: 2+ peritos — principal é o Presidente (Mauriston), mesmo escolhido depois', () => {
+    const r = montarJuntaDaSelecao(['julio', 'mauriston'], [candJulio, candMauriston]);
+    expect(r.principal?.uid).toBe('mauriston');
+    expect(r.peritosJunta).toEqual([
+      { uid: 'julio', nome: 'CT JÚLIO CÉSAR', gmail: 'julio@x.com' },
+      { uid: 'mauriston', nome: 'CT MAURISTON', gmail: 'mauriston@x.com' },
+    ]);
+  });
+
+  it('montarJuntaDaSelecao: ignora uid que não está entre os candidatos', () => {
+    const r = montarJuntaDaSelecao(['julio', 'inexistente'], [candJulio, candMauriston]);
+    expect(r.principal?.uid).toBe('julio');
+    expect(r.peritosJunta).toBeUndefined();
   });
 });
 

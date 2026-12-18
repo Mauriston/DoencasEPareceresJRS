@@ -479,7 +479,11 @@ export const FichaInspecionado: React.FC = () => {
   };
   // Enviar PDF › Exames/Atestados e Pedido de Parecer abrem a aba ainda sem registro: ela fica liberada enquanto se cria (?criar=).
   // "sem-msg" da Início (?minutar=<isId>): a aba Mensagens também fica liberada ainda sem nenhuma mensagem registrada.
-  const emCriacaoAba = params.get('criar') ? params.get('aba') : params.get('minutar') ? 'mensagens' : null;
+  // "Laudo pericial pendente" da Início (?aba=outros&is=<isId>): a aba Outros também fica liberada antes de o
+  // Laudo Pericial ser gerado (é lá que ele será registrado).
+  const emCriacaoAba = params.get('criar') ? params.get('aba')
+    : params.get('minutar') ? 'mensagens'
+      : params.get('aba') === 'outros' && params.get('is') ? 'outros' : null;
   const listaAbas = abasComRegistro(ABAS_FICHA.map(id => estadoAbas[id]), temRegistro, emCriacaoAba);
   const aba = abaFichaInicial(
     { aba: params.get('aba'), is: params.get('is'), sel: params.get('sel'), guia: params.get('guia') },
@@ -819,7 +823,7 @@ export const FichaInspecionado: React.FC = () => {
     }
     if (aba === 'outros') {
       const d = documentosIS.find(x => `${x.isId}/${x.id}` === atual?.id);
-      return d ? <PainelDocumentoGerado key={atual!.id} doc={d} /> : semRegistro('outros');
+      return d ? <PainelDocumentoGerado key={atual!.id} doc={d} podeZimbra={canUseFeature('ficha.zimbraSecretaria', perfil)} onAviso={avisar} /> : semRegistro('outros');
     }
     if (aba === 'emails') {
       const e = emails.find(x => x.id === atual?.id);
