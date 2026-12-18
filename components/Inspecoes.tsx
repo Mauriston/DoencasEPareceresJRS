@@ -231,19 +231,21 @@ export const Inspecoes: React.FC = () => {
     setDetalheIdEstado(id);
     if (id === null && isIdDaRota) navigate('/inspecoes', { replace: true });
   };
-  // Clique na IS (tabela ou calendário): abre a Ficha do inspecionado na aba Inspeções de Saúde com a IS
-  // selecionada; sem inspecionado vinculado, o detalhe da IS (drawer) como antes. IS aberta e NÃO agendada
-  // (sem data da entrevista — não aparece no histórico da ficha): abre o "Agendar IS" para completar o
-  // agendamento (sem a função de agendar, ou cancelada, o detalhe da IS).
+  // Clique na IS: abre a Ficha do inspecionado na aba Inspeções de Saúde com a IS selecionada; sem
+  // inspecionado vinculado, o detalhe da IS (drawer) como antes.
   const [agendando, setAgendando] = useState<InspecaoRecord | null>(null);
-  const abrirIS = (is: InspecaoRecord) => {
-    if (!is.dataEntrevista) {
-      if (podeAgendar && aguardaAgendamento(is.status)) setAgendando(is);
-      else setDetalheId(is.id);
-      return;
-    }
+  const abrirFicha = (is: InspecaoRecord) => {
     if (is.inspecionadoId) navigate(`${fichaPath(is.inspecionadoId)}?aba=is&reg=${encodeURIComponent(is.id)}`);
     else setDetalheId(is.id);
+  };
+  // Na tabela: sempre abre a ficha, mesmo para IS aberta e sem agendamento — o agendamento é feito pelo item
+  // "Agendar" do menu ⋮ da linha, não mais pelo clique.
+  const abrirISTabela = abrirFicha;
+  // No calendário: IS aberta e NÃO agendada (sem data da entrevista — não aparece no histórico da ficha) abre
+  // o "Agendar IS" para completar o agendamento.
+  const abrirISCalendario = (is: InspecaoRecord) => {
+    if (!is.dataEntrevista && podeAgendar && aguardaAgendamento(is.status)) { setAgendando(is); return; }
+    abrirFicha(is);
   };
   const [trocandoPerito, setTrocandoPerito] = useState<{ is: InspecaoRecord; dataHora: string; modo: 'arraste' | 'troca' } | null>(null);
   const [horarioVazio, setHorarioVazio] = useState<string | null>(null);
@@ -627,7 +629,7 @@ export const Inspecoes: React.FC = () => {
     <TabelaAgendaIS
       grupos={grupos} hoje={hoje} peritos={peritos}
       nomeDe={is => nomeCurto(is.inspecionado)} omDe={omDe}
-      onAbrir={abrirIS}
+      onAbrir={abrirISTabela}
       podeTrocarPerito={is => !['cancelada', 'tis_assinado'].includes(is.status)}
       onTrocarPerito={podeAgendar ? is => setTrocandoPerito({ is, dataHora: is.dataEntrevista, modo: 'troca' }) : undefined}
       itensDe={itensDe}
@@ -695,7 +697,7 @@ export const Inspecoes: React.FC = () => {
                   inspecoes={lista} bloqueios={bloqueiosTodos} config={config} peritoUid="" diasConcursos={diasConcursos}
                   controleVisao={<AlternarVisao value={visao} onChange={setVisao} />}
                   onAbrirConcurso={podeVerConcursos ? id => nav?.navigate(concursoPath(id)) : undefined}
-                  onAbrir={abrirIS}
+                  onAbrir={abrirISCalendario}
                   onNovoNoHorario={podeAgendar ? setHorarioVazio : undefined}
                   onReagendar={podeAgendar ? reagendarArrastando : undefined}
                   onTrocarPerito={podeAgendar ? (is, dataHora) => setTrocandoPerito({ is, dataHora, modo: 'arraste' }) : undefined}
