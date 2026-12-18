@@ -32,6 +32,30 @@ export const slotsLivresDoDia = (peritoUid: string, data: string, config: Config
   });
 };
 
+/** Ordem de "quão ruim" é um estado, para resumir o de uma junta (o pior entre os peritos ganha). */
+const PRIORIDADE_ESTADO: EstadoSlot[] = ['nao_cabe', 'bloqueado', 'ocupado', 'fora', 'livre'];
+
+/**
+ * Estado de um horário para TODOS os peritos de uma junta (IS agendada para mais de um médico ao mesmo
+ * tempo, só Admin): livre só quando livre para cada um deles; senão o pior estado entre eles.
+ */
+export const estadoDoSlotJunta = (
+  peritoUids: string[], data: string, hhmm: string, turnoAtende: (peritoUid: string) => boolean,
+  bloqueios: BloqueioAgenda[], ocupados: Set<string>, duracao: number = DURACAO_SLOT_MIN,
+): EstadoSlot => {
+  const estados = peritoUids.map(uid => estadoDoSlot(uid, data, hhmm, turnoAtende(uid), bloqueios, ocupados, duracao));
+  return PRIORIDADE_ESTADO.find(e => estados.includes(e))!;
+};
+
+/** Horários (hh:mm) livres de uma junta num dia: só os em que todos os peritos estão livres. */
+export const slotsLivresDoDiaJunta = (
+  peritoUids: string[], data: string, config: ConfigAgenda, bloqueios: BloqueioAgenda[], ocupados: Set<string>, duracao: number = DURACAO_SLOT_MIN,
+): string[] => {
+  if (!ehDiaUtil(data)) return [];
+  return TURNOS.flatMap(t => slotsDoTurno(t.id).filter(h =>
+    estadoDoSlotJunta(peritoUids, data, h, uid => peritoAtendeNoTurno(config, uid, data, t.id), bloqueios, ocupados, duracao) === 'livre'));
+};
+
 /** Dados da agenda usados no cálculo de disponibilidade. */
 export interface AgendaDisponibilidade {
   config: ConfigAgenda;

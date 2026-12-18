@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  contarISPorDia, diasDisponiveisDoMes, estadoDoSlot, gradeDoMes, peritosLivresNoDia, proximaDataLivre, slotsLivresDoDia,
+  contarISPorDia, diasDisponiveisDoMes, estadoDoSlot, estadoDoSlotJunta, gradeDoMes, peritosLivresNoDia, proximaDataLivre, slotsLivresDoDia, slotsLivresDoDiaJunta,
 } from '../disponibilidadeAgenda';
 import { chavesOcupadas, slotsDoTurno, type BloqueioAgenda, type ConfigAgenda } from '../inspecoes';
 
@@ -85,5 +85,25 @@ describe('contagem de IS agendadas por dia', () => {
     expect(contarISPorDia(lista, { amp: 'JRS' }).get('2026-11-16')).toBe(2);
     expect(contarISPorDia(lista, { amp: 'JRS', ignorarId: '1' }).get('2026-11-16')).toBe(1);
     expect(contarISPorDia(lista, { amp: 'MPI' }).get('2026-11-16')).toBe(1);
+  });
+});
+
+describe('disponibilidade de uma junta (IS para mais de um médico, só Admin)', () => {
+  // 2026-11-16 é segunda: só ana atende (manhã); bia não atende nesse dia (config acima).
+  it('estadoDoSlotJunta: o pior estado entre os peritos — "fora" quando um deles não atende no dia', () => {
+    const primeiro = slotsDoTurno('manha')[0];
+    const atende = (uid: string) => uid === 'ana';
+    expect(estadoDoSlotJunta(['ana'], '2026-11-16', primeiro, atende, [], new Set())).toBe('livre');
+    expect(estadoDoSlotJunta(['ana', 'bia'], '2026-11-16', primeiro, atende, [], new Set())).toBe('fora');
+  });
+  it('estadoDoSlotJunta: ocupado para qualquer um dos peritos vale para a junta toda', () => {
+    const primeiro = slotsDoTurno('manha')[0];
+    const ocupados = new Set(chavesOcupadas('ana', `2026-11-16T${primeiro}`, 20));
+    expect(estadoDoSlotJunta(['ana', 'bia'], '2026-11-16', primeiro, () => true, [], ocupados)).toBe('ocupado');
+  });
+  it('slotsLivresDoDiaJunta: só os horários livres para todos os peritos da junta', () => {
+    const configJunta: ConfigAgenda = { ana: { '1': { manha: true } }, bia: { '1': { manha: true } } };
+    expect(slotsLivresDoDiaJunta(['ana', 'bia'], '2026-11-16', configJunta, [], new Set())).toEqual(slotsDoTurno('manha'));
+    expect(slotsLivresDoDiaJunta(['ana', 'bia'], '2026-11-16', config, [], new Set())).toEqual([]);
   });
 });
