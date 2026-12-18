@@ -487,6 +487,26 @@ export const FichaInspecionado: React.FC = () => {
   );
   const pedido = params.get('reg') || (aba === 'is' ? params.get('is') : aba === 'pm' ? params.get('sel') : null);
 
+  // "Minutar MSG" (cabeçalho): IS elegíveis (concluída ou, em qualquer fase não cancelada, com Nº do TIS
+  // preenchido) e ainda sem mensagem registrada; o botão some quando não sobra nenhuma (IS já editada depois
+  // disso usa "Atualizar minuta" na própria aba Mensagens, não o botão do cabeçalho).
+  const podeMinutar = secoes.inspecoes && canUseFeature('inspecoes.gerarMinuta', perfil);
+  const isMinutaveis = isOrdenadas.filter(i => perfilCompetenteIS(perfil, i.amp, !!nav?.authUser?.uid && i.peritoUid === nav.authUser.uid) && podeMinutarMsg(i));
+  const comMensagem = new Set(mensagens.map(m => m.isId));
+  const msgPendentes = estadoAbas.mensagens.habilitada ? isMinutaveis.filter(i => !comMensagem.has(i.id)) : [];
+  // "sem-msg" da Início (?minutar=<isId>): abre direto a aba Mensagens já gerando a minuta daquela IS, sem o
+  // seletor de candidatas (MinutarMsgIS só mostra o seletor com mais de uma em `candidatos`). Este efeito
+  // precisa vir antes dos "return" condicionais abaixo (regra dos Hooks: nenhum hook depois deles).
+  const minutarParam = params.get('minutar');
+  useEffect(() => {
+    if (!minutarParam || minutando) return;
+    if (!msgPendentes.some(i => i.id === minutarParam)) return;
+    setMinutarAlvo(minutarParam);
+    setMinutando(true);
+    const resto = new URLSearchParams(params); resto.delete('minutar'); setParams(resto, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minutarParam, msgPendentes.length]);
+
   if (!podeFicha) return <AccessDenied pagina="Ficha do inspecionado" />;
   if (militar === undefined) {
     return <div className="flex flex-1 items-center justify-center py-20"><span className="w-6 h-6 border-2 border-line border-t-navy rounded-full animate-spin" role="status" aria-label="Carregando ficha" /></div>;
@@ -550,24 +570,6 @@ export const FichaInspecionado: React.FC = () => {
   const avisoCadastro = !militar ? 'Sem cadastro em Inspecionados: dados copiados do registro mais recente.'
     : !secoes.cadastro ? 'Os demais dados cadastrais ficam na página Inspecionados.' : undefined;
 
-  // "Minutar MSG" (cabeçalho): IS elegíveis (concluída ou, em qualquer fase não cancelada, com Nº do TIS
-  // preenchido) e ainda sem mensagem registrada; o botão some quando não sobra nenhuma (IS já editada depois
-  // disso usa "Atualizar minuta" na própria aba Mensagens, não o botão do cabeçalho).
-  const podeMinutar = secoes.inspecoes && canUseFeature('inspecoes.gerarMinuta', perfil);
-  const isMinutaveis = isOrdenadas.filter(i => perfilCompetenteIS(perfil, i.amp, !!nav?.authUser?.uid && i.peritoUid === nav.authUser.uid) && podeMinutarMsg(i));
-  const comMensagem = new Set(mensagens.map(m => m.isId));
-  const msgPendentes = estadoAbas.mensagens.habilitada ? isMinutaveis.filter(i => !comMensagem.has(i.id)) : [];
-  // "sem-msg" da Início (?minutar=<isId>): abre direto a aba Mensagens já gerando a minuta daquela IS, sem o
-  // seletor de candidatas (MinutarMsgIS só mostra o seletor com mais de uma em `candidatos`).
-  const minutarParam = params.get('minutar');
-  useEffect(() => {
-    if (!minutarParam || minutando) return;
-    if (!msgPendentes.some(i => i.id === minutarParam)) return;
-    setMinutarAlvo(minutarParam);
-    setMinutando(true);
-    const resto = new URLSearchParams(params); resto.delete('minutar'); setParams(resto, { replace: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [minutarParam, msgPendentes.length]);
   // "Enviar emails" (cabeçalho): só os e-mails de natureza individual (sem NAC nem faltas, que levam vários militares).
   const TIPOS_EMAIL_FICHA = ['agendamento', 'resultado', 'beneficios'] as const;
   const emailsFicha = pendenciasEmailIS(inspecoes, () => undefined, hoje);
