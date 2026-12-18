@@ -72,6 +72,7 @@ export const CATALOGO_MINUTAS_MSG: MinutaCatalogo[] = [
         'UNO - em {{data_conclusao}}: {{inspecionado}} ({{om}}) e exarou o seguinte laudo: “{{laudo}}”. (Deverá ser dispensada de {{restricoes}})  ACD TIS nº {{tis}} e Código DS-1A: {{ds1a}};',
         'DOIS - em {{data_conclusao}}: {{inspecionado}} ({{om}}) e exarou o seguinte laudo: “{{laudo}}”. (Deverá ser dispensada de {{restricoes}})  ACD TIS nº {{tis}} e Código DS-1A: {{ds1a}};',
         'TRÊS…',
+        '',
         'BRAVO - Os REF TIS (modelo DS-1A) podem ser verificados digitalmente por meio do acesso ao sítio “https://sinais.dsm.mb/tisonline”, informando o respectivo Código DS-1A e selecionando a opção “Download do TIS” BT'),
     },
   },

@@ -36,19 +36,11 @@ describe('minuta MSG da IS', () => {
     expect(camposMinutaMsgIS(is, { om: 'HNRe' }).texto).not.toContain('Deverá ser');
     expect(camposMinutaMsgIS({ ...is, grupoFinalidade: 'Benefícios', restricoes: 'Marchas' }, { om: 'HNRe' }).texto).not.toContain('Deverá ser');
   });
-  it('só IS concluída', () => {
+  it('IS concluída (TIS assinado) ou, em qualquer outra fase não cancelada, com Nº do TIS preenchido', () => {
     expect(podeMinutarMsg({ status: 'tis_assinado' })).toBe(true);
     expect(podeMinutarMsg({ status: 'assinaturas_pendentes' })).toBe(false);
+    expect(podeMinutarMsg({ status: 'assinaturas_pendentes', tis: '026.000.1' })).toBe(true);
     expect(podeMinutarMsg({ status: 'cancelada' })).toBe(false);
-  });
-});
-
-describe('Minuta MSG de incapacidade definitiva', () => {
-  it('dispensa DS-1A: laudo + Nº do TIS bastam', async () => {
-    const { podeMinutarMsg } = await import('../mensagensIS');
-    const base = { status: 'assinaturas_pendentes', finalidade: 'Término de Incapacidade', grupoFinalidade: 'Verificações e Términos', laudo: 'Incapaz definitivamente para o SAM', tis: '1' };
-    expect(podeMinutarMsg(base)).toBe(true);
-    expect(podeMinutarMsg({ ...base, tis: '' })).toBe(false);
-    expect(podeMinutarMsg({ ...base, laudo: 'Apto para o SAM' })).toBe(false);
+    expect(podeMinutarMsg({ status: 'cancelada', tis: '026.000.1' })).toBe(false);
   });
 });

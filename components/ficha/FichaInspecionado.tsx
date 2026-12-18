@@ -87,11 +87,11 @@ import { EnviarEmailsHome } from '../home/EnviarEmailsHome';
 import { copiarTexto } from '../inspecoes/CampoCopiavel';
 import { pendenciasEmailIS } from '../../utils/pendenciasEmailIS';
 import { perfilCompetenteIS } from '../../utils/documentosIS';
-import { linhasMinuta, podeMinutarMsg } from '../../utils/mensagensIS';
+import { podeMinutarMsg } from '../../utils/mensagensIS';
 import { AssessorIAModal } from './assessor/AssessorIAModal';
 import { LogoClaude, SimboloClaude } from '../ui/LogoClaude';
 import { isDoAssessor, podeUsarAssessorIA } from '../../utils/assessorIA';
-import { observarMensagensDoInspecionado, type MensagemISRecord } from '../../services/mensagensIS';
+import { observarMensagensDoInspecionado, prepararCamposMinutaMsgIS, registrarMensagemIS, type MensagemISRecord } from '../../services/mensagensIS';
 import { GerarGuiasDialog } from '../inspecoes/guias/GerarGuiasDialog';
 import { FINALIDADE_ANEXO_O_INCDEF } from '../../utils/guiasExamesIS';
 import { usaMinutaIncapacidadeDefinitiva } from '../../utils/minutaMensagemResultado';
@@ -259,8 +259,10 @@ export const FichaInspecionado: React.FC = () => {
   const [parecerPara, setParecerPara] = useState<{ is: InspecaoRecord; inicial?: ParecerRecord } | null>(null);
   const [agendando, setAgendando] = useState<InspecaoRecord | null>(null);
   const [mensagens, setMensagens] = useState<MensagemISRecord[]>([]);
-  /** "Minutar MSG" (cabeçalho): a IS cuja minuta está aberta. */
-  const [minutando, setMinutando] = useState<InspecaoRecord | null>(null);
+  /** "Minutar MSG" (cabeçalho): dialog aberto (gera e registra direto; escolhe quais IS com mais de uma candidata). */
+  const [minutando, setMinutando] = useState(false);
+  /** "Atualizar minuta" (rodapé da aba Mensagens): id da mensagem cuja nova versão está sendo gerada. */
+  const [atualizandoMinutaId, setAtualizandoMinutaId] = useState<string | null>(null);
   /** Celular: bottom sheet do "Enviar emails" (aberto pelo FAB). */
   const [sheetEmails, setSheetEmails] = useState(false);
   /** "Abrir IS" do cabeçalho: formulário aberto (no painel principal da aba IS; no celular, bottom sheet). */
@@ -544,13 +546,13 @@ export const FichaInspecionado: React.FC = () => {
   const avisoCadastro = !militar ? 'Sem cadastro em Inspecionados: dados copiados do registro mais recente.'
     : !secoes.cadastro ? 'Os demais dados cadastrais ficam na página Inspecionados.' : undefined;
 
-  // "Minutar MSG" (cabeçalho): IS concluídas com minuta disponível; o selo conta as que ainda não têm a mensagem registrada.
+  // "Minutar MSG" (cabeçalho): IS elegíveis (concluída ou, em qualquer fase não cancelada, com Nº do TIS
+  // preenchido) e ainda sem mensagem registrada; o botão some quando não sobra nenhuma (IS já editada depois
+  // disso usa "Atualizar minuta" na própria aba Mensagens, não o botão do cabeçalho).
   const podeMinutar = secoes.inspecoes && canUseFeature('inspecoes.gerarMinuta', perfil);
   const isMinutaveis = isOrdenadas.filter(i => perfilCompetenteIS(perfil, i.amp, !!nav?.authUser?.uid && i.peritoUid === nav.authUser.uid) && podeMinutarMsg(i));
   const comMensagem = new Set(mensagens.map(m => m.isId));
   const msgPendentes = estadoAbas.mensagens.habilitada ? isMinutaveis.filter(i => !comMensagem.has(i.id)) : [];
-  const isMinutaAberta = aba === 'is' ? isMinutaveis.find(i => i.id === pedido) : undefined;
-  const alvoMinuta = isMinutaAberta ?? msgPendentes[0] ?? isMinutaveis[0];
   // "Enviar emails" (cabeçalho): só os e-mails de natureza individual (sem NAC nem faltas, que levam vários militares).
   const TIPOS_EMAIL_FICHA = ['agendamento', 'resultado', 'beneficios'] as const;
   const emailsFicha = pendenciasEmailIS(inspecoes, () => undefined, hoje);
@@ -783,7 +785,15 @@ export const FichaInspecionado: React.FC = () => {
     if (aba === 'mensagens') {
       const m = mensagens.find(x => x.id === atual?.id);
       if (!m) return semRegistro('mensagens');
-      return <PainelMensagemIS key={m.id} mensagem={m} onAviso={avisar} />;
+      const isDaMsg = inspecoes.find(i => i.id === m.isId);
+      const desatualizada = !!isDaMsg && (isDaMsg.atualizadoEm?.toMillis?.() ?? 0) > (m.registradoEm?.toMillis?.() ?? 0);
+      return (
+        <PainelMensagemIS
+          key={m.id} mensagem={m} onAviso={avisar}
+          podeAtualizar={desatualizada} atualizando={atualizandoMinutaId === m.id}
+          onAtualizarMinuta={isDaMsg ? () => { void atualizarMinuta(isDaMsg, m.id); } : undefined}
+        />
+      );
     }
     if (aba === 'guias') {
       const isSel = isComGuias.find(i => i.id === atual?.id);
@@ -801,12 +811,22 @@ export const FichaInspecionado: React.FC = () => {
     return semRegistro(aba);
   })();
 
-  const mensagemAtual = aba === 'mensagens' ? mensagens.find(x => x.id === atual?.id) : undefined;
-  // "Copiar tudo": todos os campos da minuta (DE, PARA, INFO, ASSUNTO, TEXTO), com uma linha em branco entre eles.
-  const copiarTudo = async (m: MensagemISRecord) => {
-    const texto = linhasMinuta({ de: m.de || '', para: m.para || '', info: m.info || '', assunto: m.assunto || '', texto: m.texto || '' }).map(l => l.valor).join('\n\n');
-    if (await copiarTexto(texto)) avisar('Mensagem copiada.');
-    else avisar('Não foi possível copiar; selecione o texto e copie manualmente.', 'error');
+  // "Atualizar minuta" (rodapé da aba Mensagens): a IS mudou depois do registro atual — gera e registra uma NOVA
+  // mensagem (mensagensIS é só-leitura depois de gravada) com os campos recalculados; a antiga fica no histórico.
+  const atualizarMinuta = async (is: InspecaoRecord, mensagemId: string) => {
+    const quem = nav?.authUser;
+    if (!quem) return;
+    setAtualizandoMinutaId(mensagemId);
+    try {
+      const campos = await prepararCamposMinutaMsgIS(is, { om: militar?.om || om, vinculo: militar ? vinculoDoInspecionado(militar) : undefined, feminino: militar?.sexo === 'Feminino' });
+      const id = await registrarMensagemIS(is, campos, { uid: quem.uid, usuario: quem.usuario || quem.nome || '' });
+      avisar('Minuta atualizada: nova mensagem registrada.');
+      definir({ aba: 'mensagens', reg: id, is: null, sel: null, guia: null, gravar: null, criar: null });
+    } catch (e: any) {
+      avisar(e?.message || 'Não foi possível atualizar a minuta.', 'error');
+    } finally {
+      setAtualizandoMinutaId(null);
+    }
   };
   const painelApoio = aba === 'afastamentos' ? <ApoioAfastamentos {...dadosAfastamentos} /> : aba && (
     <Card padding="none" as="section" title={`Histórico · ${aba === 'pm' && atestado ? 'Atestados' : DEF_ABA[aba].historico}`}>
@@ -828,11 +848,6 @@ export const FichaInspecionado: React.FC = () => {
             return <li key={i.id}><LinhaHistorico item={i} atual={i.id === atual?.id} onAbrir={() => abrirRegistro(i.id)} menu={isDoItem ? menuDaIS(isDoItem) : undefined} /></li>;
           })}
         </ul>
-      )}
-      {aba === 'mensagens' && mensagemAtual && (
-        <div className="border-t border-line p-3 md:p-4">
-          <Button variant="primary" icon="content_copy" fullWidth onClick={() => { void copiarTudo(mensagemAtual); }}>Copiar tudo</Button>
-        </div>
       )}
     </Card>
   );
@@ -885,16 +900,13 @@ export const FichaInspecionado: React.FC = () => {
             )}
             {/* Botões de criação no cabeçalho só a partir de md; no celular viram o FAB padrão (como em Inspeções). */}
             <div className="hidden md:flex items-center gap-2">
-              {podeMinutar && !!alvoMinuta && (
+              {podeMinutar && msgPendentes.length > 0 && (
                 <span className="relative inline-flex">
-                  <Button variant="secondary" icon="mail" onClick={() => setMinutando(alvoMinuta)}
-                    title={`Minuta da IS ${alvoMinuta.is}`}
-                    aria-label={msgPendentes.length ? `Minutar MSG (${msgPendentes.length} pendente${msgPendentes.length > 1 ? 's' : ''})` : undefined}>Minutar MSG</Button>
-                  {msgPendentes.length > 0 && (
-                    <span aria-hidden="true" className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-wine text-white text-xs font-bold leading-5 text-center ring-2 ring-white">
-                      {msgPendentes.length > 99 ? '99+' : msgPendentes.length}
-                    </span>
-                  )}
+                  <Button variant="secondary" icon="mail" onClick={() => setMinutando(true)}
+                    aria-label={`Minutar MSG (${msgPendentes.length} pendente${msgPendentes.length > 1 ? 's' : ''})`}>Minutar MSG</Button>
+                  <span aria-hidden="true" className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-wine text-white text-xs font-bold leading-5 text-center ring-2 ring-white">
+                    {msgPendentes.length > 99 ? '99+' : msgPendentes.length}
+                  </span>
                 </span>
               )}
               {podeEnviarEmails && isDesktop && emailsHome()}
@@ -928,7 +940,7 @@ export const FichaInspecionado: React.FC = () => {
           <FabAcoes acoes={[
             { id: 'abrir-is', rotulo: 'Abrir IS', ariaLabel: 'Abrir IS manualmente', icone: 'add', onClick: () => abrirIS('manual'), permitido: podeIS && !temISAberta },
             { id: 'is-print', rotulo: 'Abrir IS', ariaLabel: 'Abrir IS pelo print do SINAIS', icone: 'photo_camera', onClick: () => abrirIS('print'), permitido: podeIS && !temISAberta },
-            { id: 'minutar-msg', rotulo: 'Minutar MSG', ariaLabel: 'Minutar MSG', icone: 'mail', onClick: () => alvoMinuta && setMinutando(alvoMinuta), permitido: podeMinutar && !!alvoMinuta },
+            { id: 'minutar-msg', rotulo: 'Minutar MSG', ariaLabel: 'Minutar MSG', icone: 'mail', onClick: () => setMinutando(true), permitido: podeMinutar && msgPendentes.length > 0 },
             { id: 'enviar-emails', rotulo: 'Enviar emails', ariaLabel: `Enviar emails (${qtdEmails} pendentes)`, icone: 'forward_to_inbox', onClick: () => setSheetEmails(true), permitido: podeEnviarEmails && qtdEmails > 0 },
             { id: 'pericia', rotulo: atestado ? 'Atestado' : 'Perícia Menor', icone: 'personal_injury', onClick: novaPericiaAbrir, permitido: podePericia },
             // Itens do antigo menu do Claude: o do chat mantém o símbolo do Claude; "Editar IS" lê os prints do SINAIS.
@@ -1020,11 +1032,11 @@ export const FichaInspecionado: React.FC = () => {
         />
       )}
       {dialogosMenuIS}
-      {minutando && (
+      {minutando && msgPendentes.length > 0 && (
         <MinutarMsgIS
-          is={minutando} om={militar?.om || om} vinculo={militar ? vinculoDoInspecionado(militar) : undefined} feminino={militar?.sexo === 'Feminino'}
-          onAviso={avisar} onClose={() => setMinutando(null)}
-          onRegistrada={id => { setMinutando(null); definir({ aba: 'mensagens', reg: id, is: null, sel: null, guia: null, gravar: null, criar: null }); }}
+          candidatos={msgPendentes} om={militar?.om || om} vinculo={militar ? vinculoDoInspecionado(militar) : undefined} feminino={militar?.sexo === 'Feminino'}
+          onAviso={avisar} onClose={() => setMinutando(false)}
+          onRegistradas={ids => { setMinutando(false); definir({ aba: 'mensagens', reg: ids[ids.length - 1], is: null, sel: null, guia: null, gravar: null, criar: null }); }}
         />
       )}
       {agendando && (

@@ -1,7 +1,9 @@
 // Ficheiro: components/ficha/inspecoes/PainelMensagemIS.tsx
 // Aba Mensagens da Ficha do inspecionado: painel principal da mensagem tramitada registrada a partir da minuta de
-// uma IS concluída ("Minutar MSG"). Campos NÃO editáveis (DE, PARA, INFO, ASSUNTO, TEXTO), cada um com o ícone de
-// copiar à direita, dentro do campo (feedback "Copiado" por ~1,5 s).
+// uma IS ("Minutar MSG"). Campos NÃO editáveis (DE, PARA, INFO, ASSUNTO, TEXTO), cada um com o ícone de copiar à
+// direita, dentro do campo (feedback "Copiado" por ~1,5 s). Rodapé: "Copiar tudo" (todos os campos de uma vez) e,
+// só quando a IS ligada foi editada depois deste registro (mensagensIS é só-leitura: "atualizar" grava uma NOVA
+// mensagem, a antiga fica no histórico), "Atualizar minuta".
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { CascaPainelFicha } from '../CascaPainelFicha';
 import { copiarTexto } from '../../inspecoes/CampoCopiavel';
@@ -39,13 +41,36 @@ const CampoLeituraCopiavel: React.FC<{ rotulo: string; valor: string; multilinha
   );
 };
 
-export const PainelMensagemIS: React.FC<{ mensagem: MensagemISRecord; onAviso: (msg: string, tom?: 'success' | 'error') => void }> = ({ mensagem: m, onAviso }) => (
-  <CascaPainelFicha titulo={m.finalidade || `IS ${m.is}`} icone="chat" subtitulo={`IS ${m.is}`}>
-    <div className="space-y-4">
-      {linhasMinuta({ de: m.de || '', para: m.para || '', info: m.info || '', assunto: m.assunto || '', texto: m.texto || '' }).map(l => (
-        <CampoLeituraCopiavel key={l.rotulo} rotulo={l.rotulo} valor={l.valor} multilinha={l.rotulo === 'TEXTO'}
-          onErro={() => onAviso('Não foi possível copiar; selecione o texto e copie manualmente.', 'error')} />
-      ))}
-    </div>
-  </CascaPainelFicha>
-);
+interface Props {
+  mensagem: MensagemISRecord;
+  /** A IS foi editada (atualizadoEm) depois deste registro (registradoEm): mostra "Atualizar minuta". */
+  podeAtualizar?: boolean;
+  atualizando?: boolean;
+  onAtualizarMinuta?: () => void;
+  onAviso: (msg: string, tom?: 'success' | 'error') => void;
+}
+
+export const PainelMensagemIS: React.FC<Props> = ({ mensagem: m, podeAtualizar, atualizando, onAtualizarMinuta, onAviso }) => {
+  const campos = { de: m.de || '', para: m.para || '', info: m.info || '', assunto: m.assunto || '', texto: m.texto || '' };
+  const copiarTudo = async () => {
+    const texto = linhasMinuta(campos).map(l => l.valor).join('\n\n');
+    if (await copiarTexto(texto)) onAviso('Mensagem copiada.');
+    else onAviso('Não foi possível copiar; selecione o texto e copie manualmente.', 'error');
+  };
+  return (
+    <CascaPainelFicha
+      titulo={m.finalidade || `IS ${m.is}`} icone="chat" subtitulo={`IS ${m.is}`}
+      acoes={[
+        ...(podeAtualizar && onAtualizarMinuta ? [{ id: 'atualizar', rotulo: 'Atualizar minuta', icone: 'refresh', variante: 'secondary' as const, onClick: onAtualizarMinuta, loading: atualizando }] : []),
+        { id: 'copiar-tudo', rotulo: 'Copiar tudo', icone: 'content_copy', onClick: () => { void copiarTudo(); } },
+      ]}
+    >
+      <div className="space-y-4">
+        {linhasMinuta(campos).map(l => (
+          <CampoLeituraCopiavel key={l.rotulo} rotulo={l.rotulo} valor={l.valor} multilinha={l.rotulo === 'TEXTO'}
+            onErro={() => onAviso('Não foi possível copiar; selecione o texto e copie manualmente.', 'error')} />
+        ))}
+      </div>
+    </CascaPainelFicha>
+  );
+};

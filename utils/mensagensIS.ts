@@ -35,10 +35,10 @@ export const linhasMinuta = (c: CamposMsgIS): { rotulo: string; valor: string }[
   { rotulo: 'TEXTO', valor: c.texto },
 ];
 
-/** "Minutar MSG": só com a IS concluída (TIS assinado). */
-/** Exceção: VDF ou Término de Incapacidade com "Incapaz definitivamente para o SAM" — basta o laudo e o Nº do TIS (sem DS-1A). */
-export const podeMinutarMsg = (is: { status?: string; finalidade?: string; grupoFinalidade?: string; laudo?: string; tis?: string }): boolean =>
-  is.status === 'tis_assinado' || (is.status !== 'cancelada' && minutaIncapacidadeDisponivel(is));
+/** "Minutar MSG": IS concluída (TIS assinado) ou, em qualquer outra fase (exceto cancelada), já com o Nº do TIS
+ * preenchido — não precisa mais esperar a IS finalizar para minutar, nem se restringe a VDF/Término de Incapacidade. */
+export const podeMinutarMsg = (is: { status?: string; tis?: string }): boolean =>
+  is.status === 'tis_assinado' || (is.status !== 'cancelada' && !!is.tis?.trim());
 
 /** Minuta de incapacidade definitiva para o SAM disponível: VDF ou Término de Incapacidade + laudo "Incapaz definitivamente para o SAM" + Nº do TIS. */
 export const minutaIncapacidadeDisponivel = (is: { finalidade?: string; grupoFinalidade?: string; laudo?: string; tis?: string }): boolean =>
