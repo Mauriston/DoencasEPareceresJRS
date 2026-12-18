@@ -44,7 +44,7 @@ export const Ferias: React.FC = () => {
   const [lista, setLista] = useState<AfastamentoRecord[] | null>(null);
   const [erroCarga, setErroCarga] = useState('');
   const [usuarios, setUsuarios] = useState<UsuarioRecord[]>([]);
-  const [visao, setVisao] = useState<Visao>('tabela');
+  const [visao, setVisao] = useState<Visao>('timeline');
   const [escala, setEscala] = useState<EscalaTimeline>(ESCALA_PADRAO);
   const [fPeriodo, setFPeriodo] = useState<PeriodoFerias | ''>(PERIODO_PADRAO);
   // Filtro inicial (sempre que a página abre): todos os tipos e todos os status menos Gozada.
@@ -132,20 +132,26 @@ export const Ferias: React.FC = () => {
   return (
     <div className="flex flex-col flex-1">
       <Toast message={toast?.msg ?? null} tone={toast?.tone} />
-      <Container size="data" className={`pt-0 md:pt-8 pb-4 md:pb-10 flex flex-col gap-4 md:gap-6`}>
+      <Container size="data" className="pt-0 md:pt-8 pb-0 flex flex-col gap-4 md:gap-6">
         <PageHeader
           title="Férias"
           description="Férias e afastamentos (Férias, LTS e LIC Adm) dos usuários da JRS."
           fab={ehAdmin ? { icon: 'add', label: 'Registrar afastamento', onClick: () => setForm({}) } : undefined}
         />
+      </Container>
 
-        {/* Abas sublinhadas (as da Inspeções de Saúde): no celular coladas na topbar, de borda a borda. */}
-        <AbasSublinhadas<Visao>
-          rotulo="Visualização" idBase="ferias-visao" ativa={visao} onChange={setVisao}
-          className="-mx-4 px-2 md:mx-0 md:px-0 bg-white md:bg-transparent"
-          abas={[{ id: 'tabela', rotulo: 'Tabela' }, { id: 'timeline', rotulo: 'Timeline' }]}
-        />
+      {/* Abas sublinhadas (como na Ficha do inspecionado): faixa branca colada na topbar, como uma 2ª linha. */}
+      <div className="sticky top-0 z-sticky bg-white border-b border-line">
+        <Container size="data">
+          <AbasSublinhadas<Visao>
+            rotulo="Visualização" idBase="ferias-visao" ativa={visao} onChange={setVisao}
+            className="-mx-4 px-4 md:mx-0 md:px-0"
+            abas={[{ id: 'timeline', rotulo: 'Timeline' }, { id: 'tabela', rotulo: 'Tabela' }]}
+          />
+        </Container>
+      </div>
 
+      <Container size="data" className="pt-4 md:pt-6 pb-4 md:pb-10 flex flex-col gap-4 md:gap-6">
         {/* Filtros fora de card (GR3), no padrão da BarraFiltros: uma linha de chips; "N itens" no pé. */}
         <BarraFiltros
           rotuloFiltros="Filtros de férias e afastamentos"

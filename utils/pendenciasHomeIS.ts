@@ -9,6 +9,7 @@ import { podeMinutarMsg } from './mensagensIS';
 import { pendentesNac, type ISParaNac } from './emailNac';
 import { casarFinalidadeAnexoO, guiasEnviadasAoInspecionado, situacaoGuias } from './guiasExamesIS';
 import { finalidadeTemExamesMinimos } from './guiasExames';
+import { emailDispensado, type EmailsDispensados } from './emailsDispensados';
 
 export const PERFIL_MPI = 'user_medicos_mpi';
 export const DIAS_NAC_PENDENTE = 7;
@@ -37,13 +38,14 @@ export interface ISPendenciaHome {
   emailGuiasInspecionadoEm?: unknown;
   emailGuiasEnviadoEm?: unknown;
   guiasEntreguesVia?: string;
+  emailsDispensados?: EmailsDispensados | null;
 }
 
 const dia = (s?: string) => String(s || '').slice(0, 10);
 
-/** E-mail de abertura ainda não enviado (IS aberta, antes do agendamento). */
+/** E-mail de abertura ainda não enviado (IS aberta, antes do agendamento), e não tirado da lista ("Limpar", Admin). */
 export const aberturaPendente = (is: ISPendenciaHome): boolean =>
-  is.situacao === 'aberta' && !is.emailAberturaEnviadoEm && !is.emailAberturaPara;
+  is.situacao === 'aberta' && !is.emailAberturaEnviadoEm && !is.emailAberturaPara && !emailDispensado('abertura', is);
 
 /**
  * Guias de exames ainda não geradas (IS importada em lote, ainda aberta, finalidade com exames mínimos): a

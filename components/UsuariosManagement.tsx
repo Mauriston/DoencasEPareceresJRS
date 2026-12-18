@@ -2,13 +2,13 @@
 // Administração › Usuários (auditoria v3, 8b — U1/U3/U4/U5/U6). Chips com contagem (Ativos · Inativos · Sem
 // acesso há 30 dias) no lugar dos 4 KPIs, perfil e busca; tabela com Usuário · Perfil · Último acesso ·
 // Situação e ações no ⋮; detalhe ao lado (abas Dados · Acesso · Atividade — components/usuarios/DetalheUsuario).
-// Ativar/desativar só pelo detalhe, com confirmação e impacto. Formulário no Drawer padrão
+// Ativar/desativar pelo detalhe ou pelo menu ⋮ da linha, sempre com confirmação e impacto. Formulário no Drawer padrão
 // (components/usuarios/FormUsuario). A matriz de permissões foi para "Perfis e permissões" e a conta Google do
 // servidor para "Integrações". Cada criação, edição, mudança de perfil, ativação, exclusão e redefinição de
 // senha grava em auditoria_acoes (alvo = uid; sem nome/NIP/e-mail). A lista de usuários vem da página
 // Administração (components/administracao/Administracao.tsx), que a compartilha com as outras subpáginas.
 // Filtro por URL: ?situacao=ativos|inativos|sem-acesso-30 e ?perfil=<id> (ex.: o "Sem acesso há 30 dias" do Painel).
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';
@@ -37,7 +37,8 @@ import { formatNip } from '../utils/format';
 import { updateUsuarioProfile, setUsuarioPublico, type UsuarioRecord } from '../services/firestoreUsuarios';
 import { criarContaEUsuario, mapAuthErrorMessage } from '../services/firebaseAuth';
 import { registrarAcaoSensivel } from '../services/auditoriaAcoes';
-import { PERFIS_PERITO, ehPerfilMedico, plural, rotuloPerfil, semAcessoHa, ultimoAcessoRelativo } from '../utils/administracao';
+import { PERFIS_PERITO, compararAntiguidade, ehPerfilMedico, plural, rotuloPerfil, semAcessoHa, ultimoAcessoRelativo } from '../utils/administracao';
+import { carregarCorposQuadros, type CorposQuadros } from '../utils/corposQuadros';
 
 export type UserRecord = UsuarioRecord;
 
@@ -80,6 +81,8 @@ export const UsuariosManagement: React.FC<Props> = ({ usuarios: users, setUsuari
   const [excluirAlvo, setExcluirAlvo] = useState<UsuarioRecord | null>(null);
   const [ativacaoAlvo, setAtivacaoAlvo] = useState<UsuarioRecord | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [postos, setPostos] = useState<CorposQuadros['postos'] | null>(null);
+  useEffect(() => { carregarCorposQuadros().then(d => setPostos(d.postos)).catch(() => { /* sem hierarquia, a ordenação fica por ordem de chegada */ }); }, []);
 
   const selecionado = users.find(u => u.id === selecionadoId) || null;
   const impacto = useImpactoPerito(selecionado);
@@ -99,7 +102,7 @@ export const UsuariosManagement: React.FC<Props> = ({ usuarios: users, setUsuari
       || (u.email || '').toLowerCase().includes(q) || (qNip.length >= 2 && (u.nip || '').replace(/\D/g, '').includes(qNip));
     const okSit = situacao === 'ativos' ? u.ativo : situacao === 'inativos' ? !u.ativo : situacao === 'sem-acesso-30' ? u.ativo && semAcessoHa(ultimoAcessoDe(u), 30) : true;
     return okBusca && okSit && (!perfilFiltro || u.perfil === perfilFiltro);
-  }).sort((a, b) => Number(b.ativo) - Number(a.ativo) || a.usuario.localeCompare(b.usuario, 'pt-BR'));
+  }).sort((a, b) => Number(b.ativo) - Number(a.ativo) || compararAntiguidade(a, b, postos));
 
   // ------------------------------------------------------------ ações
 
@@ -214,6 +217,7 @@ export const UsuariosManagement: React.FC<Props> = ({ usuarios: users, setUsuari
     { rotulo: 'Ver detalhes', icone: 'person', onClick: () => setSelecionadoId(u.id) },
     { rotulo: 'Editar', icone: 'edit', onClick: () => setForm({ editando: u }) },
     { rotulo: 'Redefinir senha', icone: 'lock_reset', onClick: () => setResetAlvo(u) },
+    { rotulo: u.ativo ? 'Desativar' : 'Ativar', icone: u.ativo ? 'block' : 'check_circle', onClick: () => setAtivacaoAlvo(u) },
     ...(!u.ativo ? [{ rotulo: 'Excluir', icone: 'delete', perigo: true, onClick: () => setExcluirAlvo(u) }] : []),
   ];
 
@@ -395,7 +399,10 @@ export const UsuariosManagement: React.FC<Props> = ({ usuarios: users, setUsuari
 
       {form && (
         <NoCorpo>
-          <FormUsuario editando={form.editando} onCancelar={() => setForm(null)} onSalvar={salvarForm} />
+          <FormUsuario
+            editando={form.editando} onCancelar={() => setForm(null)} onSalvar={salvarForm}
+            onFotoAlterada={(uid, url) => setUsers(prev => prev.map(u => (u.id === uid ? { ...u, imageProfile: url } : u)))}
+          />
         </NoCorpo>
       )}
 

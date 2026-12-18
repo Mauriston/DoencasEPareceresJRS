@@ -39,11 +39,13 @@ interface Props {
   onNova: () => void;
   onClose: () => void;
   onAgendada: (msg: string, tom?: 'success' | 'error') => void;
+  /** Admin: pode agendar IS do MPI para os médicos da JRS que também atuam no MPI. */
+  souAdmin: boolean;
 }
 
 const nomeCurto = (inspecionado: string): string => inspecionado.replace(/^.*?\d{2}\.\d{4}\.\d{2}\s*/, '') || inspecionado;
 
-export const AgendarNoHorarioDialog: React.FC<Props> = ({ dataHora, peritoFiltro, inspecoes, peritos, config, bloqueios, podeCadastrar, onNova, onClose, onAgendada }) => {
+export const AgendarNoHorarioDialog: React.FC<Props> = ({ dataHora, peritoFiltro, inspecoes, peritos, config, bloqueios, podeCadastrar, onNova, onClose, onAgendada, souAdmin }) => {
   const soDia = !dataHora.includes('T');
   const data = dataDeEntrevista(dataHora);
   const hora = soDia ? '' : horaDeEntrevista(dataHora);
@@ -73,11 +75,11 @@ export const AgendarNoHorarioDialog: React.FC<Props> = ({ dataHora, peritoFiltro
   }, [abertas, busca]);
 
   // Peritos que podem atender esta IS neste horário (e o filtrado no calendário, se houver).
-  const candidatos = useMemo(() => (escolhida ? candidatosAgendaNaData<PeritoIS>(peritos, escolhida.amp, data).filter(p => (!peritoFiltro || p.uid === peritoFiltro) && livre(p)) : []), [escolhida, peritos, peritoFiltro, config, bloqueios, ocupados]); // eslint-disable-line react-hooks/exhaustive-deps
+  const candidatos = useMemo(() => (escolhida ? candidatosAgendaNaData<PeritoIS>(peritos, escolhida.amp, data, souAdmin).filter(p => (!peritoFiltro || p.uid === peritoFiltro) && livre(p)) : []), [escolhida, peritos, peritoFiltro, souAdmin, config, bloqueios, ocupados]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const escolher = (is: InspecaoRecord) => {
     setEscolhida(is); setErro(''); setHoraEscolhida('');
-    const possiveis = candidatosAgendaNaData<PeritoIS>(peritos, is.amp, data).filter(p => (!peritoFiltro || p.uid === peritoFiltro) && livre(p, is));
+    const possiveis = candidatosAgendaNaData<PeritoIS>(peritos, is.amp, data, souAdmin).filter(p => (!peritoFiltro || p.uid === peritoFiltro) && livre(p, is));
     setPeritoUid(possiveis.length === 1 ? possiveis[0].uid : possiveis.find(p => p.uid === is.peritoUid)?.uid ?? '');
   };
 

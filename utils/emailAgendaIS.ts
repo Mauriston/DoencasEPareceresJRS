@@ -72,6 +72,14 @@ export const horaDe = (dataEntrevista: string): string => String(dataEntrevista 
 /** Só e-mails institucionais (@marinha.mil.br). */
 export const ehInstitucional = (e: string): boolean => /^[^\s@]+@marinha\.mil\.br$/i.test(String(e || '').trim());
 
+/**
+ * Nome(s) do(s) médico(s) de uma IS, para a coluna "Médico" do e-mail de agenda ("IS AGENDADAS EM..."): quando a
+ * IS foi agendada em junta (2+ peritos), lista todos (ordem de escolha, separados por " / "); senão, só o
+ * principal (peritoNome) — o único consumidor, além da tabela de Inspeções de Saúde, que precisa da junta inteira.
+ */
+export const nomesMedicosDaAgenda = (i: { peritoNome?: string; peritosJunta?: { nome: string }[] }): string =>
+  i.peritosJunta?.length ? i.peritosJunta.map(p => p.nome).filter(Boolean).join(' / ') : String(i.peritoNome || '');
+
 const emailOk = (e: string): boolean => /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(e);
 
 export interface UsuarioParaEmail { perfil?: string; ativo?: boolean; email?: string; gmail?: string }

@@ -30,11 +30,13 @@ interface Props {
   horaInicial?: string;
   /** Perito preferido (o atual da IS ou o filtrado no calendário), se tiver horário livre no dia. */
   peritoInicial?: string;
+  /** Admin: pode agendar IS do MPI para os médicos da JRS que também atuam no MPI (Mauriston, Júlio César, Monica Virginia). */
+  souAdmin: boolean;
 }
 
-export const AgendarDialog: React.FC<Props> = ({ inspecao, peritos, config, bloqueios: bloqueiosReais, inspecoes, onClose, onAgendada, dataInicial, horaInicial, peritoInicial }) => {
-  // IS do MPI: os médicos da JRS também entram, permanentemente, depois dos do MPI.
-  const candidatos = useMemo(() => candidatosAgendaDoAmp(peritos, inspecao.amp), [peritos, inspecao.amp]);
+export const AgendarDialog: React.FC<Props> = ({ inspecao, peritos, config, bloqueios: bloqueiosReais, inspecoes, onClose, onAgendada, dataInicial, horaInicial, peritoInicial, souAdmin }) => {
+  // IS do MPI: os médicos da JRS também entram, permanentemente, depois dos do MPI (menos os 3 admin-only, se não for Admin).
+  const candidatos = useMemo(() => candidatosAgendaDoAmp(peritos, inspecao.amp, souAdmin), [peritos, inspecao.amp, souAdmin]);
   const bloqueios = useMemo(() => bloqueiosParaAmp(bloqueiosReais, peritos, inspecao.amp), [bloqueiosReais, peritos, inspecao.amp]);
   const [peritoUid, setPeritoUid] = useState('');
   const [data, setData] = useState(dataInicial ?? '');

@@ -3,11 +3,13 @@
 // desktop, sheet no celular) com Field em todos os campos. CRM/RQE só para perfis médicos; NIP e celular com
 // máscara; e-mails sem maiúsculas; o perfil mostra a descrição do que ele acessa (lida da matriz atual).
 // As regras de gravação são as de antes (nome e login em maiúsculas ao salvar; login imutável depois de criado;
-// e-mail institucional só @marinha.mil.br). Ativar/desativar não fica aqui: é no detalhe, com confirmação.
-import React, { useMemo, useState } from 'react';
+// e-mail institucional só @marinha.mil.br). Ativar/desativar não fica aqui: é no detalhe ou no menu ⋮ da linha,
+// sempre com confirmação. A foto do avatar, só ao editar (uploadProfileImage), é enviada na hora, sem esperar "Salvar".
+import React, { useMemo, useRef, useState } from 'react';
 import { Button } from '../ui/Button';
 import { Drawer } from '../ui/Drawer';
 import { Field } from '../ui/Field';
+import { IconButton } from '../ui/IconButton';
 import { Autocomplete, type OpcaoAutocomplete } from '../ui/Autocomplete';
 import { ESPECIALIDADES_MEDICAS } from '../../data/especialidadesMedicas';
 import { emailInstitucionalValido, MSG_EMAIL_INSTITUCIONAL } from '../../utils/emails';
@@ -15,7 +17,8 @@ import { formatCelular, formatNip } from '../../utils/format';
 import { SENHA_INICIAL_PADRAO } from '../../config/senha';
 import { PAGE_DEFS, ROLES, canAccessPage } from '../../config/permissions';
 import { PERFIL_DESCRICAO, ehPerfilMedico, rotuloPerfil } from '../../utils/administracao';
-import type { UsuarioRecord } from '../../services/firestoreUsuarios';
+import { uploadProfileImage } from '../../services/profileImage';
+import { updateUsuarioProfile, type UsuarioRecord } from '../../services/firestoreUsuarios';
 
 export interface DadosFormUsuario {
   usuario: string; postoGraduacao: string; cargo: string; nome: string; nip: string;
@@ -46,14 +49,35 @@ interface Props {
   onCancelar: () => void;
   /** Devolve uma mensagem de erro para mostrar no formulário, ou null em caso de sucesso. */
   onSalvar: (dados: DadosFormUsuario) => Promise<string | null>;
+  /** A foto do avatar foi enviada (só ao editar): atualiza a lista sem esperar recarregar. */
+  onFotoAlterada?: (uid: string, url: string) => void;
 }
 
-export const FormUsuario: React.FC<Props> = ({ editando, onCancelar, onSalvar }) => {
+export const FormUsuario: React.FC<Props> = ({ editando, onCancelar, onSalvar, onFotoAlterada }) => {
   const [f, setF] = useState<DadosFormUsuario>(() => (editando ? formDoUsuario(editando) : FORM_VAZIO));
   const [erro, setErro] = useState('');
   const [tentou, setTentou] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const set = (patch: Partial<DadosFormUsuario>) => setF(x => ({ ...x, ...patch }));
+  const [imageProfile, setImageProfile] = useState(editando?.imageProfile || '');
+  const [enviandoFoto, setEnviandoFoto] = useState(false);
+  const fotoInputRef = useRef<HTMLInputElement>(null);
+  const enviarFoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !editando) return;
+    setEnviandoFoto(true);
+    try {
+      const url = await uploadProfileImage(editando.usuario, file);
+      await updateUsuarioProfile(editando.id, { imageProfile: url });
+      setImageProfile(url);
+      onFotoAlterada?.(editando.id, url);
+    } catch (err: any) {
+      setErro(err?.message || 'Não foi possível enviar a foto.');
+    } finally {
+      setEnviandoFoto(false);
+    }
+  };
   // Especialidade (opcional): só vale uma da lista; digitar sem escolher a limpa.
   const [espTexto, setEspTexto] = useState(f.especialidade);
   const opcoesEsp: OpcaoAutocomplete[] = useMemo(() => ESPECIALIDADES_MEDICAS.map(e => ({ chave: e, principal: e })), []);
@@ -103,6 +127,30 @@ export const FormUsuario: React.FC<Props> = ({ editando, onCancelar, onSalvar })
             <span className="material-symbols-outlined text-[20px] text-navy shrink-0" aria-hidden="true">info</span>
             O login é feito com o NIP, e a senha inicial é {SENHA_INICIAL_PADRAO}. O usuário será orientado a trocá-la no primeiro acesso.
           </p>
+        )}
+
+        {editando && (
+          <div className="flex flex-col items-center">
+            <div className="relative">
+              {imageProfile ? (
+                <img src={imageProfile} alt="" className="w-20 h-20 rounded-full object-cover border-2 border-line" />
+              ) : (
+                <div className="w-20 h-20 rounded-full bg-thead border-2 border-line flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[36px] text-ink-3" aria-hidden="true">person</span>
+                </div>
+              )}
+              <IconButton
+                icon={enviandoFoto ? 'progress_activity' : 'photo_camera'}
+                label="Alterar foto do avatar"
+                variant="primary"
+                size="sm"
+                onClick={() => fotoInputRef.current?.click()}
+                disabled={enviandoFoto}
+                className={`absolute bottom-0 right-0 !rounded-full ring-2 ring-white ${enviandoFoto ? '[&>span]:animate-spin' : ''}`}
+              />
+              <input ref={fotoInputRef} type="file" accept="image/*" className="hidden" onChange={e => { void enviarFoto(e); }} />
+            </div>
+          </div>
         )}
 
         <Field label="Perfil de acesso" required help={`${PERFIL_DESCRICAO[f.perfil] || ''} Acessa ${paginas.length} ${paginas.length === 1 ? 'página' : 'páginas'}: ${paginas.slice(0, 6).join(', ')}${paginas.length > 6 ? '…' : '.'}`}>

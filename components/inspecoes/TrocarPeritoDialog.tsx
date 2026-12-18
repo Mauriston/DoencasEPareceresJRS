@@ -30,18 +30,20 @@ interface Props {
   inspecoes: InspecaoRecord[];
   onClose: () => void;
   onConcluido: (msg: string, tom?: 'success' | 'error') => void;
+  /** Admin: pode trocar para um médico da JRS que atua no MPI só em agendamentos do Admin. */
+  souAdmin: boolean;
 }
 
-export const TrocarPeritoDialog: React.FC<Props> = ({ inspecao, dataHora, modo = 'arraste', peritos, config, bloqueios, inspecoes, onClose, onConcluido }) => {
+export const TrocarPeritoDialog: React.FC<Props> = ({ inspecao, dataHora, modo = 'arraste', peritos, config, bloqueios, inspecoes, onClose, onConcluido, souAdmin }) => {
   const data = dataDeEntrevista(dataHora);
   const hora = horaDeEntrevista(dataHora);
   const turno = turnoDoSlot(hora);
   const rotuloTurno = TURNOS.find(t => t.id === turno)?.rotulo.toLowerCase() ?? 'turno';
 
   const ocupados = useMemo(() => ocupadosDe(inspecoes, inspecao.id), [inspecoes, inspecao.id]);
-  const candidatos = useMemo(() => (dataHora ? candidatosAgendaNaData<PeritoIS>(peritos, inspecao.amp, data) : peritosDoAmp(peritos, inspecao.amp)).filter(p =>
+  const candidatos = useMemo(() => (dataHora ? candidatosAgendaNaData<PeritoIS>(peritos, inspecao.amp, data, souAdmin) : peritosDoAmp(peritos, inspecao.amp)).filter(p =>
     p.uid !== inspecao.peritoUid && (!dataHora || estadoDoSlot(p.uid, data, hora, !!turno && peritoAtendeNoTurno(config, p.uid, data, turno), bloqueios, ocupados, duracaoDaIS(inspecao)) === 'livre')),
-  [peritos, inspecao, dataHora, data, hora, turno, config, bloqueios, ocupados]);
+  [peritos, inspecao, dataHora, data, hora, turno, config, bloqueios, ocupados, souAdmin]);
 
   const [peritoUid, setPeritoUid] = useState(candidatos.length === 1 ? candidatos[0].uid : '');
   const [erro, setErro] = useState('');

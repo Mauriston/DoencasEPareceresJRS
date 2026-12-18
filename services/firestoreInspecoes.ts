@@ -24,8 +24,8 @@ import type { AfastamentoIS, ProcessamentoAfastamentosIS } from '../utils/afasta
 import { logErroSeguro } from '../utils/logSeguro';
 import { chaveDispensa, type EmailsDispensados, type TipoEmailPendente } from '../utils/emailsDispensados';
 import {
-  chaveSlot, chavesOcupadas, duracaoDoGrupo, situacaoDoStatus, statusAoAgendar, TODOS_PERITOS,
-  type BloqueioAgenda, type ConfigAgenda, type SituacaoIS, type StatusIS, type Turno,
+  chaveSlot, chavesOcupadas, duracaoDoGrupo, situacaoDoStatus, statusAoAgendar, TODOS_PERITOS, peritosDaIS, principalDaJunta,
+  type BloqueioAgenda, type ConfigAgenda, type SituacaoIS, type StatusIS, type Turno, type PeritoJunta,
 } from '../utils/inspecoes';
 
 const db = getFirestore(app);
@@ -52,13 +52,18 @@ export interface InspecaoDoc {
   /** Grupo da finalidade (ex.: "Benefícios") — define o prazo de atraso (60 dias) e a competência. */
   grupoFinalidade: string;
   amp: AmpIS;
+  /** Perito "principal": o Presidente (Mauriston), se estiver na junta; senão o 1º escolhido. É o único perito
+   * que o laudo, os e-mails (exceto o de agendamento), o painel, as pendências e a exclusão de perícia enxergam. */
   peritoUid: string;
   /** Marcadores da IS (ex.: "LAUDO PERICIAL PENDENTE" — utils/documentosIS.ts). */
   tags?: string[];
-  /** Login do perito (o que as telas mostram). */
+  /** Login do perito principal (o que as telas mostram). */
   peritoNome: string;
-  /** Gmail do perito: convidado do evento no Google Agenda. */
+  /** Gmail do perito principal: convidado do evento no Google Agenda. */
   peritoGmail: string;
+  /** IS agendada para mais de um médico ao mesmo tempo (junta, só Admin): todos os peritos, incluindo o principal.
+   * Ausente ou com 1 item = IS de um perito só (o comportamento de sempre). */
+  peritosJunta?: PeritoJunta[];
   inspecionadoId: string;
   /** "POSTO (QUADRO) NIP NOME" */
   inspecionado: string;
@@ -182,9 +187,13 @@ export const observarInspecoesDoInspecionado = (inspecionadoId: string, onData: 
 
 export const idDaIs = (numero: string | number): string => String(numero).replace(/\D/g, '').replace(/^0+(?=\d)/, '');
 
-type SlotReserva = { peritoUid: string; dataEntrevista: string; grupoFinalidade: string };
-/** Documentos de slot tocados por uma entrevista (30 min = 2 slots; 60 min = 3). */
-const refsSlots = (r: SlotReserva) => chavesOcupadas(r.peritoUid, r.dataEntrevista, duracaoDoGrupo(r.grupoFinalidade)).map(k => doc(db, COL_SLOTS, k));
+type SlotReserva = { peritoUids: string[]; dataEntrevista: string; grupoFinalidade: string };
+/** SlotReserva a partir de uma IS (junta ou perito único) — o que reservarComSlot precisa para reservar/liberar. */
+const slotReservaDe = (is: { peritoUid: string; peritosJunta?: PeritoJunta[]; dataEntrevista: string; grupoFinalidade: string }): SlotReserva =>
+  ({ peritoUids: peritosDaIS(is), dataEntrevista: is.dataEntrevista, grupoFinalidade: is.grupoFinalidade });
+/** Documentos de slot tocados por uma entrevista (30 min = 2 slots; 60 min = 3), um por perito da junta. */
+const refsSlots = (r: SlotReserva) =>
+  r.peritoUids.flatMap(peritoUid => chavesOcupadas(peritoUid, r.dataEntrevista, duracaoDoGrupo(r.grupoFinalidade)).map(k => ({ ref: doc(db, COL_SLOTS, k), peritoUid })));
 
 /**
  * Grava a IS (criação ou alteração) reservando o slot novo e liberando o antigo, tudo numa transação.
@@ -204,13 +213,13 @@ const gravarComSlot = async (
     if (!criar && !existente.exists()) throw new Error('IS não encontrada.');
     // Todas as leituras antes das gravações: nenhum slot novo pode estar com outra IS.
     const refsNovos = slotNovo ? refsSlots(slotNovo) : [];
-    const docsNovos = await Promise.all(refsNovos.map(r => tx.get(r)));
+    const docsNovos = await Promise.all(refsNovos.map(r => tx.get(r.ref)));
     if (docsNovos.some(d => d.exists() && d.data().inspecaoId !== id)) throw new Error('Esse horário acabou de ser ocupado por outra IS. Escolha outro horário.');
 
-    const idsNovos = new Set(refsNovos.map(r => r.id));
-    refsNovos.forEach(r => tx.set(r, { inspecaoId: id, peritoUid: slotNovo!.peritoUid, dataEntrevista: slotNovo!.dataEntrevista, atualizadoEm: serverTimestamp() }));
+    const idsNovos = new Set(refsNovos.map(r => r.ref.id));
+    refsNovos.forEach(r => tx.set(r.ref, { inspecaoId: id, peritoUid: r.peritoUid, dataEntrevista: slotNovo!.dataEntrevista, atualizadoEm: serverTimestamp() }));
     // Libera os slots da reserva anterior que a nova não usa mais.
-    if (slotAntigo) refsSlots(slotAntigo).filter(r => !idsNovos.has(r.id)).forEach(r => tx.delete(r));
+    if (slotAntigo) refsSlots(slotAntigo).filter(r => !idsNovos.has(r.ref.id)).forEach(r => tx.delete(r.ref));
     if (criar) tx.set(refIs, { ...dados, criadoEm: serverTimestamp(), atualizadoEm: serverTimestamp() });
     else tx.update(refIs, { ...dados, atualizadoEm: serverTimestamp() });
   });
@@ -223,8 +232,12 @@ export const criarInspecao = async (dados: NovaInspecao): Promise<string> => {
   const id = idDaIs(dados.is);
   if (!id) throw new Error('Informe o número da IS.');
   const status: StatusIS = dados.dataEntrevista ? 'agendada' : 'aberta';
-  const completo = { ...dados, is: Number(id), status, situacao: situacaoDoStatus(status) };
-  await gravarComSlot(id, completo, dados.dataEntrevista ? { peritoUid: dados.peritoUid, dataEntrevista: dados.dataEntrevista, grupoFinalidade: dados.grupoFinalidade } : null, null, true);
+  const principal = dados.peritosJunta?.length ? principalDaJunta(dados.peritosJunta) : null;
+  const completo = {
+    ...dados, is: Number(id), status, situacao: situacaoDoStatus(status),
+    ...(principal ? { peritoUid: principal.uid, peritoNome: principal.nome, peritoGmail: principal.gmail } : {}),
+  };
+  await gravarComSlot(id, completo, dados.dataEntrevista ? slotReservaDe(completo) : null, null, true);
   registrarUsoAcao('is_cadastrar');
   if (dados.dataEntrevista) registrarUsoAcao('is_agendar');
   registrarEventoInspecionado(dados.inspecionadoId, 'is.cadastrar', `IS ${id}`);
@@ -313,17 +326,22 @@ export interface Agendamento {
   peritoGmail: string;
   amp: AmpIS;
   dataEntrevista: string;
+  /** IS agendada para mais de um médico (junta, só Admin): a lista completa, principal incluído. */
+  peritosJunta?: PeritoJunta[];
 }
 
 /**
- * Agenda, reagenda ou troca o perito: grava perito + data/hora, reserva o slot novo, libera o antigo e
- * ajusta o status (ver statusAoAgendar: Agendada na primeira vez; Reagendada se já havia data ou se
- * faltou; as etapas depois da entrevista mantêm o status).
+ * Agenda, reagenda ou troca o perito: grava perito(s) + data/hora, reserva o(s) slot(s) novo(s), libera
+ * o(s) antigo(s) e ajusta o status (ver statusAoAgendar: Agendada na primeira vez; Reagendada se já havia
+ * data ou se faltou; as etapas depois da entrevista mantêm o status). Numa junta, o perito principal
+ * gravado é sempre o Presidente, se estiver nela, senão o 1º escolhido (utils/inspecoes.ts).
  */
 export const agendarInspecao = async (atual: InspecaoRecord, novo: Agendamento): Promise<StatusIS> => {
   const status: StatusIS = statusAoAgendar(atual, novo.dataEntrevista);
-  const slotAntigo = atual.dataEntrevista ? { peritoUid: atual.peritoUid, dataEntrevista: atual.dataEntrevista, grupoFinalidade: atual.grupoFinalidade } : null;
-  await gravarComSlot(atual.id, { ...novo, status, situacao: situacaoDoStatus(status) }, { peritoUid: novo.peritoUid, dataEntrevista: novo.dataEntrevista, grupoFinalidade: atual.grupoFinalidade }, slotAntigo, false);
+  const principal = novo.peritosJunta?.length ? principalDaJunta(novo.peritosJunta) : null;
+  const corrigido = principal ? { ...novo, peritoUid: principal.uid, peritoNome: principal.nome, peritoGmail: principal.gmail } : novo;
+  const slotAntigo = atual.dataEntrevista ? slotReservaDe(atual) : null;
+  await gravarComSlot(atual.id, { ...corrigido, status, situacao: situacaoDoStatus(status) }, slotReservaDe({ ...corrigido, grupoFinalidade: atual.grupoFinalidade }), slotAntigo, false);
   registrarUsoAcao('is_agendar');
   registrarEventoInspecionado(atual.inspecionadoId, 'is.agendar', `IS ${atual.id}`);
   notificarAcao('is.agendada', atual.id);
@@ -343,7 +361,7 @@ export type DadosImportacaoIS = Pick<InspecaoDoc,
  */
 export const importarInspecao = async (id: string, dados: DadosImportacaoIS, atual: InspecaoRecord | null, reservarSlot: boolean, opcoes: { semNotificacao?: boolean } = {}): Promise<InspecaoRecord> => {
   const slotNovo = reservarSlot && dados.dataEntrevista && dados.peritoUid
-    ? { peritoUid: dados.peritoUid, dataEntrevista: dados.dataEntrevista, grupoFinalidade: dados.grupoFinalidade } : null;
+    ? slotReservaDe({ peritoUid: dados.peritoUid, dataEntrevista: dados.dataEntrevista, grupoFinalidade: dados.grupoFinalidade }) : null;
   if (!atual) {
     const completo = { ...dados, is: Number(id), observacoes: '', situacao: situacaoDoStatus(dados.status) };
     await gravarComSlot(id, { ...completo, ...marcaFinalizacao(dados.status) }, slotNovo, null, true);
@@ -357,7 +375,7 @@ export const importarInspecao = async (id: string, dados: DadosImportacaoIS, atu
   patch.situacao = situacaoDoStatus(dados.status);
   if (atual.situacao !== 'finalizada') Object.assign(patch, marcaFinalizacao(dados.status));
   const mudouData = !!dados.dataEntrevista && dados.dataEntrevista !== atual.dataEntrevista;
-  const slotAntigo = mudouData && atual.dataEntrevista ? { peritoUid: atual.peritoUid, dataEntrevista: atual.dataEntrevista, grupoFinalidade: atual.grupoFinalidade } : null;
+  const slotAntigo = mudouData && atual.dataEntrevista ? slotReservaDe(atual) : null;
   await gravarComSlot(id, patch, mudouData ? slotNovo : null, slotAntigo, false);
   aposFinalizar(id, dados.status);
   notificarAcao('is.editada', id);
@@ -411,7 +429,7 @@ export const importarLoteIS = async (
 
 /** Cancela a IS (situação Finalizada) e libera o horário reservado. */
 export const cancelarInspecao = async (atual: InspecaoRecord): Promise<void> => {
-  const slotAntigo = atual.dataEntrevista ? { peritoUid: atual.peritoUid, dataEntrevista: atual.dataEntrevista, grupoFinalidade: atual.grupoFinalidade } : null;
+  const slotAntigo = atual.dataEntrevista ? slotReservaDe(atual) : null;
   await gravarComSlot(atual.id, {
     status: 'cancelada', situacao: situacaoDoStatus('cancelada'), ...marcaFinalizacao('cancelada'),
   }, null, slotAntigo, false);
@@ -425,7 +443,7 @@ export const cancelarInspecao = async (atual: InspecaoRecord): Promise<void> => 
  */
 export const cancelarPorFalta = async (atual: InspecaoRecord): Promise<void> => {
   const { camposCancelamentoPorFalta } = await import('../utils/faltaIS');
-  const slotAntigo = atual.dataEntrevista ? { peritoUid: atual.peritoUid, dataEntrevista: atual.dataEntrevista, grupoFinalidade: atual.grupoFinalidade } : null;
+  const slotAntigo = atual.dataEntrevista ? slotReservaDe(atual) : null;
   await gravarComSlot(atual.id, {
     ...camposCancelamentoPorFalta(atual),
     status: 'cancelada', situacao: situacaoDoStatus('cancelada'), ...marcaFinalizacao('cancelada'),
@@ -442,7 +460,7 @@ export const marcarMinutaFaltaEnviada = async (atual: InspecaoRecord, texto: str
 /** Apaga a IS (só Admin) e libera o horário. Antes, apaga as guias de exames no servidor (PDF; best effort). */
 export const apagarInspecao = async (atual: InspecaoRecord): Promise<void> => {
   await apagarGuiasExames(atual.id);
-  if (atual.dataEntrevista) await Promise.all(refsSlots(atual).map(r => deleteDoc(r).catch(() => { /* slot já liberado */ })));
+  if (atual.dataEntrevista) await Promise.all(refsSlots(slotReservaDe(atual)).map(r => deleteDoc(r.ref).catch(() => { /* slot já liberado */ })));
   await deleteDoc(doc(db, COL, atual.id));
   void registrarAcaoSensivel('inspecao.excluir', 'inspecoes');
   notificarAcao('is.apagada', atual.id);

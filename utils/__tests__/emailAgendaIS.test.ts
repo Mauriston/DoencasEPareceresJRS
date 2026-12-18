@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   decidirEnvioAutomatico, destinatariosAgendaIS, assuntoAgendaIS, caminhoPdfAgendaIS, dataTituloDeIso, hojeEmRecife, dataIsoValida, somarDias,
+  nomesMedicosDaAgenda,
 } from '../emailAgendaIS';
 import { montarEmailAgenda, nomeSemPostoNip } from '../../servidor/email/agendaIS';
 import { renderizarTemplate } from '../../servidor/email/template';
@@ -115,5 +116,16 @@ describe('montarEmailAgenda', () => {
     expect(r.htmlAnexo.match(/<section class="page"/g)).toHaveLength(1);
     expect(r.htmlAnexo).not.toContain('>HORA</th>');
     expect(r.texto).toContain('Seguem abaixo as Inspeções de Saúde de concursos');
+  });
+});
+
+describe('médico(s) da IS na coluna do e-mail de agenda (junta)', () => {
+  it('sem junta, mostra só o principal (peritoNome)', () => {
+    expect(nomesMedicosDaAgenda({ peritoNome: 'CT MAURISTON' })).toBe('CT MAURISTON');
+    expect(nomesMedicosDaAgenda({})).toBe('');
+  });
+  it('com junta (2+ peritos), lista todos, na ordem de escolha', () => {
+    const peritosJunta = [{ nome: 'CT MAURISTON' }, { nome: 'IT MÔNICA VIRGÍNIA' }];
+    expect(nomesMedicosDaAgenda({ peritoNome: 'CT MAURISTON', peritosJunta })).toBe('CT MAURISTON / IT MÔNICA VIRGÍNIA');
   });
 });
