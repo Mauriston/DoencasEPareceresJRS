@@ -1,20 +1,28 @@
 // Ficheiro: components/inspecoes/SeletorHorario.tsx
-// Escolha de data + horário (slots de 20 min) da entrevista de uma IS para um perito. Mostra só os
-// turnos em que o perito atende naquele dia da semana (configuração do Admin) e marca cada slot como
-// livre, ocupado (outra IS) ou bloqueado. Fins de semana não têm slots.
+// Escolha de data + horário (slots de 20 min) da entrevista de uma IS para um perito, ou — Admin, junta —
+// para vários ao mesmo tempo (`extrasUid`): só fica livre o horário em que todos estão livres. Mostra só
+// os turnos em que algum deles atende naquele dia da semana (configuração do Admin) e marca cada slot
+// como livre, ocupado (outra IS) ou bloqueado. Fins de semana não têm slots.
 import React, { useMemo } from 'react';
 import { Field } from '../ui/Field';
 import {
   TURNOS, slotsDoTurno, ehDiaUtil, peritoAtendeNoTurno, slotsCobertos, horaFimEntrevista, DURACAO_SLOT_MIN, nomeDiaSemana, dataBr, hojeISO,
   type BloqueioAgenda, type ConfigAgenda,
 } from '../../utils/inspecoes';
-import { estadoDoSlot } from '../../utils/disponibilidadeAgenda';
+import { ehQuartaDeManha, estadoDoSlotJuntaComMonica } from '../../utils/disponibilidadeAgenda';
+import { ehMonicaVirginia } from '../../utils/agendaJrsMpi';
 
 // Regras puras em utils/disponibilidadeAgenda.ts (reexportadas para quem já importava daqui).
 export { estadoDoSlot, slotsLivresDoDia } from '../../utils/disponibilidadeAgenda';
 
 interface Props {
   peritoUid: string;
+  /** Admin, junta: demais peritos escolhidos além de `peritoUid` — o horário só fica livre quando livre para todos. */
+  extrasUid?: string[];
+  /** Necessário para a exceção de disponibilidade de Monica Virginia às quartas de manhã (só Admin). */
+  admin?: boolean;
+  /** Login de cada perito (ver utils/agendaJrsMpi.ts `ehMonicaVirginia`); obrigatório com `extrasUid` ou `admin`. */
+  usuarioDoUid?: (uid: string) => string;
   /** Data escolhida (AAAA-MM-DD). */
   data: string;
   onData: (data: string) => void;
@@ -34,13 +42,25 @@ interface Props {
   permitirDataPassada?: boolean;
 }
 
-export const SeletorHorario: React.FC<Props> = ({ peritoUid, data, onData, hora, onHora, config, bloqueios, ocupados, erro, semCampoData, permitirDataPassada = false, duracao = DURACAO_SLOT_MIN }) => {
+export const SeletorHorario: React.FC<Props> = ({
+  peritoUid, extrasUid = [], admin = false, usuarioDoUid = (_uid: string) => '', data, onData, hora, onHora, config, bloqueios, ocupados, erro,
+  semCampoData, permitirDataPassada = false, duracao = DURACAO_SLOT_MIN,
+}) => {
   const diaUtil = !!data && ehDiaUtil(data);
+  const peritoUids = useMemo(() => [peritoUid, ...extrasUid].filter(Boolean), [peritoUid, extrasUid]);
+  const junta = peritoUids.length > 1;
+  const turnoAtende = (uid: string, turnoId: 'manha' | 'tarde') => !!data && diaUtil && peritoAtendeNoTurno(config, uid, data, turnoId);
   const turnos = useMemo(() => TURNOS.map(t => ({
     ...t,
-    atende: !!data && diaUtil && peritoAtendeNoTurno(config, peritoUid, data, t.id),
-    slots: slotsDoTurno(t.id).map(hhmm => ({ hhmm, estado: estadoDoSlot(peritoUid, data, hhmm, !!data && diaUtil && peritoAtendeNoTurno(config, peritoUid, data, t.id), bloqueios, ocupados, duracao) })),
-  })), [config, peritoUid, data, diaUtil, bloqueios, ocupados, duracao]);
+    // Mostra o turno quando algum da junta atende nele normalmente, ou (Admin, quarta de manhã) quando
+    // Monica Virginia está na junta e tem a exceção de disponibilidade desse turno.
+    atende: peritoUids.some(uid => turnoAtende(uid, t.id))
+      || (admin && t.id === 'manha' && ehQuartaDeManha(data, 'manha') && peritoUids.some(uid => ehMonicaVirginia(usuarioDoUid(uid)))),
+    slots: slotsDoTurno(t.id).map(hhmm => ({
+      hhmm, estado: estadoDoSlotJuntaComMonica(peritoUids, data, hhmm, uid => turnoAtende(uid, t.id), usuarioDoUid, bloqueios, ocupados, admin, duracao),
+    })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  })), [config, peritoUids, data, diaUtil, bloqueios, ocupados, duracao, admin]);
 
   const algumTurno = turnos.some(t => t.atende);
   const livres = turnos.reduce((n, t) => n + t.slots.filter(s => s.estado === 'livre').length, 0);
@@ -54,12 +74,14 @@ export const SeletorHorario: React.FC<Props> = ({ peritoUid, data, onData, hora,
       )}
 
       {data && !diaUtil && <p className="text-xs font-semibold text-wine" role="status">{nomeDiaSemana(data)} não tem expediente de IS. Escolha um dia útil.</p>}
-      {data && diaUtil && !peritoUid && <p className="text-xs text-ink-3" role="status">Escolha o perito para ver os horários.</p>}
-      {data && diaUtil && peritoUid && !algumTurno && (
-        <p className="text-xs font-semibold text-wine" role="status">O perito não atende em {nomeDiaSemana(data)} ({dataBr(data)}). O Admin define os turnos de cada perito em Configurações → "Agenda das IS — turnos dos peritos".</p>
+      {data && diaUtil && peritoUids.length === 0 && <p className="text-xs text-ink-3" role="status">Escolha o perito para ver os horários.</p>}
+      {data && diaUtil && peritoUids.length > 0 && !algumTurno && (
+        <p className="text-xs font-semibold text-wine" role="status">
+          {junta ? 'Nenhum perito da junta atende' : 'O perito não atende'} em {nomeDiaSemana(data)} ({dataBr(data)}). O Admin define os turnos de cada perito em Configurações → "Agenda das IS — turnos dos peritos".
+        </p>
       )}
 
-      {data && diaUtil && peritoUid && algumTurno && (
+      {data && diaUtil && peritoUids.length > 0 && algumTurno && (
         <div role="group" aria-label="Horários disponíveis" aria-invalid={erro && data ? true : undefined} className="space-y-3">
           {turnos.filter(t => t.atende).map(t => (
             <div key={t.id}>
@@ -94,7 +116,9 @@ export const SeletorHorario: React.FC<Props> = ({ peritoUid, data, onData, hora,
           {duracao > DURACAO_SLOT_MIN && (
             <p className="text-xs font-semibold text-navy">Esta finalidade reserva {duracao} minutos: o horário escolhido ocupa {slotsCobertos('00:00', duracao).length} slots{hora ? ` (${hora} às ${horaFimEntrevista(hora, duracao)})` : ''}.</p>
           )}
-          <p className="text-xs text-ink-3">{livres} horário{livres !== 1 ? 's' : ''} livre{livres !== 1 ? 's' : ''} · riscado = ocupado · vinho = bloqueado.</p>
+          <p className="text-xs text-ink-3">
+            {livres} horário{livres !== 1 ? 's' : ''} livre{livres !== 1 ? 's' : ''}{junta ? ' para todos os peritos da junta' : ''} · riscado = ocupado · vinho = bloqueado.
+          </p>
           {erro && data && <p role="alert" className="text-xs font-semibold text-wine">{erro}</p>}
         </div>
       )}

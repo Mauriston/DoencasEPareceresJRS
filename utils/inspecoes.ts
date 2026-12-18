@@ -289,6 +289,22 @@ export const ehPresidenteJRS = (peritoNome: string): boolean => normalizarLoginJ
 export const principalDaJunta = (peritosJunta: PeritoJunta[]): PeritoJunta =>
   peritosJunta.find(p => ehPresidenteJRS(p.nome)) ?? peritosJunta[0];
 
+/** Alterna um perito na seleção de uma junta (Admin, seleção múltipla nos pontos de agendamento):
+ * acrescenta se ausente, remove se já escolhido, mantendo a ordem de escolha dos demais. */
+export const alternarPeritoNaJunta = (selecionados: string[], uid: string): string[] =>
+  selecionados.includes(uid) ? selecionados.filter(u => u !== uid) : [...selecionados, uid];
+
+/** Monta a junta (`PeritoJunta[]`) e o perito principal a partir dos uids escolhidos pelo Admin (seleção
+ * múltipla) e da lista de candidatos; `undefined` em `peritosJunta` com 1 só perito (IS não é uma junta). */
+export const montarJuntaDaSelecao = <P extends { uid: string; usuario: string; gmail: string }>(
+  selecionados: string[], candidatos: P[],
+): { principal: PeritoJunta | null; peritosJunta?: PeritoJunta[] } => {
+  const lista = selecionados.map(uid => candidatos.find(c => c.uid === uid)).filter((p): p is P => !!p);
+  if (lista.length === 0) return { principal: null };
+  const junta: PeritoJunta[] = lista.map(p => ({ uid: p.uid, nome: p.usuario, gmail: p.gmail }));
+  return { principal: principalDaJunta(junta), peritosJunta: junta.length > 1 ? junta : undefined };
+};
+
 interface IsOcupante { id: string; peritoUid: string; peritosJunta?: PeritoJunta[]; dataEntrevista: string; status: string; grupoFinalidade?: string }
 /** Slots ocupados por IS agendadas (ignora canceladas e, se informada, a IS `ignorarId`); um slot por perito da junta. */
 export const ocupadosDe = (inspecoes: IsOcupante[], ignorarId?: string): Set<string> => {
