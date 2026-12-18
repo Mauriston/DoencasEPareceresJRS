@@ -2,9 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_FEATURE_PERMISSIONS, DEFAULT_PAGE_PERMISSIONS, FEATURE_DEFS, PAGE_DEFS } from '../../config/permissions';
 import {
-  AREAS, alternarFuncao, alternarPagina, diferencasPermissoes, diferencasTurnos, paginaLigada, partirRotulo,
-  resumoPermissoes, semAcessoHa, ultimoAcessoRelativo, type Matriz,
+  AREAS, alternarFuncao, alternarPagina, compararAntiguidade, diferencasPermissoes, diferencasTurnos, ordemPostoUsuario,
+  paginaLigada, partirRotulo, resumoPermissoes, semAcessoHa, ultimoAcessoRelativo, type Matriz,
 } from '../administracao';
+import type { CorposQuadros } from '../corposQuadros';
 
 const matriz = (): Matriz => JSON.parse(JSON.stringify({ pages: DEFAULT_PAGE_PERMISSIONS, features: DEFAULT_FEATURE_PERMISSIONS }));
 
@@ -88,5 +89,32 @@ describe('turnos', () => {
   it('lista só o que mudou', () => {
     const d = diferencasTurnos({ a: { '1': { manha: true } } }, { a: { '1': { manha: true, tarde: true } }, b: { '2': { manha: false } } });
     expect(d).toEqual([{ uid: 'a', dia: '1', turno: 'tarde', depois: true }]);
+  });
+});
+
+describe('antiguidade de usuários', () => {
+  const postos: CorposQuadros['postos'] = {
+    CT: { nome: 'Capitão-Tenente', categoria: 'Oficial', ordem: 6 },
+    '1T': { nome: '1º Tenente', categoria: 'Oficial', ordem: 7 },
+    '1SG': { nome: 'Primeiro-Sargento', categoria: 'Praça', ordem: 12 },
+  };
+
+  it('ordemPostoUsuario: lê o posto do início do login; sem reconhecer ou sem tabela, fica no fim', () => {
+    expect(ordemPostoUsuario('CT MAURISTON', postos)).toBe(6);
+    expect(ordemPostoUsuario('1SG-EF DAYVISON', postos)).toBe(12);
+    expect(ordemPostoUsuario('XX ALGUEM', postos)).toBe(999);
+    expect(ordemPostoUsuario('CT MAURISTON', null)).toBe(999);
+  });
+
+  it('compararAntiguidade: posto mais antigo primeiro; empatados, o de NIP menor', () => {
+    const ct = { usuario: 'CT MAURISTON', nip: '13.0450.24' };
+    const primeiroTen = { usuario: '1T ALBUQUERQUE', nip: '10.0000.00' };
+    const sargento = { usuario: '1SG-EF DAYVISON', nip: '05.0343.37' };
+    const ctMaisNovo = { usuario: 'CT JÚLIO CÉSAR', nip: '20.0000.00' };
+    expect(compararAntiguidade(ct, primeiroTen, postos)).toBeLessThan(0);
+    expect(compararAntiguidade(primeiroTen, sargento, postos)).toBeLessThan(0);
+    expect(compararAntiguidade(ct, ctMaisNovo, postos)).toBeLessThan(0);
+    expect([ctMaisNovo, sargento, ct, primeiroTen].sort((a, b) => compararAntiguidade(a, b, postos)))
+      .toEqual([ct, ctMaisNovo, primeiroTen, sargento]);
   });
 });

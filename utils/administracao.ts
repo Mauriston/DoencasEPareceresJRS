@@ -3,6 +3,7 @@
 // entre a matriz salva e o rascunho (resumo da barra de salvar e "Revisar e salvar"), contagens por perfil,
 // último acesso relativo e a diferença dos turnos da agenda. Testes em utils/__tests__/administracao.test.ts.
 import { FEATURE_DEFS, PAGE_DEFS, ROLES, type FeatureKey, type Role } from '../config/permissions';
+import { separarPosto, type CorposQuadros } from './corposQuadros';
 import type { NavItem } from '../types';
 
 export type MatrizPaginas = Record<string, Record<Role, boolean>>;
@@ -229,6 +230,20 @@ export const diferencasTurnos = (salvo: MapaTurnos, rascunho: MapaTurnos): Difer
 };
 
 // ---------------------------------------------------------------- Listas de e-mail
+
+// ---------------------------------------------------------------- Antiguidade (ordenação de Usuários)
+
+/** Ordem de antiguidade do posto/graduação embutido no início do login (ex.: "CT MAURISTON" → "CT"); sem reconhecer, fica no fim da lista. */
+export const ordemPostoUsuario = (usuario: string, postos: CorposQuadros['postos'] | null): number => {
+  if (!postos) return 999;
+  const sep = separarPosto(usuario, postos);
+  return sep ? postos[sep.posto]?.ordem ?? 999 : 999;
+};
+
+/** Mais antigos primeiro: ordem do posto (menor = mais antigo); empatados no mesmo posto, o de NIP menor. */
+export const compararAntiguidade = (a: { usuario: string; nip: string }, b: { usuario: string; nip: string }, postos: CorposQuadros['postos'] | null): number =>
+  ordemPostoUsuario(a.usuario, postos) - ordemPostoUsuario(b.usuario, postos)
+  || (a.nip || '').replace(/\D/g, '').localeCompare((b.nip || '').replace(/\D/g, ''));
 
 /** Diferença de uma lista de e-mails: incluídos e removidos. */
 export const diferencaLista = (antes: string[], depois: string[]): { incluidos: string[]; removidos: string[] } => ({
