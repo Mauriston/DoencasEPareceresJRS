@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  contarISPorDia, diasDisponiveisDoMes, estadoDoSlot, estadoDoSlotJunta, gradeDoMes, peritosLivresNoDia, proximaDataLivre, slotsLivresDoDia, slotsLivresDoDiaJunta,
+  contarISPorDia, diasDisponiveisDoMes, estadoDoSlot, estadoDoSlotJunta, estadoDoSlotJuntaComMonica, estadoSlotExtraMonica, ehQuartaDeManha,
+  gradeDoMes, peritosLivresNoDia, proximaDataLivre, slotsExtraMonicaQuartaManha, slotsLivresDoDia, slotsLivresDoDiaJunta, slotsLivresDoDiaJuntaComMonica,
 } from '../disponibilidadeAgenda';
 import { chavesOcupadas, slotsDoTurno, type BloqueioAgenda, type ConfigAgenda } from '../inspecoes';
 
@@ -105,5 +106,70 @@ describe('disponibilidade de uma junta (IS para mais de um médico, só Admin)',
     const configJunta: ConfigAgenda = { ana: { '1': { manha: true } }, bia: { '1': { manha: true } } };
     expect(slotsLivresDoDiaJunta(['ana', 'bia'], '2026-11-16', configJunta, [], new Set())).toEqual(slotsDoTurno('manha'));
     expect(slotsLivresDoDiaJunta(['ana', 'bia'], '2026-11-16', config, [], new Set())).toEqual([]);
+  });
+});
+
+describe('exceção pontual: Monica Virginia, quartas de manhã (só Admin, só acompanhada)', () => {
+  // 2026-11-18 é quarta-feira; monica não atende esse turno (config vazio para ela).
+  const QUARTA = '2026-11-18';
+  const configSemMonica: ConfigAgenda = { ana: { '3': { manha: true } } };
+  const usuarioDoUid = (uid: string) => (uid === 'monica' ? 'CT MONICA VIRGINIA' : uid);
+
+  it('ehQuartaDeManha: só quarta e só o turno da manhã', () => {
+    expect(ehQuartaDeManha(QUARTA, 'manha')).toBe(true);
+    expect(ehQuartaDeManha(QUARTA, 'tarde')).toBe(false);
+    expect(ehQuartaDeManha('2026-11-16', 'manha')).toBe(false);
+  });
+
+  it('slotsExtraMonicaQuartaManha: sem Admin, nenhum; sem acompanhante, só 11:10 e 11:30', () => {
+    expect(slotsExtraMonicaQuartaManha(false, false)).toEqual([]);
+    expect(slotsExtraMonicaQuartaManha(false, true)).toEqual([]);
+    expect(slotsExtraMonicaQuartaManha(true, false)).toEqual(['11:10', '11:30']);
+    expect(slotsExtraMonicaQuartaManha(true, true)).toEqual(['11:10', '11:30', '11:50', '12:10']);
+  });
+
+  it('estadoSlotExtraMonica: para ela, bypassa turnoAtende e cabeNoTurno, mas respeita bloqueio e ocupação', () => {
+    expect(estadoSlotExtraMonica('monica', QUARTA, '12:10', true, false, [], new Set())).toBe('livre');
+    const bloqueio: BloqueioAgenda = { id: 'b', data: QUARTA, turno: 'manha', peritoUid: 'monica', motivo: 'Férias' };
+    expect(estadoSlotExtraMonica('monica', QUARTA, '11:10', true, false, [bloqueio], new Set())).toBe('bloqueado');
+    const ocupados = new Set(chavesOcupadas('monica', `${QUARTA}T11:50`, 20));
+    expect(estadoSlotExtraMonica('monica', QUARTA, '11:50', true, false, [], ocupados)).toBe('ocupado');
+  });
+
+  it('estadoSlotExtraMonica: para quem a acompanha, bypassa só cabeNoTurno — ainda exige turnoAtende', () => {
+    expect(estadoSlotExtraMonica('ana', QUARTA, '12:10', false, true, [], new Set())).toBe('livre');
+    expect(estadoSlotExtraMonica('ana', QUARTA, '12:10', false, false, [], new Set())).toBe('fora');
+  });
+
+  it('estadoDoSlotJuntaComMonica: sozinha não aparece como livre fora de 11:10/11:30, mesmo sendo Admin', () => {
+    const atende = () => false;
+    expect(estadoDoSlotJuntaComMonica(['monica'], QUARTA, '11:10', atende, usuarioDoUid, [], new Set(), true)).toBe('livre');
+    expect(estadoDoSlotJuntaComMonica(['monica'], QUARTA, '11:50', atende, usuarioDoUid, [], new Set(), true)).toBe('fora');
+  });
+
+  it('estadoDoSlotJuntaComMonica: acompanhada por 1+ perito, 11:50 e 12:10 também ficam livres', () => {
+    const atende = (uid: string) => uid === 'ana';
+    expect(estadoDoSlotJuntaComMonica(['monica', 'ana'], QUARTA, '11:50', atende, usuarioDoUid, [], new Set(), true)).toBe('livre');
+    expect(estadoDoSlotJuntaComMonica(['monica', 'ana'], QUARTA, '12:10', atende, usuarioDoUid, [], new Set(), true)).toBe('livre');
+  });
+
+  it('estadoDoSlotJuntaComMonica: sem ser Admin, a exceção não vale (continua "fora")', () => {
+    const atende = (uid: string) => uid === 'ana';
+    expect(estadoDoSlotJuntaComMonica(['monica', 'ana'], QUARTA, '11:10', atende, usuarioDoUid, [], new Set(), false)).toBe('fora');
+  });
+
+  it('slotsLivresDoDiaJuntaComMonica: sem outro perito, só 11:10 e 11:30 entram na lista', () => {
+    const horarios = slotsLivresDoDiaJuntaComMonica(['monica'], QUARTA, configSemMonica, usuarioDoUid, [], new Set(), true);
+    expect(horarios).toEqual(['11:10', '11:30']);
+  });
+
+  it('slotsLivresDoDiaJuntaComMonica: junta acompanhada (ana atende quarta de manhã) só tem os 4 extras livres — fora deles, Monica continua "fora"', () => {
+    const horarios = slotsLivresDoDiaJuntaComMonica(['monica', 'ana'], QUARTA, configSemMonica, usuarioDoUid, [], new Set(), true);
+    expect(horarios).toEqual(['11:10', '11:30', '11:50', '12:10']);
+  });
+
+  it('slotsLivresDoDiaJuntaComMonica: junta sem Monica funciona como slotsLivresDoDiaJunta normal', () => {
+    const horarios = slotsLivresDoDiaJuntaComMonica(['ana'], QUARTA, configSemMonica, usuarioDoUid, [], new Set(), true);
+    expect(horarios).toEqual(slotsDoTurno('manha'));
   });
 });

@@ -10,12 +10,16 @@ export type AmpAgenda = 'JRS' | 'MPI';
 export const perfilAtendeAmp = (perfil: string, amp: AmpAgenda): boolean =>
   amp === 'JRS' ? perfil === 'admin' || perfil === 'user_medicos' : perfil === 'user_medicos_mpi' || perfil === 'admin' || perfil === 'user_medicos';
 
-const normalizarLogin = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+export const normalizarLogin = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
 
 /** Mauriston, Júlio César e Monica Virginia: médicos da JRS que também atuam como MPI (perfilAtendeAmp), mas cujo
  * agendamento de IS do MPI só pode ser feito pelo Admin — os demais perfis não os veem como candidatos do MPI. */
 const LOGINS_MPI_ADMIN_ONLY = new Set(['CT MAURISTON', 'CT JÚLIO CÉSAR', 'CT MONICA VIRGINIA'].map(normalizarLogin));
 export const ehMedicoMpiAdminOnly = (usuario: string): boolean => LOGINS_MPI_ADMIN_ONLY.has(normalizarLogin(usuario));
+
+/** Monica Virginia (utils/disponibilidadeAgenda.ts: exceção de disponibilidade nas quartas de manhã, só Admin). */
+export const LOGIN_MONICA_VIRGINIA = 'CT MONICA VIRGINIA';
+export const ehMonicaVirginia = (usuario: string): boolean => normalizarLogin(usuario) === normalizarLogin(LOGIN_MONICA_VIRGINIA);
 
 /**
  * Candidatos à agenda do AMP: no MPI, os médicos do MPI primeiro (preferenciais) e depois os da JRS; na JRS, só os
