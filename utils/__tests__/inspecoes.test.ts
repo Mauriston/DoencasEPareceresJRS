@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bloqueioNoDia, cabeNoTurno, chaveSlot, chavesOcupadas, diasEntre, duracaoDoGrupo, slotsCobertos, slotsDoTurno,
   statusEfetivoIS, tisValido, turnoDoSlot, aguardaAgendamento, podeCancelarIS, statusAoAgendar, statusComGuiasExames,
+  peritosDaIS, ehPresidenteJRS, principalDaJunta, ocupadosDe,
 } from '../inspecoes';
 import { cpfValido, extrairNomeInspecionado, formatCelular, formatNip } from '../format';
 
@@ -62,6 +63,36 @@ describe('agenda', () => {
   it('valida o Nº do TIS', () => {
     expect(tisValido('026.000.123')).toBe(true);
     expect(tisValido('026.001.123')).toBe(false);
+  });
+});
+
+describe('IS em junta (agendamento para mais de um médico)', () => {
+  const julio = { uid: 'julio', nome: 'CT JÚLIO CÉSAR', gmail: 'julio@x.com' };
+  const mauriston = { uid: 'mauriston', nome: 'CT MAURISTON', gmail: 'mauriston@x.com' };
+  const monica = { uid: 'monica', nome: 'CT MONICA VIRGINIA', gmail: 'monica@x.com' };
+
+  it('ehPresidenteJRS reconhece só o Mauriston, por acento/caixa', () => {
+    expect(ehPresidenteJRS('CT MAURISTON')).toBe(true);
+    expect(ehPresidenteJRS('ct mauriston')).toBe(true);
+    expect(ehPresidenteJRS('CT JÚLIO CÉSAR')).toBe(false);
+  });
+
+  it('principalDaJunta: o Presidente se estiver na junta, senão o 1º escolhido', () => {
+    expect(principalDaJunta([julio, mauriston, monica]).uid).toBe('mauriston');
+    expect(principalDaJunta([julio, monica]).uid).toBe('julio');
+  });
+
+  it('peritosDaIS: a junta quando houver, senão só o principal', () => {
+    expect(peritosDaIS({ peritoUid: 'julio', peritosJunta: [julio, mauriston] })).toEqual(['julio', 'mauriston']);
+    expect(peritosDaIS({ peritoUid: 'julio' })).toEqual(['julio']);
+    expect(peritosDaIS({ peritoUid: '' })).toEqual([]);
+  });
+
+  it('ocupadosDe considera o slot de todos os peritos da junta', () => {
+    const is = { id: '1', peritoUid: 'julio', peritosJunta: [julio, mauriston], dataEntrevista: '2026-12-03T08:00', status: 'agendada', grupoFinalidade: '' };
+    const ocupados = ocupadosDe([is]);
+    expect(ocupados.has(chaveSlot('julio', '2026-12-03T08:00'))).toBe(true);
+    expect(ocupados.has(chaveSlot('mauriston', '2026-12-03T08:00'))).toBe(true);
   });
 });
 

@@ -280,6 +280,15 @@ export interface PeritoJunta { uid: string; nome: string; gmail: string }
 export const peritosDaIS = (is: { peritoUid: string; peritosJunta?: PeritoJunta[] }): string[] =>
   is.peritosJunta?.length ? is.peritosJunta.map(p => p.uid) : (is.peritoUid ? [is.peritoUid] : []);
 
+const normalizarLoginJunta = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+/** Presidente da JRS (Mauriston): quando está na junta, é sempre o perito "principal" (laudo, e-mails de
+ * outros tipos, painel, pendências, exclusão de perícia — tudo que só enxerga peritoUid/peritoNome/peritoGmail). */
+export const ehPresidenteJRS = (peritoNome: string): boolean => normalizarLoginJunta(peritoNome) === 'CT MAURISTON';
+
+/** Perito "principal" de uma junta de 2+ peritos: o Presidente, se estiver nela; senão o 1º escolhido. */
+export const principalDaJunta = (peritosJunta: PeritoJunta[]): PeritoJunta =>
+  peritosJunta.find(p => ehPresidenteJRS(p.nome)) ?? peritosJunta[0];
+
 interface IsOcupante { id: string; peritoUid: string; peritosJunta?: PeritoJunta[]; dataEntrevista: string; status: string; grupoFinalidade?: string }
 /** Slots ocupados por IS agendadas (ignora canceladas e, se informada, a IS `ignorarId`); um slot por perito da junta. */
 export const ocupadosDe = (inspecoes: IsOcupante[], ignorarId?: string): Set<string> => {
