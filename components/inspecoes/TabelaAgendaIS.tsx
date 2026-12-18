@@ -48,10 +48,17 @@ export interface TabelaAgendaISProps {
 
 const PONTO: Record<TipoGrupoIS, string> = { dia: 'bg-navy', aguardando: 'bg-gold-ink', abertas: 'bg-ink-3', mes: 'bg-ink-4' };
 
-/** Avatar do perito (foto ou iniciais), que cresce com uma mola ao passar o mouse ou focar, com tooltip do nome. */
-const AvatarPerito: React.FC<{ nome: string; imageProfile?: string }> = ({ nome, imageProfile }) => {
+/** Foto do perito (ou iniciais), sem tooltip nem animação própria — usada tanto no avatar único quanto na pilha da junta. */
+const FotoPerito: React.FC<{ nome: string; imageProfile?: string; className?: string }> = ({ nome, imageProfile, className = '' }) => {
   const { src } = useUrlArquivo(imageProfile);
   const iniciais = iniciaisDe(nome);
+  return src
+    ? <img src={src} alt="" className={`w-8 h-8 rounded-full object-cover border border-line ${className}`} />
+    : <span aria-hidden="true" className={`w-8 h-8 rounded-full bg-navy text-white text-xs font-bold flex items-center justify-center ${className}`}>{iniciais || <span className="material-symbols-outlined text-[18px]">person</span>}</span>;
+};
+
+/** Avatar do perito (foto ou iniciais), que cresce com uma mola ao passar o mouse ou focar, com tooltip do nome. */
+const AvatarPerito: React.FC<{ nome: string; imageProfile?: string }> = ({ nome, imageProfile }) => {
   const reduzirMovimento = useReducedMotion();
   return (
     <span className="relative inline-flex group/perito z-0 hover:z-10 focus-within:z-10">
@@ -62,15 +69,41 @@ const AvatarPerito: React.FC<{ nome: string; imageProfile?: string }> = ({ nome,
         whileFocus={reduzirMovimento ? undefined : { scale: 2.2 }}
         transition={{ type: 'spring', stiffness: 400, damping: 20 }}
       >
-        {src
-          ? <img src={src} alt="" className="w-8 h-8 rounded-full object-cover border border-line" />
-          : <span aria-hidden="true" className="w-8 h-8 rounded-full bg-navy text-white text-xs font-bold flex items-center justify-center">{iniciais || <span className="material-symbols-outlined text-[18px]">person</span>}</span>}
+        <FotoPerito nome={nome} imageProfile={imageProfile} />
       </motion.span>
       <span
         role="tooltip"
         className="pointer-events-none absolute left-1/2 bottom-full mb-1 -translate-x-1/2 z-20 whitespace-nowrap rounded-md bg-navy px-2 py-1 text-xs font-semibold text-white shadow-lg opacity-0 transition-opacity group-hover/perito:opacity-100 group-focus-within/perito:opacity-100"
       >
         {nome}
+      </span>
+    </span>
+  );
+};
+
+/** Avatares de uma junta (2+ peritos agendados juntos): empilhados com sobreposição parcial (efeito baralho);
+ * ao passar o mouse ou focar, todos crescem juntos (cascata, sem se desencontrar como no avatar único); o
+ * tooltip mostra "JRS" em vez dos nomes individuais. */
+const AvataresJunta: React.FC<{ peritos: { nome: string; imageProfile?: string }[] }> = ({ peritos }) => {
+  const reduzirMovimento = useReducedMotion();
+  return (
+    <span className="relative inline-flex group/perito z-0 hover:z-10 focus-within:z-10">
+      <motion.span
+        className="inline-flex items-center"
+        style={{ transformOrigin: 'center' }}
+        whileHover={reduzirMovimento ? undefined : { scale: 1.6 }}
+        whileFocus={reduzirMovimento ? undefined : { scale: 1.6 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+      >
+        {peritos.map((p, i) => (
+          <FotoPerito key={i} nome={p.nome} imageProfile={p.imageProfile} className={`ring-2 ring-white ${i > 0 ? '-ml-3' : ''}`} />
+        ))}
+      </motion.span>
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute left-1/2 bottom-full mb-1 -translate-x-1/2 z-20 whitespace-nowrap rounded-md bg-navy px-2 py-1 text-xs font-semibold text-white shadow-lg opacity-0 transition-opacity group-hover/perito:opacity-100 group-focus-within/perito:opacity-100"
+      >
+        JRS
       </span>
     </span>
   );
@@ -143,18 +176,22 @@ export const TabelaAgendaIS: React.FC<TabelaAgendaISProps> = ({
   const copiarItem = async (item: ItemCopiar) => { onCopiado?.(item.rotulo, await copiarTexto(item.valor)); };
   const perito = (is: InspecaoRecord) => {
     if (!is.peritoNome) return null;
-    const avatar = <AvatarPerito nome={is.peritoNome} imageProfile={peritos?.find(p => p.uid === is.peritoUid)?.imageProfile} />;
+    const junta = is.peritosJunta && is.peritosJunta.length > 1 ? is.peritosJunta : null;
+    const avatar = junta
+      ? <AvataresJunta peritos={junta.map(p => ({ nome: p.nome, imageProfile: peritos?.find(x => x.uid === p.uid)?.imageProfile }))} />
+      : <AvatarPerito nome={is.peritoNome} imageProfile={peritos?.find(p => p.uid === is.peritoUid)?.imageProfile} />;
+    const rotulo = junta ? `JRS: ${junta.map(p => p.nome).join(', ')}` : `Perito ${is.peritoNome}`;
     if (onTrocarPerito && podeTrocarPerito(is) && (is.peritoNome || is.dataEntrevista)) {
       return (
         <button
-          type="button" onClick={e => { e.stopPropagation(); onTrocarPerito(is); }} aria-label={`Perito ${is.peritoNome}. Trocar perito da IS ${is.is}`}
+          type="button" onClick={e => { e.stopPropagation(); onTrocarPerito(is); }} aria-label={`${rotulo}. Trocar perito da IS ${is.is}`}
           className="rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
         >
           {avatar}
         </button>
       );
     }
-    return <span aria-label={`Perito ${is.peritoNome}`}>{avatar}</span>;
+    return <span aria-label={rotulo}>{avatar}</span>;
   };
 
   return (

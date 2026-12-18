@@ -22,7 +22,7 @@ import { registrarEmailIS, registrarUsoServidor } from './registroEmailsIS';
 import { assinaturaSupervisor, assinaturaTexto, destinatariosFixos, juntarEmails, type DadosAssinatura } from './comum';
 import {
   assuntoAgendaIS, caminhoPdfAgendaIS, dataBrDeIso, dataIsoValida, dataTituloDeIso, decidirEnvioAutomatico, destinatariosAgendaIS,
-  hojeEmRecife, horaDe, type UsuarioParaEmail,
+  hojeEmRecife, horaDe, nomesMedicosDaAgenda, type UsuarioParaEmail,
 } from '../../utils/emailAgendaIS';
 
 const APP_URL = (process.env.APP_URL || 'https://mauriston.github.io/DoencasEPareceresJRS/').replace(/\/?$/, '/');
@@ -78,7 +78,7 @@ export const coletarAgenda = async (db: Firestore, data: string): Promise<Agenda
     om: oms.get(String(i.inspecionadoId || '')) || '—',
     numero_is: String(i.is ?? ''),
     finalidade: String(i.finalidade || ''),
-    medico: maiusculas(i.peritoNome) || '—',
+    medico: maiusculas(nomesMedicosDaAgenda(i)) || '—',
   }));
 
   const concursosSnap = await db.collection('concursos').get();
