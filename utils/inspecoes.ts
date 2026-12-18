@@ -273,13 +273,20 @@ export const chaveSlot = (peritoUid: string, dataHora: string): string => `${per
 export const chavesOcupadas = (peritoUid: string, dataEntrevista: string, duracao: number): string[] =>
   slotsCobertos(dataEntrevista.slice(11, 16), duracao).map(h => chaveSlot(peritoUid, `${dataEntrevista.slice(0, 10)}T${h}`));
 
-interface IsOcupante { id: string; peritoUid: string; dataEntrevista: string; status: string; grupoFinalidade?: string }
-/** Slots ocupados por IS agendadas (ignora canceladas e, se informada, a IS `ignorarId`). */
+/** Perito adicional de uma IS feita em junta (agendamento para mais de um médico ao mesmo tempo, só Admin). */
+export interface PeritoJunta { uid: string; nome: string; gmail: string }
+
+/** Uids de todos os peritos de uma IS: os da junta quando houver, senão só o principal (peritoUid). */
+export const peritosDaIS = (is: { peritoUid: string; peritosJunta?: PeritoJunta[] }): string[] =>
+  is.peritosJunta?.length ? is.peritosJunta.map(p => p.uid) : (is.peritoUid ? [is.peritoUid] : []);
+
+interface IsOcupante { id: string; peritoUid: string; peritosJunta?: PeritoJunta[]; dataEntrevista: string; status: string; grupoFinalidade?: string }
+/** Slots ocupados por IS agendadas (ignora canceladas e, se informada, a IS `ignorarId`); um slot por perito da junta. */
 export const ocupadosDe = (inspecoes: IsOcupante[], ignorarId?: string): Set<string> => {
   const s = new Set<string>();
   inspecoes.forEach(i => {
     if (i.id === ignorarId || !i.dataEntrevista || i.status === 'cancelada') return;
-    chavesOcupadas(i.peritoUid, i.dataEntrevista, duracaoDaIS(i)).forEach(k => s.add(k));
+    peritosDaIS(i).forEach(uid => chavesOcupadas(uid, i.dataEntrevista, duracaoDaIS(i)).forEach(k => s.add(k)));
   });
   return s;
 };
