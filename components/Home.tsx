@@ -390,7 +390,7 @@ export const Home: React.FC = () => {
       pendencias.push({
         id: `laudo-pericial:${i.id}`, icone: 'contract', titulo: nomeCurtoInspecionado(i.inspecionado),
         detalhe: `IS ${i.is} · Isenção de IR · gerar o Laudo Pericial`,
-        tag: { rotulo: 'Laudo pericial pendente', tom: 'attention' }, to: `/inspecoes/${encodeURIComponent(i.id)}`,
+        tag: { rotulo: 'Laudo pericial pendente', tom: 'attention' }, to: `${fichaPath(i.inspecionadoId)}?aba=outros&is=${encodeURIComponent(i.id)}`,
         ordem: 900,
       });
     });

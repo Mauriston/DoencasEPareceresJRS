@@ -11,14 +11,16 @@ import { erroEscolhaSecretaria } from '../../../utils/examesFicha';
 interface Props {
   isId: string;
   numeroIs: number;
-  exameId: string;
+  /** Exame/atestado-laudo (inspecoes/{isId}/exames/) OU `documentoId` (documento gerado na IS, ex.: Laudo Pericial). */
+  exameId?: string;
+  documentoId?: string;
   /** Nome do documento (cabeçalho do dialog). */
   documento: string;
   onClose: () => void;
   onEnviado: (msg: string) => void;
 }
 
-export const EnviarDocumentoSecretariaDialog: React.FC<Props> = ({ isId, numeroIs, exameId, documento, onClose, onEnviado }) => {
+export const EnviarDocumentoSecretariaDialog: React.FC<Props> = ({ isId, numeroIs, exameId, documentoId, documento, onClose, onEnviado }) => {
   const [secretaria, setSecretaria] = useState<UsuarioSecretaria[] | null>(null);
   const [erroLista, setErroLista] = useState('');
   const [marcados, setMarcados] = useState<Set<string>>(new Set());
@@ -41,7 +43,7 @@ export const EnviarDocumentoSecretariaDialog: React.FC<Props> = ({ isId, numeroI
     if (e) { setErro(e); return; }
     setEnviando(true); setErro('');
     try {
-      const r = await enviarDocumentoSecretaria({ isId, exameId, secretariaUids: uids });
+      const r = await enviarDocumentoSecretaria({ isId, exameId, documentoId, secretariaUids: uids });
       const n = r.paraSecretaria.length || uids.length;
       onEnviado(`PDF enviado à SEC-JRS (${n} destinatário${n !== 1 ? 's' : ''}) para impressão.`);
     } catch (err: any) {
