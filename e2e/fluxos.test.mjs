@@ -126,14 +126,15 @@ test('Inspeções: lista a IS semeada, filtra pela busca e abre o detalhe', asyn
   await busca.fill(INSPECIONADO.nome);
   await abrir.waitFor();
 
-  // IS aberta e NÃO agendada: o clique não navega para a ficha (ela não aparece no histórico da aba IS) —
-  // abre o "Agendar IS" para completar o agendamento.
+  // IS aberta e NÃO agendada: o clique abre a Ficha do inspecionado igual a qualquer outra IS — o agendamento
+  // é feito pelo item "Agendar" do menu ⋮ da linha, não mais pelo clique.
   await abrir.click();
-  const agendar = p.getByRole('dialog', { name: `Agendar IS ${IS_E2E.numero}` });
-  await agendar.waitFor();
-  assert.match(p.url(), /#\/inspecoes/);
-  await p.keyboard.press('Escape');
-  await agendar.waitFor({ state: 'detached' });
+  await p.waitForURL(new RegExp(`#/inspecionados/${INSPECIONADO.nip}\\?.*aba=is.*reg=${IS_E2E.numero}`));
+  await p.getByRole('main').getByText('Dados da IS').waitFor();
+  await p.goBack();
+  await p.waitForURL(/#\/inspecoes/);
+  await busca.fill(INSPECIONADO.nome);
+  await abrir.waitFor();
 
   // IS agendada: o clique abre a Ficha do inspecionado na aba Inspeções de Saúde, com a IS clicada no painel principal.
   await busca.fill('');

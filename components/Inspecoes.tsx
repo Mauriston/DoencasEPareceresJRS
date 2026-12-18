@@ -76,10 +76,15 @@ import { OBS_CANCELADA_FALTA, temMinutaFaltaPendente } from '../utils/faltaIS';
 import { postoDoInspecionado, sugerirDestinatariosIA } from '../services/destinatariosIA';
 import { normalizarBusca } from '../utils/corposQuadros';
 import {
-  STATUS_IS, aguardaAgendamento, statusEfetivoIS, dataHoraBr, hojeISO, podeCancelarIS, situacaoDoStatus, bloqueioNoDia, ehDiaUtil,
+  STATUS_IS, aguardaAgendamento, statusComGuiasExames, statusEfetivoIS, dataHoraBr, hojeISO, podeCancelarIS, situacaoDoStatus, bloqueioNoDia, ehDiaUtil,
   TURNOS, slotsDoTurno, minutosDe, horaDeEntrevista, dataDeEntrevista, duracaoDaIS, peritoAtendeNoTurno, ocupadosDe, turnoDoSlot,
   type BloqueioAgenda, type ConfigAgenda, type StatusIS,
 } from '../utils/inspecoes';
+import { EnviarAberturaDialog } from './inspecoes/guias/EnviarAberturaDialog';
+import { GerarGuiasDialog } from './inspecoes/guias/GerarGuiasDialog';
+import { EnviarGuiasDialog } from './inspecoes/guias/EnviarGuiasDialog';
+import { casarFinalidadeAnexoO, guiasEnviadasAoInspecionado, situacaoGuias } from '../utils/guiasExamesIS';
+import { finalidadeTemExamesMinimos } from '../utils/guiasExames';
 import { intervaloDoPeriodo } from '../utils/periodos';
 import { passaNoPeriodo } from '../utils/agendaIS';
 
@@ -226,25 +231,33 @@ export const Inspecoes: React.FC = () => {
     setDetalheIdEstado(id);
     if (id === null && isIdDaRota) navigate('/inspecoes', { replace: true });
   };
-  // Clique na IS (tabela ou calendário): abre a Ficha do inspecionado na aba Inspeções de Saúde com a IS
-  // selecionada; sem inspecionado vinculado, o detalhe da IS (drawer) como antes. IS aberta e NÃO agendada
-  // (sem data da entrevista — não aparece no histórico da ficha): abre o "Agendar IS" para completar o
-  // agendamento (sem a função de agendar, ou cancelada, o detalhe da IS).
+  // Clique na IS: abre a Ficha do inspecionado na aba Inspeções de Saúde com a IS selecionada; sem
+  // inspecionado vinculado, o detalhe da IS (drawer) como antes.
   const [agendando, setAgendando] = useState<InspecaoRecord | null>(null);
-  const abrirIS = (is: InspecaoRecord) => {
-    if (!is.dataEntrevista) {
-      if (podeAgendar && aguardaAgendamento(is.status)) setAgendando(is);
-      else setDetalheId(is.id);
-      return;
-    }
+  const abrirFicha = (is: InspecaoRecord) => {
     if (is.inspecionadoId) navigate(`${fichaPath(is.inspecionadoId)}?aba=is&reg=${encodeURIComponent(is.id)}`);
     else setDetalheId(is.id);
+  };
+  // Na tabela: sempre abre a ficha, mesmo para IS aberta e sem agendamento — o agendamento é feito pelo item
+  // "Agendar" do menu ⋮ da linha, não mais pelo clique.
+  const abrirISTabela = abrirFicha;
+  // No calendário: IS aberta e NÃO agendada (sem data da entrevista — não aparece no histórico da ficha) abre
+  // o "Agendar IS" para completar o agendamento.
+  const abrirISCalendario = (is: InspecaoRecord) => {
+    if (!is.dataEntrevista && podeAgendar && aguardaAgendamento(is.status)) { setAgendando(is); return; }
+    abrirFicha(is);
   };
   const [trocandoPerito, setTrocandoPerito] = useState<{ is: InspecaoRecord; dataHora: string; modo: 'arraste' | 'troca' } | null>(null);
   const [horarioVazio, setHorarioVazio] = useState<string | null>(null);
   const [minuta, setMinuta] = useState<InspecaoRecord | null>(null);
   const [enviandoResultado, setEnviandoResultado] = useState<InspecaoRecord | null>(null);
   const [enviandoBeneficios, setEnviandoBeneficios] = useState<InspecaoRecord | null>(null);
+  // Menu ⋮ da linha: e-mail de abertura, gerar guias de exames (com a pergunta de enviar por e-mail ao gerar) e
+  // enviar guias por e-mail quando já geradas (docs/superpowers/specs/2026-12-18-menu-is-abertura-guias-design.md).
+  const [enviandoAbertura, setEnviandoAbertura] = useState<InspecaoRecord | null>(null);
+  const [gerandoGuias, setGerandoGuias] = useState<InspecaoRecord | null>(null);
+  const [perguntarEnviarGuias, setPerguntarEnviarGuias] = useState<InspecaoRecord | null>(null);
+  const [enviandoGuiasEmail, setEnviandoGuiasEmail] = useState<InspecaoRecord | null>(null);
   /** E-mails de agendamento/reagendamento (todos os grupos) a confirmar depois de agendar ou pedidos pelo menu; um por vez. */
   const [filaAgendamento, setFilaAgendamento] = useState<(AgendamentoFeito & { origem: 'agendamento' | 'menu' })[]>([]);
   // A confirmação depois de agendar é só para Admin e Secretaria (quem envia o e-mail de agendamento).
@@ -523,6 +536,8 @@ export const Inspecoes: React.FC = () => {
 
   const omDe = (is: InspecaoRecord) => omPorId.get(is.inspecionadoId);
   const vinculoDe = (is: InspecaoRecord) => { const m = militares.find(x => x.id === is.inspecionadoId); return m ? vinculoDoInspecionado(m) : undefined; };
+  // Mesmo critério do GuiasExamesCard: casamento exato com o Anexo O (sem a IA de identificação da finalidade).
+  const temExamesMinimosIS = (is: InspecaoRecord): boolean => { const f = casarFinalidadeAnexoO(is.finalidade); return !!f && finalidadeTemExamesMinimos(f); };
   const dadosMinuta = (is: InspecaoRecord) => ({ is: is.is, finalidade: is.finalidade, grupoFinalidade: is.grupoFinalidade, inspecionado: is.inspecionado, dataAbertura: is.dataAbertura, amp: is.amp, om: omDe(is), dataEntrevista: is.dataEntrevista });
 
   const itensDe = (is: InspecaoRecord): ItemMenu[] => {
@@ -539,6 +554,17 @@ export const Inspecoes: React.FC = () => {
     // Os e-mails (agendamento, resultado, faltas, NAC) ficam no menu "Enviar e-mail" do cabeçalho; o resultado de
     // Benefícios também aqui, assim que a IS tem Nº do TIS (Assinaturas pendentes ou TIS assinado) e enquanto não foi enviado.
     if (podeEmails && resultadoBeneficiosDisponivel(is) && !resultadoBeneficiosEnviado(is)) itens.push({ rotulo: 'E-mail de resultado (Benefícios)', icone: 'mark_email_unread', onClick: () => setEnviandoBeneficios(is) });
+    // E-mail de abertura, gerar guias de exames e enviar guias por e-mail (manual, qualquer IS elegível — não só
+    // as importadas em lote, que já têm a pendência correspondente na Início).
+    if (podeEmails && is.situacao === 'aberta' && !is.emailAberturaEnviadoEm && !is.emailAberturaPara) {
+      itens.push({ rotulo: 'Enviar e-mail de abertura', icone: 'forward_to_inbox', onClick: () => setEnviandoAbertura(is) });
+    }
+    if (podeCadastrar && statusComGuiasExames(is.status) && temExamesMinimosIS(is) && situacaoGuias(is, true) === 'sem_guias') {
+      itens.push({ rotulo: 'Gerar guias de exames', icone: 'lab_profile', onClick: () => setGerandoGuias(is) });
+    }
+    if (podeEmails && statusComGuiasExames(is.status) && is.guiasExames && !guiasEnviadasAoInspecionado(is)) {
+      itens.push({ rotulo: 'Enviar e-mail com exames', icone: 'forward_to_inbox', onClick: () => setEnviandoGuiasEmail(is) });
+    }
     if (podeAgendar && is.dataEntrevista && is.status !== 'cancelada' && !(is.agendaSincronizada && is.eventoAgendaId)) itens.push({ rotulo: 'Sincronizar com o Google Agenda', icone: 'sync', onClick: () => { sincronizar(is); } });
     // Reabrir IS concluída: função inspecoes.reabrir ou quem concluiu (apaga a Data da Conclusão e quem concluiu).
     if (podeEditar && podeReabrirIS(is, usuario?.uid, podeReabrir)) itens.push({ rotulo: 'Reabrir IS', icone: 'lock_open', onClick: () => { void reabrir(is); } });
@@ -603,7 +629,7 @@ export const Inspecoes: React.FC = () => {
     <TabelaAgendaIS
       grupos={grupos} hoje={hoje} peritos={peritos}
       nomeDe={is => nomeCurto(is.inspecionado)} omDe={omDe}
-      onAbrir={abrirIS}
+      onAbrir={abrirISTabela}
       podeTrocarPerito={is => !['cancelada', 'tis_assinado'].includes(is.status)}
       onTrocarPerito={podeAgendar ? is => setTrocandoPerito({ is, dataHora: is.dataEntrevista, modo: 'troca' }) : undefined}
       itensDe={itensDe}
@@ -671,7 +697,7 @@ export const Inspecoes: React.FC = () => {
                   inspecoes={lista} bloqueios={bloqueiosTodos} config={config} peritoUid="" diasConcursos={diasConcursos}
                   controleVisao={<AlternarVisao value={visao} onChange={setVisao} />}
                   onAbrirConcurso={podeVerConcursos ? id => nav?.navigate(concursoPath(id)) : undefined}
-                  onAbrir={abrirIS}
+                  onAbrir={abrirISCalendario}
                   onNovoNoHorario={podeAgendar ? setHorarioVazio : undefined}
                   onReagendar={podeAgendar ? reagendarArrastando : undefined}
                   onTrocarPerito={podeAgendar ? (is, dataHora) => setTrocandoPerito({ is, dataHora, modo: 'arraste' }) : undefined}
@@ -905,6 +931,47 @@ export const Inspecoes: React.FC = () => {
           emailCadastrado={emailDoInspecionado(militares.find(m => m.id === enviandoBeneficios.inspecionadoId))}
           onClose={() => setEnviandoBeneficios(null)}
           onEnviado={(msg, tom) => { setEnviandoBeneficios(null); avisar(msg, tom); }}
+        />
+      )}
+
+      {enviandoAbertura && (
+        <EnviarAberturaDialog
+          inspecao={enviandoAbertura}
+          emailCadastrado={emailDoInspecionado(militares.find(m => m.id === enviandoAbertura.inspecionadoId))}
+          comExamesMinimos={temExamesMinimosIS(enviandoAbertura)}
+          onClose={() => setEnviandoAbertura(null)}
+          onEnviado={(msg, tom) => { setEnviandoAbertura(null); avisar(msg, tom); }}
+        />
+      )}
+
+      {gerandoGuias && (
+        <GerarGuiasDialog
+          is={gerandoGuias} militar={militares.find(m => m.id === gerandoGuias.inspecionadoId)}
+          onClose={() => setGerandoGuias(null)}
+          onConcluido={r => {
+            const is = gerandoGuias; setGerandoGuias(null);
+            if (r.gerado) { avisar(`Guias de exames da IS ${is.is} geradas.`); setPerguntarEnviarGuias(is); }
+            else avisar(r.motivo || `Esta IS não tem guias de exames.`, 'error');
+          }}
+        />
+      )}
+
+      {perguntarEnviarGuias && (
+        <EnviarGuiasDialog
+          inspecao={perguntarEnviarGuias}
+          emailCadastrado={emailDoInspecionado(militares.find(m => m.id === perguntarEnviarGuias.inspecionadoId))}
+          perguntar
+          onClose={() => setPerguntarEnviarGuias(null)}
+          onEnviado={msg => { setPerguntarEnviarGuias(null); avisar(msg); }}
+        />
+      )}
+
+      {enviandoGuiasEmail && (
+        <EnviarGuiasDialog
+          inspecao={enviandoGuiasEmail}
+          emailCadastrado={emailDoInspecionado(militares.find(m => m.id === enviandoGuiasEmail.inspecionadoId))}
+          onClose={() => setEnviandoGuiasEmail(null)}
+          onEnviado={msg => { setEnviandoGuiasEmail(null); avisar(msg); }}
         />
       )}
 
