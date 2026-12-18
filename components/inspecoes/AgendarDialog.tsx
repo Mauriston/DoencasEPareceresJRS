@@ -14,7 +14,7 @@ import { sincronizarAgendaIS } from '../../services/agendaGoogleIS';
 import { avisarAgendamento } from '../../services/emailAgendamentoIS';
 import type { PeritoIS } from '../../services/peritosIS';
 import { bloqueiosParaAmp, candidatosAgendaDoAmp } from '../../utils/agendaJrsMpi';
-import { ocupadosDe, duracaoDaIS, dataBr, dataHoraBr, type BloqueioAgenda, type ConfigAgenda } from '../../utils/inspecoes';
+import { ocupadosDe, duracaoDaIS, dataBr, dataHoraBr, montarJuntaDaSelecao, type BloqueioAgenda, type ConfigAgenda } from '../../utils/inspecoes';
 
 interface Props {
   inspecao: InspecaoRecord;
@@ -39,6 +39,8 @@ export const AgendarDialog: React.FC<Props> = ({ inspecao, peritos, config, bloq
   const candidatos = useMemo(() => candidatosAgendaDoAmp(peritos, inspecao.amp, souAdmin), [peritos, inspecao.amp, souAdmin]);
   const bloqueios = useMemo(() => bloqueiosParaAmp(bloqueiosReais, peritos, inspecao.amp), [bloqueiosReais, peritos, inspecao.amp]);
   const [peritoUid, setPeritoUid] = useState('');
+  // Admin: demais peritos da junta (seleção múltipla), além do `peritoUid` (o 1º escolhido).
+  const [extras, setExtras] = useState<string[]>([]);
   const [data, setData] = useState(dataInicial ?? '');
   const [hora, setHora] = useState('');
   const [erro, setErro] = useState('');
@@ -47,7 +49,8 @@ export const AgendarDialog: React.FC<Props> = ({ inspecao, peritos, config, bloq
   // Ocupação por outras IS (a própria não conta: dá para repetir o mesmo horário ao trocar só o perito).
   const ocupados = useMemo(() => ocupadosDe(inspecoes, inspecao.id), [inspecoes, inspecao.id]);
   const duracao = duracaoDaIS(inspecao);
-  const perito = candidatos.find(p => p.uid === peritoUid);
+  const { principal, peritosJunta } = useMemo(() => montarJuntaDaSelecao([peritoUid, ...extras], candidatos), [peritoUid, extras, candidatos]);
+  const perito = candidatos.find(p => p.uid === principal?.uid);
 
   const reagendando = !!inspecao.dataEntrevista;
 
@@ -59,7 +62,7 @@ export const AgendarDialog: React.FC<Props> = ({ inspecao, peritos, config, bloq
     inicialAplicado.current = true;
     const livres = candidatos.filter(p => slotsLivresDoDia(p.uid, dataInicial, config, bloqueios, ocupados, duracao).length > 0);
     const uid = livres.find(p => p.uid === peritoInicial)?.uid ?? (livres.length === 1 ? livres[0].uid : '');
-    setPeritoUid(uid);
+    setPeritoUid(uid); setExtras([]);
     if (uid && horaInicial && slotsLivresDoDia(uid, dataInicial, config, bloqueios, ocupados, duracao).includes(horaInicial)) setHora(horaInicial);
   }, [candidatos]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -69,7 +72,10 @@ export const AgendarDialog: React.FC<Props> = ({ inspecao, peritos, config, bloq
     setSalvando(true); setErro('');
     try {
       const dataEntrevista = `${data}T${hora}`;
-      const novo = { peritoUid: perito.uid, peritoNome: perito.usuario, peritoGmail: perito.gmail, amp: inspecao.amp, dataEntrevista };
+      const novo = {
+        peritoUid: perito.uid, peritoNome: perito.usuario, peritoGmail: perito.gmail, amp: inspecao.amp, dataEntrevista,
+        peritosJunta: peritosJunta ?? null,
+      };
       const status = await agendarInspecao(inspecao, novo);
       const sync = await sincronizarAgendaIS({ ...inspecao, ...novo, status, situacao: 'andamento' });
       const base = `IS ${inspecao.is} ${status === 'reagendada' ? 'reagendada' : 'agendada'} para ${dataHoraBr(dataEntrevista)}.`;
@@ -104,6 +110,7 @@ export const AgendarDialog: React.FC<Props> = ({ inspecao, peritos, config, bloq
           amp={inspecao.amp} candidatos={candidatos} config={config} bloqueios={bloqueios} ocupados={ocupados}
           inspecoes={inspecoes} ignorarId={inspecao.id} duracao={duracao}
           data={data} peritoUid={peritoUid} hora={hora} mesInicial={dataInicial}
+          admin={souAdmin} extras={extras} onExtras={setExtras}
           onData={d => { setData(d); setErro(''); }} onPerito={uid => { setPeritoUid(uid); setErro(''); }} onHora={h => { setHora(h); setErro(''); }}
         />
         {data && hora && <p className="text-xs font-semibold text-green-700">Nova entrevista: {dataBr(data)} às {hora} ({perito?.usuario}).</p>}

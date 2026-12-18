@@ -326,8 +326,9 @@ export interface Agendamento {
   peritoGmail: string;
   amp: AmpIS;
   dataEntrevista: string;
-  /** IS agendada para mais de um médico (junta, só Admin): a lista completa, principal incluído. */
-  peritosJunta?: PeritoJunta[];
+  /** IS agendada para mais de um médico (junta, só Admin): a lista completa, principal incluído. `null` apaga
+   *  uma junta anterior (ex.: Trocar perito volta a só um médico); `undefined` deixa como está. */
+  peritosJunta?: PeritoJunta[] | null;
 }
 
 /**
@@ -338,10 +339,17 @@ export interface Agendamento {
  */
 export const agendarInspecao = async (atual: InspecaoRecord, novo: Agendamento): Promise<StatusIS> => {
   const status: StatusIS = statusAoAgendar(atual, novo.dataEntrevista);
-  const principal = novo.peritosJunta?.length ? principalDaJunta(novo.peritosJunta) : null;
+  // undefined (não informado): não mexe no campo. null ou lista com 1 (ou nenhum) perito: não é mais junta —
+  // apaga um `peritosJunta` anterior (ex.: Trocar perito volta a só um médico).
+  const pj = novo.peritosJunta;
+  const peritosJuntaGravar = pj === undefined ? undefined : pj && pj.length > 1 ? pj : null;
+  const principal = peritosJuntaGravar ? principalDaJunta(peritosJuntaGravar) : null;
   const corrigido = principal ? { ...novo, peritoUid: principal.uid, peritoNome: principal.nome, peritoGmail: principal.gmail } : novo;
   const slotAntigo = atual.dataEntrevista ? slotReservaDe(atual) : null;
-  await gravarComSlot(atual.id, { ...corrigido, status, situacao: situacaoDoStatus(status) }, slotReservaDe({ ...corrigido, grupoFinalidade: atual.grupoFinalidade }), slotAntigo, false);
+  const dados: Record<string, unknown> = { ...corrigido, status, situacao: situacaoDoStatus(status) };
+  if (peritosJuntaGravar === undefined) delete dados.peritosJunta;
+  else dados.peritosJunta = peritosJuntaGravar === null ? deleteField() : peritosJuntaGravar;
+  await gravarComSlot(atual.id, dados, slotReservaDe({ ...corrigido, grupoFinalidade: atual.grupoFinalidade }), slotAntigo, false);
   registrarUsoAcao('is_agendar');
   registrarEventoInspecionado(atual.inspecionadoId, 'is.agendar', `IS ${atual.id}`);
   notificarAcao('is.agendada', atual.id);
