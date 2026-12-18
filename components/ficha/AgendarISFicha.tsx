@@ -8,6 +8,7 @@ import { AgendarDialog } from '../inspecoes/AgendarDialog';
 import { carregarPeritos, type PeritoIS } from '../../services/peritosIS';
 import { observarBloqueios, observarConfigAgenda, observarInspecoes, type InspecaoRecord } from '../../services/firestoreInspecoes';
 import type { BloqueioAgenda, ConfigAgenda } from '../../utils/inspecoes';
+import { useNav } from '../../context/NavContext';
 
 interface Props {
   inspecao: InspecaoRecord;
@@ -16,6 +17,8 @@ interface Props {
 }
 
 export const AgendarISFicha: React.FC<Props> = ({ inspecao, onClose, onAgendada }) => {
+  const nav = useNav();
+  const souAdmin = nav?.authUser?.perfil === 'admin';
   const [peritos, setPeritos] = useState<PeritoIS[] | null>(null);
   const [config, setConfig] = useState<ConfigAgenda | null>(null);
   const [bloqueios, setBloqueios] = useState<BloqueioAgenda[]>([]);
@@ -36,7 +39,7 @@ export const AgendarISFicha: React.FC<Props> = ({ inspecao, onClose, onAgendada 
   return (
     <AgendarDialog
       inspecao={inspecoes.find(i => i.id === inspecao.id) ?? inspecao}
-      peritos={peritos} config={config} bloqueios={bloqueios} inspecoes={inspecoes}
+      peritos={peritos} config={config} bloqueios={bloqueios} inspecoes={inspecoes} souAdmin={souAdmin}
       peritoInicial={inspecao.peritoUid || undefined}
       onClose={onClose} onAgendada={onAgendada}
     />

@@ -694,7 +694,7 @@ export const Inspecoes: React.FC = () => {
             : lista === null ? <p className="bg-white rounded-xl border border-line p-10 text-center text-sm text-ink-3" role="status">Carregando inspeções…</p>
               : (
                 <CalendarioIS
-                  inspecoes={lista} bloqueios={bloqueiosTodos} config={config} peritoUid="" diasConcursos={diasConcursos}
+                  inspecoes={lista} bloqueios={bloqueiosTodos} config={config} peritoUid="" diasConcursos={diasConcursos} souAdmin={ehAdmin}
                   controleVisao={<AlternarVisao value={visao} onChange={setVisao} />}
                   onAbrirConcurso={podeVerConcursos ? id => nav?.navigate(concursoPath(id)) : undefined}
                   onAbrir={abrirISCalendario}
@@ -850,14 +850,14 @@ export const Inspecoes: React.FC = () => {
 
       {trocandoPerito && (
         <TrocarPeritoDialog
-          inspecao={trocandoPerito.is} dataHora={trocandoPerito.dataHora} modo={trocandoPerito.modo} peritos={peritos} config={config} bloqueios={bloqueiosTodos} inspecoes={lista ?? []}
+          inspecao={trocandoPerito.is} dataHora={trocandoPerito.dataHora} modo={trocandoPerito.modo} peritos={peritos} config={config} bloqueios={bloqueiosTodos} inspecoes={lista ?? []} souAdmin={ehAdmin}
           onClose={() => setTrocandoPerito(null)} onConcluido={(msg, tom) => { setTrocandoPerito(null); avisar(msg, tom); }}
         />
       )}
 
       {horarioVazio && (
         <AgendarNoHorarioDialog
-          dataHora={horarioVazio} peritoFiltro="" inspecoes={lista ?? []} peritos={peritos} config={config} bloqueios={bloqueiosTodos}
+          dataHora={horarioVazio} peritoFiltro="" inspecoes={lista ?? []} peritos={peritos} config={config} bloqueios={bloqueiosTodos} souAdmin={ehAdmin}
           podeCadastrar={podeCadastrar && (ehAdmin || horarioVazio.slice(0, 10) >= hoje)}
           onNova={() => { setNovo({ dataEntrevista: horarioVazio }); setHorarioVazio(null); }}
           onClose={() => setHorarioVazio(null)}
@@ -867,7 +867,7 @@ export const Inspecoes: React.FC = () => {
 
       {agendando && (
         <AgendarDialog
-          inspecao={agendando} peritos={peritos} config={config} bloqueios={bloqueiosTodos} inspecoes={lista ?? []}
+          inspecao={agendando} peritos={peritos} config={config} bloqueios={bloqueiosTodos} inspecoes={lista ?? []} souAdmin={ehAdmin}
           onClose={() => setAgendando(null)} onAgendada={(msg, tom) => { setAgendando(null); avisar(msg, tom); }}
         />
       )}

@@ -225,7 +225,7 @@ export const ISPorFotoForm: React.FC<Props> = ({ militares, peritos, config, blo
     const data = p.dataAgendamento || dataAtual;
     const hora = data && data === dataAtual ? atual!.dataEntrevista.slice(11, 16) : data && data < hojeISO() ? '08:00' : '';
     const amp = p.amp || (achar(p.finalidade)?.amp ?? '');
-    const doAmp = amp ? candidatosAgendaNaData<PeritoIS>(peritos, amp, data) : [];
+    const doAmp = amp ? candidatosAgendaNaData<PeritoIS>(peritos, amp, data, usuario.perfil === 'admin') : [];
     const peritoUid = (atual?.peritoUid && doAmp.some(x => x.uid === atual.peritoUid) ? atual.peritoUid : '') || (doAmp.some(x => x.uid === usuario.uid) ? usuario.uid : '');
     return {
       ...(() => { const l = p.finalidades.length ? p.finalidades : atual ? finalidadesDaIS(atual) : []; return { finalidade: l[0] ?? '', finalidades: l }; })(),
@@ -393,7 +393,7 @@ export const ISPorFotoForm: React.FC<Props> = ({ militares, peritos, config, blo
             {itens!.map(it => (
               <CartaoIS
                 key={it.numero} item={it} atual={atualDe(it.numero)} militar={militares.find(m => m.id === it.militarId) ?? null}
-                peritos={peritos} config={config} bloqueios={bloqueios} ocupados={ocupadosSem(it.numero)}
+                peritos={peritos} config={config} bloqueios={bloqueios} ocupados={ocupadosSem(it.numero)} souAdmin={usuario.perfil === 'admin'}
                 gruposMenu={gruposMenu} achar={achar} opcoesRestricoes={opcoesRestricoes} erros={errosPorItem[it.numero] ?? {}}
                 status={statusDoItem(it, atualDe(it.numero))} amp={ampDe(it, achar(it.campos.finalidade))}
                 podeCadastrar={podeCadastrarInspecionado && !!it.fotoDados}
@@ -460,17 +460,18 @@ interface CartaoProps {
   status: StatusIS;
   amp: AmpIS | '';
   podeCadastrar: boolean;
+  souAdmin: boolean;
   onCampos: (patch: Partial<Campos>, campo?: string) => void;
   onAlternar: () => void;
   onCadastrar: () => void;
 }
 
-const CartaoIS: React.FC<CartaoProps> = ({ item, atual, militar, peritos, config, bloqueios, ocupados, gruposMenu, achar, opcoesRestricoes, erros, status, amp, podeCadastrar, onCampos, onAlternar, onCadastrar }) => {
+const CartaoIS: React.FC<CartaoProps> = ({ item, atual, militar, peritos, config, bloqueios, ocupados, gruposMenu, achar, opcoesRestricoes, erros, status, amp, podeCadastrar, souAdmin, onCampos, onAlternar, onCadastrar }) => {
   const c = item.campos;
   const p = item.proposta;
   const st = STATUS_IS[status];
   const achada = achar(c.finalidade);
-  const peritosDoAmpAtual = amp ? candidatosAgendaNaData<PeritoIS>(peritos, amp, item.campos.data) : [];
+  const peritosDoAmpAtual = amp ? candidatosAgendaNaData<PeritoIS>(peritos, amp, item.campos.data, souAdmin) : [];
   const bloqueiosAmp = amp ? bloqueiosParaAmp(bloqueios, peritos, amp) : bloqueios;
   const reservar = !!c.data && c.data >= hojeISO() && STATUS_DE_AGENDA.includes(status);
   const temErros = Object.values(erros).some(Boolean);

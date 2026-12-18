@@ -86,6 +86,8 @@ interface Props {
   onAviso?: (msg: string, tom?: 'success' | 'error') => void;
   /** Controle extra na barra de topo, à esquerda do Dia/Semana/Mês (ex.: a alternância Tabela/Calendário). */
   controleVisao?: React.ReactNode;
+  /** Admin: pode agendar IS do MPI para os médicos da JRS que também atuam no MPI. */
+  souAdmin?: boolean;
 }
 
 const titulo = (modo: Modo, ancora: string): string => {
@@ -130,7 +132,7 @@ type Alvo = { data: string; hhmm: string | null } | null;
 
 type Dialogo = { tipo: 'agendar'; is: InspecaoRecord; data?: string; hora?: string } | { tipo: 'dia'; data: string } | null;
 
-export const CalendarioIS: React.FC<Props> = ({ inspecoes, bloqueios, config, peritoUid, onAbrir, onNovoNoHorario, onReagendar, onAviso, diasConcursos = [], onAbrirConcurso, controleVisao }) => {
+export const CalendarioIS: React.FC<Props> = ({ inspecoes, bloqueios, config, peritoUid, onAbrir, onNovoNoHorario, onReagendar, onAviso, diasConcursos = [], onAbrirConcurso, controleVisao, souAdmin = false }) => {
   const [modoEscolhido, setModo] = useState<Modo>('mes');
   const semanaCabe = useSemanaCabe();
   // Tablet (768–1023 px): sem Semana; quem estava em Semana passa a ver o Dia.
@@ -418,14 +420,14 @@ export const CalendarioIS: React.FC<Props> = ({ inspecoes, bloqueios, config, pe
 
       {dialogo?.tipo === 'agendar' && (
         <AgendarDialog
-          inspecao={dialogo.is} peritos={peritos} config={config} bloqueios={bloqueios} inspecoes={inspecoes}
+          inspecao={dialogo.is} peritos={peritos} config={config} bloqueios={bloqueios} inspecoes={inspecoes} souAdmin={souAdmin}
           dataInicial={dialogo.data} horaInicial={dialogo.hora} peritoInicial={dialogo.is.peritoUid || peritoUid || undefined}
           onClose={fecharDialogo} onAgendada={concluido}
         />
       )}
       {dialogo?.tipo === 'dia' && (
         <AgendarNoHorarioDialog
-          dataHora={dialogo.data} peritoFiltro={peritoUid} inspecoes={inspecoes} peritos={peritos} config={config} bloqueios={bloqueios}
+          dataHora={dialogo.data} peritoFiltro={peritoUid} inspecoes={inspecoes} peritos={peritos} config={config} bloqueios={bloqueios} souAdmin={souAdmin}
           podeCadastrar={false} onNova={fecharDialogo} onClose={fecharDialogo} onAgendada={concluido}
         />
       )}
