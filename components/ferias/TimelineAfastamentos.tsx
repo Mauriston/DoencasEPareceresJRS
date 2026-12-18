@@ -121,29 +121,29 @@ export const TimelineAfastamentos: React.FC<Props> = ({ afastamentos, fotos, esc
                   <Avatar nome={u.usuario} imageProfile={fotos.get(u.usuarioUid)} size={32} tone="light" />
                   <span className="min-w-0 text-sm font-bold text-navy truncate">{u.usuario}</span>
                 </div>
-                <div className="flex-1 flex flex-col">
+                {/* Uma linha só por usuário: as barras dele (não se sobrepõem no tempo) ficam todas nela. */}
+                <div className="relative flex-1 min-h-[52px]">
+                  {/* Grade dos meses */}
+                  <div className="absolute inset-0 flex" aria-hidden="true">
+                    {janela.meses.map(m => <div key={m.chave} style={{ width: `${(m.dias / totalDias) * 100}%` }} className="border-l border-line/70" />)}
+                  </div>
+                  {hojeNaJanela && <div className="absolute top-0 bottom-0 w-0.5 bg-gold-400" style={{ left: `${hojeNaJanela.esquerda}%` }} aria-hidden="true" />}
                   {bloco.map(a => {
                     const pos = posicaoNaJanela(janela, a.dataInicio, a.dataFim)!;
                     const st = STATUS_AFASTAMENTO.find(x => x.id === statusEfetivo(a, hoje))!;
                     return (
-                      <div key={a.id} className="relative flex-1 min-h-[52px] border-b border-line/50 last:border-b-0">
-                        {/* Grade dos meses */}
-                        <div className="absolute inset-0 flex" aria-hidden="true">
-                          {janela.meses.map(m => <div key={m.chave} style={{ width: `${(m.dias / totalDias) * 100}%` }} className="border-l border-line/70" />)}
-                        </div>
-                        {hojeNaJanela && <div className="absolute top-0 bottom-0 w-0.5 bg-gold-400" style={{ left: `${hojeNaJanela.esquerda}%` }} aria-hidden="true" />}
-                        <button
-                          type="button"
-                          onClick={() => onAbrir?.(a)}
-                          onMouseEnter={e => mostrar(a, e.currentTarget)} onMouseLeave={() => setDica(null)}
-                          onFocus={e => mostrar(a, e.currentTarget)} onBlur={() => setDica(null)}
-                          aria-label={`${a.usuario}: ${rotuloTipo(a.tipo)} de ${dataBr(a.dataInicio)} a ${dataBr(a.dataFim)} (${a.duracaoDias} dias), ${st.rotulo}`}
-                          style={{ left: `${pos.esquerda}%`, width: `max(${pos.largura}%, 6px)` }}
-                          className={`absolute top-1/2 -translate-y-1/2 h-7 rounded-md px-2 text-xs font-bold whitespace-nowrap overflow-hidden text-ellipsis text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold ${BARRA_TIPO[a.tipo]} ${st.id === 'gozada' ? 'opacity-60' : ''}`}
-                        >
-                          {a.tipo === 'lic_adm' && a.motivo ? a.motivo : rotuloTipo(a.tipo)}
-                        </button>
-                      </div>
+                      <button
+                        key={a.id}
+                        type="button"
+                        onClick={() => onAbrir?.(a)}
+                        onMouseEnter={e => mostrar(a, e.currentTarget)} onMouseLeave={() => setDica(null)}
+                        onFocus={e => mostrar(a, e.currentTarget)} onBlur={() => setDica(null)}
+                        aria-label={`${a.usuario}: ${rotuloTipo(a.tipo)} de ${dataBr(a.dataInicio)} a ${dataBr(a.dataFim)} (${a.duracaoDias} dias), ${st.rotulo}`}
+                        style={{ left: `${pos.esquerda}%`, width: `max(${pos.largura}%, 6px)` }}
+                        className={`absolute top-1/2 -translate-y-1/2 h-7 rounded-md px-2 text-xs font-bold whitespace-nowrap overflow-hidden text-ellipsis text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold ${BARRA_TIPO[a.tipo]} ${st.id === 'gozada' ? 'opacity-60' : ''}`}
+                      >
+                        {a.tipo === 'lic_adm' && a.motivo ? a.motivo : rotuloTipo(a.tipo)}
+                      </button>
                     );
                   })}
                 </div>
