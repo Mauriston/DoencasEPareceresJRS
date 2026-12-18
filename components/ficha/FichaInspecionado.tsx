@@ -261,6 +261,8 @@ export const FichaInspecionado: React.FC = () => {
   const [mensagens, setMensagens] = useState<MensagemISRecord[]>([]);
   /** "Minutar MSG" (cabeçalho): dialog aberto (gera e registra direto; escolhe quais IS com mais de uma candidata). */
   const [minutando, setMinutando] = useState(false);
+  /** IS alvo do "minutar" vindo da pendência "Minuta MSG" da Início (?minutar=<isId>): restringe o dialog a ela só, sem o seletor. */
+  const [minutarAlvo, setMinutarAlvo] = useState<string | null>(null);
   /** "Atualizar minuta" (rodapé da aba Mensagens): id da mensagem cuja nova versão está sendo gerada. */
   const [atualizandoMinutaId, setAtualizandoMinutaId] = useState<string | null>(null);
   /** Celular: bottom sheet do "Enviar emails" (aberto pelo FAB). */
@@ -476,7 +478,9 @@ export const FichaInspecionado: React.FC = () => {
     outros: itensOutros.length > 0, transcricoes: itensTranscricoes.length > 0,
   };
   // Enviar PDF › Exames/Atestados e Pedido de Parecer abrem a aba ainda sem registro: ela fica liberada enquanto se cria (?criar=).
-  const listaAbas = abasComRegistro(ABAS_FICHA.map(id => estadoAbas[id]), temRegistro, params.get('criar') ? params.get('aba') : null);
+  // "sem-msg" da Início (?minutar=<isId>): a aba Mensagens também fica liberada ainda sem nenhuma mensagem registrada.
+  const emCriacaoAba = params.get('criar') ? params.get('aba') : params.get('minutar') ? 'mensagens' : null;
+  const listaAbas = abasComRegistro(ABAS_FICHA.map(id => estadoAbas[id]), temRegistro, emCriacaoAba);
   const aba = abaFichaInicial(
     { aba: params.get('aba'), is: params.get('is'), sel: params.get('sel'), guia: params.get('guia') },
     listaAbas, { is: inspecoes.length, pm: pericias.length },
@@ -553,6 +557,17 @@ export const FichaInspecionado: React.FC = () => {
   const isMinutaveis = isOrdenadas.filter(i => perfilCompetenteIS(perfil, i.amp, !!nav?.authUser?.uid && i.peritoUid === nav.authUser.uid) && podeMinutarMsg(i));
   const comMensagem = new Set(mensagens.map(m => m.isId));
   const msgPendentes = estadoAbas.mensagens.habilitada ? isMinutaveis.filter(i => !comMensagem.has(i.id)) : [];
+  // "sem-msg" da Início (?minutar=<isId>): abre direto a aba Mensagens já gerando a minuta daquela IS, sem o
+  // seletor de candidatas (MinutarMsgIS só mostra o seletor com mais de uma em `candidatos`).
+  const minutarParam = params.get('minutar');
+  useEffect(() => {
+    if (!minutarParam || minutando) return;
+    if (!msgPendentes.some(i => i.id === minutarParam)) return;
+    setMinutarAlvo(minutarParam);
+    setMinutando(true);
+    const resto = new URLSearchParams(params); resto.delete('minutar'); setParams(resto, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minutarParam, msgPendentes.length]);
   // "Enviar emails" (cabeçalho): só os e-mails de natureza individual (sem NAC nem faltas, que levam vários militares).
   const TIPOS_EMAIL_FICHA = ['agendamento', 'resultado', 'beneficios'] as const;
   const emailsFicha = pendenciasEmailIS(inspecoes, () => undefined, hoje);
@@ -1032,11 +1047,12 @@ export const FichaInspecionado: React.FC = () => {
         />
       )}
       {dialogosMenuIS}
-      {minutando && msgPendentes.length > 0 && (
+      {minutando && (minutarAlvo ? msgPendentes.some(i => i.id === minutarAlvo) : msgPendentes.length > 0) && (
         <MinutarMsgIS
-          candidatos={msgPendentes} om={militar?.om || om} vinculo={militar ? vinculoDoInspecionado(militar) : undefined} feminino={militar?.sexo === 'Feminino'}
-          onAviso={avisar} onClose={() => setMinutando(false)}
-          onRegistradas={ids => { setMinutando(false); definir({ aba: 'mensagens', reg: ids[ids.length - 1], is: null, sel: null, guia: null, gravar: null, criar: null }); }}
+          candidatos={minutarAlvo ? msgPendentes.filter(i => i.id === minutarAlvo) : msgPendentes}
+          om={militar?.om || om} vinculo={militar ? vinculoDoInspecionado(militar) : undefined} feminino={militar?.sexo === 'Feminino'}
+          onAviso={avisar} onClose={() => { setMinutando(false); setMinutarAlvo(null); }}
+          onRegistradas={ids => { setMinutando(false); setMinutarAlvo(null); definir({ aba: 'mensagens', reg: ids[ids.length - 1], is: null, sel: null, guia: null, gravar: null, criar: null }); }}
         />
       )}
       {agendando && (

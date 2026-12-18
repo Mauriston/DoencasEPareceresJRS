@@ -2,12 +2,13 @@
 // Listas de e-mails pendentes da IS, por tipo — as mesmas do menu "Enviar e-mails" de Inspeções
 // (components/inspecoes/BotaoEnviarEmail.tsx) e dos itens de e-mail do card "Pendências" da Início.
 import type { InspecaoRecord } from '../services/firestoreInspecoes';
-import type { TipoEmailPendente } from './emailsDispensados';
+import { emailDispensado, type TipoEmailPendente } from './emailsDispensados';
 import { agendamentoPendente } from './emailAgendamentoIS';
 import { resultadoPendente } from './emailResultadoIS';
 import { resultadoBeneficiosPendente } from './resultadoBeneficiosIS';
 import { faltasPendentesHNRe } from './emailFaltasHNRe';
 import { pendentesNac } from './emailNac';
+import { aberturaPendente } from './pendenciasHomeIS';
 
 /** Rótulo e ícone de cada tipo, na ordem do menu. `email` é o valor do ?email= de /inspecoes que abre o modal. */
 export const TIPOS_EMAIL_PENDENTE: { tipo: TipoEmailPendente; rotulo: string; icone: string; singular: string; plural: string }[] = [
@@ -30,4 +31,5 @@ export const pendenciasEmailIS = (inspecoes: InspecaoRecord[], omDe: (inspeciona
   beneficios: inspecoes.filter(resultadoBeneficiosPendente).sort((a, b) => String(a.dataLaudo || '').localeCompare(String(b.dataLaudo || '')) || a.is - b.is),
   faltas: faltasPendentesHNRe(inspecoes, omDe),
   nac: pendentesNac(inspecoes),
+  abertura: inspecoes.filter(i => aberturaPendente(i) && !emailDispensado('abertura', i)).sort((a, b) => a.dataAbertura.localeCompare(b.dataAbertura)),
 });

@@ -4,7 +4,7 @@
 // centrada em hoje, com a escala escolhida (bimestral, quadrimestral — padrão —, semestral ou anual). Fundo da
 // linha pelo grupo (JRS = Admin + user_medicos; MPI; Secretaria). Passar o mouse (ou focar) na barra abre o tooltip
 // com os demais dados. Linha vertical em hoje.
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Avatar } from '../shell/UserMenu';
 import { StatusTag } from '../ui/StatusTag';
 import { Segmented } from '../ui/Segmented';
@@ -33,6 +33,24 @@ export const TimelineAfastamentos: React.FC<Props> = ({ afastamentos, fotos, esc
   const janela = useMemo(() => janelaCentrada(hoje, lado), [hoje, lado]);
   const totalDias = janela.meses.reduce((s, x) => s + x.dias, 0);
   const [dica, setDica] = useState<{ a: AfastamentoRecord; x: number; y: number } | null>(null);
+  // Arrastar com o mouse para rolar a timeline na horizontal (área ampla; desktop, sem scrollbar visível de toque).
+  // `moveu` evita que o clique que solta o arrasto em cima de uma barra abra o afastamento sem querer.
+  const arrasto = useRef<{ x: number; scrollLeft: number; moveu: boolean } | null>(null);
+  const [arrastando, setArrastando] = useState(false);
+  const iniciarArrasto = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    arrasto.current = { x: e.clientX, scrollLeft: el.scrollLeft, moveu: false };
+    setArrastando(true);
+  };
+  const moverArrasto = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!arrasto.current) return;
+    const delta = e.clientX - arrasto.current.x;
+    if (Math.abs(delta) > 3) arrasto.current.moveu = true;
+    e.currentTarget.scrollLeft = arrasto.current.scrollLeft - delta;
+  };
+  const ultimoArrastoMoveu = useRef(false);
+  const pararArrasto = () => { ultimoArrastoMoveu.current = !!arrasto.current?.moveu; arrasto.current = null; setArrastando(false); };
+  const capturarCliqueDoArrasto = (e: React.MouseEvent<HTMLDivElement>) => { if (ultimoArrastoMoveu.current) { e.preventDefault(); e.stopPropagation(); } };
   const ordemGrupo: GrupoAfastamento[] = ['jrs', 'mpi', 'secretaria'];
   // Um bloco por usuário (linhas contíguas, um só card à esquerda): blocos por grupo e pelo primeiro início;
   // dentro do bloco, os afastamentos em ordem de início.
@@ -74,7 +92,11 @@ export const TimelineAfastamentos: React.FC<Props> = ({ afastamentos, fotos, esc
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div
+        className={`overflow-x-auto ${arrastando ? 'cursor-grabbing select-none' : 'cursor-grab'}`}
+        onMouseDown={iniciarArrasto} onMouseMove={moverArrasto} onMouseUp={pararArrasto} onMouseLeave={pararArrasto}
+        onClickCapture={capturarCliqueDoArrasto}
+      >
         <div className="min-w-[900px]">
           {/* Cabeçalho dos meses */}
           <div className="flex border-b border-line bg-thead">
@@ -119,7 +141,7 @@ export const TimelineAfastamentos: React.FC<Props> = ({ afastamentos, fotos, esc
                           style={{ left: `${pos.esquerda}%`, width: `max(${pos.largura}%, 6px)` }}
                           className={`absolute top-1/2 -translate-y-1/2 h-7 rounded-md px-2 text-xs font-bold whitespace-nowrap overflow-hidden text-ellipsis text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold ${BARRA_TIPO[a.tipo]} ${st.id === 'gozada' ? 'opacity-60' : ''}`}
                         >
-                          {rotuloTipo(a.tipo)}
+                          {a.tipo === 'lic_adm' && a.motivo ? a.motivo : rotuloTipo(a.tipo)}
                         </button>
                       </div>
                     );

@@ -44,7 +44,7 @@ export const Ferias: React.FC = () => {
   const [lista, setLista] = useState<AfastamentoRecord[] | null>(null);
   const [erroCarga, setErroCarga] = useState('');
   const [usuarios, setUsuarios] = useState<UsuarioRecord[]>([]);
-  const [visao, setVisao] = useState<Visao>('tabela');
+  const [visao, setVisao] = useState<Visao>('timeline');
   const [escala, setEscala] = useState<EscalaTimeline>(ESCALA_PADRAO);
   const [fPeriodo, setFPeriodo] = useState<PeriodoFerias | ''>(PERIODO_PADRAO);
   // Filtro inicial (sempre que a página abre): todos os tipos e todos os status menos Gozada.
@@ -143,7 +143,7 @@ export const Ferias: React.FC = () => {
         <AbasSublinhadas<Visao>
           rotulo="Visualização" idBase="ferias-visao" ativa={visao} onChange={setVisao}
           className="-mx-4 px-2 md:mx-0 md:px-0 bg-white md:bg-transparent"
-          abas={[{ id: 'tabela', rotulo: 'Tabela' }, { id: 'timeline', rotulo: 'Timeline' }]}
+          abas={[{ id: 'timeline', rotulo: 'Timeline' }, { id: 'tabela', rotulo: 'Tabela' }]}
         />
 
         {/* Filtros fora de card (GR3), no padrão da BarraFiltros: uma linha de chips; "N itens" no pé. */}

@@ -48,7 +48,10 @@ import { Pendencias, type Pendencia } from './home/Pendencias';
 import { CardFaltasHNRe } from './inspecoes/CardFaltasHNRe';
 import { CardAniversariantes } from './home/CardAniversariantes';
 import { observarMilitares, vinculoDoInspecionado, type MilitarRecord } from '../services/firestoreMilitares';
+import { emailDoInspecionado } from '../services/emailResultadoIS';
 import { MinutarMsgLoteDialog } from './home/MinutarMsgLoteDialog';
+import { MinutarMsgLoteDrawer } from './home/MinutarMsgLoteDrawer';
+import { EmailsAberturaDialog } from './home/EmailsAberturaDialog';
 import type { EntradaLote } from '../utils/minutaMsgLote';
 import { pendenciasEmailIS, TIPOS_EMAIL_PENDENTE } from '../utils/pendenciasEmailIS';
 import { aberturaPendente, conclusaoPendenteAntiga, detalheMinutaMsg, faltaNaoCancelada, guiasEnvioPendenteLote, guiasPendenteLote, nacAtrasado, PERFIL_MPI, semAgendamentoNoPrazo, semMinutaMsg } from '../utils/pendenciasHomeIS';
@@ -208,6 +211,8 @@ export const Home: React.FC = () => {
   useEffect(() => (veEmailsPend ? observarMilitares(setMilitares, () => { /* silencioso */ }) : undefined), [veEmailsPend]);
   const [isComMensagem, setIsComMensagem] = useState<Set<string> | null>(null);
   useEffect(() => (veEmailsPend ? observarIdsISComMensagem(setIsComMensagem, () => setIsComMensagem(null)) : undefined), [veEmailsPend]);
+  // E-mails de abertura pendentes (item "email:abertura" do card Pendências): modal com seleção, em vez de navegar.
+  const [aberturaDialogAberta, setAberturaDialogAberta] = useState(false);
   const pendenciasEmail = useMemo(() => {
     const omPorId = new Map<string, string>(militares.map(m => [m.id, m.om]));
     return pendenciasEmailIS(veEmailsPend ? inspecoes : [], id => omPorId.get(id), hoje);
@@ -420,7 +425,7 @@ export const Home: React.FC = () => {
       pendencias.push({
         id: `sem-msg:${i.id}`, icone: 'mail', titulo: nomeCurtoInspecionado(i.inspecionado),
         detalhe: detalheMinutaMsg(i),
-        tag: { rotulo: 'Minuta MSG', tom: 'attention' }, to: `${fichaPath(i.inspecionadoId)}?aba=inspecoes&is=${encodeURIComponent(i.id)}`, ordem: 850,
+        tag: { rotulo: 'Minuta MSG', tom: 'attention' }, to: `${fichaPath(i.inspecionadoId)}?aba=mensagens&minutar=${encodeURIComponent(i.id)}`, ordem: 850,
         lote: (() => { const m = militarPorId.get(i.inspecionadoId); return { is: i, om: m?.om, feminino: m?.sexo === 'Feminino', vinculo: m ? vinculoDoInspecionado(m) : undefined }; })(),
       });
     });
@@ -437,6 +442,7 @@ export const Home: React.FC = () => {
     if (abertura.length) pendencias.push({
       id: 'email:abertura', icone: 'outgoing_mail', titulo: `${abertura.length} ${abertura.length === 1 ? 'e-mail de abertura pendente' : 'e-mails de abertura pendentes'}`,
       detalhe: 'E-mails · Abertura de IS', tag: { rotulo: 'Enviar', tom: 'attention' }, to: '/inspecoes?situacao=aberta', ordem: 805,
+      onClick: () => setAberturaDialogAberta(true),
     });
     // Guias de exames de IS importadas em lote (CSV): a importação não passa pelo assistente de pós-criação que
     // gera as guias logo após abrir a IS manualmente, então essas IS ficam sem o lembrete de gerar (e, depois,
@@ -598,10 +604,26 @@ export const Home: React.FC = () => {
   );
   const podeMinutarLote = podeInspecoes && canUseFeature('inspecoes.gerarMinuta', perfil);
   const [loteMsg, setLoteMsg] = useState<EntradaLote[] | null>(null);
-  const cardPendencias = mostraPendencias ? <Pendencias itens={pendencias} fontes={fontesPendencias} podeLote={podeMinutarLote} onGerarLote={setLoteMsg} /> : null;
+  const [loteDrawerAberto, setLoteDrawerAberto] = useState(false);
+  const cardPendencias = mostraPendencias ? <Pendencias itens={pendencias} fontes={fontesPendencias} podeLote={podeMinutarLote} onAbrirLote={() => setLoteDrawerAberto(true)} /> : null;
+  const drawerLoteMsg = loteDrawerAberto ? (
+    <MinutarMsgLoteDrawer
+      itens={pendencias} onClose={() => setLoteDrawerAberto(false)}
+      onGerar={sel => { setLoteDrawerAberto(false); setLoteMsg(sel); }}
+    />
+  ) : null;
   const dialogoLoteMsg = loteMsg ? (
     <MinutarMsgLoteDialog
       entradas={loteMsg} onClose={() => setLoteMsg(null)} onRegistrada={() => setLoteMsg(null)}
+      onAviso={(msg, tone = 'success') => setToast({ msg, tone })}
+    />
+  ) : null;
+  const dialogoAbertura = aberturaDialogAberta ? (
+    <EmailsAberturaDialog
+      pendentes={inspecoes.filter(aberturaPendente)}
+      emailDe={is => emailDoInspecionado(militares.find(m => m.id === is.inspecionadoId))}
+      podeLimpar={perfil === 'admin'}
+      onClose={() => setAberturaDialogAberta(false)}
       onAviso={(msg, tone = 'success') => setToast({ msg, tone })}
     />
   ) : null;
@@ -817,7 +839,9 @@ export const Home: React.FC = () => {
 
       {/* Celular: os dois permanecem montados (diálogos e ?email=), sem botão no topo — o FAB abre o bottom sheet de opções. */}
       {!isDesktop && <>{botaoEnviarEmails}{botaoEnviarPdf}</>}
+      {drawerLoteMsg}
       {dialogoLoteMsg}
+      {dialogoAbertura}
       <Toast message={toast?.msg ?? null} tone={toast?.tone} />
 
       <div className="space-y-6">

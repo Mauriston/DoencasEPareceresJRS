@@ -5,7 +5,7 @@
 //    voltam a ficar pendentes);
 //  - resultado, resultado de Benefícios e NAC acontecem uma vez por IS (chave "sim").
 
-export type TipoEmailPendente = 'agendamento' | 'resultado' | 'beneficios' | 'faltas' | 'nac';
+export type TipoEmailPendente = 'agendamento' | 'resultado' | 'beneficios' | 'faltas' | 'nac' | 'abertura';
 
 export type EmailsDispensados = Partial<Record<TipoEmailPendente, string>>;
 
