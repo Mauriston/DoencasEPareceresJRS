@@ -7,7 +7,10 @@ import { getFirestore, collection, doc, query, where, onSnapshot, setDoc, server
 import { app } from './firebaseAuth';
 import { novoId } from '../utils/dados';
 import { registrarEventoInspecionado } from './eventosInspecionado';
-import type { CamposMsgIS } from '../utils/mensagensIS';
+import { camposMinutaMsgIS, faltaDestinatario, type CamposMsgIS } from '../utils/mensagensIS';
+import { DS1A_PLACEHOLDER_MSG_PENDENTE } from '../utils/importacaoLoteIS';
+import { postoDoInspecionado, sugerirDestinatariosIA } from './destinatariosIA';
+import type { ISParaMinuta } from '../utils/minutasIS';
 
 const db = getFirestore(app);
 const COL = 'mensagensIS';
@@ -30,6 +33,25 @@ export const observarMensagensDoInspecionado = (inspecionadoId: string, onData: 
       .sort((a, b) => (b.registradoEm?.toMillis?.() ?? Date.now()) - (a.registradoEm?.toMillis?.() ?? Date.now()))),
     err => onError?.(err),
   );
+
+/**
+ * Campos da minuta MSG de uma IS, prontos para registrar: usa "[xxxxxx]" no lugar do Código DS-1A quando a IS foi
+ * finalizada por atualização em lote sem ele (ds1aPendenteLote) e pede à IA o PARA/INFO quando a tabela do Anexo M
+ * não decide sozinha (mesma regra do dialog "Minutar MSG" da Ficha do inspecionado).
+ */
+export const prepararCamposMinutaMsgIS = async (
+  is: ISParaMinuta & { ds1aPendenteLote?: boolean }, extras: { om?: string; vinculo?: string; feminino?: boolean } = {},
+): Promise<CamposMsgIS> => {
+  const semDs1aLote = !!is.ds1aPendenteLote && !(is.ds1a || '').trim();
+  let c = camposMinutaMsgIS(semDs1aLote ? { ...is, ds1a: DS1A_PLACEHOLDER_MSG_PENDENTE } : is, extras);
+  if (faltaDestinatario(c)) {
+    try {
+      const s = await sugerirDestinatariosIA({ finalidade: is.finalidade, grupoFinalidade: is.grupoFinalidade, vinculo: extras.vinculo, posto: postoDoInspecionado(is.inspecionado), laudo: is.laudo || '' });
+      if (s) c = { ...c, para: s.para, info: s.info };
+    } catch { /* fica o "[preencher]" da tabela */ }
+  }
+  return c;
+};
 
 /** Registra a mensagem tramitada (em nome de quem registra, com a hora do servidor). Devolve o id. */
 export const registrarMensagemIS = async (

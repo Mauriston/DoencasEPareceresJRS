@@ -1,6 +1,7 @@
 // Ficheiro: components/ficha/guias/PainelGuias.tsx
 // Ficha do inspecionado › aba Guias: painel principal de UMA IS com guias de exames geradas na abertura.
-//   corpo: as páginas do PDF das guias em carrossel (PaginasPdf — pdf.js sobre o próprio PDF do Storage);
+//   corpo: as páginas do PDF das guias em carrossel, uma página por vez (PaginasPdf maxPorVez={1} — pdf.js
+//     sobre o próprio PDF do Storage);
 //   barra inferior (CascaPainelFicha):
 //     - "Confirmar entrega": registra a entrega presencial de hoje (Aberta → Realizando Exames, como a caixa do
 //       detalhe da IS). Entregue (presencial ou por e-mail), vira o estado verde "Entregue em dd/mm" / "Entregue
@@ -159,7 +160,7 @@ export const PainelGuias: React.FC<Props> = ({ is, emailCadastrado, onAviso }) =
           Guias apagadas 15 dias após a finalização da IS.
         </p>
       ) : (
-        <PaginasPdf dados={dados} erroUrl={erroUrl} rotulo={`Páginas das guias de exames da IS ${is.is}`} />
+        <PaginasPdf dados={dados} erroUrl={erroUrl} rotulo={`Páginas das guias de exames da IS ${is.is}`} maxPorVez={1} />
       )}
 
       {envio && createPortal(

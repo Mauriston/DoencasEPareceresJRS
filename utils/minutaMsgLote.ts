@@ -69,8 +69,15 @@ export const camposMsgLote = (modelo: Record<string, string>, entradas: EntradaL
 
   const saida: string[] = [];
   linhas.forEach((l, idx) => {
-    if (idx === primeira) entradas.forEach((e, i) => saida.push(linhaDoItem(molde, e, i)));
-    else if (!RE_LINHA_ORDINAL.test(l)) saida.push(preencherModelo(l, topo));
+    if (idx === primeira) {
+      entradas.forEach((e, i) => saida.push(linhaDoItem(molde, e, i)));
+      // Do bloco de itens (UNO, DOIS…) de volta ao próximo item de 1º nível (ex.: BRAVO): uma linha em branco,
+      // mesmo que o modelo não tenha uma ali — pulando as demais linhas-exemplo (DOIS, TRÊS…), que também somem,
+      // para achar a próxima linha que sobrevive; sem duplicar quando o modelo já tem a linha em branco ali.
+      let prox = idx + 1;
+      while (prox < linhas.length && RE_LINHA_ORDINAL.test(linhas[prox])) prox++;
+      if (linhas[prox] !== undefined && linhas[prox].trim() !== '') saida.push('');
+    } else if (!RE_LINHA_ORDINAL.test(l)) saida.push(preencherModelo(l, topo));
   });
   return normalizarCampos({
     de: preencherModelo(modelo.de || '', topo), para: preencherModelo(modelo.para || '', topo), info: preencherModelo(modelo.info || '', topo),

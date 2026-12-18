@@ -1,11 +1,12 @@
 // Ficheiro: components/ficha/guias/PaginasPdf.tsx
-// Carrossel das páginas de um PDF (Ficha › Guias e Ficha › Outros): DUAS páginas lado a lado (uma em telas
-// estreitas), cada uma desenhada num <canvas> pelo pdf.js a
+// Carrossel das páginas de um PDF (Ficha › Guias e Ficha › Outros), cada uma desenhada num <canvas> pelo pdf.js a
 // partir do PRÓPRIO PDF gerado no servidor (o mesmo que é impresso e enviado por e-mail — sem divergência
-// entre a tela e o documento). Setas ‹ › (também ← → no teclado e arrastar para o lado no toque) e
-// "Páginas X–Y de N"; avança de 2 em 2. O tamanho da página (proporção A4) sai da ALTURA livre da janela
-// (100dvh menos o que está acima do visor e a barra das setas), para o visor inteiro caber sem rolar; é o
-// mesmo em Guias e Outros. PDF de uma página: centralizada, sem setas. A nitidez segue o devicePixelRatio.
+// entre a tela e o documento). Ficha › Outros: DUAS páginas lado a lado em telas largas (uma em telas estreitas);
+// Ficha › Guias (`maxPorVez={1}`): sempre uma página por vez, mesmo em telas largas. Setas ‹ › (também ← → no
+// teclado e arrastar para o lado no toque) e "Páginas X–Y de N"; avança de `maxPorVez` em `maxPorVez`. O tamanho
+// da página (proporção A4) sai da ALTURA livre da janela (100dvh menos o que está acima do visor e a barra das
+// setas), para o visor inteiro caber sem rolar. PDF de uma página: centralizada, sem setas. A nitidez segue o
+// devicePixelRatio.
 // O pdf.js (pdfjs-dist, build "legacy" — Safari/iOS mais antigos) só é baixado quando a aba Guias abre.
 // Recebe os BYTES do PDF (quem monta baixa pelo repasse do servidor — o Storage não libera leitura direta
 // por script de outro domínio, CORS), não a URL.
@@ -40,9 +41,10 @@ const GAP = 12;
 const ALTURA_BARRA = 56; // setas + "Páginas X–Y de N" + espaçamento
 const MARGEM_INFERIOR = 88; // barra de ações da aba (fixa no rodapé a partir de md) + folga
 
-/** Tamanho (px CSS) de cada página: cabe na altura livre e na largura útil, em proporção A4. Puro (testável). */
-export const tamanhoPagina = (larguraUtil: number, alturaLivre: number): { porVez: 1 | 2; largura: number; altura: number } => {
-  const porVez: 1 | 2 = larguraUtil >= LARGURA_DUAS ? 2 : 1;
+/** Tamanho (px CSS) de cada página: cabe na altura livre e na largura útil, em proporção A4. Puro (testável).
+ * `maxPorVez` 1 força uma página por vez mesmo em telas largas (aba Guias: cada página inteira, por vez). */
+export const tamanhoPagina = (larguraUtil: number, alturaLivre: number, maxPorVez: 1 | 2 = 2): { porVez: 1 | 2; largura: number; altura: number } => {
+  const porVez: 1 | 2 = larguraUtil >= LARGURA_DUAS ? maxPorVez : 1;
   const porLargura = (larguraUtil - GAP * (porVez - 1)) / porVez;
   const porAltura = Math.max(ALTURA_MIN, alturaLivre) / A4;
   const largura = Math.max(0, Math.floor(Math.min(LARGURA_PAGINA_MAX, porLargura, porAltura)));
@@ -97,9 +99,12 @@ interface Props {
   rotulo: string;
   /** Erro ao obter o PDF (ex.: PDF apagado). */
   erroUrl?: string;
+  /** 1 = sempre uma página por vez, mesmo em telas largas (padrão: 2 lado a lado quando couber). */
+  maxPorVez?: 1 | 2;
 }
 
-export const PaginasPdf: React.FC<Props> = ({ dados, rotulo, erroUrl }) => {
+export const PaginasPdf: React.FC<Props> = ({ dados, rotulo, erroUrl, maxPorVez: maxPorVezProp }) => {
+  const maxPorVez: 1 | 2 = maxPorVezProp ?? 2;
   const [doc, setDoc] = useState<PdfDoc | null>(null);
   const [pagina, setPagina] = useState(1); // primeira página visível
   const [erro, setErro] = useState('');
@@ -134,7 +139,7 @@ export const PaginasPdf: React.FC<Props> = ({ dados, rotulo, erroUrl }) => {
       const vh = window.visualViewport?.height || window.innerHeight;
       const topo = el.getBoundingClientRect().top + window.scrollY;
       const livre = vh - topo - padY - ALTURA_BARRA - MARGEM_INFERIOR;
-      const novo = tamanhoPagina(util, livre);
+      const novo = tamanhoPagina(util, livre, maxPorVez);
       setTam(t => (t.porVez === novo.porVez && t.largura === novo.largura && t.altura === novo.altura ? t : novo));
     };
     medir();
@@ -142,7 +147,7 @@ export const PaginasPdf: React.FC<Props> = ({ dados, rotulo, erroUrl }) => {
     ro.observe(el);
     window.addEventListener('resize', medir);
     return () => { ro.disconnect(); window.removeEventListener('resize', medir); };
-  }, []);
+  }, [maxPorVez]);
 
   const total = doc?.numPages ?? 0;
   const porVez = tam.porVez;
