@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   bloqueioNoDia, cabeNoTurno, chaveSlot, chavesOcupadas, diasEntre, duracaoDoGrupo, slotsCobertos, slotsDoTurno,
-  statusEfetivoIS, tisValido, turnoDoSlot, aguardaAgendamento, podeCancelarIS, statusAoAgendar,
+  statusEfetivoIS, tisValido, turnoDoSlot, aguardaAgendamento, podeCancelarIS, statusAoAgendar, statusComGuiasExames,
 } from '../inspecoes';
 import { cpfValido, extrairNomeInspecionado, formatCelular, formatNip } from '../format';
 
@@ -22,6 +22,13 @@ describe('prazos das IS', () => {
     expect(aguardaAgendamento('realizando_exames')).toBe(true);
     expect(aguardaAgendamento('aberta')).toBe(true);
     expect(aguardaAgendamento('agendada')).toBe(false);
+    expect(statusComGuiasExames('aberta')).toBe(true);
+    expect(statusComGuiasExames('realizando_exames')).toBe(true);
+    expect(statusComGuiasExames('agendada')).toBe(true);
+    expect(statusComGuiasExames('reagendada')).toBe(true);
+    expect(statusComGuiasExames('faltou')).toBe(false);
+    expect(statusComGuiasExames('conclusao_pendente')).toBe(false);
+    expect(statusComGuiasExames('tis_assinado')).toBe(false);
     expect(statusEfetivoIS(is, '2026-11-15')).toBe('realizando_exames');
     expect(podeCancelarIS(is, '2026-11-15')).toBe(false);
     expect(podeCancelarIS({ ...is, status: 'aberta' }, '2026-11-15')).toBe(true);

@@ -7,8 +7,9 @@
 //       por e-mail" com ícone de check (desfazer a entrega presencial continua na caixa do detalhe da IS);
 //     - "Enviar por email ▾": "Para o Inspecionado" (✓ e desabilitado depois do envio) e "Para SEC-JRS" — cada um
 //       abre o EnviarGuiasDialog já com o destinatário (o template do e-mail segue o destinatário no servidor);
-//     - "Imprimir": abre o PDF numa NOVA guia do navegador (no iPhone com o app instalado, abre na visualização
-//       do Safari dentro do app — SFSafariViewController).
+//     - "Imprimir": sem toxicológico, link direto ao PDF das guias; com toxicológico, menu ▾ com "Guia dos
+//       exames", "Guia do toxicológico" e "TCLE do toxicológico" — cada um abre numa NOVA guia do navegador (no
+//       iPhone com o app instalado, abre na visualização do Safari dentro do app — SFSafariViewController).
 // Entrega e e-mail: inspecoes.enviarEmails, com a IS não finalizada; imprimir: quem vê a aba.
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -121,22 +122,18 @@ export const PainelGuias: React.FC<Props> = ({ is, emailCadastrado, onAviso }) =
         ),
       });
     }
-    // Exame toxicológico obrigatório: guia e TCLE em PDFs à parte.
+    // Exame toxicológico obrigatório: guia e TCLE em PDFs à parte — itens do menu "Imprimir", junto com a guia
+    // dos exames; sem toxicológico, "Imprimir" continua um link direto (só o PDF das guias).
     const tox = guias.toxicologico;
-    if (tox) {
-      acoes.push({
-        id: 'toxicologico',
-        node: (
-          <MenuAcoes rotulo="Guia e TCLE do exame toxicológico" classeGatilho="w-full sm:w-auto" botao={{ texto: 'Toxicológico', icone: 'science' }} itens={[
-            { rotulo: 'Guia do toxicológico', icone: 'lab_profile', onClick: () => { abrirPdf(() => urlDasGuias(tox.guia)).catch(() => undefined); } },
-            { rotulo: 'TCLE do toxicológico', icone: 'signature', onClick: () => { abrirPdf(() => urlDasGuias(tox.tcle)).catch(() => undefined); } },
-          ]} />
-        ),
-      });
-    }
     acoes.push({
       id: 'imprimir',
-      node: url ? (
+      node: tox ? (
+        <MenuAcoes rotulo="Imprimir" classeGatilho="w-full sm:w-auto" botao={{ texto: 'Imprimir', icone: 'print', primario: true }} itens={[
+          { rotulo: 'Guia dos exames', icone: 'lab_profile', onClick: () => { abrirPdf(() => urlDasGuias(caminho)).catch(() => undefined); } },
+          { rotulo: 'Guia do toxicológico', icone: 'lab_profile', onClick: () => { abrirPdf(() => urlDasGuias(tox.guia)).catch(() => undefined); } },
+          { rotulo: 'TCLE do toxicológico', icone: 'signature', onClick: () => { abrirPdf(() => urlDasGuias(tox.tcle)).catch(() => undefined); } },
+        ]} />
+      ) : url ? (
         <a href={url} target="_blank" rel="noopener noreferrer" className={`${buttonClass('primary')} w-full sm:w-auto`}>
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">print</span>Imprimir
         </a>

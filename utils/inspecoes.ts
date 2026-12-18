@@ -57,6 +57,12 @@ export const situacaoDoStatus = (status: StatusIS): SituacaoIS => STATUS_IS[stat
 export const STATUS_AGUARDANDO_AGENDAMENTO: StatusIS[] = ['aberta', 'realizando_exames'];
 export const aguardaAgendamento = (status: string | undefined): boolean => status === 'aberta' || status === 'realizando_exames';
 
+/** Aberta (sem agendamento), Agendada ou Reagendada: janela em que ainda faz sentido gerar/enviar as guias de exames
+ * (pedem os exames para o dia da entrevista; depois disso — Faltou, as demais fases de andamento, finalizada —
+ * perdem o sentido). */
+export const statusComGuiasExames = (status: string | undefined): boolean =>
+  aguardaAgendamento(status) || status === 'agendada' || status === 'reagendada';
+
 export const PRAZO_ATRASO_DIAS = 7;
 export const PRAZO_ATRASO_DIAS_BENEFICIOS = 60;
 export const GRUPO_BENEFICIOS = 'Benefícios';
