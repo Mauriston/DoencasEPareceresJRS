@@ -22,12 +22,13 @@ describe('Laudo Pericial (Isenção de IR)', () => {
     expect(motivoDocumentoISIndisponivel('laudoPericial', { ...IS, laudo: NAO })).not.toBeNull();
     expect(motivoDocumentoISIndisponivel('laudoPericial', { ...IS, situacao: 'andamento', laudo: HIST })).not.toBeNull();
   });
-  it('tag pendente: exceto militar inativo', () => {
+  it('tag pendente: exceto militar inativo e exige CPF cadastrado', () => {
     expect(ehMilitarInativo({ rm1: true })).toBe(true);
     expect(ehMilitarInativo({ tipo: 'pensionista', refo: true })).toBe(false);
-    expect(deveMarcarLaudoPericialPendente({ ...IS, laudo: HIST }, false)).toBe(true);
-    expect(deveMarcarLaudoPericialPendente({ ...IS, laudo: HIST }, true)).toBe(false);
-    expect(deveMarcarLaudoPericialPendente({ ...IS, laudo: NAO }, false)).toBe(false);
+    expect(deveMarcarLaudoPericialPendente({ ...IS, laudo: HIST }, false, true)).toBe(true);
+    expect(deveMarcarLaudoPericialPendente({ ...IS, laudo: HIST }, true, true)).toBe(false);
+    expect(deveMarcarLaudoPericialPendente({ ...IS, laudo: NAO }, false, true)).toBe(false);
+    expect(deveMarcarLaudoPericialPendente({ ...IS, laudo: HIST }, false, false)).toBe(false);
     expect(temTagLaudoPericialPendente({ tags: [TAG_LAUDO_PERICIAL_PENDENTE] })).toBe(true);
   });
   it('sugere a doença legal pelo laudo', () => {

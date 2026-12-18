@@ -268,7 +268,7 @@ export const marcarLaudoPericialPendente = async (id: string): Promise<boolean> 
   if (!is || is.status !== 'tis_assinado') return false;
   if ((is.tags || []).includes(TAG_LAUDO_PERICIAL_PENDENTE) || (is as Record<string, unknown>).laudoPericialGeradoEm) return false;
   const mil = is.inspecionadoId ? (await getDoc(doc(db, 'militares', is.inspecionadoId))).data() : undefined;
-  if (!deveMarcarLaudoPericialPendente(is, ehMilitarInativo(mil))) return false;
+  if (!deveMarcarLaudoPericialPendente(is, ehMilitarInativo(mil), !!String((mil as { cpf?: string } | undefined)?.cpf || '').trim())) return false;
   await updateDoc(doc(db, COL, id), { tags: arrayUnion(TAG_LAUDO_PERICIAL_PENDENTE) });
   return true;
 };

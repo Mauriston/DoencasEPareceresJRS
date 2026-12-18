@@ -70,9 +70,10 @@ export const laudoEnquadramento = (laudo: string | undefined) => {
 
 /** Tag da IS: Isenção de IR com enquadramento, finalizada, aguardando o Laudo Pericial (pendência da Secretaria). */
 export const TAG_LAUDO_PERICIAL_PENDENTE = 'LAUDO PERICIAL PENDENTE';
-/** Ao finalizar: marca a tag? (Isenção de IR + enquadramento, exceto militar INATIVO — responsabilidade da JSD). */
-export const deveMarcarLaudoPericialPendente = (is: ISParaDocumento, inspecionadoInativo: boolean): boolean =>
-  !inspecionadoInativo && ehIsencaoIR(is) && laudoEnquadramento(is.laudo);
+/** Ao finalizar: marca a tag? (Isenção de IR + enquadramento, exceto militar INATIVO — responsabilidade da JSD —
+ *  e só com CPF registrado no cadastro do inspecionado: o Laudo Pericial exige o CPF). */
+export const deveMarcarLaudoPericialPendente = (is: ISParaDocumento, inspecionadoInativo: boolean, temCpf: boolean): boolean =>
+  temCpf && !inspecionadoInativo && ehIsencaoIR(is) && laudoEnquadramento(is.laudo);
 /** Militar inativo (RM1/Refº), pelo cadastro (tipo ausente = militar). */
 export const ehMilitarInativo = (m: { tipo?: unknown; rm1?: unknown; refo?: unknown } | null | undefined): boolean =>
   !!m && (m.tipo ?? 'militar') === 'militar' && (!!m.rm1 || !!m.refo);
