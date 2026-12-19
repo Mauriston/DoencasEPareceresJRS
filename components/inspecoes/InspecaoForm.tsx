@@ -45,7 +45,7 @@ export const opcaoAvatarDoPerito = (p: PeritoIS): AvatarRadioOption<string> => (
 /** Finalidade escolhida no menu: nome, grupo e AMP de competência. */
 export interface FinalidadeEscolhida { finalidade: string; grupo: string; amp: AmpIS }
 
-/** Finalidades de IS por grupo (public/finalidadesIS.json) para o menu em cascata, e a busca do grupo/AMP de uma finalidade. */
+/** Finalidades de IS por grupo (data/finalidades.json) para o menu em cascata, e a busca do grupo/AMP de uma finalidade. */
 export const useFinalidadesIS = (ativo = true) => {
   const [grupos, setGrupos] = useState<GrupoFinalidadeIS[]>([]);
   useEffect(() => { if (ativo) carregarFinalidadesIS().then(setGrupos).catch(() => setGrupos([])); }, [ativo]);

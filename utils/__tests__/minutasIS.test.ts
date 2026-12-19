@@ -26,7 +26,7 @@ const IS_FICTICIA = {
 };
 
 describe('minuta de resultado no padrão da página Mensagens', () => {
-  it('o PROMPT_MINUTA_MENSAGEM leva a tabela do Anexo M (data/destinatariosInspecoes.json)', () => {
+  it('o PROMPT_MINUTA_MENSAGEM leva a tabela do Anexo M (data/anexoM.json)', () => {
     expect(PROMPT_MINUTA_MENSAGEM).toContain(tabelaDestinatariosParaPrompt());
     expect(PROMPT_MINUTA_MENSAGEM).toContain('Anexo M');
   });

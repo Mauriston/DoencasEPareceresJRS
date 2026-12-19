@@ -1,6 +1,6 @@
 // Ficheiro: utils/guiasExames.ts
 // Regras puras (sem Firebase) das GUIAS DE EXAMES da IS: quais exames do Anexo O da DGPM-406 (a mesma
-// fonte da página Exames mínimos — data/anexoOExamesMinimos.json, components/ExamesGuide.tsx) viram
+// fonte da página Exames mínimos — data/examesMinimos.json, components/ExamesGuide.tsx) viram
 // guias para a finalidade, o sexo e a idade do inspecionado, e em que ordem as páginas saem no PDF
 // (servidor/documentos/guiasExames/). Usadas pelo servidor (que recalcula, sem confiar no cliente),
 // pelos e-mails das guias e pelas telas da IS.

@@ -4,7 +4,7 @@
 // finalidade com nome diferente do Anexo M, inspecionado sem vínculo no cadastro, laudo em redação livre.
 //
 // A IA NÃO escreve destinatários: ela só escolhe as três CHAVES da tabela do Anexo M da DGPM-406
-// (finalidadeIS, situacaoInspecionado, laudo); o PARA/INFO sai sempre de data/destinatariosInspecoes.json.
+// (finalidadeIS, situacaoInspecionado, laudo); o PARA/INFO sai sempre de data/anexoM.json.
 // Minimização (LGPD): vão só finalidade, grupo, vínculo, posto/quadro e o laudo — sem nome, NIP ou OM.
 import { gerarComGemini, lerJsonIA } from './geminiAI';
 import { higienizarParaIA } from '../utils/minimizacaoIA';

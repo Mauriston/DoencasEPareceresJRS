@@ -68,7 +68,7 @@ export const NovoParecerForm: React.FC<Props> = ({ inicial, prefill, vinculoIS, 
   useEffect(() => observarQuesitos(setModelos), []);
   useEffect(() => { carregarFinalidadesIS().then(setFinalidadesIS).catch(() => setFinalidadesIS([])); }, []);
 
-  // Finalidades de acordo com o vínculo do inspecionado (public/finalidadesIS.json); sem militar escolhido, todas.
+  // Finalidades de acordo com o vínculo do inspecionado (data/finalidades.json); sem militar escolhido, todas.
   const vinculoFiltro = militar && !verTodasFinalidades ? vinculoDoMilitar(militar) : '';
   useEffect(() => {
     // Trocou o militar (ou o filtro) e a finalidade escolhida deixou de valer: limpa.

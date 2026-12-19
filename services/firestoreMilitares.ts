@@ -166,7 +166,7 @@ export const atualizarMilitaresEmLote = async (itens: { id: string; patch: Parti
   if (itens.length) notificarAcao('militar.editado');
 };
 
-/** Vínculo do inspecionado para filtrar as finalidades de IS (public/finalidadesIS.json). */
+/** Vínculo do inspecionado para filtrar as finalidades de IS (data/finalidades.json). */
 export const vinculoDoInspecionado = (m: Pick<MilitarDoc, 'tipo' | 'temporario' | 'rm1' | 'refo'>): VinculoFinalidade => {
   const tipo = tipoDoInspecionado(m);
   if (tipo === 'dependente') return 'Dependente';
