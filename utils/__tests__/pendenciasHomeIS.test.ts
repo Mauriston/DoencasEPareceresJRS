@@ -31,13 +31,13 @@ describe('pendências da Início (IS)', () => {
     expect(guiasEnvioPendenteLote({ ...is, situacao: 'finalizada' })).toBe(false);
   });
   it('sem agendamento: >7 dias úteis, sem guias; Benefícios 60 dias', () => {
-    const is = { situacao: 'aberta', dataAbertura: '2026-11-03', grupoFinalidade: 'Verificações e Términos' };
+    const is = { situacao: 'aberta', dataAbertura: '2026-11-03', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS' };
     expect(semAgendamentoNoPrazo(is, HOJE)).toBe(true);
     expect(semAgendamentoNoPrazo({ ...is, dataAbertura: '2026-11-18' }, HOJE)).toBe(false);
     expect(semAgendamentoNoPrazo({ ...is, guiasEntregues: true }, HOJE)).toBe(false);
     expect(semAgendamentoNoPrazo({ ...is, dataEntrevista: '2026-11-30' }, HOJE)).toBe(false);
-    expect(semAgendamentoNoPrazo({ ...is, grupoFinalidade: 'Benefícios' }, HOJE)).toBe(false);
-    expect(semAgendamentoNoPrazo({ ...is, grupoFinalidade: 'Benefícios', dataAbertura: '2026-08-01' }, HOJE)).toBe(true);
+    expect(semAgendamentoNoPrazo({ ...is, grupoFinalidade: 'BENEFÍCIOS' }, HOJE)).toBe(false);
+    expect(semAgendamentoNoPrazo({ ...is, grupoFinalidade: 'BENEFÍCIOS', dataAbertura: '2026-08-01' }, HOJE)).toBe(true);
   });
   it('conclusão pendente: entrevista há mais de 20 dias e sem laudo', () => {
     const is = { status: 'conclusao_pendente', dataEntrevista: '2026-10-30T09:00', laudo: '' };
@@ -46,11 +46,11 @@ describe('pendências da Início (IS)', () => {
     expect(conclusaoPendenteAntiga({ ...is, laudo: 'Apto' }, HOJE)).toBe(false);
   });
   it('sem minuta MSG: exclui finalizada pela JSD, cancelada e as que já têm mensagem', () => {
-    const vdf = { situacao: 'finalizada', status: 'tis_assinado', finalidade: 'Controle Periódico de Saúde', grupoFinalidade: 'Verificações e Términos', laudo: 'Apto', ds1a: '2026Z12DAEA' };
+    const vdf = { situacao: 'finalizada', status: 'tis_assinado', finalidade: 'Controle Periódico de Saúde', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', laudo: 'Apto', ds1a: '2026Z12DAEA' };
     expect(semMinutaMsg(vdf, false)).toBe(true);
     expect(semMinutaMsg(vdf, true)).toBe(false);
     expect(semMinutaMsg({ ...vdf, status: 'cancelada' }, false)).toBe(false);
-    const ben = { situacao: 'finalizada', status: 'tis_assinado', finalidade: 'Isenção de Imposto de Renda', grupoFinalidade: 'Benefícios', ds1a: '2026Z12DAEA', laudo: 'Tem histórico médico de Neoplasia Maligna, doença especificada na Lei 7.713/1988.' };
+    const ben = { situacao: 'finalizada', status: 'tis_assinado', finalidade: 'Isenção de Imposto de Renda', grupoFinalidade: 'BENEFÍCIOS', ds1a: '2026Z12DAEA', laudo: 'Tem histórico médico de Neoplasia Maligna, doença especificada na Lei 7.713/1988.' };
     expect(finalizadaPelaJSD(ben, { rm1: true })).toBe(true);
     expect(semMinutaMsg(ben, false, { rm1: true })).toBe(false);
     expect(semMinutaMsg(ben, false, { tipo: 'pensionista' })).toBe(true);
@@ -78,7 +78,7 @@ describe('pendências da Início (IS)', () => {
     expect(faltaNaoCancelada({ status: 'cancelada' })).toBe(false);
   });
   it('NAC: só quando a IS mais antiga da lista passou de 7 dias', () => {
-    const base = { situacao: 'finalizada', status: 'tis_assinado', grupoFinalidade: 'Verificações e Términos' };
+    const base = { situacao: 'finalizada', status: 'tis_assinado', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS' };
     expect(nacAtrasado([{ ...base, dataLaudo: '2026-11-10' }, { ...base, dataLaudo: '2026-11-20' }], HOJE)).toBe(true);
     expect(nacAtrasado([{ ...base, dataLaudo: '2026-11-20' }], HOJE)).toBe(false);
     expect(nacAtrasado([], HOJE)).toBe(false);

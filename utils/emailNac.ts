@@ -22,7 +22,7 @@ export interface ISParaNac {
 
 /** IS em situação "Finalizada" (não cancelada) de Verificações e Términos ainda não enviada ao NAC. */
 export const pendenteNac = (is: ISParaNac): boolean =>
-  (is.situacao === 'finalizada' || is.status === 'tis_assinado') && is.status !== 'cancelada' && semAcento(is.grupoFinalidade || '') === 'verificacoes e terminos' && !is.emailNacEnviadoEm && !emailDispensado('nac', is);
+  (is.situacao === 'finalizada' || is.status === 'tis_assinado') && is.status !== 'cancelada' && semAcento(is.grupoFinalidade || '') === 'verificacoes & terminos' && !is.emailNacEnviadoEm && !emailDispensado('nac', is);
 
 /** Pendentes ordenadas pela data do laudo (mais antiga primeiro). */
 export const pendentesNac = <T extends ISParaNac>(lista: T[]): T[] =>

@@ -6,20 +6,20 @@ import {
   statusDaConclusao, statusDosDados, type DadosISSinais,
 } from '../importacaoIS';
 import { militarDoPreenchimento, preencherInspecionadoDoSinais } from '../inspecionadoSinais';
-import type { CorposQuadros, GrupoFinalidadeIS, OrganizacaoMilitar } from '../corposQuadros';
+import { carregarFinalidadesIS, type CorposQuadros, type GrupoFinalidadeIS, type OrganizacaoMilitar } from '../corposQuadros';
 
-const grupos = (JSON.parse(fs.readFileSync(path.join(__dirname, '../../public/finalidadesIS.json'), 'utf8')) as { grupos: GrupoFinalidadeIS[] }).grupos;
+const grupos: GrupoFinalidadeIS[] = await carregarFinalidadesIS();
 const cq = JSON.parse(fs.readFileSync(path.join(__dirname, '../../public/corposQuadrosMB.json'), 'utf8')) as CorposQuadros;
 const oms = (JSON.parse(fs.readFileSync(path.join(__dirname, '../../public/omsMB.json'), 'utf8')) as { oms: OrganizacaoMilitar[] }).oms;
 
 // Exemplo do SINAIS (foto 1).
 const foto1: DadosISSinais = {
-  numInspecao: '1235690', junta: 'JRS/HNRE', finalidadeTis: 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL',
+  numInspecao: '1235690', junta: 'JRS/HNRE', finalidadeTis: 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR',
   dataCriacao: '2026-09-02', dataAgendamento: '2026-09-21', ds1a: '2026Z12DAEA', dataLaudo: '2026-09-21', numTis: '026.000.48930',
   nome: 'ELIVANDRO VITOR DOS SANTOS', situacao: 'Ativa', tipo: 'Titular', omSigla: 'CPPE', posto: 'Marinheiro-Recruta', corpo: 'CPRM', nip: '26075920', dataNascimento: '2007-02-05',
 };
 const foto2 = {
-  numInspecao: '1235690', nip: '26075920', finalidade: 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL',
+  numInspecao: '1235690', nip: '26075920', finalidade: 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR',
   laudos: [{ resultado: 'Apto', finalidade: 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', laudo: 'Apto para o SAM com restrições por 90 dias.' }],
   restricoes: ['', 'Serviço Noturno', 'Carregar peso', 'Serviço Armado'],
 };
@@ -37,9 +37,9 @@ describe('leituras do SINAIS', () => {
     expect(dataDoSinais('-')).toBe('');
   });
   it('finalidade: igual ou a mais longa que inicia o texto', () => {
-    expect(acharFinalidade('VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', grupos)?.finalidade).toBe('Verificação de Deficiência Funcional');
-    expect(acharFinalidade('Verificação de Deficiência Funcional - SMI', grupos)?.finalidade).toBe('Verificação de Deficiência Funcional - SMI');
-    expect(acharFinalidade('TÉRMINO DE RESTRIÇÕES', grupos)).toMatchObject({ finalidade: 'Término de Restrições', grupo: 'Verificações e Términos' });
+    expect(acharFinalidade('VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', grupos)?.finalidade).toBe('VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR');
+    expect(acharFinalidade('VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SMI', grupos)?.finalidade).toBe('VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SMI');
+    expect(acharFinalidade('TÉRMINO DE RESTRIÇÕES', grupos)).toMatchObject({ finalidade: 'TÉRMINO DE RESTRIÇÕES', grupo: 'VERIFICAÇÕES & TÉRMINOS' });
     expect(acharFinalidade('qualquer coisa', grupos)).toBeNull();
   });
   it('laudo e restrições da conclusão', () => {
@@ -69,7 +69,7 @@ describe('proporImportacao', () => {
   it('só a foto 1: ignora DS-1A, Data do Laudo e Num. TIS', () => {
     const { proposta } = proporImportacao(foto1, undefined, grupos);
     expect(proposta).toMatchObject({
-      numero: '1235690', nip: '26075920', amp: 'JRS', finalidade: 'Verificação de Deficiência Funcional',
+      numero: '1235690', nip: '26075920', amp: 'JRS', finalidade: 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR',
       dataAbertura: '2026-09-02', dataAgendamento: '2026-09-21', temConclusao: false, laudo: '', tis: '', ds1a: '', dataLaudo: '',
     });
   });
@@ -126,7 +126,7 @@ describe('várias fotos, várias IS', () => {
   });
   it('só a conclusão: atualiza a IS cadastrada; sem IS cadastrada, erro', () => {
     expect(proporImportacao(undefined, foto2, grupos).erro).toMatch(/não cadastrada/);
-    const { proposta } = proporImportacao(undefined, foto2, grupos, [], { inspecionadoId: '26075920', finalidade: 'Verificação de Deficiência Funcional', dataAbertura: '2026-09-02' });
+    const { proposta } = proporImportacao(undefined, foto2, grupos, [], { inspecionadoId: '26075920', finalidade: 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', dataAbertura: '2026-09-02' });
     expect(proposta).toMatchObject({ numero: '1235690', temDados: false, temConclusao: true, laudo: 'Apto para o SAM com restrições por 90 dias.', tis: '', ds1a: '', dataAbertura: '2026-09-02' });
     const comData = proporImportacao(undefined, { ...foto2, dataLaudo: '01/10/2026' }, grupos, [], { inspecionadoId: '26075920', finalidade: '', dataAbertura: '2026-09-02' });
     expect(comData.proposta?.dataLaudo).toBe('2026-10-01');
@@ -135,9 +135,9 @@ describe('várias fotos, várias IS', () => {
 });
 
 describe('prints no detalhe da IS (completa só o que falta)', () => {
-  const atualIS = { inspecionadoId: '26075920', finalidade: 'Verificação de Deficiência Funcional', dataAbertura: '2026-09-02' };
+  const atualIS = { inspecionadoId: '26075920', finalidade: 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', dataAbertura: '2026-09-02' };
   const proposta = proporImportacao(foto1, foto2, grupos, ['Serviço Noturno'], atualIS).proposta!;
-  const vazia = { grupoFinalidade: 'Verificações e Términos', laudo: '', dataLaudo: '', restricoes: '', tis: '', ds1a: '', cid: '' };
+  const vazia = { grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', laudo: '', dataLaudo: '', restricoes: '', tis: '', ds1a: '', cid: '' };
   it('CID do SINAIS → SUBCAT', () => {
     expect(codigoCidDoSinais('M54.5')).toBe('M545');
     expect(codigoCidDoSinais('cid f32.1 - episódio')).toBe('F321');
@@ -157,7 +157,7 @@ describe('prints no detalhe da IS (completa só o que falta)', () => {
   });
   it('restrições só com laudo que as menciona; CID e restrições só em Verificações e Términos', () => {
     expect(preenchimentoDosPrints({ ...vazia, laudo: 'Apto para o SAM' }, proposta).restricoes).toBeUndefined();
-    const fora = preenchimentoDosPrints({ ...vazia, grupoFinalidade: 'Benefícios' }, proposta, ['M54.5']);
+    const fora = preenchimentoDosPrints({ ...vazia, grupoFinalidade: 'BENEFÍCIOS' }, proposta, ['M54.5']);
     expect(fora.cidCodigo).toBeUndefined();
     expect(fora.restricoes).toBeUndefined();
   });
@@ -169,8 +169,8 @@ describe('prints no detalhe da IS (completa só o que falta)', () => {
 });
 
 describe('Data da Conclusão (prints do SINAIS)', () => {
-  const atualIS = { inspecionadoId: '26075920', finalidade: 'Verificação de Deficiência Funcional', dataAbertura: '2026-09-02' };
-  const vazia = { grupoFinalidade: 'Verificações e Términos', laudo: '', dataLaudo: '', restricoes: '', tis: '', ds1a: '', cid: '', dataConclusao: '' };
+  const atualIS = { inspecionadoId: '26075920', finalidade: 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', dataAbertura: '2026-09-02' };
+  const vazia = { grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', laudo: '', dataLaudo: '', restricoes: '', tis: '', ds1a: '', cid: '', dataConclusao: '' };
   const comConclusao = (dataConclusao: string, extra: Partial<DadosISSinais> = {}) =>
     proporImportacao({ ...foto1, ...extra, dataConclusao }, foto2, grupos, [], atualIS).proposta!;
 
@@ -209,7 +209,7 @@ describe('Data da Conclusão (prints do SINAIS)', () => {
     const semLaudo = proporImportacao({ ...foto1, dataConclusao: '2026-09-23' }, undefined, grupos, [], atualIS).proposta!;
     expect(preenchimentoDosPrints(vazia, semLaudo).dataConclusao).toBeUndefined();
     // Também fora de Verificações e Términos.
-    expect(preenchimentoDosPrints({ ...vazia, grupoFinalidade: 'Benefícios' }, p).dataConclusao).toBe('2026-09-23');
+    expect(preenchimentoDosPrints({ ...vazia, grupoFinalidade: 'BENEFÍCIOS' }, p).dataConclusao).toBe('2026-09-23');
   });
   it('a leitura do print leva a Data da Conclusão para a conclusão e para os dados', () => {
     const l = { tipo: 'conclusao', numInspecao: '1', dataConclusao: '2026-09-22', laudos: [] };
@@ -219,8 +219,8 @@ describe('Data da Conclusão (prints do SINAIS)', () => {
 });
 
 describe('CID dos prints do SINAIS', () => {
-  const atualIS = { inspecionadoId: '26075920', finalidade: 'Verificação de Deficiência Funcional', dataAbertura: '2026-09-02' };
-  const vazia = { grupoFinalidade: 'Verificações e Términos', laudo: '', dataLaudo: '', restricoes: '', tis: '', ds1a: '', cid: '' };
+  const atualIS = { inspecionadoId: '26075920', finalidade: 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', dataAbertura: '2026-09-02' };
+  const vazia = { grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', laudo: '', dataLaudo: '', restricoes: '', tis: '', ds1a: '', cid: '' };
   it('código com ou sem ponto, minúsculas, prefixo CID-10 e descrição', () => {
     expect(codigoCidDoSinais('M545')).toBe('M545');
     expect(codigoCidDoSinais('m54.5')).toBe('M545');

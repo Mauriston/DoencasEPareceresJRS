@@ -5,7 +5,7 @@ import {
 import type { EstadoConclusao } from '../conclusaoIS';
 
 const base: EstadoConclusao = {
-  status: 'agendada', dataEntrevista: '2026-11-11T10:50', finalidade: 'Verificação de Deficiência Funcional', grupoFinalidade: 'Verificações e Términos',
+  status: 'agendada', dataEntrevista: '2026-11-11T10:50', finalidade: 'Verificação de Deficiência Funcional', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS',
   dataLaudo: '', laudo: '', restricoes: '', tis: '', ds1a: '', observacoes: '', cid: '',
 };
 
@@ -60,7 +60,7 @@ describe('Inserir na IS — Laudo e CID', () => {
 
 describe('sugestões de comando', () => {
   it('não citam o número da IS e mudam conforme a finalidade e o laudo', () => {
-    const vdf = sugestoesDoAssessor({ grupoFinalidade: 'Verificações e Términos' });
+    const vdf = sugestoesDoAssessor({ grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS' });
     expect(vdf[0]).toEqual({ rotulo: 'Redigir a IS', comando: 'Redija a IS.' });
     expect(vdf.every(s => !/IS \d/.test(s.rotulo + s.comando))).toBe(true);
     expect(vdf.some(s => /relatou/.test(s.comando))).toBe(true);

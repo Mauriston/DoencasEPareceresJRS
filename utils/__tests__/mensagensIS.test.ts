@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { camposMinutaMsgIS, faltaDestinatario, linhasMinuta, normalizarCampos, podeMinutarMsg, REMETENTE_MSG_IS } from '../mensagensIS';
 
 const is = {
-  is: 1312, finalidade: 'Verificação de Deficiência Funcional', grupoFinalidade: 'Verificações e Términos', inspecionado: '1T (RM2-Md) 12.3456.78 FULANO DE TAL',
+  is: 1312, finalidade: 'Verificação de Deficiência Funcional', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', inspecionado: '1T (RM2-Md) 12.3456.78 FULANO DE TAL',
   dataAbertura: '2026-11-01', amp: 'JRS', dataLaudo: '2026-11-10', laudo: 'Apto para o SAM', tis: '026.000.1', ds1a: 'D', peritoNome: 'CT X', dataEntrevista: '2026-11-10T08:00', restricoes: '',
 };
 
@@ -34,7 +34,7 @@ describe('minuta MSG da IS', () => {
   });
   it('sem restrições ou fora de Verificações e Términos: sem frase de dispensa', () => {
     expect(camposMinutaMsgIS(is, { om: 'HNRe' }).texto).not.toContain('Deverá ser');
-    expect(camposMinutaMsgIS({ ...is, grupoFinalidade: 'Benefícios', restricoes: 'Marchas' }, { om: 'HNRe' }).texto).not.toContain('Deverá ser');
+    expect(camposMinutaMsgIS({ ...is, grupoFinalidade: 'BENEFÍCIOS', restricoes: 'Marchas' }, { om: 'HNRe' }).texto).not.toContain('Deverá ser');
   });
   it('IS concluída (TIS assinado) ou, em qualquer outra fase não cancelada, com Nº do TIS preenchido', () => {
     expect(podeMinutarMsg({ status: 'tis_assinado' })).toBe(true);

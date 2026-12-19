@@ -40,184 +40,192 @@
     }
   },
   "finalidades": {
-    "Controle trienal": {
+    "CONTROLE TRIENAL": {
       "Carreira": "CONTROLE_PERIODICO",
       "Temporário": "CONTROLE_PERIODICO"
     },
-    "Controle semestral Raios-X": {
+    "CONTROLE SEMESTRAL DE RAIO-X - MILITAR": {
       "Carreira": "CONTROLE_ATIVIDADE_ESPECIFICA",
       "Temporário": "CONTROLE_ATIVIDADE_ESPECIFICA"
     },
-    "Controle anual de praça de máquinas": {
+    "CONTROLE ANUAL DE PRAÇA DE MÁQUINAS": {
       "Carreira": "CONTROLE_ATIVIDADE_ESPECIFICA",
       "Temporário": "CONTROLE_ATIVIDADE_ESPECIFICA"
     },
-    "Manipulação e admin Terapia Antineoplásica": {
+    "CONTROLE SEMESTRAL DE MANIPULAÇÃO DE ADM TERAPIA ANTI-NEOPLÁSICA - MILITAR": {
       "Carreira": "CONTROLE_ATIVIDADE_ESPECIFICA",
       "Temporário": "CONTROLE_ATIVIDADE_ESPECIFICA"
     },
-    "Serviço com explosivos": {
+    "CONTROLE ANUAL PARA SERVIÇO COM PROPELENTES OTTO FUEL II E EXPLOSIVOS": {
       "Carreira": "CONTROLE_ATIVIDADE_ESPECIFICA",
       "Temporário": "CONTROLE_ATIVIDADE_ESPECIFICA"
     },
-    "Serviço com OTTO FUELL II": {
-      "Carreira": "CONTROLE_ATIVIDADE_ESPECIFICA",
-      "Temporário": "CONTROLE_ATIVIDADE_ESPECIFICA"
-    },
-    "Verificação de Deficiência Funcional": {
+    "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR": {
       "Carreira": "VDF_CARREIRA",
       "Temporário:SMV": "VDF_SMV",
       "Temporário:SMI": "VDF_SMI"
     },
-    "Verificação de Deficiência Funcional - Fato novo": {
-      "Carreira": "VDF_CARREIRA",
-      "Temporário:SMV": "VDF_SMV",
-      "Temporário:SMI": "VDF_SMI"
-    },
-    "Verificação de Deficiência Funcional - SMI": {
+    "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SMI": {
       "Temporário:SMI": "VDF_SMI",
       "Temporário": "VDF_SMI"
     },
-    "Término de Incapacidade": {
+    "TÉRMINO DE INCAPACIDADE": {
       "Carreira": "TERMINO_INCAPACIDADE_CARREIRA",
       "Temporário:SMV": "TERMINO_SMV"
     },
-    "Término de Restrições": {
+    "TÉRMINO DE RESTRIÇÕES": {
       "Carreira": "TERMINO_RESTRICOES_CARREIRA",
       "Temporário:SMV": "TERMINO_SMV"
     },
-    "Deixar o SAM": {
+    "DEIXAR O SAM": {
       "Carreira": "DEIXAR_SAM"
     },
-    "Deixar o SMV": {
+    "DEIXAR O SMV": {
       "Temporário": "DEIXAR_SMV"
     },
-    "Deixar o SMI": {
+    "DEIXAR O SMI": {
       "Temporário": "DEIXAR_SMI"
     },
-    "Prorrogação do Tempo de Serviço": {
+    "PRORROGAÇÃO SMV": {
       "Temporário": "PRORROGACAO_SMV"
     },
-    "Reengajamento": {
-      "Temporário": "PRORROGACAO_SMV",
+    "REENGAJAMENTO": {
       "Carreira": "REENGAJAMENTO_CARREIRA"
     },
-    "Ingresso no SMV (oriundos do SMI)": {
+    "REENGAJAMENTO PARA SMV": {
+      "Temporário": "PRORROGACAO_SMV"
+    },
+    "INGRESSO NO SMV (ORIUNDOS DO SMI)": {
       "Temporário": "INGRESSO_SMV"
     },
-    "Engajamento": {
+    "ENGAJAMENTO": {
       "Temporário": "ENGAJAMENTO"
     },
-    "Localidade com deficiência em assistência sanitária (LDAS)": {
+    "LOCALIDADE COM DEFICIÊNCIA EM ASSISTÊNCIA SANITÁRIA": {
       "*": "LDAS"
     },
-    "Missão Antártica": {
+    "MISSÃO ANTÁRTICA": {
       "*": "MISSAO_ANTARTICA"
     },
-    "Missão no exterior (< 3m c/ trienal OK)": {
+    "MISSÃO EXTERIOR ATÉ 3 MESES": {
       "*": "MISSAO_EXTERIOR"
     },
-    "Missão no exterior (> 3m)": {
+    "MISSÃO NO EXTERIOR SUPERIOR A 3 MESES": {
       "*": "MISSAO_EXTERIOR"
     },
-    "Tarefa por Tempo Certo e prorrogações": {
+    "TAREFA POR TEMPO CERTO": {
       "*": "TTC"
     },
-    "Designação de militares RM1": {
-      "*": "DESIGNACAO_RM1"
-    },
-    "IS para conclusão de Curso de Formação": {
+    "CONCLUSÃO DE CURSO DE FORMAÇÃO DE MILITARES DE CARREIRA": {
       "*": "CONCLUSAO_CURSO_FORMACAO"
     },
-    "IS inopinada de avaliação toxicológica preventiva direcionada": {
+    "VERIFICAÇÃO TOXICOLÓGICA PREVENTIVA": {
       "Carreira": "TOXICOLOGICA_INOPINADA_CARREIRA",
       "Temporário": "TOXICOLOGICA_INOPINADA_TEMPORARIO"
     },
-    "Reversão ou Reintegração ao SPG": {
-      "*": "REVERSAO_OU_REINTEGRACAO_SPG"
-    },
-    "Seleção para Cursos de carreira (🚫 AE)": {
-      "*": "SELECAO_CURSOS"
-    },
-    "LTSPF": {
+    "LICENÇA PARA TRATAMENTO DE PESSOA DA FAMÍLIA": {
       "*": "LTSPF"
     },
-    "Controle Anual de Mergulho": {
-      "*": "CONTROLE_MERGULHO"
+    "SELEÇÃO PARA C-ESP-CA": {
+      "*": "SELECAO_CURSOS"
     },
-    "Controle Anual Submarinista": {
-      "*": "CONTROLE_MERGULHO"
+    "SELEÇÃO PARA C-ESP-CE": {
+      "*": "SELECAO_CURSOS"
     },
-    "Verificação de Deficiência Funcional - SC": {
+    "SELEÇÃO PARA C-ESP-CN": {
+      "*": "SELECAO_CURSOS"
+    },
+    "SELEÇÃO PARA C-ESP-MA": {
+      "*": "SELECAO_CURSOS"
+    },
+    "SELEÇÃO PARA C-ESP-MO": {
+      "*": "SELECAO_CURSOS"
+    },
+    "SELEÇÃO PARA C-ESP-MP": {
+      "*": "SELECAO_CURSOS"
+    },
+    "SELEÇÃO PARA C-ESP-MU": {
+      "*": "SELECAO_CURSOS"
+    },
+    "SELEÇÃO PARA C-ESP-OS": {
+      "*": "SELECAO_CURSOS"
+    },
+    "SELEÇÃO PARA C-ESP-SI": {
+      "*": "SELECAO_CURSOS"
+    },
+    "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SERVIDOR CIVIL": {
       "*": "VDF_SC"
     },
-    "Deixar o SPG": {
+    "DEIXAR O SPG": {
       "*": "DEIXAR_SPG"
     },
-    "Exame de Sanidade em IPM": {
-      "*": "EXAME_SANIDADE_IPM"
+    "REINTEGRAÇÃO AO SPG": {
+      "*": "REVERSAO_OU_REINTEGRACAO_SPG"
     },
-    "Reintegração de Militar": {
-      "*": "REINTEGRACAO_MILITAR"
-    },
-    "Reintegração de Candidato": {
-      "*": "REINTEGRACAO_CANDIDATO"
-    },
-    "Auxílio invalidez de anistiado político": {
-      "*": "AUXILIO_INVALIDEZ"
-    },
-    "Auxílio-invalidez de militar inativo": {
-      "*": "AUXILIO_INVALIDEZ"
-    },
-    "Concessão de auxílio pré-escolar": {
-      "*": "AUXILIO_PRE_ESCOLAR"
-    },
-    "Dependência de familiar de militar": {
-      "*": "DEPENDENCIA_FAMILIAR"
-    },
-    "Isenção de pagamento de imposto de renda civil": {
-      "*": "ISENCAO_IR_CIVIL"
-    },
-    "Isenção de pagamento de imposto de renda": {
-      "*": "ISENCAO_IR_MILITAR"
-    },
-    "Pensão civil para parente ou beneficiário inválido": {
-      "*": "PENSAO_CIVIL_INVALIDO"
-    },
-    "Pensão de ex-combatente para beneficiário inválido": {
-      "*": "PENSAO_EX_COMBATENTE"
-    },
-    "Pensão especial à viúva de civil": {
-      "*": "PENSAO_VIUVA_CIVIL"
-    },
-    "Pensão especial à viúva de militar": {
-      "*": "PENSAO_VIUVA_MILITAR"
-    },
-    "Pensão militar para parente ou beneficiário inválido": {
-      "*": "PENSAO_MILITAR_INVALIDO"
-    },
-    "Preexistência de doença especificada em lei": {
-      "*": "PREEXISTENCIA_DOENCA_LEI"
-    },
-    "Preexistência de incapacidade definitiva para o SAM": {
-      "*": "PREEXISTENCIA_INCAP_DEF"
-    },
-    "Preexistência de invalidez": {
-      "*": "PREEXISTENCIA_INVALIDEZ"
-    },
-    "Reforma de militar RM1": {
-      "*": "REFORMA_RM1"
-    },
-    "Rev de reforma relacionada acidente ou doença adquirida em serviço": {
-      "*": "REVISAO_REFORMA"
-    },
-    "Reversão ao SPG": {
+    "BENEFÍCIO - REVERSÃO AO SPG": {
       "*": "REVERSAO_SPG"
     },
-    "Revisão de proventos de servidor civil": {
+    "BENEFÍCIO - REVISÃO DE PROVENTOS DE SERVIDOR CIVIL": {
       "*": "REVISAO_PROVENTOS_SC"
     },
-    "Revisão de reforma para retorno ao serviço ativo": {
+    "JUSTIÇA E DISCIPLINA - INQUÉRITO POLICIAL MILITAR": {
+      "*": "EXAME_SANIDADE_IPM"
+    },
+    "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - REINTEGRADO JUDICIALMENTE": {
+      "*": "REINTEGRACAO_MILITAR"
+    },
+    "BENEFÍCIO - AUXÍLIO INVALIDEZ DE ANISTIADO POLÍTICO": {
+      "*": "AUXILIO_INVALIDEZ"
+    },
+    "BENEFÍCIO - AUXÍLIO-INVALIDEZ DE MILITAR INATIVO": {
+      "*": "AUXILIO_INVALIDEZ"
+    },
+    "BENEFÍCIO - CONCESSÃO DE AUXÍLIO PRÉ-ESCOLAR": {
+      "*": "AUXILIO_PRE_ESCOLAR"
+    },
+    "BENEFÍCIO - DEPENDÊNCIA DE FAMILIAR DE MILITAR": {
+      "*": "DEPENDENCIA_FAMILIAR"
+    },
+    "BENEFÍCIO - ISENÇÃO DE PAGAMENTO DE IMPOSTO DE RENDA - CIVIL": {
+      "*": "ISENCAO_IR_CIVIL"
+    },
+    "BENEFÍCIO - ISENÇÃO DE PAGAMENTO DE IMPOSTO DE RENDA - MILITAR": {
+      "*": "ISENCAO_IR_MILITAR"
+    },
+    "BENEFÍCIO - PENSÃO CIVIL PARA PARENTE OU BENEFICIÁRIO INVÁLIDO": {
+      "*": "PENSAO_CIVIL_INVALIDO"
+    },
+    "BENEFÍCIO - PENSÃO DE EX-COMBATENTE PARA BENEFICIÁRIO INVÁLIDO": {
+      "*": "PENSAO_EX_COMBATENTE"
+    },
+    "BENEFÍCIO - PENSÃO ESPECIAL À VIÚVA DE CIVIL": {
+      "*": "PENSAO_VIUVA_CIVIL"
+    },
+    "BENEFÍCIO - PENSÃO ESPECIAL À VIÚVA DE MILITAR": {
+      "*": "PENSAO_VIUVA_MILITAR"
+    },
+    "BENEFÍCIO - PENSÃO MILITAR PARA PARENTE OU BENEFICIÁRIO INVÁLIDO": {
+      "*": "PENSAO_MILITAR_INVALIDO"
+    },
+    "BENEFÍCIO - PREEXISTÊNCIA DE DOENÇA ESPECIFICADA EM LEI - CIVIL": {
+      "*": "PREEXISTENCIA_DOENCA_LEI"
+    },
+    "BENEFÍCIO - PREEXISTÊNCIA DE DOENÇA ESPECIFICADA EM LEI - MILITAR": {
+      "*": "PREEXISTENCIA_DOENCA_LEI"
+    },
+    "BENEFÍCIO - PREEXISTÊNCIA DE INCAPACIDADE DEFINITIVA PARA O SAM - MILITAR": {
+      "*": "PREEXISTENCIA_INCAP_DEF"
+    },
+    "BENEFÍCIO - PREEXISTÊNCIA DE INVALIDEZ": {
+      "*": "PREEXISTENCIA_INVALIDEZ"
+    },
+    "BENEFÍCIO - REFORMA DE MILITAR RM1": {
+      "*": "REFORMA_RM1"
+    },
+    "BENEFÍCIO - REV DE REFORMA RELACIONADA ACIDENTE OU DOENÇA ADQUIRIDA EM SERVIÇO": {
+      "*": "REVISAO_REFORMA"
+    },
+    "BENEFÍCIO - REVISÃO DE REFORMA POR INCAPACIDADE DEFINITIVA PARA O SAM OU INVALIDEZ": {
       "*": "REVISAO_REFORMA"
     }
   },
@@ -2744,7 +2752,7 @@
       "severidade": "erro",
       "se": {
         "finalidades": [
-          "Término de Incapacidade"
+          "TÉRMINO DE INCAPACIDADE"
         ],
         "laudos": [
           "SAM_INCAP_TEMP",
@@ -2772,7 +2780,7 @@
       "severidade": "alerta",
       "se": {
         "finalidades": [
-          "Término de Incapacidade"
+          "TÉRMINO DE INCAPACIDADE"
         ],
         "laudos": [
           "SAM_INCAP_TEMP",
@@ -2797,10 +2805,9 @@
       "severidade": "erro",
       "se": {
         "finalidades": [
-          "Verificação de Deficiência Funcional",
-          "Verificação de Deficiência Funcional - Fato novo",
-          "Verificação de Deficiência Funcional - SMI",
-          "Verificação de Deficiência Funcional - SC"
+          "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR",
+          "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SMI",
+          "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SERVIDOR CIVIL"
         ],
         "emProrrogacao": true
       },

@@ -11,7 +11,7 @@ import { EMAILS_DIVISAO_PESSOAL_HNRE, EMAILS_EAMPE } from '../../config/emails';
 
 const placeholder = /\{\{[#^/]?\w+\}\}/;
 const semJs = /<script|javascript:|\son\w+=|dfsrc|data-marker/i;
-const VT = 'Verificações e Términos';
+const VT = 'VERIFICAÇÕES & TÉRMINOS';
 const comSignatario = {
   ...assinaturaSemSignatario(), mostrar_signatario: true, signatario_nome: 'Fulano de Tal', signatario_posto: 'Suboficial-RM1-EF', signatario_cargo: 'Supervisor',
 };
@@ -19,8 +19,8 @@ const comSignatario = {
 describe('regras', () => {
   it('modelo pelo grupo: Verificações → agendamentoIS; Benefícios → agendamentoBeneficios; demais → agendamentoGeral', () => {
     expect(tipoEmailAgendamento(VT)).toBe('agendamentoIS');
-    expect(tipoEmailAgendamento('verificacoes e terminos')).toBe('agendamentoIS');
-    expect(tipoEmailAgendamento('Benefícios')).toBe('agendamentoBeneficios');
+    expect(tipoEmailAgendamento('verificacoes & terminos')).toBe('agendamentoIS');
+    expect(tipoEmailAgendamento('BENEFÍCIOS')).toBe('agendamentoBeneficios');
     expect(tipoEmailAgendamento('Controle Periódico')).toBe('agendamentoGeral');
     expect(tipoEmailAgendamento(undefined)).toBe('agendamentoGeral');
   });
@@ -28,7 +28,7 @@ describe('regras', () => {
     const base = { grupoFinalidade: VT, dataEntrevista: '2026-11-13T13:40', status: 'agendada' };
     expect(ehElegivelAgendamento(base)).toBe(true);
     expect(ehElegivelAgendamento({ ...base, grupoFinalidade: 'Ingresso' })).toBe(true);
-    expect(ehElegivelAgendamento({ ...base, grupoFinalidade: 'Benefícios' })).toBe(true);
+    expect(ehElegivelAgendamento({ ...base, grupoFinalidade: 'BENEFÍCIOS' })).toBe(true);
     expect(ehElegivelAgendamento({ ...base, dataEntrevista: '' })).toBe(false);
     expect(ehElegivelAgendamento({ ...base, dataEntrevista: '2026-11-13' })).toBe(false);
     expect(ehElegivelAgendamento({ ...base, status: 'cancelada' })).toBe(false);
@@ -45,7 +45,7 @@ describe('regras', () => {
     expect(varianteAgendamento({ status: 'agendada', dataEntrevista: '2026-11-13T13:40', emailAgendamentoDataEntrevista: '2026-11-13T13:40' })).toBe('agendamento');
   });
   it('pendente: qualquer grupo agendado de hoje em diante, sem o e-mail desta data', () => {
-    const base = { grupoFinalidade: 'Benefícios', status: 'agendada', dataEntrevista: '2026-11-13T13:40' };
+    const base = { grupoFinalidade: 'BENEFÍCIOS', status: 'agendada', dataEntrevista: '2026-11-13T13:40' };
     expect(agendamentoPendente(base, '2026-11-12')).toBe(true);
     expect(agendamentoPendente({ ...base, grupoFinalidade: 'Ingresso', status: 'reagendada' }, '2026-11-13')).toBe(true);
     expect(agendamentoPendente(base, '2026-11-14')).toBe(false);
@@ -99,7 +99,7 @@ describe('montarEmailAgendamento', () => {
     expect(r.assunto).toBe(a.assunto);
     expect(r.html).toContain('Confirmação de Reagendamento de Inspeção de Saúde');
     expect(r.texto).toContain('CONFIRMAÇÃO DE REAGENDAMENTO');
-    const b = montarEmailAgendamento({ ...is, grupoFinalidade: 'Benefícios' }, undefined, 'reagendamento');
+    const b = montarEmailAgendamento({ ...is, grupoFinalidade: 'BENEFÍCIOS' }, undefined, 'reagendamento');
     expect(b.html).toContain('Confirmação de Reagendamento de Inspeção de Saúde');
     const g = montarEmailAgendamento({ ...is, grupoFinalidade: 'Ingresso' }, undefined, 'reagendamento');
     expect(g.html).toContain('foi reagendada para');
@@ -123,7 +123,7 @@ describe('montarEmailAgendamento', () => {
   });
 
   it('Benefícios: corpo do template do Presidente, finalidade real, nome do cadastro e assinatura dinâmica', () => {
-    const r = montarEmailAgendamento({ ...is, finalidade: 'Isenção de pagamento de imposto de renda', grupoFinalidade: 'Benefícios' }, comSignatario, 'agendamento', { nome: 'CARLOS ANTONIO PEREIRA DA SILVA' });
+    const r = montarEmailAgendamento({ ...is, finalidade: 'Isenção de pagamento de imposto de renda', grupoFinalidade: 'BENEFÍCIOS' }, comSignatario, 'agendamento', { nome: 'CARLOS ANTONIO PEREIRA DA SILVA' });
     expect(r.tipo).toBe('agendamentoBeneficios');
     expect(r.assunto).toBe('AGENDAMENTO DE IS FIM Isenção de pagamento de imposto de renda - 3SG-PT CARLOS ANTONIO PEREIRA DA SILVA');
     expect(r.html).not.toMatch(placeholder);

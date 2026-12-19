@@ -4,7 +4,7 @@ import { eventosDoDia, marcasDoDia, type ISAgenda } from '../agendaHome';
 
 const is = (id: string, hora: string, extra: Partial<ISAgenda> = {}): ISAgenda => ({
   id, is: Number(id), inspecionado: `CT (Md) 12.3456.78 FULANO ${id}`, dataEntrevista: `2026-11-12T${hora}`, status: 'agendada',
-  situacao: 'andamento', dataAbertura: '2026-11-01', finalidade: 'Verificação de Incapacidade', grupoFinalidade: 'Verificações e Términos', amp: 'JRS', ...extra,
+  situacao: 'andamento', dataAbertura: '2026-11-01', finalidade: 'Verificação de Incapacidade', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', amp: 'JRS', ...extra,
 });
 
 describe('agenda da Início', () => {

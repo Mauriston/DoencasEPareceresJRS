@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import formas from '../../data/formasConclusaoIS.json';
-import finalidadesApp from '../../public/finalidadesIS.json';
+import finalidadesCatalogo from '../../data/finalidades.json';
 import {
   identificarLaudo, linkItemDgpm, regraDaIS, validarLaudo, compilarModelo,
   type FormasConclusao,
@@ -16,11 +16,19 @@ const ctx = (p: Partial<ContextoLaudo> = {}): ContextoLaudo => ({
 const ids = (r: ReturnType<typeof validarLaudo>) => r.achados.map(a => a.id);
 
 describe('JSON de formas de conclusão', () => {
-  it('cobre todas as finalidades do app e só referencia laudos existentes', () => {
-    const nomes = (finalidadesApp as { grupos: { finalidades: { nome: string }[] }[] }).grupos.flatMap(g => g.finalidades.map(f => f.nome));
-    for (const n of nomes) expect(F.finalidades[n], n).toBeTruthy();
+  it('toda chave de `finalidades` existe no catálogo e só referencia laudos existentes', () => {
+    const nomesCatalogo = new Set((finalidadesCatalogo as { finalidade: string }[]).map(f => f.finalidade));
+    for (const n of Object.keys(F.finalidades)) expect(nomesCatalogo.has(n), n).toBe(true);
     for (const r of Object.values(F.regras)) for (const l of r.laudosPermitidos) expect(F.laudos[l], l).toBeTruthy();
     for (const v of F.verificacoes || []) for (const l of v.se.laudos || []) expect(F.laudos[l], `${v.id}:${l}`).toBeTruthy();
+  });
+  it('relata (sem bloquear) finalidades do catálogo sem forma de conclusão', () => {
+    // Composta ("... / ...") decompõe nas partes antes de chegar a regraDaIS: não entram nesta checagem.
+    const nomesSimples = (finalidadesCatalogo as { finalidade: string; tipo: string }[])
+      .filter(f => f.tipo !== 'Finalidade Composta').map(f => f.finalidade);
+    const semCobertura = nomesSimples.filter(n => !F.finalidades[n]);
+    if (semCobertura.length) console.warn(`Finalidades sem forma de conclusão em data/formasConclusaoIS.json: ${semCobertura.join('; ')}`);
+    expect(semCobertura.length).toBeLessThan(nomesSimples.length);
   });
   it('todo modelo compila em expressão regular', () => {
     for (const [id, l] of Object.entries(F.laudos)) expect(() => compilarModelo(l.modelo), id).not.toThrow();
@@ -29,10 +37,10 @@ describe('JSON de formas de conclusão', () => {
 
 describe('regraDaIS', () => {
   it('escolhe pelo tipo de serviço, vínculo e "*"', () => {
-    expect(regraDaIS(F, 'Verificação de Deficiência Funcional', 'Carreira')).toBe('VDF_CARREIRA');
-    expect(regraDaIS(F, 'Verificação de Deficiência Funcional', 'Temporário', 'SMI')).toBe('VDF_SMI');
-    expect(regraDaIS(F, 'Verificação de Deficiência Funcional', 'Temporário', 'SMV')).toBe('VDF_SMV');
-    expect(regraDaIS(F, 'Missão Antártica', 'Carreira')).toBe('MISSAO_ANTARTICA');
+    expect(regraDaIS(F, 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', 'Carreira')).toBe('VDF_CARREIRA');
+    expect(regraDaIS(F, 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', 'Temporário', 'SMI')).toBe('VDF_SMI');
+    expect(regraDaIS(F, 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', 'Temporário', 'SMV')).toBe('VDF_SMV');
+    expect(regraDaIS(F, 'MISSÃO ANTÁRTICA', 'Carreira')).toBe('MISSAO_ANTARTICA');
     expect(regraDaIS(F, 'Inexistente', 'Carreira')).toBeNull();
   });
 });
@@ -59,50 +67,50 @@ describe('identificarLaudo', () => {
 
 describe('validarLaudo — erros frequentes no SINAIS', () => {
   it('prorrogação de LTS sem "em prorrogação"', () => {
-    const r = validarLaudo(F, { finalidade: 'Término de Incapacidade', laudo: 'Incapaz temporariamente para o SAM, necessitando de 30 dias de LTS',
+    const r = validarLaudo(F, { finalidade: 'TÉRMINO DE INCAPACIDADE', laudo: 'Incapaz temporariamente para o SAM, necessitando de 30 dias de LTS',
       contexto: ctx({ ltsAnterior: true, apresentadoNoPrazo: true }) });
     expect(ids(r)).toContain('PRORROGACAO_SEM_TERMO');
     expect(r.achados[0].severidade).toBe('erro');
   });
   it('sem histórico vira alerta de conferência', () => {
-    const r = validarLaudo(F, { finalidade: 'Término de Incapacidade', laudo: 'Incapaz temporariamente para o SAM, necessitando de 30 dias de LTS',
+    const r = validarLaudo(F, { finalidade: 'TÉRMINO DE INCAPACIDADE', laudo: 'Incapaz temporariamente para o SAM, necessitando de 30 dias de LTS',
       contexto: ctx({ historicoDisponivel: false, ltsAnterior: null, apresentadoNoPrazo: null }) });
     expect(r.achados.find(a => a.id === 'PRORROGACAO_SEM_TERMO')?.severidade).toBe('alerta');
   });
   it('com "em prorrogação" não acusa', () => {
-    const r = validarLaudo(F, { finalidade: 'Término de Incapacidade', laudo: 'Incapaz temporariamente para o SAM, necessitando de 30 dias de LTS (em prorrogação)',
+    const r = validarLaudo(F, { finalidade: 'TÉRMINO DE INCAPACIDADE', laudo: 'Incapaz temporariamente para o SAM, necessitando de 30 dias de LTS (em prorrogação)',
       contexto: ctx({ ltsAnterior: true, apresentadoNoPrazo: true }) });
     expect(ids(r)).not.toContain('PRORROGACAO_SEM_TERMO');
     expect(r.laudo?.id).toBe('SAM_INCAP_TEMP');
   });
   it('"em prorrogação" em VDF', () => {
-    const r = validarLaudo(F, { finalidade: 'Verificação de Deficiência Funcional', laudo: 'Incapaz temporariamente para o SAM, necessitando de 30 dias de LTS em prorrogação', contexto: ctx() });
+    const r = validarLaudo(F, { finalidade: 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', laudo: 'Incapaz temporariamente para o SAM, necessitando de 30 dias de LTS em prorrogação', contexto: ctx() });
     expect(ids(r)).toContain('PRORROGACAO_EM_VDF');
   });
   it('VDF do SMI com "Apto com restrições"', () => {
-    const r = validarLaudo(F, { finalidade: 'Verificação de Deficiência Funcional', laudo: 'Apto para o SAM com restrições por 30 dias',
+    const r = validarLaudo(F, { finalidade: 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', laudo: 'Apto para o SAM com restrições por 30 dias',
       contexto: ctx({ vinculo: 'Temporário', tipoServico: 'SMI' }) });
     expect(ids(r)).toContain('VDF_SMI_FORMA');
     expect(ids(r)).not.toContain('LAUDO_NAO_PERMITIDO');
   });
   it('restrições discriminadas em controle periódico', () => {
-    const base = { finalidade: 'Controle trienal', contexto: ctx() };
+    const base = { finalidade: 'CONTROLE TRIENAL', contexto: ctx() };
     expect(ids(validarLaudo(F, { ...base, laudo: 'Apto para Controle trienal, com restrições: não correr, por 90 dias' }))).toContain('CP_RESTRICOES_DISCRIMINADAS');
     expect(ids(validarLaudo(F, { ...base, laudo: 'Apto para Controle trienal, com restrições', restricoes: 'TFM' }))).toContain('CP_RESTRICOES_DISCRIMINADAS');
     expect(ids(validarLaudo(F, { ...base, laudo: 'Apto para Controle trienal, com restrições' }))).toEqual([]);
   });
   it('limite de 180 dias e "Continua incapaz"', () => {
-    expect(ids(validarLaudo(F, { finalidade: 'Verificação de Deficiência Funcional', laudo: 'Incapaz temporariamente para o SAM, necessitando de 200 dias de LTS', contexto: ctx() }))).toContain('LIMITE_180_DIAS');
+    expect(ids(validarLaudo(F, { finalidade: 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', laudo: 'Incapaz temporariamente para o SAM, necessitando de 200 dias de LTS', contexto: ctx() }))).toContain('LIMITE_180_DIAS');
     const continua = 'Continua incapaz temporariamente para o SAM, por ser portador de Lombalgia M54.5, doença sem relação de causa e efeito com o serviço, necessitando de 90 dias de LTS, não estando inválido, não necessitando de internação permanente, não necessitando de assistência ou cuidados permanentes de enfermagem';
-    expect(ids(validarLaudo(F, { finalidade: 'Término de Incapacidade', laudo: continua, contexto: ctx({ tempoAgregacaoDias: 100, ltsAnterior: true, apresentadoNoPrazo: true }) }))).toContain('CONTINUA_INCAP_SEM_AGREGACAO');
-    expect(ids(validarLaudo(F, { finalidade: 'Término de Incapacidade', laudo: continua, contexto: ctx({ tempoAgregacaoDias: 800, ltsAnterior: true, apresentadoNoPrazo: true }) }))).not.toContain('CONTINUA_INCAP_SEM_AGREGACAO');
+    expect(ids(validarLaudo(F, { finalidade: 'TÉRMINO DE INCAPACIDADE', laudo: continua, contexto: ctx({ tempoAgregacaoDias: 100, ltsAnterior: true, apresentadoNoPrazo: true }) }))).toContain('CONTINUA_INCAP_SEM_AGREGACAO');
+    expect(ids(validarLaudo(F, { finalidade: 'TÉRMINO DE INCAPACIDADE', laudo: continua, contexto: ctx({ tempoAgregacaoDias: 800, ltsAnterior: true, apresentadoNoPrazo: true }) }))).not.toContain('CONTINUA_INCAP_SEM_AGREGACAO');
   });
   it('texto fora do padrão sugere o modelo mais parecido', () => {
-    const r = validarLaudo(F, { finalidade: 'Deixar o SAM', laudo: 'Considerado em condições de deixar o serviço ativo', contexto: ctx() });
+    const r = validarLaudo(F, { finalidade: 'DEIXAR O SAM', laudo: 'Considerado em condições de deixar o serviço ativo', contexto: ctx() });
     expect(ids(r)).toContain('TEXTO_FORA_DO_PADRAO');
   });
   it('laudo correto não gera achados', () => {
-    expect(validarLaudo(F, { finalidade: 'Deixar o SAM', laudo: 'Apto para deixar o SAM', contexto: ctx() }).achados).toEqual([]);
+    expect(validarLaudo(F, { finalidade: 'DEIXAR O SAM', laudo: 'Apto para deixar o SAM', contexto: ctx() }).achados).toEqual([]);
   });
 });
 

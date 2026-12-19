@@ -15,7 +15,7 @@ describe('prazos das IS', () => {
     const base = { status: 'aberta' as const, dataAbertura: '2026-10-20' };
     expect(statusEfetivoIS(base, '2026-10-27')).toBe('aberta');
     expect(statusEfetivoIS(base, '2026-10-28')).toBe('atrasada');
-    expect(statusEfetivoIS({ ...base, grupoFinalidade: 'Benefícios' }, '2026-10-28')).toBe('aberta');
+    expect(statusEfetivoIS({ ...base, grupoFinalidade: 'BENEFÍCIOS' }, '2026-10-28')).toBe('aberta');
     expect(statusEfetivoIS({ ...base, dataEntrevista: '2026-11-01T08:00' }, '2026-12-01')).toBe('aberta');
   });
   it('Realizando Exames: aguarda agendamento, não fica atrasada nem é cancelada pelo prazo', () => {
@@ -44,8 +44,8 @@ describe('agenda', () => {
     expect(turnoDoSlot('12:30')).toBeNull();
   });
   it('a duração depende do grupo da finalidade', () => {
-    expect(duracaoDoGrupo('Benefícios')).toBe(60);
-    expect(duracaoDoGrupo('Verificações e Términos')).toBe(30);
+    expect(duracaoDoGrupo('BENEFÍCIOS')).toBe(60);
+    expect(duracaoDoGrupo('VERIFICAÇÕES & TÉRMINOS')).toBe(30);
     expect(duracaoDoGrupo('Outra')).toBe(20);
   });
   it('a IS ocupa todos os slots que toca e precisa caber no turno', () => {

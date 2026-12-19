@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { documentoISVisivel, motivoDocumentoISIndisponivel, perfilCompetenteIS, termoCursoFormacaoCabe, termoRecursoCabe, TAG_LAUDO_PERICIAL_PENDENTE } from '../documentosIS';
 
 const MED = 'user_medicos';
-const base = { situacao: 'andamento', amp: 'JRS', finalidade: 'Controle Periódico de Saúde', grupoFinalidade: 'Verificações e Términos', laudo: '', tis: '' };
+const base = { situacao: 'andamento', amp: 'JRS', finalidade: 'Controle Periódico de Saúde', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', laudo: '', tis: '' };
 const NAO = 'Não apresenta histórico médico de doença especificada na Lei no 7.713/1988.';
 const HIST = 'Tem histórico médico de Neoplasia Maligna (C50.9), doença especificada na Lei no 7.713/1988.';
-const BEN = { situacao: 'finalizada', amp: 'JRS', finalidade: 'Isenção de Imposto de Renda', grupoFinalidade: 'Benefícios', tis: '025.001.1' };
+const BEN = { situacao: 'finalizada', amp: 'JRS', finalidade: 'Isenção de Imposto de Renda', grupoFinalidade: 'BENEFÍCIOS', tis: '025.001.1' };
 
 describe('visibilidade dos documentos da IS (oculta, não desabilita)', () => {
   it('Declaração de Comparecimento: só IS em andamento', () => {
@@ -63,7 +63,7 @@ describe('Termo de Cientificação de Recurso (IS para conclusão de Curso de Fo
     expect(termoCursoFormacaoCabe({ ...cf, laudo: 'Apto para Conclusão de Curso de Formação' })).toBe(false);
     expect(termoCursoFormacaoCabe({ ...cf, laudo: '' })).toBe(false);
     expect(termoCursoFormacaoCabe({ ...cf, tis: '' })).toBe(false);
-    expect(termoCursoFormacaoCabe({ ...cf, finalidade: 'Controle trienal', grupoFinalidade: 'Verificações e Términos' })).toBe(false);
+    expect(termoCursoFormacaoCabe({ ...cf, finalidade: 'Controle trienal', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS' })).toBe(false);
   });
   it('aparece no menu (também finalizada) para os perfis do Termo de Recurso; o Termo de Recurso comum não aparece', () => {
     expect(documentoISVisivel('termoCursoFormacao', 'user_medicos_mpi', cf)).toBe(true);

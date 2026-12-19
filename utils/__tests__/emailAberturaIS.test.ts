@@ -15,9 +15,9 @@ describe('regras da abertura', () => {
       .toBe('ABERTURA DE IS FIM Controle anual de praça de máquinas - CT (Md) MAURISTON RENAN MARTINS SILVA');
   });
   it('variante: Benefícios prevalece; senão exames mínimos → guias; sem → agendamento', () => {
-    expect(varianteAbertura('Benefícios', true)).toBe('beneficios');
+    expect(varianteAbertura('BENEFÍCIOS', true)).toBe('beneficios');
     expect(varianteAbertura('Controle Periódico', true)).toBe('exames');
-    expect(varianteAbertura('Verificações e Términos', false)).toBe('agendamento');
+    expect(varianteAbertura('VERIFICAÇÕES & TÉRMINOS', false)).toBe('agendamento');
   });
   it('prazo: 7º dia útil depois da abertura; Benefícios 60 dias corridos', () => {
     const p = prazoFinalAbertura('2026-11-16', 'exames');

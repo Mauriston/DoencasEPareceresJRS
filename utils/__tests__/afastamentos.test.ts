@@ -111,9 +111,9 @@ describe('IA: casar o nome lido com o usuário', () => {
 
 describe('Inspeções: qualificação dos e-mails', () => {
   it('resultado: situação Finalizada, Verificações e Términos, com laudo, sem envio (Benefícios tem e-mail próprio)', () => {
-    const base = { situacao: 'finalizada', status: 'tis_assinado', grupoFinalidade: 'Verificações e Términos', laudo: 'Apto' };
+    const base = { situacao: 'finalizada', status: 'tis_assinado', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', laudo: 'Apto' };
     expect(resultadoPendente(base)).toBe(true);
-    expect(resultadoPendente({ ...base, grupoFinalidade: 'Benefícios' })).toBe(false);
+    expect(resultadoPendente({ ...base, grupoFinalidade: 'BENEFÍCIOS' })).toBe(false);
     expect(resultadoPendente({ ...base, grupoFinalidade: 'Ingresso' })).toBe(false);
     expect(resultadoPendente({ ...base, situacao: 'andamento', status: 'assinaturas_pendentes' })).toBe(false);
     expect(resultadoPendente({ ...base, status: 'cancelada' })).toBe(false);
@@ -121,8 +121,8 @@ describe('Inspeções: qualificação dos e-mails', () => {
     expect(elegivelResultado({ ...base, laudo: '' })).toBe(true);
   });
   it('NAC: só situação Finalizada (não cancelada) de Verificações e Términos', () => {
-    expect(pendenteNac({ situacao: 'finalizada', status: 'tis_assinado', grupoFinalidade: 'Verificações e Términos' })).toBe(true);
-    expect(pendenteNac({ situacao: 'finalizada', status: 'cancelada', grupoFinalidade: 'Verificações e Términos' })).toBe(false);
-    expect(pendenteNac({ situacao: 'andamento', status: 'votacao_pendente', grupoFinalidade: 'Verificações e Términos' })).toBe(false);
+    expect(pendenteNac({ situacao: 'finalizada', status: 'tis_assinado', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS' })).toBe(true);
+    expect(pendenteNac({ situacao: 'finalizada', status: 'cancelada', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS' })).toBe(false);
+    expect(pendenteNac({ situacao: 'andamento', status: 'votacao_pendente', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS' })).toBe(false);
   });
 });

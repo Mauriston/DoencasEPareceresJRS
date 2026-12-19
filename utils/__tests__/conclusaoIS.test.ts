@@ -9,7 +9,7 @@ import { diasUteisEntre, podeCancelarIS, statusAoAgendar } from '../inspecoes';
 
 const HOJE = '2026-11-07';
 const base: EstadoConclusao = {
-  status: 'agendada', dataEntrevista: '2026-11-06T10:30', finalidade: 'Verificação de Deficiência Funcional', grupoFinalidade: 'Verificações e Términos',
+  status: 'agendada', dataEntrevista: '2026-11-06T10:30', finalidade: 'Verificação de Deficiência Funcional', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS',
   dataLaudo: '', laudo: '', restricoes: '', tis: '', ds1a: '', observacoes: '',
 };
 
@@ -30,22 +30,22 @@ describe('detecções no laudo', () => {
 
 describe('visibilidade', () => {
   it('Auditoria | JSD: Benefícios, Licenciamento ou Término de Incapacidade com incapacidade definitiva', () => {
-    expect(mostraEncaminhamento({ laudo: '', finalidade: 'x', grupoFinalidade: 'Benefícios' })).toBe(false);
-    expect(mostraEncaminhamento({ laudo: 'Apto', finalidade: 'x', grupoFinalidade: 'Benefícios' })).toBe(true);
-    expect(mostraEncaminhamento({ laudo: 'Apto', finalidade: 'Deixar o SAM', grupoFinalidade: 'Licenciamento' })).toBe(true);
-    expect(mostraEncaminhamento({ laudo: 'Apto', finalidade: 'Término de Incapacidade', grupoFinalidade: 'Verificações e Términos' })).toBe(false);
-    expect(mostraEncaminhamento({ laudo: 'Incapaz definitivamente para o SAM', finalidade: 'Término de Incapacidade', grupoFinalidade: 'Verificações e Términos' })).toBe(true);
-    expect(mostraEncaminhamento({ laudo: 'Incapaz definitivamente para o SAM', finalidade: 'Término de Restrições', grupoFinalidade: 'Verificações e Términos' })).toBe(false);
+    expect(mostraEncaminhamento({ laudo: '', finalidade: 'x', grupoFinalidade: 'BENEFÍCIOS' })).toBe(false);
+    expect(mostraEncaminhamento({ laudo: 'Apto', finalidade: 'x', grupoFinalidade: 'BENEFÍCIOS' })).toBe(true);
+    expect(mostraEncaminhamento({ laudo: 'Apto', finalidade: 'Deixar o SAM', grupoFinalidade: 'LICENCIAMENTOS' })).toBe(true);
+    expect(mostraEncaminhamento({ laudo: 'Apto', finalidade: 'Término de Incapacidade', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS' })).toBe(false);
+    expect(mostraEncaminhamento({ laudo: 'Incapaz definitivamente para o SAM', finalidade: 'Término de Incapacidade', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS' })).toBe(true);
+    expect(mostraEncaminhamento({ laudo: 'Incapaz definitivamente para o SAM', finalidade: 'Término de Restrições', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS' })).toBe(false);
   });
   it('Restrições: Verificações e Términos E Laudo que menciona "restrições"', () => {
     expect(mostraRestricoes(base)).toBe(false);
     expect(mostraRestricoes({ ...base, laudo: 'Apto para o SAM' })).toBe(false);
     expect(mostraRestricoes({ ...base, laudo: 'Apto para o SAM com restrições por 30 dias' })).toBe(true);
     expect(mostraRestricoes({ ...base, laudo: 'APTO COM RESTRICOES' })).toBe(true);
-    expect(mostraRestricoes({ grupoFinalidade: 'Benefícios', laudo: 'Apto com restrições' })).toBe(false);
+    expect(mostraRestricoes({ grupoFinalidade: 'BENEFÍCIOS', laudo: 'Apto com restrições' })).toBe(false);
     expect(mostraRestricoes({ grupoFinalidade: '', laudo: 'Apto com restrições' })).toBe(false);
-    expect(grupoComRestricoes('Verificações e Términos')).toBe(true);
-    expect(grupoComRestricoes('Benefícios')).toBe(false);
+    expect(grupoComRestricoes('VERIFICAÇÕES & TÉRMINOS')).toBe(true);
+    expect(grupoComRestricoes('BENEFÍCIOS')).toBe(false);
   });
   it('laudo menciona restrições (maiúsculas/acentos; singular; não casa com palavras parecidas)', () => {
     expect(laudoMencionaRestricoes('Apto com Restrições por 30 dias')).toBe(true);
@@ -56,16 +56,16 @@ describe('visibilidade', () => {
   });
   it('CID: obrigatório em Verificações e Términos', () => {
     expect(exigeCid(base)).toBe(true);
-    expect(exigeCid({ grupoFinalidade: 'Benefícios' })).toBe(false);
+    expect(exigeCid({ grupoFinalidade: 'BENEFÍCIOS' })).toBe(false);
     expect(faltaCid(base)).toBe(true);
     expect(faltaCid({ ...base, cid: 'M54.5 Dor lombar baixa' })).toBe(false);
-    expect(faltaCid({ grupoFinalidade: 'Benefícios' })).toBe(false);
+    expect(faltaCid({ grupoFinalidade: 'BENEFÍCIOS' })).toBe(false);
   });
   it('patchCid grava DESCRABREV e SUBCAT; igual não grava; fora do grupo não grava', () => {
     expect(patchCid(base, { descrAbrev: 'M54.5 Dor lombar baixa', subcat: 'm545' })).toEqual({ cid: 'M54.5 Dor lombar baixa', cidCodigo: 'M545' });
     expect(patchCid({ ...base, cid: 'M54.5 Dor lombar baixa' }, { descrAbrev: 'M54.5 Dor lombar baixa', subcat: 'M545' })).toEqual({});
     expect(patchCid({ ...base, cid: 'M54.5 Dor lombar baixa' }, null)).toEqual({ cid: '', cidCodigo: '' });
-    expect(patchCid({ grupoFinalidade: 'Benefícios' }, { descrAbrev: 'M54.5 Dor lombar baixa', subcat: 'M545' })).toEqual({});
+    expect(patchCid({ grupoFinalidade: 'BENEFÍCIOS' }, { descrAbrev: 'M54.5 Dor lombar baixa', subcat: 'M545' })).toEqual({});
   });
 });
 
@@ -113,7 +113,7 @@ describe('patchConclusao', () => {
     const atual = { ...base, status: 'votacao_pendente' as const, laudo: 'Apto com restrições por 30 dias', restricoes: 'Marchas' };
     expect(patchConclusao(atual, 'laudo', 'Apto', HOJE).patch).toEqual({ laudo: 'Apto', dataLaudo: HOJE, restricoes: '' });
     expect(patchConclusao(atual, 'laudo', 'Apto com restrições por 60 dias', HOJE).patch).toEqual({ laudo: 'Apto com restrições por 60 dias', dataLaudo: HOJE });
-    const fora = { ...atual, grupoFinalidade: 'Benefícios' };
+    const fora = { ...atual, grupoFinalidade: 'BENEFÍCIOS' };
     expect(patchConclusao(fora, 'laudo', 'Apto', HOJE).patch).toEqual({ laudo: 'Apto', dataLaudo: HOJE, restricoes: '' });
     expect(patchConclusao(fora, 'laudo', '', HOJE).patch.restricoes).toBe('');
   });
@@ -137,12 +137,12 @@ describe('patchConclusao', () => {
     expect(patchConclusao(comTis, 'ds1a', 'D', HOJE).patch).toEqual({ ds1a: 'D' });
     // Verificações e Términos sem CID: o DS-1a não entra.
     expect(patchConclusao({ ...comTis, cid: '' }, 'ds1a', 'D', HOJE).patch).toEqual({});
-    expect(patchConclusao({ ...comTis, cid: '', grupoFinalidade: 'Benefícios' }, 'ds1a', 'D', HOJE).patch).toEqual({ ds1a: 'D' });
+    expect(patchConclusao({ ...comTis, cid: '', grupoFinalidade: 'BENEFÍCIOS' }, 'ds1a', 'D', HOJE).patch).toEqual({ ds1a: 'D' });
     expect(patchConclusao({ ...comTis, status: 'tis_assinado', ds1a: 'D' }, 'ds1a', '', HOJE).patch).toEqual({ ds1a: '', status: 'assinaturas_pendentes', situacao: 'andamento' });
   });
   it('Restrições só são gravadas se visíveis (Laudo com "restrições"); apagar sempre; Observações sempre', () => {
     const comRestr = { ...base, laudo: 'Apto com restrições por 30 dias' };
-    expect(patchConclusao({ ...comRestr, grupoFinalidade: 'Benefícios' }, 'restricoes', 'Marchas', HOJE).patch).toEqual({});
+    expect(patchConclusao({ ...comRestr, grupoFinalidade: 'BENEFÍCIOS' }, 'restricoes', 'Marchas', HOJE).patch).toEqual({});
     expect(patchConclusao(base, 'restricoes', 'Marchas', HOJE).patch).toEqual({});
     expect(patchConclusao(comRestr, 'restricoes', 'Marchas;Embarque', HOJE).patch).toEqual({ restricoes: 'Marchas; Embarque' });
     expect(patchConclusao({ ...comRestr, restricoes: 'Marchas; Embarque' }, 'restricoes', 'Embarque', HOJE).patch).toEqual({ restricoes: 'Embarque' });
@@ -152,7 +152,7 @@ describe('patchConclusao', () => {
 });
 
 describe('encaminhamento e restituição', () => {
-  const beneficio = { ...base, grupoFinalidade: 'Benefícios', status: 'votacao_pendente' as const, laudo: 'Apto' };
+  const beneficio = { ...base, grupoFinalidade: 'BENEFÍCIOS', status: 'votacao_pendente' as const, laudo: 'Apto' };
   it('Auditoria | JSD mudam o status', () => {
     expect(patchEncaminhamento(beneficio, 'auditoria')).toEqual({ status: 'auditoria', situacao: 'andamento' });
     expect(patchEncaminhamento({ ...beneficio, status: 'restituicao_auditoria' }, 'auditoria')).toEqual({ status: 'auditoria', situacao: 'andamento' });
@@ -216,8 +216,8 @@ describe('o que é editável no detalhe', () => {
 describe('troca da finalidade', () => {
   const aberta = { finalidade: 'Controle Trienal', grupoFinalidade: 'Controle Periódico', amp: 'JRS' as const, peritoUid: 'u1', restricoes: '' };
   it('grava finalidade, grupo e AMP; mesmo AMP mantém o perito', () => {
-    expect(patchFinalidade(aberta, { finalidade: 'Verificação de Deficiência Funcional', grupo: 'Verificações e Términos', amp: 'JRS' }))
-      .toEqual({ finalidade: 'Verificação de Deficiência Funcional', grupoFinalidade: 'Verificações e Términos', amp: 'JRS' });
+    expect(patchFinalidade(aberta, { finalidade: 'Verificação de Deficiência Funcional', grupo: 'VERIFICAÇÕES & TÉRMINOS', amp: 'JRS' }))
+      .toEqual({ finalidade: 'Verificação de Deficiência Funcional', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', amp: 'JRS' });
   });
   it('outro AMP apaga o perito', () => {
     expect(patchFinalidade(aberta, { finalidade: 'Outra', grupo: 'Ingresso', amp: 'MPI' }))
@@ -226,7 +226,7 @@ describe('troca da finalidade', () => {
       .toEqual({ finalidade: 'Outra', grupoFinalidade: 'Ingresso', amp: 'MPI' });
   });
   it('Restrições saem fora de Verificações e Términos; mesma finalidade não grava', () => {
-    expect(patchFinalidade({ ...aberta, grupoFinalidade: 'Verificações e Términos', restricoes: 'Marchas' }, { finalidade: 'Controle Trienal', grupo: 'Controle Periódico', amp: 'JRS' }))
+    expect(patchFinalidade({ ...aberta, grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', restricoes: 'Marchas' }, { finalidade: 'Controle Trienal', grupo: 'Controle Periódico', amp: 'JRS' }))
       .toEqual({ finalidade: 'Controle Trienal', grupoFinalidade: 'Controle Periódico', amp: 'JRS', restricoes: '' });
     expect(patchFinalidade(aberta, { finalidade: 'Controle Trienal', grupo: 'Controle Periódico', amp: 'JRS' })).toEqual({});
     expect(patchFinalidade(aberta, { finalidade: '', grupo: 'Controle Periódico', amp: 'JRS' })).toEqual({});
@@ -257,7 +257,7 @@ describe('conclusão explícita (Concluir IS / Reabrir IS)', () => {
     expect(motivoNaoConcluir({ ...pronta, tis: '' }, HOJE)).toMatch(/TIS/);
     expect(motivoNaoConcluir({ ...pronta, laudo: '' }, HOJE)).toMatch(/Laudo/);
     expect(motivoNaoConcluir({ ...pronta, cid: '' }, HOJE)).toMatch(/CID/);
-    expect(motivoNaoConcluir({ ...pronta, cid: '', grupoFinalidade: 'Benefícios' }, HOJE)).toBe('');
+    expect(motivoNaoConcluir({ ...pronta, cid: '', grupoFinalidade: 'BENEFÍCIOS' }, HOJE)).toBe('');
     expect(motivoNaoConcluir({ ...pronta, dataEntrevista: '' }, HOJE)).toMatch(/entrevista/);
     expect(motivoNaoConcluir({ ...pronta, status: 'tis_assinado' }, HOJE)).toMatch(/finalizada/);
     expect(motivoNaoConcluir(pronta, '2026-11-01')).toMatch(/anterior/);

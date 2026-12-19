@@ -8,7 +8,7 @@ const REFORMA = 'Tem reforma motivada por acidente em serviço (ou doença ocupa
 const HIST = 'Tem histórico médico de Neoplasia Maligna (C50.9), doença especificada na Lei no 7.713/1988, a partir de 01/01/2025.';
 const CEG = 'É portador de Cegueira no olho direito (Visão Monocular), H54.4, doença especificada na Lei n° 7.713/1988, combinado com o Ato Declaratório n° 3/2016 da PGFN.';
 const NAO = 'Não apresenta histórico médico de doença especificada na Lei no 7.713/1988.';
-const IS = { situacao: 'finalizada', finalidade: 'Isenção de Imposto de Renda', grupoFinalidade: 'Benefícios' };
+const IS = { situacao: 'finalizada', finalidade: 'Isenção de Imposto de Renda', grupoFinalidade: 'BENEFÍCIOS' };
 
 describe('Laudo Pericial (Isenção de IR)', () => {
   it('reconhece as 3 redações de enquadramento e a de não enquadramento', () => {
