@@ -159,7 +159,7 @@ export const tipoDoLaudo = (laudo: string): TipoLaudo | null => {
   return null;
 };
 
-const servicoNoLaudo = (laudo: string): ServicoLaudo | null => {
+export const servicoNoLaudo = (laudo: string): ServicoLaudo | null => {
   const m = /\b(sam|smv|smi|spg)\b/.exec(inicioDoLaudo(laudo));
   return m ? (m[1].toUpperCase() as ServicoLaudo) : null;
 };

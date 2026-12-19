@@ -93,7 +93,7 @@ import { LogoClaude, SimboloClaude } from '../ui/LogoClaude';
 import { isDoAssessor, podeUsarAssessorIA } from '../../utils/assessorIA';
 import { observarMensagensDoInspecionado, prepararCamposMinutaMsgIS, registrarMensagemIS, type MensagemISRecord } from '../../services/mensagensIS';
 import { GerarGuiasDialog } from '../inspecoes/guias/GerarGuiasDialog';
-import { FINALIDADE_ANEXO_O_INCDEF } from '../../utils/guiasExamesIS';
+import { finalidadeAnexoOIncdef } from '../../utils/guiasExamesIS';
 import { usaMinutaIncapacidadeDefinitiva } from '../../utils/minutaMensagemResultado';
 import { PosCriacaoIS, deveTentarGuias } from '../inspecoes/guias/PosCriacaoIS';
 import { EnviarAgendamentoDialog } from '../inspecoes/EnviarAgendamentoDialog';
@@ -1025,7 +1025,7 @@ export const FichaInspecionado: React.FC = () => {
       {guiasIncdef && (
         <GerarGuiasDialog
           is={guiasIncdef} militar={militar && militar.id === guiasIncdef.inspecionadoId ? militar : undefined}
-          finalidadeAnexoO={FINALIDADE_ANEXO_O_INCDEF}
+          finalidadeAnexoO={finalidadeAnexoOIncdef(guiasIncdef.laudo)}
           onClose={() => setGuiasIncdef(null)}
           onConcluido={r => {
             const is = guiasIncdef; setGuiasIncdef(null);

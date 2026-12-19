@@ -14,14 +14,13 @@
 //  - páginas: 1 dos laboratoriais (ordem alfabética, duas colunas); 1 de Audiometria; 1 do Exame
 //    odontológico geral; 1 de Oftalmologia Especial; 1 do Laudo ginecológico e de mamas; 1 por exame
 //    de imagem; 1 por exame de "Outros exames".
-import { casarFinalidadeAnexoO } from './guiasExamesIS';
-import examesData from '../data/anexoOExamesMinimos.json';
+import { partesComExamesMinimos } from './guiasExamesIS';
+import examesMinimosData from '../data/examesMinimos.json';
 
 export type SexoGuia = 'Masculino' | 'Feminino';
 
 interface ExameAnexo { Exame: string; Condicao_Genero: SexoGuia | null; Condicao_Idade_Minima: number | null; Observacoes?: string | null }
 interface FinalidadeAnexo { Finalidade_Inspecao: string; Grupos_Exame: { Grupo_Exame: string; Exames: ExameAnexo[] }[] }
-interface GrupoFinalidadeAnexo { Grupo_Finalidade_Inspecao: string; Finalidades_Inspecao: FinalidadeAnexo[] }
 
 /** Grupos do Anexo O, na ordem em que as páginas saem no PDF (e as linhas da tabela do e-mail). */
 export const GRUPOS_GUIA = ['Exames laboratoriais', 'Avaliações', 'Exames de imagem', 'Outros exames'] as const;
@@ -29,15 +28,26 @@ export type GrupoGuia = typeof GRUPOS_GUIA[number];
 
 export interface GrupoExamesGuia { grupo: string; exames: string[] }
 
-// Alguns nomes no JSON trazem quebra de linha ("Ingresso SAM / SMV\n(oriundos do meio civil)") — o mesmo
+// Alguns nomes trazem quebra de linha ("Ingresso SAM / SMV\n(oriundos do meio civil)") — o mesmo
 // limparNome de components/ExamesGuide.tsx, que é o texto gravado na finalidade da IS.
 const limparNome = (s: string) => s.replace(/\s*\n\s*/g, ' ').trim();
 /** Chave de comparação: sem acento, minúsculas e espaços simples. */
 const chave = (s: string) => limparNome(String(s ?? '')).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ');
 
-const FINALIDADES = new Map<string, FinalidadeAnexo>(
-  (examesData as GrupoFinalidadeAnexo[]).flatMap(g => g.Finalidades_Inspecao.map(f => [chave(f.Finalidade_Inspecao), f] as const)),
-);
+/** Adapta a fonte única (data/examesMinimos.json, uma linha por exame) para o formato aninhado usado abaixo. */
+interface LinhaExameMinimo {
+  grupoFinalidade: string; finalidade: string; grupoExame: string; exame: string;
+  condicaoGenero: SexoGuia | null; condicaoIdadeMinima: number | null; observacoes: string | null;
+}
+const FINALIDADES = new Map<string, FinalidadeAnexo>();
+for (const l of examesMinimosData as LinhaExameMinimo[]) {
+  const k = chave(l.finalidade);
+  let f = FINALIDADES.get(k);
+  if (!f) { f = { Finalidade_Inspecao: l.finalidade, Grupos_Exame: [] }; FINALIDADES.set(k, f); }
+  let g = f.Grupos_Exame.find(x => x.Grupo_Exame === l.grupoExame);
+  if (!g) { g = { Grupo_Exame: l.grupoExame, Exames: [] }; f.Grupos_Exame.push(g); }
+  g.Exames.push({ Exame: l.exame, Condicao_Genero: l.condicaoGenero, Condicao_Idade_Minima: l.condicaoIdadeMinima, Observacoes: l.observacoes });
+}
 
 /** Exames do Anexo O que nunca geram guia. */
 const SEM_GUIA = new Set(['biometria', 'oftalmologia geral', 'exame toxicologico']);
@@ -65,11 +75,18 @@ const compararPtBr = (a: string, b: string) => a.localeCompare(b, 'pt-BR', { sen
  * Idade inválida (NaN) não libera exame com idade mínima.
  */
 /**
- * Finalidade do Anexo O equivalente à da IS: nome igual ou um apelido conhecido (utils/guiasExamesIS.ts —
- * ex.: "Deixar o SAM" → "Deixar o SAM, SMV, SMI ou SPG"). O app pode mandar ao servidor a escolhida pela IA.
+ * Finalidade(s) do Anexo O equivalente(s) à da IS: a própria finalidade (nomenclatura única), ou, se
+ * composta (ex.: "DEIXAR O SAM / VDF OU TR OU TI"), a união dos exames de cada parte reconhecida
+ * (utils/guiasExamesIS.ts, partesComExamesMinimos) — concatenados, não deduplicados: a dedupe final por
+ * sexo/idade acontece em examesDasGuias. Nenhuma parte reconhecida → undefined.
  */
-const finalidadeDoAnexo = (finalidade: string): FinalidadeAnexo | undefined =>
-  FINALIDADES.get(chave(finalidade)) ?? FINALIDADES.get(chave(casarFinalidadeAnexoO(finalidade) ?? ''));
+const finalidadeDoAnexo = (finalidade: string): FinalidadeAnexo | undefined => {
+  const partes = partesComExamesMinimos(finalidade);
+  const entradas = partes.map(p => FINALIDADES.get(chave(p))).filter((f): f is FinalidadeAnexo => !!f);
+  if (!entradas.length) return undefined;
+  if (entradas.length === 1) return entradas[0];
+  return { Finalidade_Inspecao: finalidade, Grupos_Exame: entradas.flatMap(e => e.Grupos_Exame) };
+};
 
 /** O nome é exatamente uma finalidade do Anexo O (valida a escolhida pela IA no app). */
 export const ehFinalidadeAnexoO = (nome: unknown): boolean => typeof nome === 'string' && FINALIDADES.has(chave(nome));

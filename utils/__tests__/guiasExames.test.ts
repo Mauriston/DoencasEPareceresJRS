@@ -19,13 +19,14 @@ describe('examesDasGuias', () => {
     expect(g[3].exames).toEqual(['Eletrocardiograma com 12 derivações']);
   });
 
-  it('feminino: laudo ginecológico, colpocitologia e mamografia só a partir dos 40', () => {
+  it('feminino: laudo ginecológico e mamografia só a partir dos 40 (colpocitologia, sem idade mínima)', () => {
     expect(exames('Controle trienal', 'Feminino', 39, 'Avaliações')).toEqual([
       'Audiometria', 'Exame odontológico geral', 'Laudo detalhado do exame físico ginecológico e de mamas emitido por especialista',
     ]);
     expect(exames('Controle trienal', 'Feminino', 39, 'Exames de imagem')).toEqual(['Radiografia de tórax PA e perfil']);
     expect(exames('Controle trienal', 'Feminino', 40, 'Exames de imagem')).toEqual(['Mamografia', 'Radiografia de tórax PA e perfil']);
-    expect(exames('Controle trienal', 'Feminino', 40, 'Outros exames')).toEqual(['Colpocitologia oncótica', 'Eletrocardiograma com 12 derivações']);
+    expect(exames('Controle trienal', 'Feminino', 39, 'Exames laboratoriais')).toContain('Colpocitologia oncótica');
+    expect(exames('Controle trienal', 'Feminino', 40, 'Outros exames')).toEqual(['Eletrocardiograma com 12 derivações']);
     expect(exames('Controle trienal', 'Feminino', 50, 'Exames laboratoriais')).not.toContain('PSA total');
   });
 
@@ -50,15 +51,15 @@ describe('examesDasGuias', () => {
     expect(lab.indexOf('Parasitológico das fezes')).toBeLessThan(lab.indexOf('Provas de atividade reumática'));
   });
 
-  it('Oftalmologia Especial vem depois do odontológico e antes do laudo ginecológico', () => {
-    expect(exames('Serviço com explosivos', 'Feminino', 30, 'Avaliações')).toEqual([
-      'Audiometria', 'Exame odontológico geral', 'Oftalmologia Especial',
+  it('Oftalmologia especial vem depois do odontológico e antes do laudo ginecológico', () => {
+    expect(exames('Controle Anual Para Serviço Com Propelentes Otto Fuel II e Explosivos', 'Feminino', 30, 'Avaliações')).toEqual([
+      'Audiometria', 'Exame odontológico geral', 'Oftalmologia especial',
       'Laudo detalhado do exame físico ginecológico e de mamas emitido por especialista',
     ]);
   });
 
   it('casa a finalidade com quebra de linha no JSON (limparNome) e sem diferença de acento/caixa', () => {
-    expect(examesDasGuias('Ingresso SAM / SMV (oriundos do meio civil)', 'Masculino', 20).length).toBeGreaterThan(0);
+    expect(examesDasGuias('Ingresso no SMV (oriundos do SMI)', 'Masculino', 20).length).toBeGreaterThan(0);
     expect(examesDasGuias('controle  TRIENAL', 'Masculino', 20).length).toBeGreaterThan(0);
   });
 
@@ -67,29 +68,26 @@ describe('examesDasGuias', () => {
     expect(examesDasGuias('IS para conclusão de Curso de Formação', 'Masculino', 40)).toEqual([]);
   });
 
-  it('Controle Anual Submarinista (Anexo Q, item 3.2 — controle em Imersão): exames mínimos', () => {
-    const g = examesDasGuias('Controle Anual Submarinista', 'Masculino', 45);
+  it('Missão Antártica: exames mínimos, com Teste ergométrico e Ecocardiograma liberados só a partir dos 40', () => {
+    const g = examesDasGuias('Missão Antártica', 'Masculino', 45);
     expect(g.map(x => x.grupo)).toEqual(['Exames laboratoriais', 'Avaliações', 'Exames de imagem', 'Outros exames']);
-    expect(g[0].exames).toEqual([
-      'Ácido úrico', 'Anti-HIV', 'Creatinina', 'EAS', 'Glicemia de jejum', 'Hemograma completo', 'Lipidograma',
-      'PSA total', 'Transaminases', 'Ureia',
+    expect(g[1].exames).toEqual(['Audiometria', 'Oftalmologia especial']);
+    expect(g[3].exames).toEqual([
+      'Ecocardiograma bidimensional com Doppler', 'Eletrocardiograma com 12 derivações', 'Eletroencefalograma', 'Teste ergométrico',
     ]);
-    expect(g[1].exames).toEqual(['Audiometria']);
-    expect(g[2].exames).toEqual(['Radiografia de tórax PA e perfil']);
-    expect(g[3].exames).toEqual(['Eletrocardiograma com 12 derivações', 'Teste ergométrico']);
-    // Sem PSA abaixo dos 40 anos, e com Teste ergométrico liberado só a partir dos 40.
-    expect(exames('Controle Anual Submarinista', 'Masculino', 30, 'Exames laboratoriais')).not.toContain('PSA total');
-    expect(exames('Controle Anual Submarinista', 'Masculino', 30, 'Outros exames')).toEqual(['Eletrocardiograma com 12 derivações']);
+    // Sem PSA abaixo dos 40 anos, e com Teste ergométrico/Ecocardiograma liberados só a partir dos 40.
+    expect(exames('Missão Antártica', 'Masculino', 30, 'Exames laboratoriais')).not.toContain('PSA total');
+    expect(exames('Missão Antártica', 'Masculino', 30, 'Outros exames')).toEqual(['Eletrocardiograma com 12 derivações', 'Eletroencefalograma']);
   });
 });
 
 describe('finalidadeTemExamesMinimos', () => {
   it('true para finalidades com exames que geram guia', () => {
     expect(finalidadeTemExamesMinimos('Controle trienal')).toBe(true);
-    expect(finalidadeTemExamesMinimos('Missão no exterior (< 3m c/ trienal OK)')).toBe(true);
+    expect(finalidadeTemExamesMinimos('Missão Antártica')).toBe(true);
   });
   it('false sem exames mínimos ou só com toxicológico', () => {
-    expect(finalidadeTemExamesMinimos('Término de incapacidade')).toBe(false);
+    expect(finalidadeTemExamesMinimos('Término de Restrições')).toBe(false);
     expect(finalidadeTemExamesMinimos('IS inopinada de avaliação toxicológica preventiva direcionada')).toBe(false);
     expect(finalidadeTemExamesMinimos('')).toBe(false);
   });
@@ -110,7 +108,7 @@ describe('idadeEm', () => {
 
 describe('paginasDasGuias', () => {
   it('uma página dos laboratoriais e uma por exame nos demais grupos', () => {
-    const p = paginasDasGuias(examesDasGuias('Serviço com explosivos', 'Feminino', 45));
+    const p = paginasDasGuias(examesDasGuias('Controle Anual Para Serviço Com Propelentes Otto Fuel II e Explosivos', 'Feminino', 45));
     expect(p[0].tipo).toBe('laboratoriais');
     expect(p.map(x => x.tipo).slice(1, 5)).toEqual(['audiometria', 'odontologico', 'oftalmologiaEspecial', 'ginecologico']);
     expect(p.slice(5).every(x => x.tipo === 'exame' && x.exames.length === 1)).toBe(true);

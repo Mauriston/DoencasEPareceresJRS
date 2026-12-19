@@ -1,12 +1,16 @@
 // Ficheiro: utils/guiasExamesIS.ts
 // Regras puras do lado do app para as guias de exames da IS (as regras dos exames em si — quais exames
 // por finalidade, sexo e idade — são de utils/guiasExames.ts, pacote A, e o servidor recalcula):
-//  - casar a finalidade da IS (public/finalidadesIS.json) com a do Anexo O (data/anexoOExamesMinimos.json):
-//    nome igual (sem acento/espaço extra) ou um apelido conhecido; quando não casa e o grupo pode ter
-//    exames mínimos, o app pergunta ao Gemini (services/guiasExamesIA.ts);
+//  - casar a finalidade da IS (data/finalidades.json) com a do Anexo O (data/examesMinimos.json): a
+//    nomenclatura é única (planilha DGPM-406/SINAIS), então o "casamento" é apenas reconhecer a
+//    finalidade (ou, se composta, alguma de suas partes) no catálogo; quando não reconhece, o app
+//    pergunta ao Gemini (services/guiasExamesIA.ts);
 //  - caixa "Guias entregues ao inspecionado?": o patch da IS ao marcar/desmarcar e o texto da entrega;
 //  - situação do card "Guias de exames" no detalhe da IS e o texto do botão de e-mail.
-import examesData from '../data/anexoOExamesMinimos.json';
+import finalidadesData from '../data/finalidades.json';
+import examesMinimosData from '../data/examesMinimos.json';
+import { partesDaFinalidade } from './finalidadesCompostas';
+import { servicoNoLaudo } from './destinatariosIS';
 import type { StatusIS } from './inspecoes';
 
 const limpar = (s: string) => String(s || '').replace(/\s+/g, ' ').trim();
@@ -14,38 +18,56 @@ const limpar = (s: string) => String(s || '').replace(/\s+/g, ' ').trim();
 export const chaveFinalidade = (s: string): string =>
   limpar(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9<>/(),+-]+/g, ' ').replace(/\s+/g, ' ').trim();
 
-/** Nomes das finalidades do Anexo O (sem as quebras de linha do JSON), na ordem da página Exames mínimos. */
-export const FINALIDADES_ANEXO_O: string[] = (examesData as { Finalidades_Inspecao: { Finalidade_Inspecao: string }[] }[])
-  .flatMap(g => g.Finalidades_Inspecao.map(f => limpar(f.Finalidade_Inspecao)));
+/** Nomes de todas as finalidades do catálogo (planilha DGPM-406/SINAIS). */
+const NOMES_CATALOGO: string[] = (finalidadesData as { finalidade: string }[]).map(f => f.finalidade);
+const CHAVES_CATALOGO = new Set(NOMES_CATALOGO.map(chaveFinalidade));
 
-/** Finalidades da IS com nome diferente do Anexo O (chave da IS → nome no Anexo O). */
-const APELIDOS: Record<string, string> = {
-  'deixar o sam': 'Deixar o SAM, SMV, SMI ou SPG',
-  'deixar o smv': 'Deixar o SAM, SMV, SMI ou SPG',
-  'deixar o smi': 'Deixar o SAM, SMV, SMI ou SPG',
-  'deixar o spg': 'Deixar o SAM, SMV, SMI ou SPG',
-  'ingresso no smv (oriundos do smi)': 'Engajamento e Ingresso no SMV (oriundos do SMI)',
-  'engajamento': 'Engajamento e Ingresso no SMV (oriundos do SMI)',
+/** Nomes das finalidades com exames mínimos no Anexo O, na ordem de aparição na planilha. */
+export const FINALIDADES_ANEXO_O: string[] = Array.from(
+  new Set((examesMinimosData as { finalidade: string }[]).map(e => e.finalidade)),
+);
+const CHAVES_COM_EXAMES = new Set(FINALIDADES_ANEXO_O.map(chaveFinalidade));
+
+/** Finalidade "Término de Incapacidade" padrão, usada na união de exames das compostas "... / VDF OU TR OU TI". */
+export const FINALIDADE_TI_PADRAO = 'TÉRMINO DE INCAPACIDADE';
+
+/**
+ * Partes (da finalidade, simples ou composta) que têm exames mínimos no Anexo O.
+ * Composta: decompõe e mantém só as partes catalogadas; quando alguma parte cita "TI" (Término de
+ * Incapacidade, ex.: "VDF OU TR OU TI"), inclui também os exames de Término de Incapacidade — só TI,
+ * entre VDF/TR/TI, tem exames mínimos próprios no Anexo O.
+ */
+export const partesComExamesMinimos = (finalidade: string): string[] => {
+  const partes = partesDaFinalidade(finalidade);
+  const encontradas = partes.filter(p => CHAVES_COM_EXAMES.has(chaveFinalidade(p)));
+  const temTokenTI = partes.some(p => /\bti\b/i.test(p)) && CHAVES_COM_EXAMES.has(chaveFinalidade(FINALIDADE_TI_PADRAO));
+  if (temTokenTI && !encontradas.some(p => chaveFinalidade(p) === chaveFinalidade(FINALIDADE_TI_PADRAO))) {
+    encontradas.push(FINALIDADE_TI_PADRAO);
+  }
+  return encontradas;
 };
 
-/** Grupos de finalidade sem exames mínimos no Anexo O: não geram guia e não perguntam à IA. */
-export const GRUPOS_SEM_EXAMES_MINIMOS = ['Verificações e Términos', 'Benefícios', 'Justiça e Disciplina'];
+/** Finalidade do Anexo O equivalente à da IS (nomenclatura única); null quando nenhuma parte tem exames mínimos. */
+export const casarFinalidadeAnexoO = (finalidade: string): string | null =>
+  partesComExamesMinimos(finalidade).length ? limpar(finalidade) : null;
 
-/** Finalidade do Anexo O equivalente à da IS sem IA (nome igual ou apelido); null quando não casa. */
-export const casarFinalidadeAnexoO = (finalidade: string): string | null => {
-  const k = chaveFinalidade(finalidade);
-  if (!k) return null;
-  const igual = FINALIDADES_ANEXO_O.find(f => chaveFinalidade(f) === k);
-  return igual ?? APELIDOS[k] ?? null;
+/** A finalidade (ou alguma de suas partes, se composta) é reconhecida no catálogo da planilha DGPM-406/SINAIS. */
+export const finalidadeReconhecida = (finalidade: string): boolean =>
+  partesDaFinalidade(finalidade).some(p => CHAVES_CATALOGO.has(chaveFinalidade(p)));
+
+/**
+ * Precisa da IA para achar a finalidade do Anexo O: a finalidade (texto livre, de IS antigas ou
+ * divergente do catálogo) não é reconhecida. O parâmetro grupoFinalidade é mantido só por
+ * compatibilidade com chamadas existentes; não é mais usado (a nomenclatura agora é única).
+ */
+export const precisaIdentificarFinalidade = (finalidade: string, _grupoFinalidade?: string): boolean =>
+  !finalidadeReconhecida(finalidade) && !!limpar(finalidade);
+
+/** Nome da finalidade "Deixar o SAM/SMV/SMI/SPG" usada nas guias INCDEF, conforme o serviço citado no laudo. */
+export const finalidadeAnexoOIncdef = (laudo: string): string => {
+  const servico = servicoNoLaudo(limpar(laudo));
+  return `DEIXAR O ${servico || 'SAM'}`;
 };
-
-/** O grupo da finalidade pode ter exames mínimos (só então vale perguntar à IA). */
-export const grupoPodeTerExames = (grupoFinalidade: string | undefined): boolean =>
-  !GRUPOS_SEM_EXAMES_MINIMOS.some(g => chaveFinalidade(g) === chaveFinalidade(grupoFinalidade || ''));
-
-/** Precisa da IA para achar a finalidade do Anexo O: não casou sem IA e o grupo pode ter exames. */
-export const precisaIdentificarFinalidade = (finalidade: string, grupoFinalidade?: string): boolean =>
-  !casarFinalidadeAnexoO(finalidade) && grupoPodeTerExames(grupoFinalidade) && !!limpar(finalidade);
 
 // ---------------------------------------------------------------- dados do inspecionado
 
@@ -176,10 +198,7 @@ export const mensagemEnvioGuias = (isNumero: number | string, r: { paraInspecion
 /** Prazo do e-mail de abertura (item 2.1.2, alíneas b e c, da DGPM-406), para o resumo do dialog. */
 export const prazoAberturaIS = (p: { grupoFinalidade?: string; comExamesMinimos: boolean; dataAbertura: string }): string => {
   const data = dataBrCurta(p.dataAbertura);
-  if (chaveFinalidade(p.grupoFinalidade || '') === chaveFinalidade('Benefícios')) return `60 dias a partir de ${data} para agendar a IS.`;
+  if (chaveFinalidade(p.grupoFinalidade || '') === chaveFinalidade('BENEFÍCIOS')) return `60 dias a partir de ${data} para agendar a IS.`;
   if (p.comExamesMinimos) return `7 dias úteis a partir de ${data} para comparecer à JRS e obter as guias dos exames.`;
   return `7 dias úteis a partir de ${data} para agendar a IS.`;
 };
-
-/** Guias INCDEF: VDF/Término de Incapacidade com "Incapaz definitivamente para o SAM" usam os exames de "Deixar o SAM". */
-export const FINALIDADE_ANEXO_O_INCDEF = 'Deixar o SAM, SMV, SMI ou SPG';

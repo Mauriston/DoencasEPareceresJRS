@@ -13,7 +13,7 @@ import type { SexoInspecionado } from './firestoreMilitares';
 import { finalidadeTemExamesMinimos, idadeEm } from '../utils/guiasExames';
 import { logErroSeguro } from '../utils/logSeguro';
 import {
-  FINALIDADES_ANEXO_O, casarFinalidadeAnexoO, grupoPodeTerExames, primeiroNome,
+  FINALIDADES_ANEXO_O, casarFinalidadeAnexoO, finalidadeReconhecida, primeiroNome,
 } from '../utils/guiasExamesIS';
 
 const NENHUMA = 'NENHUMA';
@@ -66,7 +66,7 @@ export const identificarDadosGuias = async (p: {
   const base = { sexo: p.sexo, idade: Number.isFinite(idade) ? idade : undefined };
   const porNome = casarFinalidadeAnexoO(p.finalidade);
   if (porNome) return { ...base, finalidadeAnexoO: porNome, origem: 'nome', temExames: finalidadeTemExamesMinimos(porNome) };
-  if (!grupoPodeTerExames(p.grupoFinalidade)) return { ...base, finalidadeAnexoO: null, origem: 'grupo_sem_exames', temExames: false };
+  if (!finalidadeReconhecida(p.finalidade)) return { ...base, finalidadeAnexoO: null, origem: 'grupo_sem_exames', temExames: false };
 
   const j = await perguntarFinalidade(p.finalidade, p.grupoFinalidade || '', base.sexo, base.idade);
   const escolhida = FINALIDADES_ANEXO_O.find(f => f === j.finalidade) ?? null;
