@@ -1,26 +1,22 @@
 // Ficheiro: utils/finalidadesCompostas.ts
 // Finalidades compostas do SINAIS (uma só finalidade no SINAIS, várias partes, um laudo por parte):
-// "DEIXAR O SAM / VDF OU TR OU TI", "ENGAJAMENTO / DEIXAR O SMI / VDF OU TR"…
-// Aparecem no menu de finalidades num grupo próprio (carregarFinalidadesIS acrescenta), mas as regras da IS
-// (CID, restrições, duração da entrevista) são as do grupo Verificações e Términos (VDF/TR/TI).
-import type { FinalidadeIS } from './corposQuadros';
+// "DEIXAR O SAM / VDF OU TR OU TI", "ENGAJAMENTO / DEIXAR O SMI / VDF OU TR"… Vêm de data/finalidades.json
+// (tipo === "Finalidade Composta", planilha "Finalidades" do DGPM-406/SINAIS) — cada composta já aparece no
+// grupo (grupo_finalidade) a que pertence, junto com as demais finalidades do grupo. As regras da IS (CID,
+// restrições, duração da entrevista) são sempre as do grupo VERIFICAÇÕES & TÉRMINOS (VDF/TR/TI), qualquer
+// que seja o grupo de menu da composta.
+import finalidadesData from '../data/finalidades.json';
 
-export const GRUPO_COMPOSTAS = 'Finalidades compostas';
-export const GRUPO_REGRAS_COMPOSTAS = 'Verificações e Términos';
+export const GRUPO_REGRAS_COMPOSTAS = 'VERIFICAÇÕES & TÉRMINOS';
 
-export const FINALIDADES_COMPOSTAS: FinalidadeIS[] = ([
-  { nome: 'Controle trienal / VDF ou TR', amp: 'JRS', vinculos: ['Carreira', 'Temporário'] },
-  { nome: 'Deixar o SAM / VDF ou TR ou TI', amp: 'JRS', vinculos: ['Carreira'] },
-  { nome: 'Deixar o SMI / VDF ou TR ou TI', amp: 'JRS', vinculos: ['Temporário'] },
-  { nome: 'Deixar o SMV / VDF ou TR ou TI', amp: 'JRS', vinculos: ['Temporário'] },
-  { nome: 'Deixar o SPG / VDF ou TR ou TI', amp: 'JRS', vinculos: ['Carreira', 'Temporário'] },
-  { nome: 'Engajamento / Deixar o SMI / VDF ou TR', amp: 'JRS', vinculos: ['Temporário'] },
-] as FinalidadeIS[]).map(f => ({ ...f, grupoRegras: GRUPO_REGRAS_COMPOSTAS }));
+interface FinalidadeRow { grupoFinalidade: string; tipo: string; finalidade: string; amp: string[]; vinculo: string[] }
 
-const POR_NOME = new Map(FINALIDADES_COMPOSTAS.map(f => [f.nome, f]));
+const NOMES_COMPOSTAS = new Set(
+  (finalidadesData as FinalidadeRow[]).filter(r => r.tipo === 'Finalidade Composta').map(r => r.finalidade),
+);
 
-export const ehFinalidadeComposta = (nome: string): boolean => POR_NOME.has(nome);
+export const ehFinalidadeComposta = (nome: string): boolean => NOMES_COMPOSTAS.has(nome);
 
 /** Partes da finalidade (cada uma com o seu laudo): a composta dividida em " / "; a simples, ela mesma. */
 export const partesDaFinalidade = (nome: string): string[] =>
-  POR_NOME.has(nome) ? nome.split(' / ').map(s => s.trim()).filter(Boolean) : [nome];
+  ehFinalidadeComposta(nome) ? nome.split(' / ').map(s => s.trim()).filter(Boolean) : [nome];

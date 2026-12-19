@@ -1,0 +1,980 @@
+[
+  {
+    "finalidade": "BENEFÍCIO - AUXÍLIO INVALIDEZ DE ANISTIADO POLÍTICO",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM ou CPesFN",
+    "destinatarioInfo": "SVPM"
+  },
+  {
+    "finalidade": "BENEFÍCIO - AUXÍLIO-INVALIDEZ DE MILITAR INATIVO",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM ou CPesFN",
+    "destinatarioInfo": "SVPM"
+  },
+  {
+    "finalidade": "BENEFÍCIO - CONCESSÃO DE AUXÍLIO PRÉ-ESCOLAR",
+    "vinculo": [
+      "Inativo",
+      "Dependente"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM-BSB",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "BENEFÍCIO - DEPENDÊNCIA DE FAMILIAR DE MILITAR",
+    "vinculo": [
+      "Dependente (ativa)"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "OM do militar",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "BENEFÍCIO - DEPENDÊNCIA DE FAMILIAR DE MILITAR",
+    "vinculo": [
+      "Dependente (inativo)"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "CPesFN ou SVPM ou OMAC",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "BENEFÍCIO - ISENÇÃO DE PAGAMENTO DE IMPOSTO DE RENDA - CIVIL",
+    "vinculo": [
+      "Inativo",
+      "Pensionista"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM-BSB",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "BENEFÍCIO - ISENÇÃO DE PAGAMENTO DE IMPOSTO DE RENDA - MILITAR",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM ou CPesFN",
+    "destinatarioInfo": "SVPM"
+  },
+  {
+    "finalidade": "BENEFÍCIO - PENSÃO CIVIL PARA PARENTE OU BENEFICIÁRIO INVÁLIDO",
+    "vinculo": [
+      "Dependente"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM-BSB",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "BENEFÍCIO - PENSÃO DE EX-COMBATENTE PARA BENEFICIÁRIO INVÁLIDO",
+    "vinculo": [
+      "Dependente"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "SVPM",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "BENEFÍCIO - PENSÃO ESPECIAL À VIÚVA DE CIVIL",
+    "vinculo": [
+      "Pensionista"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM-BSB",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "BENEFÍCIO - PENSÃO ESPECIAL À VIÚVA DE MILITAR",
+    "vinculo": [
+      "Pensionista"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "SVPM",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "BENEFÍCIO - PENSÃO MILITAR PARA PARENTE OU BENEFICIÁRIO INVÁLIDO",
+    "vinculo": [
+      "Dependente (inativo)"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "CPesFN ou SVPM ou OMAC",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "BENEFÍCIO - PREEXISTÊNCIA DE DOENÇA ESPECIFICADA EM LEI - CIVIL",
+    "vinculo": [
+      "Inativo",
+      "Pensionista"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM-BSB",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "BENEFÍCIO - PREEXISTÊNCIA DE DOENÇA ESPECIFICADA EM LEI - MILITAR",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM ou CPesFN",
+    "destinatarioInfo": "SVPM"
+  },
+  {
+    "finalidade": "BENEFÍCIO - PREEXISTÊNCIA DE DOENÇA ESPECIFICADA EM LEI - MILITAR",
+    "vinculo": [
+      "Pensionista"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "SVPM",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "BENEFÍCIO - PREEXISTÊNCIA DE INCAPACIDADE DEFINITIVA PARA O SAM - MILITAR",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM ou CPesFN",
+    "destinatarioInfo": "SVPM"
+  },
+  {
+    "finalidade": "BENEFÍCIO - PREEXISTÊNCIA DE INVALIDEZ",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM ou CPesFN",
+    "destinatarioInfo": "SVPM"
+  },
+  {
+    "finalidade": "BENEFÍCIO - PREEXISTÊNCIA DE INVALIDEZ",
+    "vinculo": [
+      "Pensionista"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "SVPM",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "BENEFÍCIO - REFORMA DE MILITAR RM1",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM ou CPesFN",
+    "destinatarioInfo": "SVPM"
+  },
+  {
+    "finalidade": "BENEFÍCIO - REV DE REFORMA RELACIONADA ACIDENTE OU DOENÇA ADQUIRIDA EM SERVIÇO",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM ou CPesFN",
+    "destinatarioInfo": "SVPM"
+  },
+  {
+    "finalidade": "BENEFÍCIO - REVERSÃO AO SPG",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "BENEFÍCIO - REVISÃO DE PROVENTOS DE SERVIDOR CIVIL",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM-BSB",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "BENEFÍCIO - REVISÃO DE REFORMA POR IDADE LIMITE",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM ou CPesFN",
+    "destinatarioInfo": "SVPM"
+  },
+  {
+    "finalidade": "BENEFÍCIO - REVISÃO DE REFORMA POR INCAPACIDADE DEFINITIVA PARA O SAM OU INVALIDEZ",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM ou CPesFN",
+    "destinatarioInfo": "SVPM"
+  },
+  {
+    "finalidade": "BENEFÍCIO - REVISÃO DE REFORMA RELACIONADA A SIDA",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM ou CPesFN",
+    "destinatarioInfo": "SVPM"
+  },
+  {
+    "finalidade": "BENEFÍCIO - SALÁRIO-FAMÍLIA DE SERVIDOR CIVIL",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM-BSB",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "BENEFÍCIO - VERIFICAÇÃO POST-MORTEM DE EX-MILITAR DA ATIVA",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM ou CPesFN",
+    "destinatarioInfo": "SVPM"
+  },
+  {
+    "finalidade": "BENEFÍCIO - VERIFICAÇÃO POST-MORTEM DE EX-SERVIDOR CIVIL",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DPM-BSB",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "CONCESSÃO DO HORÁRIO ESPECIAL SERVIDOR CIVIL E DEPENDENTES",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "OM de Origem",
+    "destinatarioInfo": "DPCvM"
+  },
+  {
+    "finalidade": "CONTROLE ANUAL DE PRAÇA DE MÁQUINAS",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "CONTROLE ANUAL PARA SERVIÇO COM PROPELENTES OTTO FUEL II E EXPLOSIVOS",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "CONTROLE DE OPERADORES DE REATORES NUCLEARES - CIVIL",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DSM",
+    "destinatarioInfo": "Órgão de Pessoal, OM de Origem"
+  },
+  {
+    "finalidade": "CONTROLE DE OPERADORES DE REATORES NUCLEARES - MILITAR",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DSM",
+    "destinatarioInfo": "Órgão de Pessoal, OM de Origem"
+  },
+  {
+    "finalidade": "CONTROLE SEMESTRAL - CIVIL",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DSM",
+    "destinatarioInfo": "Órgão de Pessoal, OM de Origem"
+  },
+  {
+    "finalidade": "CONTROLE SEMESTRAL DE MANIPULAÇÃO DE ADM TERAPIA ANTI-NEOPLÁSICA - MILITAR",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DSM",
+    "destinatarioInfo": "Órgão de Pessoal, OM de Origem"
+  },
+  {
+    "finalidade": "CONTROLE SEMESTRAL DE MANIPULAÇÃO DE ADM TERAPIA ANTI-NEOPLÁSICA - MILITAR",
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DSM",
+    "destinatarioInfo": "Órgão de Pessoal, OM de Origem"
+  },
+  {
+    "finalidade": "CONTROLE SEMESTRAL DE RAIO-X - CIVIL",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DSM",
+    "destinatarioInfo": "Órgão de Pessoal, OM de Origem"
+  },
+  {
+    "finalidade": "CONTROLE SEMESTRAL DE RAIO-X - MILITAR",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DSM",
+    "destinatarioInfo": "Órgão de Pessoal, OM de Origem"
+  },
+  {
+    "finalidade": "CONTROLE SEMESTRAL DE RAIO-X - MILITAR",
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DSM",
+    "destinatarioInfo": "Órgão de Pessoal, OM de Origem"
+  },
+  {
+    "finalidade": "CONTROLE TRIENAL",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "DEIXAR O SAM",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "DEIXAR O SAM NO EXTERIOR",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "DEIXAR O SMI",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "DEIXAR O SMV",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "DPM, OM de Origem"
+  },
+  {
+    "finalidade": "DEIXAR O SPG",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "ENGAJAMENTO",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "JUSTIÇA E DISCIPLINA - CONSELHO DE DISCIPLINA",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal",
+    "destinatarioInfo": "OM de Origem, Demais OM relacionadas no Ofício de apresentação"
+  },
+  {
+    "finalidade": "JUSTIÇA E DISCIPLINA - CONSELHO DE DISCIPLINA",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "OM de Origem, Demais OM relacionadas no Ofício de apresentação"
+  },
+  {
+    "finalidade": "JUSTIÇA E DISCIPLINA - CONSELHO DE JUSTIFICAÇÃO",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal",
+    "destinatarioInfo": "OM de Origem, Demais OM relacionadas no Ofício de apresentação"
+  },
+  {
+    "finalidade": "JUSTIÇA E DISCIPLINA - CONSELHO DE JUSTIFICAÇÃO",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "OM de Origem, Demais OM relacionadas no Ofício de apresentação"
+  },
+  {
+    "finalidade": "JUSTIÇA E DISCIPLINA - INQUÉRITO POLICIAL MILITAR",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal",
+    "destinatarioInfo": "OM de Origem, Demais OM relacionadas no Ofício de apresentação"
+  },
+  {
+    "finalidade": "JUSTIÇA E DISCIPLINA - INQUÉRITO POLICIAL MILITAR",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "OM de Origem, Demais OM relacionadas no Ofício de apresentação"
+  },
+  {
+    "finalidade": "LICENÇA PARA TRATAMENTO DE PESSOA DA FAMÍLIA",
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "SDP",
+    "destinatarioInfo": "Órgão de Pessoal, OM de Origem"
+  },
+  {
+    "finalidade": "LOCALIDADE COM DEFICIÊNCIA EM ASSISTÊNCIA SANITÁRIA",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "MISSÃO ADMINISTRATIVA ATÉ 3 MESES",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "MISSÃO ADMINISTRATIVA SUPERIOR A 3 MESES",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "MISSÃO ANTÁRTICA",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "SECIRM",
+    "destinatarioInfo": "Órgão de Pessoal, OM de Origem"
+  },
+  {
+    "finalidade": "MISSÃO EXTERIOR ATÉ 3 MESES",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "MISSÃO NO EXTERIOR SUPERIOR A 3 MESES",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "PRORROGAÇÃO SMV",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "DPM, OM de Origem"
+  },
+  {
+    "finalidade": "READAPTAÇÃO FUNCIONAL",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "REDISTRIBUIÇÃO",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "REENGAJAMENTO PARA SMV",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "REINTEGRAÇÃO AO SPG",
+    "vinculo": [
+      "Outros"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "SELEÇÃO COMPLEMENTAR DE OPERADORES DE REATORES NUCLEARES",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DSM",
+    "destinatarioInfo": "Órgão de Pessoal, OM de Origem"
+  },
+  {
+    "finalidade": "SELEÇÃO PARA C-ESP-CA",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "SELEÇÃO PARA C-ESP-CE",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "SELEÇÃO PARA C-ESP-CN",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "SELEÇÃO PARA C-ESP-MA",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "SELEÇÃO PARA C-ESP-MO",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "SELEÇÃO PARA C-ESP-MP",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "SELEÇÃO PARA C-ESP-MU",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "SELEÇÃO PARA C-ESP-OS",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "SELEÇÃO PARA C-ESP-SI",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "SELEÇÃO PRELIMINAR DE OPERADORES DE REATORES NUCLEARES",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "DSM",
+    "destinatarioInfo": "Órgão de Pessoal, OM de Origem"
+  },
+  {
+    "finalidade": "TAREFA POR TEMPO CERTO",
+    "vinculo": [
+      "Inativo"
+    ],
+    "laudo": "Any",
+    "destinatarioPara": "OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "TÉRMINO DE INCAPACIDADE",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Apto para o SAM",
+    "destinatarioPara": "Órgão de Pessoal",
+    "destinatarioInfo": "SDP, OM de Origem"
+  },
+  {
+    "finalidade": "TÉRMINO DE INCAPACIDADE",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Apto para o SAM com restrições",
+    "destinatarioPara": "Órgão de Pessoal",
+    "destinatarioInfo": "SDP, OM de Origem"
+  },
+  {
+    "finalidade": "TÉRMINO DE INCAPACIDADE",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Incapaz definitivamente para o SAM",
+    "destinatarioPara": "Órgão de Pessoal",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "TÉRMINO DE INCAPACIDADE",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Apto para o SMV",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "DPM, OM de Origem"
+  },
+  {
+    "finalidade": "TÉRMINO DE INCAPACIDADE",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Apto para o SMV com restrições",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "DPM, OM de Origem"
+  },
+  {
+    "finalidade": "TÉRMINO DE INCAPACIDADE",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Incapaz definitivamente para o SAM com amparo legal",
+    "destinatarioPara": "DN + DPM",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "TÉRMINO DE INCAPACIDADE",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Incapaz temporariamente para o SMV",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "DPM, OM de Origem"
+  },
+  {
+    "finalidade": "TÉRMINO DE INCAPACIDADE - CIVIL",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Apto para o SPG",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "TÉRMINO DE INCAPACIDADE - CIVIL",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Apto para o SPG com restrições",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "TÉRMINO DE RESTRIÇÕES",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Apto para o SAM",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "TÉRMINO DE RESTRIÇÕES",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Apto para o SAM com restrições",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": "SDP, OM de Origem"
+  },
+  {
+    "finalidade": "TÉRMINO DE RESTRIÇÕES",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Apto para o SAM com restrições (...) em prorrogação...",
+    "destinatarioPara": "Órgão de Pessoal, OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "TÉRMINO DE RESTRIÇÕES",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Apto para o SMV",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "DPM, OM de Origem"
+  },
+  {
+    "finalidade": "TÉRMINO DE RESTRIÇÕES",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Apto para o SMV com restrições",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "DPM, OM de Origem"
+  },
+  {
+    "finalidade": "TÉRMINO DE RESTRIÇÕES - CIVIL",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Apto para o SPG",
+    "destinatarioPara": "Órgão de Pessoal + OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "TÉRMINO DE RESTRIÇÕES - CIVIL",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Apto para o SPG com restrições",
+    "destinatarioPara": "Órgão de Pessoal + OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Apto para o SAM",
+    "destinatarioPara": "Órgão de Pessoal",
+    "destinatarioInfo": "SDP, OM de Origem"
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Apto para o SAM com restrições",
+    "destinatarioPara": "Órgão de Pessoal",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Incapaz definitivamente para a especialidade",
+    "destinatarioPara": "Órgão de Pessoal",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Incapaz definitivamente para o SAM",
+    "destinatarioPara": "Órgão de Pessoal",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Incapaz temporariamente para o SAM",
+    "destinatarioPara": "SDP",
+    "destinatarioInfo": "Órgão de Pessoal, OM de Origem"
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Apto para o SMV",
+    "destinatarioPara": "SDP",
+    "destinatarioInfo": "DPM, OM de Origem"
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Apto para o SMV com restrições",
+    "destinatarioPara": "SDP",
+    "destinatarioInfo": "DPM, OM de Origem"
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Incapaz temporariamente para o SMV",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "DPM, OM de Origem"
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SERVIDOR CIVIL",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Incapaz definitivamente para o SPG",
+    "destinatarioPara": "Órgão de Pessoal",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SERVIDOR CIVIL",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Apto para o SPG com restrições",
+    "destinatarioPara": "Órgão de Pessoal + OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SERVIDOR CIVIL",
+    "vinculo": [
+      "Carreira"
+    ],
+    "laudo": "Incapaz temporariamente para o SPG",
+    "destinatarioPara": "OM de Origem",
+    "destinatarioInfo": null
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SMI",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Apto A",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SMI",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Incapaz B1",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SMI",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Incapaz B2",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SMI",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Incapaz C",
+    "destinatarioPara": "DN",
+    "destinatarioInfo": "OM de Origem"
+  },
+  {
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SMI",
+    "vinculo": [
+      "Temporário"
+    ],
+    "laudo": "Incapaz definitivamente para o SAM com amparo legal",
+    "destinatarioPara": "DN + DPM",
+    "destinatarioInfo": "Servidor Civil"
+  }
+]

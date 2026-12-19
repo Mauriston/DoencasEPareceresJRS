@@ -1,0 +1,1715 @@
+[
+  {
+    "grupoFinalidade": "(RE)ENGAJAMENTOS",
+    "tipo": "Finalidade Composta",
+    "finalidade": "ENGAJAMENTO / DEIXAR O SMI / VDF OU TR",
+    "amp": [
+      "JRS",
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "(RE)ENGAJAMENTOS",
+    "tipo": "Finalidade Composta",
+    "finalidade": "REENG. / C-ESP",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "(RE)ENGAJAMENTOS",
+    "tipo": "Finalidade Composta",
+    "finalidade": "REENG. / DEIXAR O SAM",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "(RE)ENGAJAMENTOS",
+    "tipo": "Finalidade Composta",
+    "finalidade": "REENG. / DEIXAR O SAM NO EXTERIOR",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "(RE)ENGAJAMENTOS",
+    "tipo": "Finalidade Composta",
+    "finalidade": "REENG. PARA SMV / DEIXAR O SMV",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "(RE)ENGAJAMENTOS",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "ENGAJAMENTO",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "(RE)ENGAJAMENTOS",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "REENGAJAMENTO",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "(RE)ENGAJAMENTOS",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "REENGAJAMENTO PARA SMV",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - AUXÍLIO INVALIDEZ DE ANISTIADO POLÍTICO",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - AUXÍLIO-INVALIDEZ DE MILITAR INATIVO",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - CONCESSÃO DE AUXÍLIO PRÉ-ESCOLAR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo",
+      "Dependente"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - DEPENDÊNCIA DE FAMILIAR DE MILITAR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Dependente"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - ISENÇÃO DE PAGAMENTO DE IMPOSTO DE RENDA - CIVIL",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo",
+      "Pensionista"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - ISENÇÃO DE PAGAMENTO DE IMPOSTO DE RENDA - MILITAR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - PENSÃO CIVIL PARA PARENTE OU BENEFICIÁRIO INVÁLIDO",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Dependente"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - PENSÃO DE EX-COMBATENTE PARA BENEFICIÁRIO INVÁLIDO",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Dependente"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - PENSÃO ESPECIAL À VIÚVA DE CIVIL",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Pensionista"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - PENSÃO ESPECIAL À VIÚVA DE MILITAR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Pensionista"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - PENSÃO MILITAR PARA PARENTE OU BENEFICIÁRIO INVÁLIDO",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Dependente"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - PREEXISTÊNCIA DE DOENÇA ESPECIFICADA EM LEI - CIVIL",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo",
+      "Pensionista"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - PREEXISTÊNCIA DE DOENÇA ESPECIFICADA EM LEI - MILITAR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo",
+      "Pensionista"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - PREEXISTÊNCIA DE INCAPACIDADE DEFINITIVA PARA O SAM - MILITAR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - PREEXISTÊNCIA DE INVALIDEZ",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo",
+      "Pensionista"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - REFORMA DE MILITAR RM1",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - REV DE REFORMA RELACIONADA ACIDENTE OU DOENÇA ADQUIRIDA EM SERVIÇO",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - REVERSÃO AO SPG",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - REVISÃO DE PROVENTOS DE SERVIDOR CIVIL",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - REVISÃO DE REFORMA POR IDADE LIMITE",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - REVISÃO DE REFORMA POR INCAPACIDADE DEFINITIVA PARA O SAM OU INVALIDEZ",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - REVISÃO DE REFORMA RELACIONADA A SIDA",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - SALÁRIO-FAMÍLIA DE SERVIDOR CIVIL",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - VERIFICAÇÃO POST-MORTEM DE EX-MILITAR DA ATIVA",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo"
+    ]
+  },
+  {
+    "grupoFinalidade": "BENEFÍCIOS",
+    "tipo": "Finalidade",
+    "finalidade": "BENEFÍCIO - VERIFICAÇÃO POST-MORTEM DE EX-SERVIDOR CIVIL",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Inativo"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "CONTROLE ANUAL / VDF OU TR",
+    "amp": [
+      "JRS",
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "CONTROLE ANUAL PCA MAQ / VDF OU TR",
+    "amp": [
+      "JRS",
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "CONTROLE BIENAL / VDF OU TR",
+    "amp": [
+      "JRS",
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "CONTROLE PERIODICO / VDF OU TR",
+    "amp": [
+      "JRS",
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "CONTROLE SEMESTRAL (CIVIL) / VDF OU TR",
+    "amp": [
+      "JRS",
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "CONTROLE SEMESTRAL RX (CIVIL) / VDF OU TR",
+    "amp": [
+      "JRS",
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "CONTROLE SEMESTRAL RX (MILITAR) / VDF OU TR",
+    "amp": [
+      "JRS",
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "CONTROLE TRIENAL / VDF OU TR",
+    "amp": [
+      "JRS",
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "CONTROLE TRIENAL NO EXTERIOR / VDF OU TR",
+    "amp": [
+      "JRS",
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "CONTROLE ANUAL",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "CONTROLE ANUAL DE PRAÇA DE MÁQUINAS",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "CONTROLE ANUAL PARA PORT. DE CONDIÇÃO PREVISTA EM PORTARIA DO MD",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "CONTROLE ANUAL PARA SERVIÇO COM PROPELENTES OTTO FUEL II E EXPLOSIVOS",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "CONTROLE BIENAL",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "CONTROLE DE OPERADORES DE REATORES NUCLEARES - CIVIL",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "CONTROLE DE OPERADORES DE REATORES NUCLEARES - MILITAR",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "CONTROLE PERIÓDICO",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "CONTROLE SEMESTRAL - CIVIL",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "CONTROLE SEMESTRAL DE MANIPULAÇÃO DE ADM TERAPIA ANTI-NEOPLÁSICA - MILITAR",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "CONTROLE SEMESTRAL DE RAIO-X - CIVIL",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "CONTROLE SEMESTRAL DE RAIO-X - MILITAR",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "CONTROLES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "CONTROLE TRIENAL",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO DE CAPELÃES NAVAIS DO CORPO AUXILIAR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Temporário",
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NA EAM",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Temporário",
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NA EFOMM",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Temporário",
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NA EN",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Temporário",
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NO CAP",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Temporário",
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NO CF-SG-MU",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Temporário",
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NO CFSD-FN",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Temporário",
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NO CN",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Temporário",
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NO CORPO DE ENGENHEIROS NAVAIS (CONCURSO INTERNO)",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NO CORPO DE ENGENHEIROS NAVAIS (CONCURSO PÚBLICO)",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Temporário",
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NO CSM",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Temporário",
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NO QC",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Temporário",
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NO QT",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Temporário",
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NO QUADRO TÉCNICO DE PRAÇAS DA ARMADA",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Temporário",
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NO SMV",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NO SMV (ORIUNDOS DO SMI)",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "INGRESSOS",
+    "tipo": "Finalidade",
+    "finalidade": "INGRESSO NO SPG",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "JUSTIÇA & DISCIPLINA",
+    "tipo": "Finalidade",
+    "finalidade": "JUSTIÇA E DISCIPLINA - CONSELHO DE DISCIPLINA",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "JUSTIÇA & DISCIPLINA",
+    "tipo": "Finalidade",
+    "finalidade": "JUSTIÇA E DISCIPLINA - CONSELHO DE JUSTIFICAÇÃO",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "JUSTIÇA & DISCIPLINA",
+    "tipo": "Finalidade",
+    "finalidade": "JUSTIÇA E DISCIPLINA - INQUÉRITO POLICIAL MILITAR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "JUSTIÇA & DISCIPLINA",
+    "tipo": "Finalidade",
+    "finalidade": "JUSTIÇA E DISCIPLINA - REINCLUSÃO AO SAM",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "JUSTIÇA & DISCIPLINA",
+    "tipo": "Finalidade",
+    "finalidade": "JUSTIÇA E DISCIPLINA - REVERSÃO AO SAM",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "JUSTIÇA & DISCIPLINA",
+    "tipo": "Finalidade",
+    "finalidade": "REINCLUSÃO AO SAM",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "JUSTIÇA & DISCIPLINA",
+    "tipo": "Finalidade",
+    "finalidade": "REINTEGRAÇÃO AO SAM",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "JUSTIÇA & DISCIPLINA",
+    "tipo": "Finalidade",
+    "finalidade": "REINTEGRAÇÃO AO SPG",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "JUSTIÇA & DISCIPLINA",
+    "tipo": "Finalidade",
+    "finalidade": "VDF P/ DESERTOR COM ESTABILIDADE ASSEGURADA",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "LICENCIAMENTOS",
+    "tipo": "Finalidade Composta",
+    "finalidade": "DEIXAR O SAM / VDF OU TR OU TI",
+    "amp": [
+      "JRS",
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "LICENCIAMENTOS",
+    "tipo": "Finalidade Composta",
+    "finalidade": "DEIXAR O SMI / VDF OU TR OU TI",
+    "amp": [
+      "JRS",
+      "MPI"
+    ],
+    "vinculo": [
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "LICENCIAMENTOS",
+    "tipo": "Finalidade Composta",
+    "finalidade": "DEIXAR O SMV / VDF OU TR OU TI",
+    "amp": [
+      "JRS",
+      "MPI"
+    ],
+    "vinculo": [
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "LICENCIAMENTOS",
+    "tipo": "Finalidade Composta",
+    "finalidade": "DEIXAR O SPG / VDF OU TR OU TI",
+    "amp": [
+      "JRS",
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "LICENCIAMENTOS",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "DEIXAR O SAM",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "LICENCIAMENTOS",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "DEIXAR O SAM NO EXTERIOR",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "LICENCIAMENTOS",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "DEIXAR O SMI",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "LICENCIAMENTOS",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "DEIXAR O SMV",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "LICENCIAMENTOS",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "DEIXAR O SPG",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "MISSÕES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "MISSÃO ADMINISTRATIVA ATÉ 3 MESES COM CONTROLE",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "MISSÕES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "MISSÃO ADMINISTRATIVA SUPERIOR A 3 MESES COM CONTROLE",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Dependente"
+    ]
+  },
+  {
+    "grupoFinalidade": "MISSÕES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "MISSÃO ANTÁRTICA COM CONTROLE",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "MISSÕES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "MISSÃO EXTERIOR ATÉ 3 MESES COM CONTROLE",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "MISSÕES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "MISSÃO EXTERIOR SUPERIOR A 3 MESES COM CONTROLE",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Dependente"
+    ]
+  },
+  {
+    "grupoFinalidade": "MISSÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "MISSÃO ADMINISTRATIVA ATÉ 3 MESES",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "MISSÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "MISSÃO ADMINISTRATIVA SUPERIOR A 3 MESES",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Dependente"
+    ]
+  },
+  {
+    "grupoFinalidade": "MISSÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "MISSÃO ANTÁRTICA",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "MISSÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "MISSÃO EXTERIOR ATÉ 3 MESES",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Dependente"
+    ]
+  },
+  {
+    "grupoFinalidade": "MISSÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "MISSÃO NO EXTERIOR SUPERIOR A 3 MESES",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "CONCESSÃO DO HORÁRIO ESPECIAL SERVIDOR CIVIL E DEPENDENTES",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "CONCLUSÃO DE CURSO DE FORMAÇÃO DE MILITARES DE CARREIRA",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "INSPEÇÃO DE SAÚDE ESPECIAL",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "INSPEÇÃO DE SAÚDE EXTRAORDINÁRIA",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "LICENÇA PARA TRATAMENTO DE PESSOA DA FAMÍLIA",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "LOCALIDADE COM DEFICIÊNCIA EM ASSISTÊNCIA SANITÁRIA",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "MELHORIA DE CERTIFICADO DE RESERVISTA",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "READAPTAÇÃO FUNCIONAL",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "RECONSIDERAÇÃO DE LAUDO SC",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "RECONVOCAÇÃO PARA O SAM",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "RECONVOCAÇÃO PARA O SMV",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "REDISTRIBUIÇÃO",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "REMOÇÃO",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "TAREFA POR TEMPO CERTO",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "TRANSFERÊNCIA DO CN PARA EN",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "OUTROS",
+    "tipo": "Finalidade",
+    "finalidade": "VERIFICAÇÃO TOXICOLÓGICA PREVENTIVA",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "PRORROGAÇÕES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "PRORROGAÇÃO / DEIXAR O SMV / VDF OU TR",
+    "amp": [
+      "JRS",
+      "MPI"
+    ],
+    "vinculo": [
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "PRORROGAÇÕES",
+    "tipo": "Finalidade",
+    "finalidade": "PRORROGAÇÃO SMV",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "SELEÇÃO C-ESP-CA / VDF OU TR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "SELEÇÃO C-ESP-CE / VDF OU TR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "SELEÇÃO C-ESP-CN / VDF OU TR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "SELEÇÃO C-ESP-MA / VDF OU TR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "SELEÇÃO C-ESP-MO / VDF OU TR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "SELEÇÃO C-ESP-MP / VDF OU TR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "SELEÇÃO C-ESP-MU / VDF OU TR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "SELEÇÃO C-ESP-OS / VDF OU TR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Composta",
+    "finalidade": "SELEÇÃO C-ESP-SI / VDF OU TR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "SELEÇÃO COMPLEMENTAR DE OPERADORES DE REATORES NUCLEARES",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "SELEÇÃO PARA C-ESP-CA",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "SELEÇÃO PARA C-ESP-CE",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "SELEÇÃO PARA C-ESP-CN",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "SELEÇÃO PARA C-ESP-MA",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "SELEÇÃO PARA C-ESP-MO",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "SELEÇÃO PARA C-ESP-MP",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "SELEÇÃO PARA C-ESP-MU",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "SELEÇÃO PARA C-ESP-OS",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "SELEÇÃO PARA C-ESP-SI",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "SELEÇÃO PARA PRATICO",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Outros"
+    ]
+  },
+  {
+    "grupoFinalidade": "SELEÇÕES",
+    "tipo": "Finalidade Exclusiva",
+    "finalidade": "SELEÇÃO PRELIMINAR DE OPERADORES DE REATORES NUCLEARES",
+    "amp": [
+      "MPI"
+    ],
+    "vinculo": [
+      "Carreira"
+    ]
+  },
+  {
+    "grupoFinalidade": "VERIFICAÇÕES & TÉRMINOS",
+    "tipo": "Finalidade",
+    "finalidade": "TÉRMINO DE INCAPACIDADE",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "VERIFICAÇÕES & TÉRMINOS",
+    "tipo": "Finalidade",
+    "finalidade": "TÉRMINO DE INCAPACIDADE - CIVIL",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "VERIFICAÇÕES & TÉRMINOS",
+    "tipo": "Finalidade",
+    "finalidade": "TÉRMINO DE RESTRIÇÕES",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "VERIFICAÇÕES & TÉRMINOS",
+    "tipo": "Finalidade",
+    "finalidade": "TÉRMINO DE RESTRIÇÕES - CIVIL",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "VERIFICAÇÕES & TÉRMINOS",
+    "tipo": "Finalidade",
+    "finalidade": "VERIFICAÇÃO DE APTIDÃO PARA PROSSEGUIMENTO NO CURSO",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "VERIFICAÇÕES & TÉRMINOS",
+    "tipo": "Finalidade",
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "VERIFICAÇÕES & TÉRMINOS",
+    "tipo": "Finalidade",
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - REINTEGRADO JUDICIALMENTE",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "VERIFICAÇÕES & TÉRMINOS",
+    "tipo": "Finalidade",
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SERVIDOR CIVIL",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Carreira",
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "VERIFICAÇÕES & TÉRMINOS",
+    "tipo": "Finalidade",
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - SMI",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Temporário"
+    ]
+  },
+  {
+    "grupoFinalidade": "VERIFICAÇÕES & TÉRMINOS",
+    "tipo": "Finalidade",
+    "finalidade": "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL PARA A PRESTAÇÃO DO SERVIÇO DE PRATICAGEM",
+    "amp": [
+      "JRS"
+    ],
+    "vinculo": [
+      "Outros"
+    ]
+  }
+]
