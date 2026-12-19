@@ -8,8 +8,8 @@
 //     partir desta IS, Prints do SINAIS (opcional — conclusao/PrintsSinaisIS: a IA completa os campos vazios; na Ficha
 //     não há card: os prints vêm do item "Print SINAIS" do menu do Claude do cabeçalho),
 //     Laudo, CID (Verificações e Términos: obrigatório para o DS-1a — conclusao/CampoCidIS), Auditoria | JSD,
-//     Restrições (MultiSelectCombobox com chips; opcional, só em Verificações e Términos com o Laudo mencionando
-//     "restrições"), Nº do TIS, DS-1a, Data da Conclusão (aparece com o DS-1a: hoje, editável, nunca anterior à
+//     Restrições (CampoRestricoes: abre o RestricoesModal, bottom sheet no celular; opcional, só em Verificações
+//     e Términos com o Laudo mencionando "restrições"), Nº do TIS, DS-1a, Data da Conclusão (aparece com o DS-1a: hoje, editável, nunca anterior à
 //     Data do laudo) e Observações. O status muda automaticamente (regras puras em utils/conclusaoIS.ts), mas a IS
 //     só é FINALIZADA pelo botão "Concluir IS" (desabilitado até o DS-1a e os demais obrigatórios): grava
 //     dataConclusao, concluidaPor e TIS assinado. Finalizada uma IS de Verificações e Términos, a IA calcula em
@@ -43,7 +43,7 @@ import { LaudoAssistidoIS } from './conclusao/LaudoAssistidoIS';
 import { Segmented } from '../ui/Segmented';
 import { StatusTag } from '../ui/StatusTag';
 import { tomStatusIS } from './listaIS';
-import { MultiSelectCombobox } from '../ui/MultiSelectCombobox';
+import { CampoRestricoes } from './CampoRestricoes';
 import { SecaoEntrevista, cardConclusaoClass, pedidoDeGravacao, type PedidoGravacao } from './entrevista/SecaoEntrevista';
 import { ParecerDetalhe } from '../pareceres/ParecerDetalhe';
 import { CampoFinalidadeIS, resumoFinalidades, useFinalidadesIS } from './InspecaoForm';
@@ -61,7 +61,7 @@ import { PrintsSinaisIS } from './conclusao/PrintsSinaisIS';
 import { atualizarInspecao, type InspecaoDoc, type InspecaoRecord } from '../../services/firestoreInspecoes';
 import { registrarEventoInspecionado } from '../../services/eventosInspecionado';
 import { marcarConcluido, observarPareceresDaIS, statusEfetivo, type ParecerRecord } from '../../services/firestorePareceres';
-import { carregarCid, carregarRestricoesIS, type CidItem } from '../../utils/corposQuadros';
+import { carregarCid, type CidItem } from '../../utils/corposQuadros';
 import { acharCidDoSinais, type PreenchimentoPrints } from '../../utils/importacaoIS';
 import { ROTULO_AFASTAMENTO_IS, type AfastamentoIS } from '../../utils/afastamentosIS';
 import { AcaoTerciaria } from '../ui/AcaoTerciaria';
@@ -70,7 +70,7 @@ import {
 } from '../../utils/inspecoes';
 import {
   dataConclusaoInicial, erroDataConclusao, motivoNaoConcluir, patchConcluirIS, patchReabrirIS, podeReabrirIS,
-  encaminhamentoDoStatus, exigeCid, faltaCid, juntarRestricoes, mostraEncaminhamento, mostraRestricoes, opcoesDeRestricoes, patchCid, patchConclusao,
+  encaminhamentoDoStatus, exigeCid, faltaCid, juntarRestricoes, mostraEncaminhamento, mostraRestricoes, patchCid, patchConclusao,
   patchEncaminhamento, patchFinalidade, podeEditarConclusao, podeEditarFinalidade, separarRestricoes,
   type CampoConclusao, type Encaminhamento, type EstadoConclusao,
   conclusaoTravada,
@@ -242,7 +242,6 @@ export const InspecaoDetalhe: React.FC<Props> = ({ inspecao: is, om, permissoes,
   const finalidadeEditavel = permissoes.editar && podeEditarFinalidade(estadoConclusao) && !is.guiasExames;
   const somenteLeitura = !conclusaoEditavel && !finalidadeEditavel;
 
-  const [restricoesOpcoes, setRestricoesOpcoes] = useState<string[]>([]);
   const [pareceres, setPareceres] = useState<ParecerRecord[]>([]);
   const [enviandoExames, setEnviandoExames] = useState(false);
   const [parecerAbertoId, setParecerAbertoId] = useState<string | null>(null);
@@ -251,7 +250,6 @@ export const InspecaoDetalhe: React.FC<Props> = ({ inspecao: is, om, permissoes,
   const [erroTis, setErroTis] = useState('');
   const [editandoDataLaudo, setEditandoDataLaudo] = useState(false);
 
-  useEffect(() => { carregarRestricoesIS().then(l => setRestricoesOpcoes(opcoesDeRestricoes(l))).catch(() => setRestricoesOpcoes([])); }, []);
   useEffect(() => observarPareceresDaIS(is.id, setPareceres, () => setPareceres([])), [is.id]);
 
   // Estado mais recente da IS (banco + gravações já disparadas): as regras partem dele.
@@ -674,7 +672,7 @@ export const InspecaoDetalhe: React.FC<Props> = ({ inspecao: is, om, permissoes,
           )}
 
           {comRestricoes && (
-            <MultiSelectCombobox label="Restrições" opcoes={restricoesOpcoes} selecionadas={restricoesMarcadas} onChange={mudarRestricoes} />
+            <CampoRestricoes selecionadas={restricoesMarcadas} onChange={mudarRestricoes} />
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

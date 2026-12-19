@@ -214,7 +214,7 @@ export const MenuCascata: React.FC<Props> = ({ grupos, value, onChange, placehol
                 >
                   <span className="w-5 flex justify-center shrink-0">{sel && <Icone nome="check" className="text-[18px] text-navy" />}</span>
                   <span className="min-w-0 flex-1">
-                    {!umGrupo && <span className="block text-[11px] font-bold text-ink-3 uppercase tracking-label leading-tight">{g}</span>}
+                    {!umGrupo && <span className="block text-xs font-bold text-ink-3 uppercase tracking-label leading-tight">{g}</span>}
                     <span className="block">{nome}</span>
                   </span>
                 </button>

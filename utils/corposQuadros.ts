@@ -170,12 +170,17 @@ export const filtrarFinalidadesPorVinculo = (grupos: GrupoFinalidadeIS[], vincul
     .map(g => ({ ...g, finalidades: g.finalidades.filter(f => f.vinculos.includes(vinculo)) }))
     .filter(g => g.finalidades.length > 0);
 
-let cacheRestricoes: Promise<string[]> | null = null;
-/** Opções do menu suspenso "Restrições" das Inspeções de Saúde (public/restricoesIS.json). */
-export const carregarRestricoesIS = (): Promise<string[]> => {
-  if (!cacheRestricoes) cacheRestricoes = carregarJson<{ restricoes: string[] }>('restricoesIS.json').then(j => j.restricoes).catch(e => { cacheRestricoes = null; throw e; });
-  return cacheRestricoes;
+export interface GrupoRestricoesIS { grupo: string; restricoes: string[] }
+
+let cacheGruposRestricoes: Promise<GrupoRestricoesIS[]> | null = null;
+/** Grupos ("Restrições operacionais"/"Restrições não operativas") do menu "Restrições" das Inspeções de Saúde (public/restricoesIS.json). */
+export const carregarGruposRestricoesIS = (): Promise<GrupoRestricoesIS[]> => {
+  if (!cacheGruposRestricoes) cacheGruposRestricoes = carregarJson<{ grupos: GrupoRestricoesIS[] }>('restricoesIS.json').then(j => j.grupos).catch(e => { cacheGruposRestricoes = null; throw e; });
+  return cacheGruposRestricoes;
 };
+
+/** Mesmas opções do menu "Restrições", sem os grupos (para casamento de texto do SINAIS). */
+export const carregarRestricoesIS = (): Promise<string[]> => carregarGruposRestricoesIS().then(gs => gs.flatMap(g => g.restricoes));
 
 /** Oficial do quadro de médicos (Md, RM2-Md ou RM3-Md), a partir do P/G/Q. */
 export const ehOficialMedico = (pgq: string): boolean => /\((?:(?:RM\d|Refº|Ref)-)?Md\)/i.test(pgq);

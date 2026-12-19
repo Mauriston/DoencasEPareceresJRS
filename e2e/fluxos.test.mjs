@@ -175,7 +175,7 @@ test('Inspeções: Conclusão da IS agendada grava sozinha (Observações) e o N
   await p.context().close();
 });
 
-test('Inspeções: Restrições (Verificações e Términos) só com "restrições" no laudo — clicar seleciona e o × do chip remove', async () => {
+test('Inspeções: Restrições (Verificações e Términos) só com "restrições" no laudo — abre em caixas de seleção agrupadas', async () => {
   const p = await novaPagina();
   await entrar(p, MEDICO);
   await p.goto(`${BASE}#/inspecoes?visao=tabela`);
@@ -184,7 +184,7 @@ test('Inspeções: Restrições (Verificações e Términos) só com "restriçõ
   await p.waitForURL(new RegExp(`aba=is.*reg=${IS_AGENDADA_E2E.numero}`));
   const detalhe = p.getByRole('main');
   await detalhe.getByRole('heading', { name: IS_AGENDADA_E2E.finalidade, exact: true }).waitFor(); // título do card = finalidade
-  const campo = detalhe.getByRole('combobox', { name: 'Restrições' });
+  const campo = detalhe.getByRole('button', { name: 'Restrições', exact: true });
   // Sem laudo o campo não aparece; o CID é obrigatório no grupo Verificações e Términos.
   const laudo = detalhe.getByLabel('Laudo', { exact: true });
   await laudo.waitFor();
@@ -192,27 +192,24 @@ test('Inspeções: Restrições (Verificações e Términos) só com "restriçõ
   await laudo.fill('Apto para o SAM com restrições por 30 dias.');
   await campo.waitFor();
   await campo.click();
-  const lista = detalhe.getByRole('listbox', { name: 'Restrições' });
-  await lista.waitFor();
-  assert.equal(await lista.getByRole('option', { name: 'TODAS AS ATIVIDADES' }).count(), 0, 'sem "TODAS AS ATIVIDADES"');
-  await lista.getByRole('option', { name: 'Marchas', exact: true }).click();
-  await detalhe.getByRole('button', { name: 'Remover Marchas' }).waitFor();
-  assert.equal(await lista.getByRole('option', { name: 'Marchas', exact: true }).getAttribute('aria-selected'), 'true');
-  // Digitar filtra; Enter alterna a opção ativa.
-  await campo.fill('embar');
-  assert.equal(await lista.getByRole('option').count(), 1);
-  await campo.press('Enter');
-  await detalhe.getByRole('button', { name: 'Remover Embarque' }).waitFor();
+  const dialogo = p.getByRole('dialog', { name: 'Restrições' });
+  await dialogo.waitFor();
+  await dialogo.getByText('Restrições operacionais', { exact: true }).waitFor();
+  await dialogo.getByText('Restrições não operativas', { exact: true }).waitFor();
+  assert.equal(await dialogo.getByRole('checkbox', { name: 'TODAS AS ATIVIDADES' }).count(), 0, 'sem "TODAS AS ATIVIDADES"');
+  await dialogo.getByRole('checkbox', { name: 'Marchas', exact: true }).check();
+  await dialogo.getByRole('checkbox', { name: 'Embarque em Aeronaves', exact: true }).check();
+  await dialogo.getByRole('button', { name: /^Confirmar/ }).click();
+  await dialogo.waitFor({ state: 'detached' });
+  await campo.getByText('Embarque em Aeronaves, Marchas', { exact: true }).waitFor();
   await detalhe.getByText('Salvo', { exact: true }).waitFor();
-  // O × do chip remove; Esc fecha só a lista.
-  await detalhe.getByRole('button', { name: 'Remover Marchas' }).click();
-  await detalhe.getByRole('button', { name: 'Remover Marchas' }).waitFor({ state: 'detached' });
-  await campo.press('Escape');
-  await lista.waitFor({ state: 'detached' });
-  await detalhe.waitFor();
-  // Backspace no campo vazio remove o último chip (deixa a IS como estava).
-  await campo.press('Backspace');
-  await detalhe.getByRole('button', { name: 'Remover Embarque' }).waitFor({ state: 'detached' });
+  // Reabrir desmarca uma: o resumo do campo reflete a lista atualizada.
+  await campo.click();
+  await dialogo.waitFor();
+  await dialogo.getByRole('checkbox', { name: 'Marchas', exact: true }).uncheck();
+  await dialogo.getByRole('button', { name: /^Confirmar/ }).click();
+  await campo.getByText('Embarque em Aeronaves', { exact: true }).waitFor();
+  await detalhe.getByText('Salvo', { exact: true }).waitFor();
   // Laudo sem "restrições" esconde o campo; apagar deixa a IS como estava.
   await laudo.fill('');
   await laudo.blur();
