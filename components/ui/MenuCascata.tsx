@@ -4,10 +4,15 @@
 // com ✓. Tocar num grupo troca o conteúdo do mesmo painel pelos itens dele (com "voltar" no topo),
 // em vez de abrir um segundo painel por cima — funciona igual no celular e no desktop.
 // Abre já no grupo do valor atual; abre para cima quando falta espaço abaixo do campo.
-// Teclado: ↑/↓/Home/End navegam, → ou Enter entra no grupo, ← ou Backspace volta, Esc fecha.
+// Campo de busca fixo no topo do painel: ao digitar, troca a navegação por grupo por uma lista
+// achatada (todos os grupos) filtrada por texto (sem acento/caixa), com o nome do grupo em cada item;
+// apagar a busca volta à navegação em dois níveis de onde parou.
+// Teclado: ↑/↓/Home/End navegam, → ou Enter entra no grupo, ← volta (fora da busca), Esc fecha.
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 export interface GrupoMenu { nome: string; itens: string[] }
+
+const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 interface Props {
   grupos: GrupoMenu[];
@@ -34,6 +39,8 @@ export const MenuCascata: React.FC<Props> = ({ grupos, value, onChange, placehol
   const lista = useRef<HTMLDivElement>(null);
   const [aberto, setAberto] = useState(false);
   const [grupoAtual, setGrupoAtual] = useState<string | null>(null);
+  const [filtro, setFiltro] = useState('');
+  const busca = useRef<HTMLInputElement>(null);
   const [acima, setAcima] = useState(false);
   const [alturaMax, setAlturaMax] = useState(ALTURA_MAX);
   // No celular a barra de rolagem fica oculta: um degradê no rodapé indica que há mais itens.
@@ -46,6 +53,10 @@ export const MenuCascata: React.FC<Props> = ({ grupos, value, onChange, placehol
   const umGrupo = grupos.length === 1;
   const grupoDoValor = grupos.find(g => g.itens.includes(value))?.nome ?? null;
   const grupo = umGrupo ? grupos[0] : grupos.find(g => g.nome === grupoAtual);
+  const filtrando = filtro.trim().length > 0;
+  const itensFiltrados = filtrando
+    ? grupos.flatMap(g => g.itens.filter(nome => semAcento(nome).includes(semAcento(filtro))).map(nome => ({ grupo: g.nome, nome })))
+    : [];
 
   const abrir = () => {
     const r = gatilho.current?.getBoundingClientRect();
@@ -57,6 +68,7 @@ export const MenuCascata: React.FC<Props> = ({ grupos, value, onChange, placehol
       setAlturaMax(Math.max(160, Math.min(ALTURA_MAX, paraCima ? emCima : abaixo) - 52));
     }
     setGrupoAtual(grupoDoValor);
+    setFiltro('');
     setAberto(true);
   };
   const fechar = (devolverFoco = true) => {
@@ -73,15 +85,21 @@ export const MenuCascata: React.FC<Props> = ({ grupos, value, onChange, placehol
     return () => { document.removeEventListener('mousedown', fora); document.removeEventListener('touchstart', fora); };
   }, [aberto]);
 
-  // Ao abrir ou trocar de nível: foco (e rolagem) no item escolhido, senão no primeiro.
+  // Ao abrir: foco na busca (digitar já filtra). Ao trocar de nível (sem filtro): foco no item escolhido, senão no primeiro.
   useLayoutEffect(() => {
     if (!aberto) return;
+    busca.current?.focus({ preventScroll: true });
+  }, [aberto]);
+  useLayoutEffect(() => {
+    if (!aberto || filtrando) return;
     const el = lista.current?.querySelector<HTMLElement>('[aria-checked="true"], [data-atual="true"]')
       ?? lista.current?.querySelector<HTMLElement>('[data-item]');
     el?.scrollIntoView({ block: 'nearest' });
     el?.focus({ preventScroll: true });
     medirRolagem();
   }, [aberto, grupoAtual]);
+  // Ao filtrar: rola a lista para o topo (os itens mudam, a rolagem antiga não faz sentido).
+  useLayoutEffect(() => { if (aberto && filtrando && lista.current) lista.current.scrollTop = 0; medirRolagem(); }, [filtro]);
 
   const itensFocaveis = (): HTMLElement[] => (raiz.current ? Array.from(raiz.current.querySelectorAll<HTMLElement>('[data-item], [data-voltar]')) : []);
   const mover = (delta: number | 'inicio' | 'fim') => {
@@ -100,7 +118,7 @@ export const MenuCascata: React.FC<Props> = ({ grupos, value, onChange, placehol
     else if (k === 'End') { e.preventDefault(); mover('fim'); }
     else if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); }
     else if (k === 'Tab') setAberto(false);
-    else if ((k === 'ArrowLeft' || k === 'Backspace') && grupo && !umGrupo) { e.preventDefault(); setGrupoAtual(null); }
+    else if (k === 'ArrowLeft' && grupo && !umGrupo && !filtrando && document.activeElement !== busca.current) { e.preventDefault(); setGrupoAtual(null); }
     else if (k === 'ArrowRight') {
       const nome = (document.activeElement as HTMLElement | null)?.dataset.grupo;
       if (nome) { e.preventDefault(); setGrupoAtual(nome); }
@@ -140,11 +158,29 @@ export const MenuCascata: React.FC<Props> = ({ grupos, value, onChange, placehol
         <div
           id={menuId}
           role="menu"
-          aria-label={grupo ? grupo.nome : 'Grupos'}
+          aria-label={filtrando ? 'Resultados da busca' : grupo ? grupo.nome : 'Grupos'}
           onKeyDown={aoTeclaMenu}
           className={`absolute z-dropdown left-0 right-0 ${acima ? 'bottom-full mb-1 origin-bottom' : 'top-full mt-1 origin-top'} bg-white rounded-xl border border-line shadow-xl overflow-hidden animate-menu-in`}
         >
-          {grupo && !umGrupo && (
+          <div className="border-b border-line px-2 py-1.5 flex items-center gap-2">
+            <Icone nome="search" className="text-[18px] text-ink-3 ml-1" />
+            <input
+              ref={busca}
+              type="text"
+              value={filtro}
+              onChange={e => setFiltro(e.target.value)}
+              placeholder="Digite para buscar"
+              aria-label="Buscar finalidade"
+              className="w-full min-h-[36px] text-sm text-ink placeholder:text-ink-4 outline-none bg-transparent"
+            />
+            {filtro && (
+              <button type="button" onClick={() => { setFiltro(''); busca.current?.focus(); }} aria-label="Limpar busca"
+                className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full hover:bg-thead outline-none focus-visible:bg-thead">
+                <Icone nome="close" className="text-[16px] text-ink-3" />
+              </button>
+            )}
+          </div>
+          {grupo && !umGrupo && !filtrando && (
             <button
               type="button"
               data-voltar
@@ -158,12 +194,31 @@ export const MenuCascata: React.FC<Props> = ({ grupos, value, onChange, placehol
           <div className="relative">
           <div
             ref={lista}
-            key={grupo?.nome ?? '__grupos'}
+            key={filtrando ? '__filtro' : (grupo?.nome ?? '__grupos')}
             onScroll={medirRolagem}
             className="overflow-y-auto overscroll-contain py-1 animate-menu-nivel"
             style={{ maxHeight: alturaMax }}
           >
-            {grupo ? grupo.itens.map(nome => {
+            {filtrando ? itensFiltrados.map(({ grupo: g, nome }) => {
+              const sel = nome === value;
+              return (
+                <button
+                  key={nome}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={sel}
+                  data-item
+                  onClick={() => { onChange(nome); fechar(); }}
+                  className={`${item} ${sel ? 'bg-navy/10 hover:bg-navy/15 focus-visible:bg-navy/15 text-navy font-semibold' : 'text-ink'}`}
+                >
+                  <span className="w-5 flex justify-center shrink-0">{sel && <Icone nome="check" className="text-[18px] text-navy" />}</span>
+                  <span className="min-w-0 flex-1">
+                    {!umGrupo && <span className="block text-[11px] font-bold text-ink-3 uppercase tracking-label leading-tight">{g}</span>}
+                    <span className="block">{nome}</span>
+                  </span>
+                </button>
+              );
+            }) : grupo ? grupo.itens.map(nome => {
               const sel = nome === value;
               return (
                 <button
@@ -200,7 +255,8 @@ export const MenuCascata: React.FC<Props> = ({ grupos, value, onChange, placehol
                 </button>
               );
             })}
-            {grupos.length === 0 && <p className="px-3 py-3 text-sm text-ink-3">Nenhuma opção disponível.</p>}
+            {filtrando && itensFiltrados.length === 0 && <p className="px-3 py-3 text-sm text-ink-3">Nenhuma finalidade encontrada.</p>}
+            {!filtrando && grupos.length === 0 && <p className="px-3 py-3 text-sm text-ink-3">Nenhuma opção disponível.</p>}
           </div>
           {maisAbaixo && (
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white to-transparent flex items-end justify-center pb-0.5" aria-hidden="true">
