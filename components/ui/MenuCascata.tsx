@@ -105,7 +105,8 @@ export const MenuCascata: React.FC<Props> = ({ grupos, value, onChange, placehol
   const mover = (delta: number | 'inicio' | 'fim') => {
     const itens = itensFocaveis();
     if (!itens.length) return;
-    const i = itens.indexOf(document.activeElement as HTMLElement);
+    const iAtual = itens.indexOf(document.activeElement as HTMLElement);
+    const i = iAtual === -1 ? (delta === 1 ? -1 : 0) : iAtual;
     const prox = delta === 'inicio' ? 0 : delta === 'fim' ? itens.length - 1 : (i + delta + itens.length) % itens.length;
     itens[prox].focus();
   };
