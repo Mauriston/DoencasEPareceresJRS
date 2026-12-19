@@ -158,7 +158,7 @@ describe('dependente sem titular conhecido', () => {
 
 describe('minuta em campos', () => {
   const VDF_IS = {
-    is: 77, dataAbertura: '2026-10-01', finalidade: 'Verificação de Deficiência Funcional', grupoFinalidade: 'Verificações e Términos',
+    is: 77, dataAbertura: '2026-10-01', finalidade: 'Verificação de Deficiência Funcional - Militar', grupoFinalidade: 'Verificações e Términos',
     amp: 'JRS', inspecionado: '3SG-EF 12.3456.78 FULANO DE TAL', dataLaudo: '2026-11-05', laudo: 'Apto com restrições por 90 dias',
     tis: '026.002.30', ds1a: 'ZX98YW76',
   };
@@ -167,8 +167,8 @@ describe('minuta em campos', () => {
     expect(camposResultadoDaIS(VDF_IS, { om: 'HNRE', vinculo: 'Carreira' })).toEqual({
       para: 'Órgão de Pessoal',
       info: 'OM de Origem',
-      assunto: 'INSPEÇÃO DE SAÚDE FIM VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - 3SG-EF 12.3456.78 FULANO DE TAL (HNRe)',
-      texto: 'ALFA - PTC que a JRS/HNRe concluiu em 05NOV2026 a IS FIM VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL atinente ao 3SG-EF 12.3456.78 FULANO DE TAL (HNRe) e exarou o seguinte laudo: "Apto com restrições por 90 dias". ACD TIS nº 026.002.30; e\n\nBRAVO - O REF TIS (modelo DS-1A) pode ser verificado digitalmente por meio do acesso ao sítio https://sinais.dsm.mb/tisonline, informando o código de validação ZX98YW76 e selecionando a opção "Download do TIS" BT',
+      assunto: 'INSPEÇÃO DE SAÚDE FIM VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR - 3SG-EF 12.3456.78 FULANO DE TAL (HNRe)',
+      texto: 'ALFA - PTC que a JRS/HNRe concluiu em 05NOV2026 a IS FIM VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR atinente ao 3SG-EF 12.3456.78 FULANO DE TAL (HNRe) e exarou o seguinte laudo: "Apto com restrições por 90 dias". ACD TIS nº 026.002.30; e\n\nBRAVO - O REF TIS (modelo DS-1A) pode ser verificado digitalmente por meio do acesso ao sítio https://sinais.dsm.mb/tisonline, informando o código de validação ZX98YW76 e selecionando a opção "Download do TIS" BT',
     });
   });
 

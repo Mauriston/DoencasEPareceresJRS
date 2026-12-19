@@ -1,23 +1,47 @@
 // Ficheiro: utils/destinatariosIS.ts
 // Roteamento dos destinatários (PARA e INFO) das mensagens de conclusão de IS.
 //
-// Fonte normativa: DGPM-406 (9ª Rev.), Anexo M, item 2. A tabela foi extraída para a planilha
-// "Destinatários das IS" e exportada como JSON hierárquico em data/destinatariosInspecoes.json — FONTE ÚNICA
+// Fonte normativa: DGPM-406 (9ª Rev.), Anexo M, item 2. A tabela vem da planilha única DGPM-406/SINAIS
+// (aba AnexoM, exportada como data/anexoM.json — uma linha por finalidade × vínculo × laudo) — FONTE ÚNICA
 // usada por:
 //   • página Inspeções (minuta de resultado, determinística — este módulo);
-//   • página Mensagens (o Gemini/Firebase AI Logic recebe o mesmo JSON no prompt, config/promptsIA.ts);
+//   • página Mensagens (o Gemini/Firebase AI Logic recebe a mesma tabela no prompt, config/promptsIA.ts);
 //   • sugestão por IA quando este módulo não decide sozinho (services/destinatariosIA.ts: a IA só escolhe
 //     as CHAVES da tabela — finalidade, situação, laudo — e o PARA/INFO sai sempre daqui).
-// Para atualizar: edite a planilha, exporte o JSON e substitua o arquivo; os testes conferem a estrutura.
+// A nomenclatura da finalidade é única (igual à do cadastro da IS): civil/militar/SMI etc. já são finalidades
+// distintas no catálogo (ex.: "VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR" vs "- SERVIDOR CIVIL" vs
+// "- SMI"), então o casamento finalidade→tabela é só um match exato — sem tradução de nomes.
+// Para atualizar: edite a planilha, exporte o JSON (data/anexoM.json) e substitua o arquivo.
 //
-// Hierarquia: finalidadeIS → situacaoInspecionado → laudo ("Any" = qualquer laudo) → { para, info }.
-import TABELA_JSON from '../data/destinatariosInspecoes.json';
+// Hierarquia: finalidadeIS → vínculo (um ou mais do inspecionado) → laudo ("Any" = qualquer laudo) → { para, info }.
+import anexoMData from '../data/anexoM.json';
 
 export interface LaudoDestino { laudo: string; para: string; info: string }
 export interface SituacaoDestino { situacaoInspecionado: string; laudos: LaudoDestino[] }
 export interface FinalidadeDestino { finalidadeIS: string; situacoes: SituacaoDestino[] }
 
-export const TABELA_DESTINATARIOS: FinalidadeDestino[] = TABELA_JSON as FinalidadeDestino[];
+interface LinhaAnexoM { finalidade: string; vinculo: string[]; laudo: string; destinatarioPara: string; destinatarioInfo: string | null }
+
+/** Situação/vínculo do inspecionado, na grafia exata da planilha AnexoM. */
+export type Situacao = 'Carreira' | 'Temporário' | 'Inativo' | 'Pensionista' | 'Dependente' | 'Dependente (ativa)' | 'Dependente (inativo)' | 'Outros';
+
+const situacaoVinculos = new Map<SituacaoDestino, Situacao[]>();
+const TABELA_DESTINATARIOS: FinalidadeDestino[] = (() => {
+  const porFinalidade = new Map<string, Map<string, SituacaoDestino>>();
+  for (const l of anexoMData as LinhaAnexoM[]) {
+    let situacoes = porFinalidade.get(l.finalidade);
+    if (!situacoes) { situacoes = new Map(); porFinalidade.set(l.finalidade, situacoes); }
+    const chaveVinculo = l.vinculo.join(', ');
+    let s = situacoes.get(chaveVinculo);
+    if (!s) {
+      s = { situacaoInspecionado: chaveVinculo, laudos: [] };
+      situacoes.set(chaveVinculo, s);
+      situacaoVinculos.set(s, l.vinculo as Situacao[]);
+    }
+    s.laudos.push({ laudo: l.laudo, para: l.destinatarioPara, info: l.destinatarioInfo ?? '' });
+  }
+  return Array.from(porFinalidade, ([finalidadeIS, situacoes]) => ({ finalidadeIS, situacoes: Array.from(situacoes.values()) }));
+})();
 
 /** Minúsculas, sem acentos e com espaços simples — para comparar textos de finalidade/situação/laudo. */
 export const normalizarTexto = (s: string): string =>
@@ -33,104 +57,31 @@ export const destinoExibido = (v: string | undefined): string => {
 // Nível 1 — finalidade
 // ---------------------------------------------------------------------------
 
-const SUFIXO_SC = ' - Servidor Civil';
 const acharFinalidade = (nome: string): FinalidadeDestino | undefined =>
   TABELA_DESTINATARIOS.find(f => normalizarTexto(f.finalidadeIS) === normalizarTexto(nome));
 
 /**
- * Finalidade cadastrada na IS (public/finalidadesIS.json) → `finalidadeIS` da tabela. Nome igual ao da tabela
- * vale direto; senão, equivalências abaixo. `grupoFinalidade` cobre grupos inteiros ("Benefícios", "Justiça e
- * Disciplina"). Devolve null quando a tabela do Anexo M não cobre a finalidade.
+ * Finalidade cadastrada na IS → `finalidadeIS` da tabela (nomenclatura única: só precisa de nome igual, sem
+ * acento/caixa/espaço extra). `grupoFinalidade` não é mais usado (mantido só por compatibilidade de chamada).
+ * Devolve null quando a tabela do Anexo M não cobre a finalidade.
  */
-export const finalidadeDaTabela = (finalidade: string, grupoFinalidade?: string): string | null => {
-  const exata = acharFinalidade(finalidade);
-  if (exata) return exata.finalidadeIS;
-  const f = normalizarTexto(finalidade);
-  const regras: [RegExp, string][] = [
-    [/^controle anual de praca de maquinas|^anual de maquinas/, 'Anual de máquinas'],
-    [/^controle trienal/, 'Controle Trienal'],
-    [/^(controle semestral (de )?(raios?-?x|rx)|semestral de rx)/, 'Semestral de RX, substâncias radioativas e Terapia Antineoplásica'],
-    [/^manipulacao (e admin(istracao)? )?(de )?terapia antineoplasica/, 'Manipulação de terapia antineoplásica'],
-    [/^(servico com explosivos|servico com otto fuel+ ii|propelentes)/, 'Propelentes e explosivos'],
-    [/^(selecao para )?cursos? de carreira/, 'Cursos de carreira'],
-    [/^prorrogacao (do|de) tempo de servico/, 'Prorrogação de Tempo de Serviço'],
-    [/^reengajamento/, 'Reengajamento'],
-    [/^engajamento/, 'Engajamento'],
-    [/^(tarefa por tempo certo|ttc\b)/, 'Tarefa por Tempo Certo'],
-    [/^deixar o sam/, 'Deixar o SAM'],
-    [/^deixar o smi/, 'Deixar o SMI'],
-    [/^deixar o smv/, 'Deixar o SMV'],
-    [/^deixar o spg/, 'Deixar o SPG'],
-    [/^(ldas|localidade (com )?deficien)/, 'Localidade Deficiente em Assistência Sanitária'],
-    [/^missao antartica/, 'Missão Antártica'],
-    [/^missao no exterior/, 'Missão no Exterior'],
-    [/^(ltspf|licenca para tratamento de saude de pessoa da familia)/, 'Licença para tratamento de saúde de pessoa da família'],
-    // "Reversão ou Reintegração ao SPG": as duas linhas da tabela têm o mesmo PARA/INFO.
-    [/^reversao/, 'Reversão ao SPG'],
-    [/^reintegracao ao spg/, 'Reintegração ao SPG'],
-    [/^readaptacao/, 'Readaptação ao SPG'],
-    [/^redistribuicao/, 'Redistribuição no SPG'],
-    [/^(pad\b|processo administrativo)/, 'Processo Administrativo de Civis (PAD)'],
-    [/^horario especial/, 'Horário especial ao Servidor Civil'],
-    [/^exame (medico )?periodico/, 'Exame médico periódico - Servidor Civil'],
-    [/^operacao com substancias radioativas/, 'Operação com substâncias radioativas'],
-    [/^revisao de reforma por incapacidade definitiva ou invalidez/, 'Revisão de Reforma por incapacidade definitiva ou invalidez'],
-    // "Revisão de reforma relacionada ao serviço / SIDA / idade-limite" (vínculo Inativo).
-    [/^revisao de reforma/, 'Revisão de Reforma'],
-    [/^revisao de incapacidade definitiva/, 'Revisão de Incapacidade Definitiva'],
-    [/^revisao de invalidez/, 'Revisão de Invalidez'],
-    [/^(verificacao de deficiencia funcional|vdf\b).*\b(sc|servidor civil)$/, 'Verificação de Deficiência Funcional - Servidor Civil'],
-    [/^(verificacao de deficiencia funcional|vdf\b).*\bsmi$/, 'Verificação de Deficiência Funcional - SMI'],
-    [/^(verificacao de deficiencia funcional|vdf\b)/, 'Verificação de Deficiência Funcional'],
-    [/^termino de incapacidade/, 'Término de Incapacidade'],
-    [/^termino de restricoes/, 'Término de Restrições'],
-    // Benefícios (grupo "Benefícios" do finalidadesIS.json): a situação do inspecionado decide a linha.
-    [/^(auxilio[ -]invalidez|reforma de militar rm1|(is para verificacao de )?preexistencia|concessao de auxilio|isencao de (pagamento de )?imposto de renda|pensao |dependencia de familiar|beneficios\b)/, 'Benefícios'],
-    // Grupo "Justiça e Disciplina": exame de sanidade em IPM, reintegração de militar.
-    [/^(exame de sanidade|reintegracao de militar)/, 'Justiça e Disciplina'],
-  ];
-  for (const [re, chave] of regras) if (re.test(f)) return chave;
-  const g = normalizarTexto(grupoFinalidade || '');
-  if (g === 'beneficios') return 'Benefícios';
-  return null;
-};
+export const finalidadeDaTabela = (finalidade: string, _grupoFinalidade?: string): string | null =>
+  acharFinalidade(finalidade)?.finalidadeIS ?? null;
 
 // ---------------------------------------------------------------------------
 // Nível 2 — situação do inspecionado
 // ---------------------------------------------------------------------------
 
-/** Situação canônica (uma linha "situacaoInspecionado" da tabela pode listar várias, separadas por vírgula). */
-export type Situacao = 'ativa' | 'temporario' | 'inativo' | 'servidor' | 'pensionista' | 'dep_ativa' | 'dep_inativo' | 'servidor_dep';
-
-const ROTULOS_SITUACAO: [RegExp, Situacao[]][] = [
-  [/^pensionistas, ex-combatentes e seus dependentes$/, ['pensionista']],
-  [/^servidores civis e seus dependentes$/, ['servidor', 'servidor_dep']],
-  [/^dependentes de militares da ativa$/, ['dep_ativa']],
-  [/^dependentes de militares inativos$/, ['dep_inativo']],
-  [/^militares da ativa$/, ['ativa']],
-  [/^militares temporarios$/, ['temporario']],
-  [/^militares inativos$/, ['inativo']],
-  [/^servidor(es)? civ(il|is)$/, ['servidor']],
-];
-
-/** Situações canônicas de um rótulo da tabela ("Militares da ativa, Servidor Civil" → ['ativa', 'servidor']). */
-export const situacoesDoRotulo = (rotulo: string): Situacao[] => {
-  const r = normalizarTexto(rotulo);
-  const inteiro = ROTULOS_SITUACAO.find(([re]) => re.test(r));
-  if (inteiro) return inteiro[1];
-  return r.split(/\s*,\s*/).flatMap(p => ROTULOS_SITUACAO.find(([re]) => re.test(p))?.[1] ?? []);
-};
-
 export interface ContextoDestinatarios {
-  /** Vínculo do cadastro (Carreira/Temporário/Inativo/Pensionista/Dependente). */
+  /** Vínculo do cadastro (Carreira/Temporário/Inativo/Pensionista/Dependente/Outros). */
   vinculo?: string;
   /** Texto do inspecionado ("1T (RM2-Md) …"): RM2 indica temporário. */
   inspecionado?: string;
-  /** Situação já conhecida, com o rótulo da tabela (ex.: escolhida pela IA ou pelo perito). */
+  /** Situação já conhecida, na grafia da tabela (ex.: escolhida pela IA ou pelo perito). */
   situacao?: string;
   /** Dependente: o titular é inativo (true) ou da ativa (false). */
   titularInativo?: boolean;
-  /** Grupo da finalidade (finalidadesIS.json), para "Benefícios"/"Justiça e Disciplina". */
+  /** Não usado (mantido só por compatibilidade de chamada). */
   grupoFinalidade?: string;
 }
 
@@ -171,26 +122,24 @@ export const servicoNoLaudo = (laudo: string): ServicoLaudo | null => {
  * Vazio = situação desconhecida.
  */
 export const situacoesDoInspecionado = (finalidade: string, laudo: string, ctx: ContextoDestinatarios): Situacao[][] => {
-  if (ctx.situacao) return [situacoesDoRotulo(ctx.situacao)].filter(g => g.length);
-  const f = normalizarTexto(finalidade);
-  const v = normalizarTexto(ctx.vinculo || '');
+  if (ctx.situacao) return [[ctx.situacao as Situacao]];
   const servico = servicoNoLaudo(laudo);
-  if (/\b(sc|servidor civil)$/.test(f) || servico === 'SPG') return [['servidor']];
-  if (v === 'pensionista' || /^pensao /.test(f)) return [['pensionista']];
-  if (v === 'dependente') {
-    if (ctx.titularInativo === true) return [['dep_inativo']];
-    if (ctx.titularInativo === false) return [['dep_ativa']];
-    return [['dep_ativa', 'dep_inativo']];
+  if (ctx.vinculo === 'Outros' || servico === 'SPG') return [['Outros']];
+  if (ctx.vinculo === 'Pensionista') return [['Pensionista']];
+  if (ctx.vinculo === 'Dependente') {
+    if (ctx.titularInativo === true) return [['Dependente (inativo)'], ['Dependente']];
+    if (ctx.titularInativo === false) return [['Dependente (ativa)'], ['Dependente']];
+    return [['Dependente'], ['Dependente (ativa)', 'Dependente (inativo)']];
   }
-  if (v === 'inativo') return [['inativo']];
-  if (v === 'temporario' || /\brm2\b/i.test(ctx.inspecionado || '') || servico === 'SMV' || servico === 'SMI') return [['temporario'], ['ativa']];
-  if (v === 'carreira' || servico === 'SAM') return [['ativa']];
+  if (ctx.vinculo === 'Inativo') return [['Inativo']];
+  if (ctx.vinculo === 'Temporário' || /\brm2\b/i.test(ctx.inspecionado || '') || servico === 'SMV' || servico === 'SMI') return [['Temporário'], ['Carreira']];
+  if (ctx.vinculo === 'Carreira' || servico === 'SAM') return [['Carreira']];
   return [];
 };
 
 /** Serviço implícito na situação (o laudo da IS costuma omitir: "Apto com restrições por 90 dias"). */
 const servicoDaSituacao = (s: Situacao | undefined): ServicoLaudo | null =>
-  s === 'ativa' ? 'SAM' : s === 'temporario' ? 'SMV' : s === 'servidor' ? 'SPG' : null;
+  s === 'Carreira' ? 'SAM' : s === 'Temporário' ? 'SMV' : s === 'Outros' ? 'SPG' : null;
 
 /** Resultado na grafia da tabela (ex.: "Apto para o SAM com restrições"). */
 export const resultadoDaTabela = (tipo: TipoLaudo, servico: ServicoLaudo | null): string | null => {
@@ -274,13 +223,11 @@ const montar = (f: FinalidadeDestino, s: SituacaoDestino, r: { linha: LaudoDesti
  * fica com "[preencher]" e a tela oferece a sugestão por IA.
  */
 export const destinatariosDaMensagem = (finalidade: string, laudo: string, ctx: ContextoDestinatarios = {}): Destinatarios | null => {
-  let chave = finalidadeDaTabela(finalidade, ctx.grupoFinalidade);
+  const chave = finalidadeDaTabela(finalidade, ctx.grupoFinalidade);
   if (!chave) return null;
-  const grupos = situacoesDoInspecionado(finalidade, laudo, ctx);
-  // Servidor civil: usa a variante "… - Servidor Civil" da finalidade, quando existir.
-  if (grupos[0]?.[0] === 'servidor' && !chave.endsWith(SUFIXO_SC) && acharFinalidade(chave + SUFIXO_SC)) chave += SUFIXO_SC;
   const f = acharFinalidade(chave);
   if (!f) return null;
+  const grupos = situacoesDoInspecionado(finalidade, laudo, ctx);
 
   const resolver = (s: SituacaoDestino, sit: Situacao | undefined) => {
     const r = laudoNaSituacao(s, laudo, sit);
@@ -295,7 +242,7 @@ export const destinatariosDaMensagem = (finalidade: string, laudo: string, ctx: 
   // Situação conhecida: o primeiro grupo de candidatas presente na finalidade.
   for (const grupo of grupos) {
     const presentes = grupo
-      .map(c => ({ c, s: f.situacoes.find(x => situacoesDoRotulo(x.situacaoInspecionado).includes(c)) }))
+      .map(c => ({ c, s: f.situacoes.find(x => (situacaoVinculos.get(x) ?? []).includes(c)) }))
       .filter((x): x is { c: Situacao; s: SituacaoDestino } => !!x.s);
     if (!presentes.length) continue;
     if (presentes.length < grupo.length) return null; // alternativa sem linha na tabela: ambíguo
@@ -304,11 +251,11 @@ export const destinatariosDaMensagem = (finalidade: string, laudo: string, ctx: 
   // Finalidade com uma só situação: vale para qualquer inspecionado.
   if (f.situacoes.length === 1) {
     const s = f.situacoes[0];
-    return resolver(s, grupos[0]?.[0] ?? situacoesDoRotulo(s.situacaoInspecionado)[0]);
+    return resolver(s, grupos[0]?.[0] ?? situacaoVinculos.get(s)?.[0]);
   }
   // Várias situações e inspecionado indefinido: só decide se todas levam ao mesmo destino.
   if (grupos.length) return null;
-  return unanime(f.situacoes.map(s => resolver(s, situacoesDoRotulo(s.situacaoInspecionado)[0])));
+  return unanime(f.situacoes.map(s => resolver(s, situacaoVinculos.get(s)?.[0])));
 };
 
 /**
@@ -320,7 +267,7 @@ export const destinatariosPorChaves = (finalidadeIS: string, situacaoInspecionad
   if (!f) return null;
   const s = f.situacoes.find(x => normalizarTexto(x.situacaoInspecionado) === normalizarTexto(situacaoInspecionado));
   if (!s) return null;
-  const r = laudoNaSituacao(s, laudo, situacoesDoRotulo(s.situacaoInspecionado)[0]);
+  const r = laudoNaSituacao(s, laudo, situacaoVinculos.get(s)?.[0]);
   return r ? montar(f, s, r) : null;
 };
 
