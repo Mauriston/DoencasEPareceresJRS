@@ -13,6 +13,7 @@ import { CascaFormulario, type CascaForm } from '../ficha/CascaFormulario';
 import { Button } from '../ui/Button';
 import { AcoesRodape, submeterFormulario } from '../ui/AcoesRodape';
 import { Field } from '../ui/Field';
+import { TextLink } from '../ui/TextLink';
 import { ChoiceGroup } from '../ui/ChoiceGroup';
 import { Accordion } from '../ui/Accordion';
 import { AvatarRadioGroup, type AvatarRadioOption } from '../ui/AvatarRadioGroup';
@@ -102,10 +103,9 @@ export const CampoFinalidadeIS: React.FC<{
         gruposProprios={gruposMenu} erro={!!erro}
       />
     ) : (
-      <button type="button" onClick={() => onChange([])}
-        className="text-xs font-semibold text-navy hover:underline">
+      <TextLink onClick={() => onChange([])} className="text-xs font-semibold">
         Trocar a finalidade
-      </button>
+      </TextLink>
     )}
     {value.length > 1 && <p className="mt-1 text-xs text-ink-3">IS com {value.length} finalidades: haverá um laudo para cada uma.</p>}
     {erro && <p role="alert" className="mt-1 text-xs font-semibold text-wine">{erro}</p>}
