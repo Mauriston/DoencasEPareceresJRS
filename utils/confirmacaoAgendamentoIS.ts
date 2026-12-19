@@ -14,7 +14,7 @@ const semAcento = (t: string) => String(t || '').normalize('NFD').replace(/[Ì€-Í
 /** Modelo do e-mail de agendamento pelo grupo da finalidade. */
 export const tipoEmailAgendamentoDoGrupo = (grupoFinalidade: string | undefined): TipoEmailAgendamento => {
   const g = semAcento(grupoFinalidade || '');
-  if (g === 'verificacoes e terminos') return 'agendamentoIS';
+  if (g === 'verificacoes & terminos') return 'agendamentoIS';
   if (g === 'beneficios') return 'agendamentoBeneficios';
   return 'agendamentoGeral';
 };

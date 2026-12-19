@@ -7,10 +7,10 @@ import { EMAILS_EAMPE } from '../../config/emails';
 
 describe('tipoEmailAgendamentoDoGrupo', () => {
   it('Verificações → agendamentoIS; Benefícios → agendamentoBeneficios; demais → agendamentoGeral', () => {
-    expect(tipoEmailAgendamentoDoGrupo('Verificações e Términos')).toBe('agendamentoIS');
-    expect(tipoEmailAgendamentoDoGrupo('verificacoes e terminos')).toBe('agendamentoIS');
-    expect(tipoEmailAgendamentoDoGrupo('Benefícios')).toBe('agendamentoBeneficios');
-    expect(tipoEmailAgendamentoDoGrupo('Licenciamento')).toBe('agendamentoGeral');
+    expect(tipoEmailAgendamentoDoGrupo('VERIFICAÇÕES & TÉRMINOS')).toBe('agendamentoIS');
+    expect(tipoEmailAgendamentoDoGrupo('verificacoes & terminos')).toBe('agendamentoIS');
+    expect(tipoEmailAgendamentoDoGrupo('BENEFÍCIOS')).toBe('agendamentoBeneficios');
+    expect(tipoEmailAgendamentoDoGrupo('LICENCIAMENTOS')).toBe('agendamentoGeral');
     expect(tipoEmailAgendamentoDoGrupo(undefined)).toBe('agendamentoGeral');
   });
 });

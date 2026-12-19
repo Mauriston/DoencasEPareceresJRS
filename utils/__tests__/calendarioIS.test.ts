@@ -3,7 +3,7 @@ import { podeArrastarIS, abertasNaoAgendadas, abertaAtrasada, finalidadeSemGrupo
 import type { StatusIS } from '../inspecoes';
 
 describe('podeArrastarIS', () => {
-  const base = { status: 'agendada' as StatusIS, situacao: 'andamento', dataEntrevista: '2026-11-12T08:00', laudo: '', tis: '', ds1a: '', finalidade: 'Controle Trienal', grupoFinalidade: 'Verificações e Términos' };
+  const base = { status: 'agendada' as StatusIS, situacao: 'andamento', dataEntrevista: '2026-11-12T08:00', laudo: '', tis: '', ds1a: '', finalidade: 'Controle Trienal', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS' };
   it('agendada sem laudo, TIS nem DS-1a: arrasta', () => {
     expect(podeArrastarIS(base)).toBe(true);
     expect(podeArrastarIS({ ...base, status: 'reagendada' })).toBe(true);
@@ -41,17 +41,17 @@ describe('abertasNaoAgendadas', () => {
   });
   it('atrasada conforme o prazo do grupo', () => {
     expect(abertaAtrasada(is('a', 1, '2026-11-01'), '2026-11-10')).toBe(true);
-    expect(abertaAtrasada(is('a', 1, '2026-11-01', { grupoFinalidade: 'Benefícios' }), '2026-11-10')).toBe(false);
+    expect(abertaAtrasada(is('a', 1, '2026-11-01', { grupoFinalidade: 'BENEFÍCIOS' }), '2026-11-10')).toBe(false);
     expect(abertaAtrasada(is('a', 1, '2026-11-05'), '2026-11-10')).toBe(false);
   });
 });
 
 describe('textos do cartão', () => {
   it('finalidade sem o grupo', () => {
-    expect(finalidadeSemGrupo('Benefícios — Reforma', 'Benefícios')).toBe('Reforma');
-    expect(finalidadeSemGrupo('Benefícios: Reforma', 'Benefícios')).toBe('Reforma');
-    expect(finalidadeSemGrupo('Controle Trienal', 'Verificações e Términos')).toBe('Controle Trienal');
-    expect(finalidadeSemGrupo('Benefícios', 'Benefícios')).toBe('Benefícios');
+    expect(finalidadeSemGrupo('Benefícios — Reforma', 'BENEFÍCIOS')).toBe('Reforma');
+    expect(finalidadeSemGrupo('Benefícios: Reforma', 'BENEFÍCIOS')).toBe('Reforma');
+    expect(finalidadeSemGrupo('Controle Trienal', 'VERIFICAÇÕES & TÉRMINOS')).toBe('Controle Trienal');
+    expect(finalidadeSemGrupo('BENEFÍCIOS', 'BENEFÍCIOS')).toBe('BENEFÍCIOS');
   });
   it('nome curto e dias', () => {
     expect(nomeCurtoInspecionado('1T (IM) 44.4444.44 PACIENTE DE TESTE')).toBe('PACIENTE DE TESTE');

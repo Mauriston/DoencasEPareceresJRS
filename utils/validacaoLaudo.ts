@@ -2,7 +2,7 @@
 // Validação do campo Laudo das IS contra as formas de conclusão da DGPM-406 (data/formasConclusaoIS.json).
 // Serve tanto ao laudo digitado quanto ao colado/lido do SINAIS (Ctrl+V ou "IS por foto"): não reescreve nada,
 // só devolve achados (erro/alerta) com a fonte normativa. Regras puras, testadas em utils/__tests__/validacaoLaudo.test.ts.
-//  1. regraDaIS: finalidade (nome exato do public/finalidadesIS.json) + vínculo/tipo de serviço → chave da regra
+//  1. regraDaIS: finalidade (nome exato do catálogo data/finalidades.json) + vínculo/tipo de serviço → chave da regra
 //     (ordem: "Temporário:SMV"/"Temporário:SMI", vínculo, "*").
 //  2. identificarLaudo: compara o texto normalizado (minúsculas, sem acento, sem pontuação) com os modelos do
 //     catálogo, convertidos em expressões regulares ({{campo}} → captura; {{(não)}} → "não" opcional; [trecho]

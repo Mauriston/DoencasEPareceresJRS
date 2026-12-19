@@ -8,7 +8,7 @@ import { assinaturaSemSignatario } from '../../servidor/email/comum';
 import { CONFIG_EMAILS_PADRAO, TIPOS_EMAIL, mesclarConfigEmails } from '../../config/emails';
 
 const placeholder = /\{\{[#^/]?\w+\}\}/;
-const VT = 'Verificações e Términos';
+const VT = 'VERIFICAÇÕES & TÉRMINOS';
 
 describe('pendência NAC', () => {
   it('só finalizada (TIS assinado) de Verificações e Términos, sem envio', () => {
@@ -16,7 +16,7 @@ describe('pendência NAC', () => {
     expect(pendenteNac({ status: 'tis_assinado', grupoFinalidade: VT, emailNacEnviadoEm: { seconds: 1 } })).toBe(false);
     expect(pendenteNac({ status: 'assinaturas_pendentes', grupoFinalidade: VT })).toBe(false);
     expect(pendenteNac({ status: 'cancelada', grupoFinalidade: VT })).toBe(false);
-    expect(pendenteNac({ status: 'tis_assinado', grupoFinalidade: 'Benefícios' })).toBe(false);
+    expect(pendenteNac({ status: 'tis_assinado', grupoFinalidade: 'BENEFÍCIOS' })).toBe(false);
   });
   it('ordena pela data do laudo e calcula o período (mais antiga → mais recente)', () => {
     const l = pendentesNac([
@@ -92,7 +92,7 @@ describe('agendamento pendente (badge do "Enviar e-mail")', () => {
     expect(agendamentoPendente(base, '2026-11-13')).toBe(true);
     expect(agendamentoPendente(base, '2026-11-14')).toBe(false);
     expect(agendamentoPendente({ ...base, emailAgendamentoDataEntrevista: '2026-11-13T13:40' }, '2026-11-12')).toBe(false);
-    expect(agendamentoPendente({ ...base, grupoFinalidade: 'Benefícios' }, '2026-11-12')).toBe(true); // todos os grupos têm e-mail de agendamento
+    expect(agendamentoPendente({ ...base, grupoFinalidade: 'BENEFÍCIOS' }, '2026-11-12')).toBe(true); // todos os grupos têm e-mail de agendamento
     expect(agendamentoPendente({ ...base, status: 'faltou' }, '2026-11-12')).toBe(false);
   });
 });

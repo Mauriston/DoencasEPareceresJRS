@@ -2,7 +2,7 @@
 // Minuta de mensagem de conclusão (resultado) de IS no MESMO padrão da página Mensagens.
 // A página Mensagens manda o Gemini extrair os dados do TIS (par de imagens) e preencher o modelo descrito em
 // PROMPT_MINUTA_MENSAGEM (config/promptsIA.ts): PARA/INFO pela tabela de destinatários do Anexo M da DGPM-406
-// (data/destinatariosInspecoes.json — a mesma que utils/destinatariosIS.ts usa aqui), ASSUNTO, ALFA e BRAVO.
+// (data/anexoM.json — a mesma que utils/destinatariosIS.ts usa aqui), ASSUNTO, ALFA e BRAVO.
 // Aqui o mesmo modelo é preenchido de forma determinística com os dados da própria IS finalizada. O que a IS
 // não tem fica com o marcador "[preencher: …]" para o perito completar no texto editável.
 // Os testes (utils/__tests__/minutasIS.test.ts) conferem o modelo contra o texto do prompt.
@@ -13,7 +13,7 @@ import { modeloMSG, preencherModelo } from './modelosMinutaMSG';
 
 export const PRE = (campo: string) => `[preencher: ${campo}]`;
 
-// PARA/INFO: roteamento pela tabela do Anexo M da DGPM-406 (data/destinatariosInspecoes.json), em utils/destinatariosIS.ts.
+// PARA/INFO: roteamento pela tabela do Anexo M da DGPM-406 (data/anexoM.json), em utils/destinatariosIS.ts.
 export {
   destinatariosDaMensagem, finalidadeDaTabela, normalizarTexto, resultadoDaTabela, tipoDoLaudo,
   type ContextoDestinatarios, type Destinatarios, type ServicoLaudo, type TipoLaudo,
@@ -99,7 +99,7 @@ export interface DadosMensagemResultado {
   feminino?: boolean;
   /** Vínculo do inspecionado (define a situação do inspecionado na tabela de destinatários). */
   vinculo?: string;
-  /** Grupo da finalidade (finalidadesIS.json): "Benefícios", "Justiça e Disciplina"… */
+  /** Grupo da finalidade (data/finalidades.json): "Benefícios", "Justiça e Disciplina"… */
   grupoFinalidade?: string;
   /** Nº da IS (usado na minuta de incapacidade definitiva para o SAM). */
   is?: number | string;

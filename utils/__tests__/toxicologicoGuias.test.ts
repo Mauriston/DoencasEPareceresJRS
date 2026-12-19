@@ -8,8 +8,8 @@ import { montarMime } from '../../servidor/google/impressao';
 
 describe('exigeToxicologico', () => {
   it('ingresso e engajamento no SMV exigem o toxicológico de todos', () => {
-    expect(exigeToxicologico('Ingresso SAM / SMV (oriundos do meio civil)')).toBe(true);
-    expect(exigeToxicologico('Engajamento e Ingresso no SMV (oriundos do SMI)')).toBe(true);
+    expect(exigeToxicologico('Ingresso no SMV')).toBe(true);
+    expect(exigeToxicologico('Ingresso no SMV (oriundos do SMI)')).toBe(true);
   });
   it('por amostragem ou sem toxicológico: não', () => {
     expect(exigeToxicologico('Controle trienal')).toBe(false);
@@ -17,7 +17,7 @@ describe('exigeToxicologico', () => {
     expect(exigeToxicologico('Finalidade inexistente')).toBe(false);
   });
   it('o toxicológico continua fora das guias comuns', () => {
-    const exames = examesDasGuias('Ingresso SAM / SMV (oriundos do meio civil)', 'Masculino', 20).flatMap(g => g.exames);
+    const exames = examesDasGuias('Ingresso no SMV', 'Masculino', 20).flatMap(g => g.exames);
     expect(exames.some(e => /toxicol/i.test(e))).toBe(false);
   });
 });

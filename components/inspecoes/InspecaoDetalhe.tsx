@@ -578,7 +578,7 @@ export const InspecaoDetalhe: React.FC<Props> = ({ inspecao: is, om, permissoes,
           </dl>
           {finalidadeEditavel && (
             <div>
-              <CampoFinalidadeIS value={finalidadesLocal} onChange={mudarFinalidades} gruposMenu={gruposMenu} erro={erroFinalidade} />
+              <CampoFinalidadeIS value={finalidadesLocal} onChange={mudarFinalidades} gruposMenu={gruposMenu} achar={achar} erro={erroFinalidade} />
               {is.amp && <p className="mt-1 text-xs text-ink-3">Competência da {is.amp} (definida pela finalidade).</p>}
             </div>
           )}

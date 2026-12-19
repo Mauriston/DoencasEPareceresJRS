@@ -9,7 +9,7 @@ import { assinaturaSemSignatario } from '../../servidor/email/comum';
 
 const placeholder = /\{\{[#^/]?\w+\}\}/;
 const semJs = /<script|javascript:|\son\w+=|dfsrc|data-marker/i;
-const B = 'Benefícios';
+const B = 'BENEFÍCIOS';
 
 describe('regras', () => {
   it('elegível: Benefícios, Nº do TIS preenchido, Assinaturas Pendentes ou TIS assinado', () => {
@@ -18,7 +18,7 @@ describe('regras', () => {
     expect(elegivelResultadoBeneficios({ ...base, status: 'tis_assinado' })).toBe(true);
     expect(elegivelResultadoBeneficios({ ...base, status: 'votacao_pendente' })).toBe(false);
     expect(elegivelResultadoBeneficios({ ...base, tis: ' ' })).toBe(false);
-    expect(elegivelResultadoBeneficios({ ...base, grupoFinalidade: 'Verificações e Términos' })).toBe(false);
+    expect(elegivelResultadoBeneficios({ ...base, grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS' })).toBe(false);
   });
   it('pendente: finalizada (TIS assinado) de Benefícios sem o e-mail', () => {
     expect(resultadoBeneficiosPendente({ grupoFinalidade: B, status: 'tis_assinado' })).toBe(true);

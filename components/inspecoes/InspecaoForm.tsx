@@ -45,7 +45,7 @@ export const opcaoAvatarDoPerito = (p: PeritoIS): AvatarRadioOption<string> => (
 /** Finalidade escolhida no menu: nome, grupo e AMP de competência. */
 export interface FinalidadeEscolhida { finalidade: string; grupo: string; amp: AmpIS }
 
-/** Finalidades de IS por grupo (public/finalidadesIS.json) para o menu em cascata, e a busca do grupo/AMP de uma finalidade. */
+/** Finalidades de IS por grupo (data/finalidades.json) para o menu em cascata, e a busca do grupo/AMP de uma finalidade. */
 export const useFinalidadesIS = (ativo = true) => {
   const [grupos, setGrupos] = useState<GrupoFinalidadeIS[]>([]);
   useEffect(() => { if (ativo) carregarFinalidadesIS().then(setGrupos).catch(() => setGrupos([])); }, [ativo]);
@@ -66,7 +66,17 @@ export const useFinalidadesIS = (ativo = true) => {
  * Aceita uma ou mais finalidades (Benefícios; compostas como "Engajamento / Deixar o SMI"): cada escolha no
  * menu acrescenta um chip; o ✕ do chip retira. Cada finalidade terá o seu laudo.
  */
-export const CampoFinalidadeIS: React.FC<{ value: string[]; onChange: (lista: string[]) => void; gruposMenu: GrupoFinalidadeExtra[]; required?: boolean; erro?: string }> = ({ value, onChange, gruposMenu, required, erro }) => (
+/** Grupo em que a IS pode ter mais de uma finalidade (as demais: uma só, mesmo nas compostas do SiNAIS). */
+const GRUPO_MULTIPLAS_FINALIDADES = 'BENEFÍCIOS';
+
+export const CampoFinalidadeIS: React.FC<{
+  value: string[]; onChange: (lista: string[]) => void; gruposMenu: GrupoFinalidadeExtra[]; required?: boolean; erro?: string;
+  /** Busca o grupo/AMP de uma finalidade — decide se cabe acrescentar outra (só no grupo Benefícios). */
+  achar?: (nome: string) => FinalidadeEscolhida | null;
+}> = ({ value, onChange, gruposMenu, required, erro, achar }) => {
+  const principal = value[0] ? achar?.(value[0]) : undefined;
+  const podeAcrescentar = value.length === 0 || principal?.grupo === GRUPO_MULTIPLAS_FINALIDADES;
+  return (
   <div>
     <label htmlFor="finalidade-select" className="block text-xs font-semibold text-ink-3 mb-1">
       Finalidade{value.length > 1 ? 's' : ''}{required && <span className="text-wine ml-0.5" aria-hidden="true">*</span>}
@@ -85,15 +95,23 @@ export const CampoFinalidadeIS: React.FC<{ value: string[]; onChange: (lista: st
         ))}
       </ul>
     )}
-    <FinalidadeDropdown
-      value="" onChange={nome => onChange(alternarFinalidade(value, nome))}
-      placeholder={value.length ? 'Acrescentar outra finalidade (opcional)' : 'Selecione a finalidade da IS'}
-      gruposProprios={gruposMenu} erro={!!erro}
-    />
+    {podeAcrescentar ? (
+      <FinalidadeDropdown
+        value="" onChange={nome => onChange(alternarFinalidade(value, nome))}
+        placeholder={value.length ? 'Acrescentar outra finalidade (opcional)' : 'Selecione a finalidade da IS'}
+        gruposProprios={gruposMenu} erro={!!erro}
+      />
+    ) : (
+      <button type="button" onClick={() => onChange([])}
+        className="text-xs font-semibold text-navy hover:underline">
+        Trocar a finalidade
+      </button>
+    )}
     {value.length > 1 && <p className="mt-1 text-xs text-ink-3">IS com {value.length} finalidades: haverá um laudo para cada uma.</p>}
     {erro && <p role="alert" className="mt-1 text-xs font-semibold text-wine">{erro}</p>}
   </div>
-);
+  );
+};
 
 /** Finalidades escolhidas → a 1ª define grupo e AMP; todas precisam ser do mesmo AMP. */
 export const resumoFinalidades = (lista: string[], achar: (nome: string) => FinalidadeEscolhida | null): { principal: FinalidadeEscolhida | null; erroAmp: string } => {
@@ -315,7 +333,7 @@ export const InspecaoForm: React.FC<Props> = ({ militares, peritos, config, bloq
             aoNaoEncontrar={podeCadastrarInspecionado ? { rotulo: 'Cadastrar novo', onClick: () => setCadastrando(true) } : undefined}
           />
 
-          <CampoFinalidadeIS required value={finalidades} onChange={v => { setFinalidades(v); limpar('finalidade'); }} gruposMenu={gruposMenu} erro={erros.finalidade} />
+          <CampoFinalidadeIS required value={finalidades} onChange={v => { setFinalidades(v); limpar('finalidade'); }} gruposMenu={gruposMenu} achar={achar} erro={erros.finalidade} />
 
           {(pedirNascimento || pedirSexo) && (
             <fieldset className="border border-line rounded-xl p-3 space-y-3 animate-fade-in">

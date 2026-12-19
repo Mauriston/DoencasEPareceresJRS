@@ -8,7 +8,7 @@ import { emailDispensado, type EmailsDispensados } from './emailsDispensados';
 
 const semAcento = (t: string) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
-export const GRUPOS_EMAIL_RESULTADO = ['verificacoes e terminos'];
+export const GRUPOS_EMAIL_RESULTADO = ['verificacoes & terminos'];
 
 export interface ISParaResultado {
   emailsDispensados?: EmailsDispensados | null;

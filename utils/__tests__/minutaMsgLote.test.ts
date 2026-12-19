@@ -34,7 +34,7 @@ describe('camposMsgLote', () => {
     expect(l.filter(x => x === '').length).toBe(1);
   });
   it('só a IS com restrições (Verificações e Términos) leva o trecho "Deverá ser dispensada de …", sem parênteses', () => {
-    const v = entrada(2, { grupoFinalidade: 'Verificações e Términos', finalidade: 'Controle trienal', restricoes: 'Serviço Armado; Serviço Noturno' });
+    const v = entrada(2, { grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', finalidade: 'Controle trienal', restricoes: 'Serviço Armado; Serviço Noturno' });
     const l = camposMsgLote(M02, [entrada(1), v]).texto.split('\n');
     expect(l[1]).not.toMatch(/Deverá/);
     expect(l[2]).toMatch(/Deverá ser dispensada de Serviço Armado, Serviço Noturno\)?/);

@@ -6,7 +6,7 @@ import { pendenteNac } from '../emailNac';
 import { textoAvisoEmail } from '../../config/notificacoesEmails';
 
 describe('"Limpar" das pendências de e-mail', () => {
-  const ag = { grupoFinalidade: 'Verificações e Términos', status: 'agendada', dataEntrevista: '2026-11-20T08:30' };
+  const ag = { grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', status: 'agendada', dataEntrevista: '2026-11-20T08:30' };
 
   it('agendamento: dispensado só para a data/hora dispensada; reagendar volta a pendência', () => {
     expect(agendamentoPendente(ag, '2026-11-16')).toBe(true);
@@ -22,7 +22,7 @@ describe('"Limpar" das pendências de e-mail', () => {
   });
 
   it('NAC: uma vez por IS', () => {
-    const n = { situacao: 'finalizada', status: 'tis_assinado', grupoFinalidade: 'Verificações e Términos' };
+    const n = { situacao: 'finalizada', status: 'tis_assinado', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS' };
     expect(pendenteNac(n)).toBe(true);
     expect(pendenteNac({ ...n, emailsDispensados: { nac: 'sim' } })).toBe(false);
     expect(emailDispensado('resultado', { emailsDispensados: { nac: 'sim' } })).toBe(false);

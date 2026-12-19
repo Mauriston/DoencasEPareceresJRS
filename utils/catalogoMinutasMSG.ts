@@ -58,7 +58,7 @@ export const CATALOGO_MINUTAS_MSG: MinutaCatalogo[] = [
   // ---- 1 a 5: finalidades gerais
   {
     n: 1, chave: chave(1), grupo: 'gerais', titulo: 'Resultado de 1 IS', ajuda: 'Comunicação do resultado de uma IS de finalidade geral (referência do modelo "Resultado da IS" em uso).', campos: TODOS,
-    roteamento: 'PARA e INFO: tabela de destinatários do Anexo M (data/destinatariosInspecoes.json).',
+    roteamento: 'PARA e INFO: tabela de destinatários do Anexo M (data/anexoM.json).',
     padrao: {
       de: 'HOSRCF', para: '{{para}}', info: '{{info}}', assunto: 'IS FIM {{finalidade}} - {{inspecionado}} ({{om}})',
       texto: L('ALFA - PTC {{amp}} concluiu em {{data_conclusao}}, a IS FIM {{finalidade}} atinente ao {{inspecionado}} ({{om}}) e exarou o seguinte laudo: “{{laudo}}”. (Deverá ser dispensada de {{restricoes}}.  ACD TIS nº {{tis}}; e', TIS_BRAVO),

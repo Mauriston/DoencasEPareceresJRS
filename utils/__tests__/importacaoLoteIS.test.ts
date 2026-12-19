@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { lerCsvLoteIS, parseInspecionadoSinais } from '../importacaoLoteIS';
 
 const CAB = 'Código;Finalidade;Inspecionado;AMP;Situação;Início;Laudo;TIS';
@@ -61,17 +61,17 @@ const ctx: ContextoLaudo = {
 
 describe('laudoAptoPadrao', () => {
   it('Controle trienal: devolve um laudo apto aceito pela validação (sem erro)', () => {
-    const laudo = laudoAptoPadrao(F, 'Controle trienal', 'Carreira');
+    const laudo = laudoAptoPadrao(F, 'CONTROLE TRIENAL', 'Carreira');
     expect(laudo).toMatch(/^Apto/);
-    const regra = F.regras[regraDaIS(F, 'Controle trienal', 'Carreira')!];
+    const regra = F.regras[regraDaIS(F, 'CONTROLE TRIENAL', 'Carreira')!];
     const id = identificarLaudo(F, laudo!, regra.laudosPermitidos);
     expect(id?.permitido).toBe(true);
     expect(F.laudos[id!.id].categoria).toBe('apto');
-    const r = validarLaudo(F, { finalidade: 'Controle trienal', laudo: laudo!, contexto: ctx });
+    const r = validarLaudo(F, { finalidade: 'CONTROLE TRIENAL', laudo: laudo!, contexto: ctx });
     expect(r.achados.filter(a => a.severidade === 'erro')).toEqual([]);
   });
   it('Deixar o SAM: "Apto para deixar o SAM"', () => {
-    expect(laudoAptoPadrao(F, 'Deixar o SAM', 'Carreira')).toBe('Apto para deixar o SAM');
+    expect(laudoAptoPadrao(F, 'DEIXAR O SAM', 'Carreira')).toBe('Apto para deixar o SAM');
   });
   it('finalidade desconhecida → null', () => {
     expect(laudoAptoPadrao(F, 'Finalidade que não existe', 'Carreira')).toBeNull();
@@ -123,23 +123,22 @@ describe('peritoMauriston / peritoDaLinha', () => {
   });
 });
 
-import fs from 'node:fs';
-import path from 'node:path';
 import { proporLote, chaveLinha, DS1A_PLACEHOLDER_MSG_ENVIADA, MOTIVO_PENDENTE_MSG_LOTE, type ContextoLote, type LinhaLoteIS } from '../importacaoLoteIS';
 import { agendamentoPendente } from '../emailAgendamentoIS';
 import { aberturaPendente } from '../pendenciasHomeIS';
-import type { GrupoFinalidadeIS } from '../corposQuadros';
+import { carregarFinalidadesIS, type GrupoFinalidadeIS } from '../corposQuadros';
 import type { ConfigAgenda } from '../inspecoes';
 import type { MilitarRecord } from '../../services/firestoreMilitares';
 import type { InspecaoRecord } from '../../services/firestoreInspecoes';
 
-const grupos = (JSON.parse(fs.readFileSync(path.join(__dirname, '../../public/finalidadesIS.json'), 'utf8')) as { grupos: GrupoFinalidadeIS[] }).grupos;
+let grupos: GrupoFinalidadeIS[] = [];
+beforeAll(async () => { grupos = await carregarFinalidadesIS(); });
 const TODOS_OS_DIAS = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [String(d), { manha: true, tarde: true }]));
 const militar = (nip: string, extra: object = {}) => ({ id: nip, nip, nome: 'FULANO', pgq: 'CT (Md)', om: 'HNRe', temporario: false, inspecionado: `CT (Md) ${nip} FULANO`, ...extra }) as unknown as MilitarRecord;
 /** IS já cadastrada (registro atual), para os testes de atualização. */
 const isAtual = (is: string, extra: object = {}): InspecaoRecord => ({
   id: is, is: Number(is), situacao: 'aberta', status: 'aberta', dataAbertura: '2026-09-01', dataEntrevista: '',
-  finalidade: 'Controle trienal', grupoFinalidade: 'Controle Periódico', amp: 'MPI', peritoUid: 'a', peritoNome: '2T CASSUNDÉ', peritoGmail: '',
+  finalidade: 'CONTROLE TRIENAL', grupoFinalidade: 'Controle Periódico', amp: 'MPI', peritoUid: 'a', peritoNome: '2T CASSUNDÉ', peritoGmail: '',
   inspecionadoId: '26211521', inspecionado: 'CT (Md) 26211521 FULANO', laudo: '', dataLaudo: '', observacoes: '', restricoes: '', tis: '', ds1a: '',
   criadoPor: 'ADMIN', criadoEm: null, ...extra,
 } as unknown as InspecaoRecord);
@@ -149,7 +148,7 @@ const ctxLote = (p: Partial<ContextoLote> = {}): ContextoLote => ({
   usuario: 'ADMIN', hoje: '2026-11-01', ...p,
 });
 const linha = (p: Partial<LinhaLoteIS> = {}): LinhaLoteIS => ({
-  linha: 2, arquivo: 't.csv', is: '1248200', finalidade: 'Controle trienal', nome: 'FULANO', nip: '26211521', posto: 'CT (Md)', amp: 'MPI/HNRE CASSUNDE',
+  linha: 2, arquivo: 't.csv', is: '1248200', finalidade: 'CONTROLE TRIENAL', nome: 'FULANO', nip: '26211521', posto: 'CT (Md)', amp: 'MPI/HNRE CASSUNDE',
   inicio: '2026-10-19', laudo: '2026-10-27', tis: '026.000.56199', situacao: 'TIS Assinado', ...p,
 });
 
@@ -161,7 +160,7 @@ describe('proporLote — finalizada (TIS preenchido)', () => {
     expect(r.dados).toMatchObject({
       status: 'tis_assinado', tis: '026.000.56199', ds1a: '', amp: 'MPI', peritoUid: 'a', inspecionadoId: '26211521',
       dataAbertura: '2026-10-19', dataLaudo: '2026-10-27', dataConclusao: '2026-10-27', dataEntrevista: '2026-10-27T07:30',
-      finalidade: 'Controle trienal', importadaEmLote: true, criadoPor: 'ADMIN',
+      finalidade: 'CONTROLE TRIENAL', importadaEmLote: true, criadoPor: 'ADMIN',
     });
     expect(r.dados.laudo).toMatch(/^Apto/);
     expect(r.dados.emailsDispensados).toEqual({ agendamento: '2026-10-27T07:30' });
@@ -218,12 +217,12 @@ describe('proporLote — finalizada (TIS preenchido)', () => {
   it('finalidade sem laudo apto simples: importa sem laudo e avisa', () => {
     const [r] = proporLote([linha({ finalidade: 'Finalidade que não existe' })], ctxLote());
     expect(r.ok).toBe(false);
-    const [s] = proporLote([linha({ finalidade: 'Controle trienal' })], ctxLote({ formas: { ...F, regras: {} } as FormasConclusao }));
+    const [s] = proporLote([linha({ finalidade: 'CONTROLE TRIENAL' })], ctxLote({ formas: { ...F, regras: {} } as FormasConclusao }));
     expect(s.ok === true && s.dados.laudo).toBe('');
     expect(s.ok === true && s.avisos).toContain('sem laudo padrão');
   });
   it('finalidade sem casamento determinístico, mas resolvida por IA: entra com aviso', () => {
-    const iaFinalidades = new Map([['finalidade escrita diferente', { finalidade: 'Controle trienal', grupo: 'Controle Periódico', amp: 'MPI' }]]);
+    const iaFinalidades = new Map([['finalidade escrita diferente', { finalidade: 'CONTROLE TRIENAL', grupo: 'Controle Periódico', amp: 'MPI' }]]);
     const [r] = proporLote([linha({ finalidade: 'Finalidade escrita diferente' })], ctxLote({ iaFinalidades }));
     expect(r.ok).toBe(true);
     expect(r.ok === true && r.avisos).toContain('finalidade via IA: confira');
@@ -244,7 +243,7 @@ describe('proporLote — finalizada (TIS preenchido)', () => {
 
 describe('proporLote — IS "Aberta" (TIS vazio)', () => {
   const aberta = (p: Partial<LinhaLoteIS> = {}) => linha({
-    is: '1257534', finalidade: 'IS para conclusão de Curso de Formação', amp: '1T OLIVEIRA', inicio: '2026-09-23', laudo: '', tis: '',
+    is: '1257534', finalidade: 'CONCLUSÃO DE CURSO DE FORMAÇÃO DE MILITARES DE CARREIRA', amp: '1T OLIVEIRA', inicio: '2026-09-23', laudo: '', tis: '',
     situacao: 'Assinaturas Pendentes', ...p,
   });
   it('vira IS Aberta, não agendada, com o médico já selecionado e sem horário', () => {
@@ -253,7 +252,7 @@ describe('proporLote — IS "Aberta" (TIS vazio)', () => {
     if (r.ok !== true) return;
     expect(r.dados).toMatchObject({
       status: 'aberta', dataAbertura: '2026-09-23', dataEntrevista: '', peritoUid: 'd', peritoNome: '1T OLIVEIRA', amp: 'MPI',
-      laudo: '', dataLaudo: '', tis: '', ds1a: '', finalidade: 'IS para conclusão de Curso de Formação', importadaEmLote: true,
+      laudo: '', dataLaudo: '', tis: '', ds1a: '', finalidade: 'CONCLUSÃO DE CURSO DE FORMAÇÃO DE MILITARES DE CARREIRA', importadaEmLote: true,
     });
     expect(r.dados.dataConclusao).toBeUndefined();
     expect(r.dados.emailsDispensados).toBeUndefined();
@@ -276,7 +275,7 @@ describe('proporLote — IS "Aberta" (TIS vazio)', () => {
     expect(rs.map(r => (r.ok === true ? 'ok' : (r as { motivo: string }).motivo))).toEqual(['Data de início inválida', 'ok', 'IS repetida no lote']);
   });
   it('"Aberta" mas com TIS preenchido segue o caminho das finalizadas', () => {
-    const [r] = proporLote([aberta({ laudo: '2026-09-24', tis: '026.000.1', finalidade: 'Controle trienal' })], ctxLote());
+    const [r] = proporLote([aberta({ laudo: '2026-09-24', tis: '026.000.1', finalidade: 'CONTROLE TRIENAL' })], ctxLote());
     expect(r.ok === true && r.dados.status).toBe('tis_assinado');
   });
   it('AMP "JRS/HNRE" e data passada: perito padrão Mauriston, sem perguntar (é histórico)', () => {

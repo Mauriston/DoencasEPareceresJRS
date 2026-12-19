@@ -8,6 +8,7 @@
 // `capitulosDaRegra` é pura e testada (utils/__tests__/assessorServidor.test.ts).
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { GRUPO_BENEFICIOS, GRUPO_LICENCIAMENTO, GRUPO_VERIFICACOES } from '../../utils/inspecoes';
 
 const RAIZ_SKILL = () => path.join(process.env.ASSESSOR_SKILL_DIR || path.join(process.cwd(), 'assessor', 'skill'));
 
@@ -46,9 +47,9 @@ export interface EntradaCapitulos {
 export const capitulosDaRegra = (e: EntradaCapitulos): number[] => {
   const caps = new Set(capitulosDaFonte(e.fonte));
   if (!caps.size) {
-    if (e.grupoFinalidade === 'Verificações e Términos') caps.add(6);
-    else if (e.grupoFinalidade === 'Benefícios') caps.add(9);
-    else if (e.grupoFinalidade === 'Licenciamento') caps.add(8);
+    if (e.grupoFinalidade === GRUPO_VERIFICACOES) caps.add(6);
+    else if (e.grupoFinalidade === GRUPO_BENEFICIOS) caps.add(9);
+    else if (e.grupoFinalidade === GRUPO_LICENCIAMENTO) caps.add(8);
     else caps.add(4);
   }
   if (e.vinculo === 'Temporário' && (e.tipoServico === 'SMV' || e.tipoServico === 'SMI')) caps.add(11);
@@ -78,7 +79,7 @@ export const carregarReferencias = async (e: EntradaCapitulos): Promise<Referenc
     titulo: `DGPM-406, 9ª Rev — Capítulo ${n} (referencias/dgpm-406/capitulo-${doisDigitos(n)}.md)`,
     texto: await lerOpcional(`referencias/dgpm-406/capitulo-${doisDigitos(n)}.md`),
   })));
-  const beneficios = e.grupoFinalidade === 'Benefícios'
+  const beneficios = e.grupoFinalidade === GRUPO_BENEFICIOS
     ? await Promise.all([
       ['Enquadramento de benefício (referencias/enquadramento-beneficio.md)', 'referencias/enquadramento-beneficio.md'],
       ['Doenças de lei (referencias/doencas-de-lei.json)', 'referencias/doencas-de-lei.json'],

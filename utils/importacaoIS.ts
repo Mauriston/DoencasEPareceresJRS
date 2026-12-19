@@ -70,14 +70,18 @@ export const dataDoSinais = (texto: string | undefined): string => {
 /** Nº da IS: só dígitos, sem zeros à esquerda. */
 export const numeroDaIs = (texto: string | undefined): string => String(texto || '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
 
+/** O texto do SINAIS começa com "BENEFÍCIO:"/"BENEFÍCIO -" (o nome oficial da finalidade já traz esse prefixo). */
+const PREFIXO_BENEFICIO = /^\s*benef[ií]cios?\s*[:\-–]\s*/i;
+
 /**
- * Finalidade do app (public/finalidadesIS.json) que corresponde ao texto do SINAIS: igual, ou a mais longa
+ * Finalidade do app (data/finalidades.json) que corresponde ao texto do SINAIS: igual, ou a mais longa
  * cujo nome inicia o texto ("VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR" → "Verificação de Deficiência
  * Funcional"). Null se nenhuma servir.
  */
 export const acharFinalidade = (texto: string | undefined, grupos: GrupoFinalidadeIS[]): { finalidade: string; grupo: string; amp: string } | null => {
-  // "BENEFÍCIO: PREEXISTÊNCIA…" / "BENEFÍCIO - ISENÇÃO…": sem o prefixo do grupo.
-  const alvo = chave(String(texto || '').replace(/^\s*benef[ií]cios?\s*[:\-–]\s*/i, ''));
+  // O nome oficial já começa com "BENEFÍCIO - …"; chave() ignora a pontuação do separador, então não há o
+  // que remover aqui — só precisa normalizar para comparar com o catálogo.
+  const alvo = chave(String(texto || ''));
   if (!alvo) return null;
   let melhor: { finalidade: string; grupo: string; amp: string; tam: number } | null = null;
   for (const g of grupos) {
@@ -99,10 +103,14 @@ export const acharFinalidade = (texto: string | undefined, grupos: GrupoFinalida
  */
 export const acharFinalidades = (texto: string | undefined, grupos: GrupoFinalidadeIS[]): { finalidade: string; grupo: string; amp: string }[] => {
   const inteira = acharFinalidade(texto, grupos);
-  const t = String(texto || '').replace(/^\s*benef[ií]cios?\s*[:\-–]\s*/i, '');
-  const partes = t.split(',').map(s => s.trim()).filter(Boolean);
+  const bruto = String(texto || '');
+  const temPrefixoBeneficio = PREFIXO_BENEFICIO.test(bruto);
+  const partes = bruto.replace(PREFIXO_BENEFICIO, '').split(',').map(s => s.trim()).filter(Boolean);
   if (partes.length < 2) return inteira ? [inteira] : [];
-  const achadas = partes.map(p => acharFinalidade(p, grupos)).filter((x): x is NonNullable<typeof x> => !!x);
+  // O prefixo "BENEFÍCIO" só aparece uma vez no texto do SINAIS, antes da 1ª finalidade; as demais partes
+  // precisam dele de volta para casar com o nome oficial (que sempre começa com "BENEFÍCIO - …").
+  const comPrefixo = (p: string) => (temPrefixoBeneficio && !PREFIXO_BENEFICIO.test(p) ? `BENEFÍCIO ${p}` : p);
+  const achadas = partes.map(p => acharFinalidade(comPrefixo(p), grupos)).filter((x): x is NonNullable<typeof x> => !!x);
   const unicas = achadas.filter((a, i) => achadas.findIndex(b => b.finalidade === a.finalidade) === i);
   return unicas.length ? unicas : inteira ? [inteira] : [];
 };

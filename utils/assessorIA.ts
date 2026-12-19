@@ -9,7 +9,7 @@
 //     o CID vale para qualquer finalidade (Z10.2 quando não há doença).
 // Testadas em utils/__tests__/assessorIA.test.ts.
 import { PERFIS_MEDICOS, patchConclusao, type EstadoConclusao, type PatchConclusao } from './conclusaoIS';
-import { situacaoDoStatus, type StatusIS } from './inspecoes';
+import { situacaoDoStatus, GRUPO_BENEFICIOS, GRUPO_VERIFICACOES, type StatusIS } from './inspecoes';
 
 export const podeUsarAssessorIA = (perfil: string | undefined | null): boolean => PERFIS_MEDICOS.includes(String(perfil || ''));
 
@@ -56,7 +56,7 @@ export interface SugestaoComando { rotulo: string; comando: string }
 /** Sugestões de comando mostradas ao abrir o chat. Sem o número da IS: o chat é sempre da IS aberta (o servidor
  *  junta os dados dela a cada pedido). */
 export const sugestoesDoAssessor = (is: { grupoFinalidade?: string; laudo?: string }): SugestaoComando[] => {
-  const doenca = is.grupoFinalidade === 'Verificações e Términos' || is.grupoFinalidade === 'Benefícios';
+  const doenca = is.grupoFinalidade === GRUPO_VERIFICACOES || is.grupoFinalidade === GRUPO_BENEFICIOS;
   const lista: SugestaoComando[] = [
     { rotulo: 'Redigir a IS', comando: 'Redija a IS.' },
     doenca

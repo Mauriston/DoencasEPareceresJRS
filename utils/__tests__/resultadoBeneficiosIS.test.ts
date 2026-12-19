@@ -6,7 +6,7 @@ import {
 } from '../resultadoBeneficiosIS';
 import { resultadoPendente } from '../emailResultadoIS';
 
-const base = { grupoFinalidade: 'Benefícios', status: 'assinaturas_pendentes', tis: '026.000.123' };
+const base = { grupoFinalidade: 'BENEFÍCIOS', status: 'assinaturas_pendentes', tis: '026.000.123' };
 
 describe('disponível e pendente', () => {
   it('disponível com Nº do TIS (Assinaturas pendentes ou TIS assinado), só Benefícios', () => {
@@ -14,7 +14,7 @@ describe('disponível e pendente', () => {
     expect(resultadoBeneficiosDisponivel({ ...base, status: 'tis_assinado' })).toBe(true);
     expect(resultadoBeneficiosDisponivel({ ...base, tis: '' })).toBe(false);
     expect(resultadoBeneficiosDisponivel({ ...base, status: 'votacao_pendente' })).toBe(false);
-    expect(resultadoBeneficiosDisponivel({ ...base, grupoFinalidade: 'Verificações e Términos' })).toBe(false);
+    expect(resultadoBeneficiosDisponivel({ ...base, grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS' })).toBe(false);
   });
   it('pendente só depois de finalizada (TIS assinado) e enquanto não enviado', () => {
     expect(resultadoBeneficiosPendente(base)).toBe(false);
@@ -23,7 +23,7 @@ describe('disponível e pendente', () => {
     expect(resultadoBeneficiosPendente({ ...base, status: 'cancelada' })).toBe(false);
   });
   it('o resultado antigo não compete com o de Benefícios', () => {
-    expect(resultadoPendente({ situacao: 'finalizada', status: 'tis_assinado', grupoFinalidade: 'Benefícios', laudo: 'Enquadra-se' })).toBe(false);
+    expect(resultadoPendente({ situacao: 'finalizada', status: 'tis_assinado', grupoFinalidade: 'BENEFÍCIOS', laudo: 'Enquadra-se' })).toBe(false);
   });
 });
 

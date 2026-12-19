@@ -18,6 +18,7 @@ import { contentDisposition, nomeArquivoDocumento, TIPO_ARQUIVO_DOCUMENTO_IS, TI
 import {
   caminhoDocumentoIS, ehTipoDocumentoIS, motivoDocumentoISIndisponivel, PERFIS_DOCUMENTO_IS, ROTULO_DOCUMENTO_IS, SUBCOL_DOCUMENTOS_IS,
 } from '../../../utils/documentosIS';
+import { GRUPO_BENEFICIOS, GRUPO_VERIFICACOES } from '../../../utils/inspecoes';
 import { registrarUsoServidor } from '../../email/registroEmailsIS';
 import { geradorDoTipo } from './registro';
 import { resolverAssinante } from './comum';
@@ -61,8 +62,8 @@ export const lerAjustesDocumentoIS = async (db: Firestore, tipo: string): Promis
 /** IS e inspecionado fictícios do modo teste. */
 export const IS_FICTICIA = (tipo: string): ISDocumento => ({
   id: '0', is: 1234567, inspecionado: 'CT (Md) 12.3456.78 FULANO DE TAL DA SILVA', inspecionadoId: '12345678',
-  finalidade: tipo === 'laudoPericial' ? 'Isenção de Imposto de Renda' : tipo === 'papeletaDispensa' ? 'Verificação de Deficiência Funcional' : tipo === 'termoCursoFormacao' ? 'IS para conclusão de Curso de Formação' : 'Controle Periódico de Saúde',
-  grupoFinalidade: tipo === 'laudoPericial' || tipo === 'termoRecurso' ? 'Benefícios' : tipo === 'termoCursoFormacao' ? 'Outros' : 'Verificações e Términos',
+  finalidade: tipo === 'laudoPericial' ? 'BENEFÍCIO - ISENÇÃO DE PAGAMENTO DE IMPOSTO DE RENDA - MILITAR' : tipo === 'papeletaDispensa' ? 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR' : tipo === 'termoCursoFormacao' ? 'CONCLUSÃO DE CURSO DE FORMAÇÃO DE MILITARES DE CARREIRA' : 'CONTROLE TRIENAL',
+  grupoFinalidade: tipo === 'laudoPericial' || tipo === 'termoRecurso' ? GRUPO_BENEFICIOS : tipo === 'termoCursoFormacao' ? 'OUTROS' : GRUPO_VERIFICACOES,
   situacao: 'finalizada', status: 'finalizada', dataEntrevista: '2026-11-20T09:00', dataLaudo: '2026-11-20',
   laudo: 'Tem histórico médico de Neoplasia Maligna (C50.9), doença especificada na Lei nº 7.713/1988, a partir de 01/01/2025.',
   tis: '026.000.1', peritoUid: '', bruto: {},

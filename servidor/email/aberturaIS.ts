@@ -22,7 +22,7 @@ import { finalidadeTemExamesMinimos } from '../../utils/guiasExames';
 import { copiasPorOM } from '../../config/emails';
 import { CITACAO_2_3_3_E, assuntoAbertura, textosAbertura, varianteAbertura, type VarianteAbertura } from '../../utils/emailAberturaIS';
 import { vocativoInspecionado, type SexoCadastro } from '../../utils/emailGuiasIS';
-import { GRUPO_BENEFICIOS } from '../../utils/inspecoes';
+import { GRUPO_BENEFICIOS, GRUPO_VERIFICACOES } from '../../utils/inspecoes';
 
 export const FECHO_ABERTURA = 'ATT/RPT,';
 
@@ -68,9 +68,9 @@ export const montarEmailAbertura = (d: DadosEmailAbertura, assinatura: DadosAssi
 // ---------------------------------------------------------------- Dados fictícios (e-mail de teste e página Sobre)
 
 const FICTICIOS_ABERTURA: Record<VarianteAbertura, DadosEmailAbertura> = {
-  exames: { inspecionado: 'CT (Md) 12.3456.78 FULANO DE TAL DA SILVA', finalidade: 'Controle anual de praça de máquinas', grupoFinalidade: 'Controle Periódico', dataAbertura: '2026-11-16', sexo: 'Masculino', temExamesMinimos: true },
-  agendamento: { inspecionado: '2SG-ES 09.8765.43 BELTRANA DE SOUZA', finalidade: 'Verificação de Deficiência Funcional', grupoFinalidade: 'Verificações e Términos', dataAbertura: '2026-11-16', sexo: 'Feminino', temExamesMinimos: false },
-  beneficios: { inspecionado: 'PENS-CMG 01.2345.67 CICRANA DE ALBUQUERQUE', finalidade: 'Pensão militar para beneficiário inválido', grupoFinalidade: GRUPO_BENEFICIOS, dataAbertura: '2026-11-16', temExamesMinimos: false },
+  exames: { inspecionado: 'CT (Md) 12.3456.78 FULANO DE TAL DA SILVA', finalidade: 'CONTROLE ANUAL DE PRAÇA DE MÁQUINAS', grupoFinalidade: 'CONTROLES', dataAbertura: '2026-11-16', sexo: 'Masculino', temExamesMinimos: true },
+  agendamento: { inspecionado: '2SG-ES 09.8765.43 BELTRANA DE SOUZA', finalidade: 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', grupoFinalidade: GRUPO_VERIFICACOES, dataAbertura: '2026-11-16', sexo: 'Feminino', temExamesMinimos: false },
+  beneficios: { inspecionado: 'PENS-CMG 01.2345.67 CICRANA DE ALBUQUERQUE', finalidade: 'BENEFÍCIO - PENSÃO MILITAR PARA PARENTE OU BENEFICIÁRIO INVÁLIDO', grupoFinalidade: GRUPO_BENEFICIOS, dataAbertura: '2026-11-16', temExamesMinimos: false },
 };
 
 /** E-mail de abertura com dados fictícios de cada variante (e-mail de teste e página Sobre). */

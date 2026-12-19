@@ -2,7 +2,8 @@
 // Hierarquia Corpo → Quadro → Especialidades / Postos-Graduações da MB
 // (public/corposQuadrosMB.json) e lista de OM (public/omsMB.json), usadas
 // nos campos em cascata do formulário de cadastro de militares.
-import { FINALIDADES_COMPOSTAS, GRUPO_COMPOSTAS } from './finalidadesCompostas';
+import { GRUPO_REGRAS_COMPOSTAS } from './finalidadesCompostas';
+import finalidadesData from '../data/finalidades.json';
 
 export type Vinculo = 'Carreira' | 'Temporário';
 export type CategoriaMilitar = 'Oficial' | 'Praça' | 'Servidor Civil';
@@ -129,7 +130,7 @@ export const carregarCid = (): Promise<CidItem[]> => {
   return cacheCid;
 };
 
-export type VinculoFinalidade = 'Carreira' | 'Temporário' | 'Inativo' | 'Pensionista' | 'Dependente';
+export type VinculoFinalidade = 'Carreira' | 'Temporário' | 'Inativo' | 'Pensionista' | 'Dependente' | 'Outros';
 export interface FinalidadeIS {
   nome: string; amp: string; vinculos: VinculoFinalidade[];
   /** Grupo cujas regras valem para a finalidade quando difere do grupo do menu (finalidades compostas). */
@@ -137,11 +138,29 @@ export interface FinalidadeIS {
 }
 export interface GrupoFinalidadeIS { grupo: string; finalidades: FinalidadeIS[] }
 
+interface FinalidadeRow { grupoFinalidade: string; tipo: string; finalidade: string; amp: string[]; vinculo: string[] }
+
+/** JRS tem competência mais ampla: quando a planilha lista os dois, o AMP competente é JRS (igual às compostas de hoje). */
+const ampCompetente = (amps: string[]): string => (amps.includes('JRS') ? 'JRS' : 'MPI');
+
 let cacheFinalidades: Promise<GrupoFinalidadeIS[]> | null = null;
-/** Finalidades de IS por grupo, com AMP competente e vínculos aplicáveis (public/finalidadesIS.json). */
+/** Finalidades de IS por grupo, com AMP competente e vínculos aplicáveis (data/finalidades.json, planilha DGPM-406/SINAIS). */
 export const carregarFinalidadesIS = (): Promise<GrupoFinalidadeIS[]> => {
-  if (!cacheFinalidades) cacheFinalidades = carregarJson<{ grupos: GrupoFinalidadeIS[] }>('finalidadesIS.json')
-    .then(j => [...j.grupos, { grupo: GRUPO_COMPOSTAS, finalidades: FINALIDADES_COMPOSTAS }]).catch(e => { cacheFinalidades = null; throw e; });
+  if (!cacheFinalidades) {
+    const porGrupo = new Map<string, FinalidadeIS[]>();
+    for (const r of finalidadesData as FinalidadeRow[]) {
+      const lista = porGrupo.get(r.grupoFinalidade) ?? [];
+      lista.push({
+        nome: r.finalidade,
+        amp: ampCompetente(r.amp),
+        vinculos: r.vinculo as VinculoFinalidade[],
+        ...(r.tipo === 'Finalidade Composta' ? { grupoRegras: GRUPO_REGRAS_COMPOSTAS } : {}),
+      });
+      porGrupo.set(r.grupoFinalidade, lista);
+    }
+    const grupos = [...porGrupo.entries()].map(([grupo, finalidades]) => ({ grupo, finalidades }));
+    cacheFinalidades = Promise.resolve(grupos);
+  }
   return cacheFinalidades;
 };
 

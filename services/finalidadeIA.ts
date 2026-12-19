@@ -1,5 +1,5 @@
 // Ficheiro: services/finalidadeIA.ts
-// Casamento por IA da Finalidade do CSV do SINAIS com a lista de finalidades do app (public/finalidadesIS.json),
+// Casamento por IA da Finalidade do CSV do SINAIS com a lista de finalidades do app (data/finalidades.json),
 // usado na importação em lote de IS (utils/importacaoLoteIS.ts) só quando o casamento determinístico
 // (utils/importacaoIS.ts, acharFinalidade) falha — texto com grafia diferente da do app. Gemini via Firebase
 // AI Logic (services/geminiAI.ts), no mesmo padrão de services/sinaisIA.ts.

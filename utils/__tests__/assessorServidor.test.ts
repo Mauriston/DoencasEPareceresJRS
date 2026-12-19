@@ -21,16 +21,16 @@ describe('referências: capítulos da DGPM-406 por finalidade', () => {
     expect(capitulosDaFonte('')).toEqual([]);
   });
   it('soma o Cap. 11 do temporário e o Cap. 10 do servidor civil; sem regra, o capítulo do grupo', () => {
-    expect(capitulosDaRegra({ fonte: '11.8', grupoFinalidade: 'Verificações e Términos', vinculo: 'Temporário', tipoServico: 'SMV', servidorCivil: false })).toEqual([11]);
-    expect(capitulosDaRegra({ fonte: '6.1', grupoFinalidade: 'Verificações e Términos', vinculo: 'Temporário', tipoServico: 'SMI', servidorCivil: false })).toEqual([6, 11]);
-    expect(capitulosDaRegra({ fonte: '', grupoFinalidade: 'Benefícios', vinculo: 'Inativo', tipoServico: 'outro', servidorCivil: false })).toEqual([9]);
+    expect(capitulosDaRegra({ fonte: '11.8', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', vinculo: 'Temporário', tipoServico: 'SMV', servidorCivil: false })).toEqual([11]);
+    expect(capitulosDaRegra({ fonte: '6.1', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', vinculo: 'Temporário', tipoServico: 'SMI', servidorCivil: false })).toEqual([6, 11]);
+    expect(capitulosDaRegra({ fonte: '', grupoFinalidade: 'BENEFÍCIOS', vinculo: 'Inativo', tipoServico: 'outro', servidorCivil: false })).toEqual([9]);
     expect(capitulosDaRegra({ fonte: '', grupoFinalidade: 'Controle Periódico', vinculo: 'Carreira', tipoServico: 'carreira', servidorCivil: true })).toEqual([4, 10]);
   });
 });
 
 describe('regra de laudo da finalidade', () => {
   it('VDF de temporário no SMV traz a regra 11.8 e os modelos permitidos', () => {
-    const r = resumoRegra(F, 'Verificação de Deficiência Funcional', 'Temporário', 'SMV');
+    const r = resumoRegra(F, 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', 'Temporário', 'SMV');
     expect(r?.chave).toBe('VDF_SMV');
     expect(r?.fonte).toBe('11.8');
     expect(r?.laudos.map(l => l.id)).toContain('SMV_INCAP_TEMP');
@@ -84,8 +84,8 @@ describe('resposta do modelo', () => {
       mensagem: 'ok', entrevista: 'E', exameClinico: 'EX', conclusao: 'C',
       laudos: [{ finalidade: 'outra', laudo: '"Incapaz Temporariamente para o SMV, necessitando de 60 dias de LTS"' }],
       cid: { codigo: 'F31.2', descricao: '' },
-    }, TABELA, ['Verificação de Deficiência Funcional']);
-    expect(r.laudos).toEqual([{ finalidade: 'Verificação de Deficiência Funcional', laudo: 'Incapaz Temporariamente para o SMV, necessitando de 60 dias de LTS' }]);
+    }, TABELA, ['VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR']);
+    expect(r.laudos).toEqual([{ finalidade: 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', laudo: 'Incapaz Temporariamente para o SMV, necessitando de 60 dias de LTS' }]);
     expect(r.cid?.descrAbrev).toMatch(/^F31\.2/);
     expect(r.avisos).toEqual([]);
     const semCid = normalizarResposta({ mensagem: '', laudos: [], cid: { codigo: 'X99.9' } }, TABELA, []);
@@ -97,12 +97,12 @@ describe('resposta do modelo', () => {
 
 describe('texto do contexto da IS', () => {
   const ctx: ContextoAssessor = {
-    isNumero: 1254539, finalidades: ['Verificação de Deficiência Funcional'], grupoFinalidade: 'Verificações e Términos', amp: 'JRS',
+    isNumero: 1254539, finalidades: ['VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR'], grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', amp: 'JRS',
     status: 'votacao_pendente', dataAbertura: '2026-11-10', dataEntrevista: '2026-11-11T10:50', peritoNome: 'CT X', observacoes: 'Internado.',
     laudo: '', restricoes: '', cid: '', redacao: { entrevista: '', exameClinico: '', conclusao: '' },
     inspecionado: { pgq: 'CB-RM2-EF', om: 'CPPB', sexo: 'Masculino', idade: 24, vinculo: 'Temporário', tipoServico: 'SMV', tipo: 'militar', servidorCivil: false },
     derivado: { vinculo: 'Temporário', tipoServico: 'SMV', historicoDisponivel: false, ltsAnterior: null, ltsAnteriorTermino: null, apresentadoNoPrazo: null, ltsIninterruptaDias: null, agregado: null, tempoAgregacaoDias: 0, restricoesAcumuladasMeses: null, ao: 'sem_registro' },
-    regras: [resumoRegra(F, 'Verificação de Deficiência Funcional', 'Temporário', 'SMV')!],
+    regras: [resumoRegra(F, 'VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR', 'Temporário', 'SMV')!],
     documentos: [{ arquivo: 'Documento 1', itens: [{ tipo: 'laudo_medico', titulo: 'Relatório', data: '2026-11-06', emissor: 'Dra. Y', texto: 'Internação psiquiátrica.' }] }],
     entrevistas: [], historico: [],
   };

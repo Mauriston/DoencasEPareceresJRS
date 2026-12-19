@@ -65,9 +65,9 @@ export const statusComGuiasExames = (status: string | undefined): boolean =>
 
 export const PRAZO_ATRASO_DIAS = 7;
 export const PRAZO_ATRASO_DIAS_BENEFICIOS = 60;
-export const GRUPO_BENEFICIOS = 'Benefícios';
-export const GRUPO_VERIFICACOES = 'Verificações e Términos';
-export const GRUPO_LICENCIAMENTO = 'Licenciamento';
+export const GRUPO_BENEFICIOS = 'BENEFÍCIOS';
+export const GRUPO_VERIFICACOES = 'VERIFICAÇÕES & TÉRMINOS';
+export const GRUPO_LICENCIAMENTO = 'LICENCIAMENTOS';
 
 export interface DadosPrazoIS {
   status: StatusIS;

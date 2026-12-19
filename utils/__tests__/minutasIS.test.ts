@@ -20,13 +20,13 @@ const preencherTemplate = (v: Record<string, string>): string =>
 // IS fictícia finalizada (InspecaoRecord sem os campos de agenda/auditoria).
 const IS_FICTICIA = {
   is: 4321, dataAbertura: '2026-10-01', dataEntrevista: '2026-10-20T08:00', finalidade: 'Término de Incapacidade',
-  grupoFinalidade: 'Verificações e Términos', amp: 'JRS', peritoNome: 'CT MAURISTON',
+  grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', amp: 'JRS', peritoNome: 'CT MAURISTON',
   inspecionado: '3SG-EF 12.3456.78 FULANO DE TAL', dataLaudo: '2026-10-20',
   laudo: 'Apto para o SAM com restrições por 30 dias', restricoes: '', tis: '026.001.15', ds1a: 'AB12CD34',
 };
 
 describe('minuta de resultado no padrão da página Mensagens', () => {
-  it('o PROMPT_MINUTA_MENSAGEM leva a tabela do Anexo M (data/destinatariosInspecoes.json)', () => {
+  it('o PROMPT_MINUTA_MENSAGEM leva a tabela do Anexo M (data/anexoM.json)', () => {
     expect(PROMPT_MINUTA_MENSAGEM).toContain(tabelaDestinatariosParaPrompt());
     expect(PROMPT_MINUTA_MENSAGEM).toContain('Anexo M');
   });
@@ -112,7 +112,7 @@ describe('auxiliares da minuta de mensagem', () => {
   });
   it('minuta de resultado (página do inspecionado) de Isenção de IR não leva diagnóstico, CID nem a OM do inspecionado', () => {
     const t = minutaResultadoDaIS({
-      ...IS_FICTICIA, finalidade: 'Isenção de Pagamento de Imposto de Renda Civil', grupoFinalidade: 'Benefícios',
+      ...IS_FICTICIA, finalidade: 'Isenção de Pagamento de Imposto de Renda Civil', grupoFinalidade: 'BENEFÍCIOS',
       inspecionado: 'PENS-SCNS 14.1308.58 GESSI BARROS DE OMENA', dataLaudo: '2026-10-21',
       laudo: 'Tem histórico médico de Seqüelas de infarto cerebral., CIDX I69.3, (Paralisia irreversível e incapacitante), doença especificada na Lei nº 7.713/1988, alterada pelas Leis nº 8.541/1992 e 9.250/1995 e 11.052/2004, a partir de 17/05/2018.',
       tis: '026.000.54942',
@@ -139,7 +139,7 @@ describe('minuta de cancelamento (formato próprio, inalterado)', () => {
 });
 
 describe('minutaCancelamento: motivo', () => {
-  const base = { is: 1, finalidade: 'VDF', grupoFinalidade: 'Verificações e Términos', inspecionado: 'CT X', dataAbertura: '2026-10-01', amp: 'JRS' };
+  const base = { is: 1, finalidade: 'VDF', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', inspecionado: 'CT X', dataAbertura: '2026-10-01', amp: 'JRS' };
   it('sem entrevista: prazo', () => { expect(minutaCancelamento(base)).toMatch(/não ter sido agendada no prazo/); });
   it('com entrevista: falta', () => {
     const t = minutaCancelamento({ ...base, dataEntrevista: '2026-10-10T08:00' });
@@ -158,7 +158,7 @@ describe('dependente sem titular conhecido', () => {
 
 describe('minuta em campos', () => {
   const VDF_IS = {
-    is: 77, dataAbertura: '2026-10-01', finalidade: 'Verificação de Deficiência Funcional', grupoFinalidade: 'Verificações e Términos',
+    is: 77, dataAbertura: '2026-10-01', finalidade: 'Verificação de Deficiência Funcional - Militar', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS',
     amp: 'JRS', inspecionado: '3SG-EF 12.3456.78 FULANO DE TAL', dataLaudo: '2026-11-05', laudo: 'Apto com restrições por 90 dias',
     tis: '026.002.30', ds1a: 'ZX98YW76',
   };
@@ -167,8 +167,8 @@ describe('minuta em campos', () => {
     expect(camposResultadoDaIS(VDF_IS, { om: 'HNRE', vinculo: 'Carreira' })).toEqual({
       para: 'Órgão de Pessoal',
       info: 'OM de Origem',
-      assunto: 'INSPEÇÃO DE SAÚDE FIM VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - 3SG-EF 12.3456.78 FULANO DE TAL (HNRe)',
-      texto: 'ALFA - PTC que a JRS/HNRe concluiu em 05NOV2026 a IS FIM VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL atinente ao 3SG-EF 12.3456.78 FULANO DE TAL (HNRe) e exarou o seguinte laudo: "Apto com restrições por 90 dias". ACD TIS nº 026.002.30; e\n\nBRAVO - O REF TIS (modelo DS-1A) pode ser verificado digitalmente por meio do acesso ao sítio https://sinais.dsm.mb/tisonline, informando o código de validação ZX98YW76 e selecionando a opção "Download do TIS" BT',
+      assunto: 'INSPEÇÃO DE SAÚDE FIM VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR - 3SG-EF 12.3456.78 FULANO DE TAL (HNRe)',
+      texto: 'ALFA - PTC que a JRS/HNRe concluiu em 05NOV2026 a IS FIM VERIFICAÇÃO DE DEFICIÊNCIA FUNCIONAL - MILITAR atinente ao 3SG-EF 12.3456.78 FULANO DE TAL (HNRe) e exarou o seguinte laudo: "Apto com restrições por 90 dias". ACD TIS nº 026.002.30; e\n\nBRAVO - O REF TIS (modelo DS-1A) pode ser verificado digitalmente por meio do acesso ao sítio https://sinais.dsm.mb/tisonline, informando o código de validação ZX98YW76 e selecionando a opção "Download do TIS" BT',
     });
   });
 
@@ -216,6 +216,6 @@ describe('minuta de incapacidade definitiva para o SAM (Verificações e Términ
   it('VDF também usa o modelo; Término de Restrições e outras finalidades não', () => {
     expect(camposResultadoDaIS({ ...IS_INCAPAZ, finalidade: 'Verificação de Deficiência Funcional - SMI' }).de).toBe('HOSCRF');
     expect(camposResultadoDaIS({ ...IS_INCAPAZ, finalidade: 'Término de Restrições' }).de).toBeUndefined();
-    expect(camposResultadoDaIS({ ...IS_INCAPAZ, finalidade: 'Controle Anual de Mergulho', grupoFinalidade: 'Benefícios' }).de).toBeUndefined();
+    expect(camposResultadoDaIS({ ...IS_INCAPAZ, finalidade: 'Controle Anual de Mergulho', grupoFinalidade: 'BENEFÍCIOS' }).de).toBeUndefined();
   });
 });

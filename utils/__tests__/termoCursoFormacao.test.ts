@@ -36,7 +36,7 @@ describe('Termo de Cientificação de Recurso — Curso de Formação', () => {
   });
   it('a observação pode ser ajustada pelo Admin; o Termo de Recurso comum não muda', () => {
     expect(htmlTermoCursoFormacaoIS(ctx({ observacao: 'Observação ajustada.' }))).toContain('Observação ajustada.');
-    const comum = htmlTermoRecursoIS({ ...ctx(), is: { ...ctx().is, finalidade: 'Controle Periódico de Saúde', grupoFinalidade: 'Verificações e Términos' } });
+    const comum = htmlTermoRecursoIS({ ...ctx(), is: { ...ctx().is, finalidade: 'Controle Periódico de Saúde', grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS' } });
     expect(comum).toContain('TERMO DE RECONHECIMENTO DE RECURSO');
     expect(comum).toContain('JSD/COM3');
   });

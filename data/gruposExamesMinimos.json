@@ -1,0 +1,170 @@
+[
+  {
+    "grupoExame": "Avaliações",
+    "exame": "Audiometria"
+  },
+  {
+    "grupoExame": "Avaliações",
+    "exame": "Biometria"
+  },
+  {
+    "grupoExame": "Avaliações",
+    "exame": "Exame odontológico geral"
+  },
+  {
+    "grupoExame": "Avaliações",
+    "exame": "Oftalmologia especial"
+  },
+  {
+    "grupoExame": "Avaliações",
+    "exame": "Oftalmologia geral"
+  },
+  {
+    "grupoExame": "Avaliações",
+    "exame": "Laudo detalhado do exame físico ginecológico e de mamas emitido por especialista"
+  },
+  {
+    "grupoExame": "Exames de imagem",
+    "exame": "Radiografia panorâmica das arcadas dentárias"
+  },
+  {
+    "grupoExame": "Exames de imagem",
+    "exame": "Radiografia de tórax"
+  },
+  {
+    "grupoExame": "Exames de imagem",
+    "exame": "Ultrassonografia de mamas"
+  },
+  {
+    "grupoExame": "Exames de imagem",
+    "exame": "Ultrassonografia transvaginal ou pélvica"
+  },
+  {
+    "grupoExame": "Exames de imagem",
+    "exame": "Mamografia"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Ácido úrico"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Albumina"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Anti-HIV"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Atividade da protrombina"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Beta-HCG qualitativo"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Bilirrubinas Totais e frações"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Creatinina"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Ureia"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "PSA total"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Triglicerídeos"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Colesterol total e frações"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "EAS"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Fosfatase Alcalina"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Gama-GT"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Glicemia de jejum"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Hemograma completo"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Função Hepática"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Hepatograma"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Parasitológico das fezes"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Provas de atividade reumática"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Transaminases"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "VDRL"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Colpocitologia oncótica"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Exame toxicológico"
+  },
+  {
+    "grupoExame": "Exames laboratoriais",
+    "exame": "Teste Imunológico de Gravidez (TIG)"
+  },
+  {
+    "grupoExame": "Outros exames",
+    "exame": "Ecocardiograma bidimensional com Doppler"
+  },
+  {
+    "grupoExame": "Outros exames",
+    "exame": "Eletrocardiograma"
+  },
+  {
+    "grupoExame": "Outros exames",
+    "exame": "Teste ergométrico"
+  },
+  {
+    "grupoExame": "Outros exames",
+    "exame": "Eletroencefalograma"
+  },
+  {
+    "grupoExame": "Outros exames",
+    "exame": "Nasofibroscopia"
+  },
+  {
+    "grupoExame": "Outros exames",
+    "exame": "Videolaringoestroboscopia"
+  }
+]

@@ -8,7 +8,7 @@ import { tipoDaPericia } from '../periciaMenorResumo';
 const HOJE = '2026-11-15';
 const AGORA = 1_800_000_000_000;
 const base: ISParaAfastamentos = {
-  grupoFinalidade: 'Verificações e Términos', finalidade: 'Término de Restrições', situacao: 'finalizada', status: 'tis_assinado',
+  grupoFinalidade: 'VERIFICAÇÕES & TÉRMINOS', finalidade: 'Término de Restrições', situacao: 'finalizada', status: 'tis_assinado',
   laudo: 'Apto para o SAM com restrições por 30 dias', restricoes: 'Marchas; Corridas', cid: 'M54.5 Dor lombar baixa', cidCodigo: 'M545',
   dataLaudo: '2026-11-10', dataEntrevista: '2026-11-09T10:00',
 };
@@ -16,7 +16,7 @@ const base: ISParaAfastamentos = {
 describe('elegibilidade e idempotência', () => {
   it('só Verificações e Términos finalizada com TIS assinado e Laudo', () => {
     expect(elegivelAfastamentos(base)).toBe(true);
-    expect(elegivelAfastamentos({ ...base, grupoFinalidade: 'Benefícios' })).toBe(false);
+    expect(elegivelAfastamentos({ ...base, grupoFinalidade: 'BENEFÍCIOS' })).toBe(false);
     expect(elegivelAfastamentos({ ...base, status: 'cancelada' })).toBe(false);
     expect(elegivelAfastamentos({ ...base, situacao: 'andamento', status: 'assinaturas_pendentes' })).toBe(false);
     expect(elegivelAfastamentos({ ...base, laudo: '  ' })).toBe(false);
