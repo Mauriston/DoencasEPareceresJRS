@@ -19,8 +19,8 @@ import examesMinimosData from '../data/examesMinimos.json';
 
 export type SexoGuia = 'Masculino' | 'Feminino';
 
-interface ExameAnexo { Exame: string; Condicao_Genero: SexoGuia | null; Condicao_Idade_Minima: number | null; Observacoes?: string | null }
-interface FinalidadeAnexo { Finalidade_Inspecao: string; Grupos_Exame: { Grupo_Exame: string; Exames: ExameAnexo[] }[] }
+export interface ExameAnexo { Exame: string; Condicao_Genero: SexoGuia | null; Condicao_Idade_Minima: number | null; Observacoes?: string | null }
+export interface FinalidadeAnexo { Finalidade_Inspecao: string; Grupos_Exame: { Grupo_Exame: string; Exames: ExameAnexo[] }[] }
 
 /** Grupos do Anexo O, na ordem em que as páginas saem no PDF (e as linhas da tabela do e-mail). */
 export const GRUPOS_GUIA = ['Exames laboratoriais', 'Avaliações', 'Exames de imagem', 'Outros exames'] as const;
@@ -80,7 +80,7 @@ const compararPtBr = (a: string, b: string) => a.localeCompare(b, 'pt-BR', { sen
  * (utils/guiasExamesIS.ts, partesComExamesMinimos) — concatenados, não deduplicados: a dedupe final por
  * sexo/idade acontece em examesDasGuias. Nenhuma parte reconhecida → undefined.
  */
-const finalidadeDoAnexo = (finalidade: string): FinalidadeAnexo | undefined => {
+export const finalidadeDoAnexo = (finalidade: string): FinalidadeAnexo | undefined => {
   const partes = partesComExamesMinimos(finalidade);
   const entradas = partes.map(p => FINALIDADES.get(chave(p))).filter((f): f is FinalidadeAnexo => !!f);
   if (!entradas.length) return undefined;

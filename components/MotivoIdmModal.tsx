@@ -5,27 +5,22 @@
 // Exames Mínimos da finalidade "Ingresso SAM / SMV (oriundos do meio civil)",
 // sem filtro de sexo ou idade. As escolhas viram o texto das Observações.
 import React, { useMemo, useState } from 'react';
-import examesData from '../data/anexoOExamesMinimos.json';
+import examesMinimosData from '../data/examesMinimos.json';
 import { Button } from './ui/Button';
 import { controlClass } from './ui/Field';
 
-interface GrupoFinalidade {
-  Finalidades_Inspecao: {
-    Finalidade_Inspecao: string;
-    Grupos_Exame: { Grupo_Exame: string; Exames: { Exame: string }[] }[];
-  }[];
-}
-
-const FINALIDADE_IDM = 'Ingresso SAM / SMV (oriundos do meio civil)';
+const FINALIDADE_IDM = 'INGRESSO NO SMV (ORIUNDOS DO SMI)';
 const SEPARADOR = '; ';
 
-const limparNome = (s: string) => s.replace(/\s*\n\s*/g, ' ').trim();
-
 const GRUPOS_EXAMES: { grupo: string; exames: string[] }[] = (() => {
-  const finalidade = (examesData as GrupoFinalidade[])
-    .flatMap(g => g.Finalidades_Inspecao)
-    .find(f => limparNome(f.Finalidade_Inspecao) === FINALIDADE_IDM);
-  return (finalidade?.Grupos_Exame ?? []).map(g => ({ grupo: g.Grupo_Exame, exames: g.Exames.map(e => e.Exame) }));
+  const porGrupo = new Map<string, string[]>();
+  for (const l of examesMinimosData as { finalidade: string; grupoExame: string; exame: string }[]) {
+    if (l.finalidade !== FINALIDADE_IDM) continue;
+    const lista = porGrupo.get(l.grupoExame) ?? [];
+    lista.push(l.exame);
+    porGrupo.set(l.grupoExame, lista);
+  }
+  return Array.from(porGrupo, ([grupo, exames]) => ({ grupo, exames }));
 })();
 
 const TODOS_EXAMES = new Set(GRUPOS_EXAMES.flatMap(g => g.exames));

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Container, PageHeader } from './ui/Page';
 import { CheckCircle2 } from './ui/icons';
 import { Card } from './ui/Card';
@@ -7,53 +7,28 @@ import { IconButton } from './ui/IconButton';
 import { Dialog } from './ui/Dialog';
 import { Field } from './ui/Field';
 import { Segmented } from './ui/Segmented';
-import examesData from '../data/anexoOExamesMinimos.json';
+import { carregarFinalidadesIS } from '../utils/corposQuadros';
+import { finalidadeDoAnexo, type ExameAnexo } from '../utils/guiasExames';
 import { MenuCascata, type GrupoMenu } from './ui/MenuCascata';
 
-// Anexo O da DGPM-406 (9ª Rev): finalidades de IS agrupadas (Controle
-// Periódico, Ingresso...) e, dentro de cada finalidade, exames agrupados
-// (Avaliações, Exames laboratoriais...). Fonte: data/anexoOExamesMinimos.json.
-interface Exame {
-  Exame: string;
-  Condicao_Genero: 'Masculino' | 'Feminino' | null;
-  Condicao_Idade_Minima: number | null;
-  Observacoes: string | null;
-}
-
-interface GrupoExame {
-  Grupo_Exame: string;
-  Exames: Exame[];
-}
-
-interface Finalidade {
-  Finalidade_Inspecao: string;
-  Grupos_Exame: GrupoExame[];
-}
-
-interface GrupoFinalidade {
-  Grupo_Finalidade_Inspecao: string;
-  Finalidades_Inspecao: Finalidade[];
-}
-
-const GRUPOS_FINALIDADE = examesData as GrupoFinalidade[];
-
-// Alguns nomes no JSON trazem quebra de linha ("Ingresso SAM / SMV\n(oriundos do meio civil)").
-const limparNome = (s: string) => s.replace(/\s*\n\s*/g, ' ').trim();
-
-const FINALIDADES = GRUPOS_FINALIDADE.flatMap(g =>
-  g.Finalidades_Inspecao.map(f => ({ ...f, nome: limparNome(f.Finalidade_Inspecao) }))
-);
+// Exames mínimos por finalidade de IS (Anexo O da DGPM-406, planilha única DGPM-406/SINAIS):
+// fonte única data/finalidades.json (menu) + data/examesMinimos.json (exames), em utils/guiasExames.ts.
 
 // Menu de finalidades (Exames mínimos, Inspeções de Saúde, Pareceres): menu em cascata compacto
-// (ui/MenuCascata) com os grupos do Anexo O — ou os grupos de quem o usa.
-/** Grupo de finalidades acrescentado ao menu por quem o usa (ex.: Pareceres), além dos do Anexo O. `gruposProprios` substitui o Anexo O por inteiro. */
+// (ui/MenuCascata) com os grupos da fonte única — ou os grupos de quem o usa.
+/** Grupo de finalidades acrescentado ao menu por quem o usa (ex.: Pareceres). `gruposProprios` substitui o padrão por inteiro. */
 export interface GrupoFinalidadeExtra { nome: string; finalidades: string[] }
 
 export const FinalidadeDropdown: React.FC<{ value: string; onChange: (nome: string) => void; placeholder?: string; erro?: boolean; gruposExtras?: GrupoFinalidadeExtra[]; gruposProprios?: GrupoFinalidadeExtra[]; tamanho?: 'campo' | 'destaque' }> = ({ value, onChange, placeholder = 'Selecione a finalidade', erro, gruposExtras = [], gruposProprios, tamanho }) => {
+  const [gruposPadrao, setGruposPadrao] = useState<GrupoFinalidadeExtra[]>([]);
+  useEffect(() => {
+    if (gruposProprios) return;
+    carregarFinalidadesIS().then(gs => setGruposPadrao(gs.map(g => ({ nome: g.grupo, finalidades: g.finalidades.map(f => f.nome) })))).catch(() => setGruposPadrao([]));
+  }, [gruposProprios]);
   const grupos: GrupoMenu[] = useMemo(() => [
-    ...(gruposProprios ? [] : GRUPOS_FINALIDADE.map(g => ({ nome: g.Grupo_Finalidade_Inspecao, itens: g.Finalidades_Inspecao.map(f => limparNome(f.Finalidade_Inspecao)) }))),
-    ...(gruposProprios ?? gruposExtras).map(g => ({ nome: g.nome, itens: g.finalidades })),
-  ].filter(g => g.itens.length > 0), [gruposExtras, gruposProprios]);
+    ...(gruposProprios ?? gruposPadrao).map(g => ({ nome: g.nome, itens: g.finalidades })),
+    ...(gruposProprios ? [] : gruposExtras.map(g => ({ nome: g.nome, itens: g.finalidades }))),
+  ].filter(g => g.itens.length > 0), [gruposExtras, gruposProprios, gruposPadrao]);
   return <MenuCascata id="finalidade-select" grupos={grupos} value={value} onChange={onChange} placeholder={placeholder} erro={erro} tamanho={tamanho} />;
 };
 
@@ -65,7 +40,7 @@ export const ExamesGuide: React.FC = () => {
   const [selectedFinalidade, setSelectedFinalidade] = useState<string>('');
   const [obsModal, setObsModal] = useState<{ exame: string; texto: string } | null>(null);
 
-  const activeInspecao = FINALIDADES.find(f => f.nome === selectedFinalidade);
+  const activeInspecao = useMemo(() => finalidadeDoAnexo(selectedFinalidade), [selectedFinalidade]);
   const parsedIdade = parseInt(idade, 10);
   const idadeValida = idade.trim() !== '' && Number.isFinite(parsedIdade) && parsedIdade >= 0 && parsedIdade <= 120;
   const camposPreenchidos = !!genero && idadeValida && !!activeInspecao;
