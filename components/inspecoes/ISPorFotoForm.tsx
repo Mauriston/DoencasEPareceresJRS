@@ -523,7 +523,7 @@ const CartaoIS: React.FC<CartaoProps> = ({ item, atual, militar, peritos, config
             </ul>
           )}
 
-          <CampoFinalidadeIS required value={c.finalidades} onChange={v => onCampos({ finalidades: v, finalidade: v[0] ?? '' }, 'finalidade')} gruposMenu={gruposMenu} erro={erros.finalidade} />
+          <CampoFinalidadeIS required value={c.finalidades} onChange={v => onCampos({ finalidades: v, finalidade: v[0] ?? '' }, 'finalidade')} gruposMenu={gruposMenu} achar={achar} erro={erros.finalidade} />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Data de abertura" required error={erros.dataAbertura}>
