@@ -17,7 +17,7 @@ import { Field } from '../ui/Field';
 import { StatusTag } from '../ui/StatusTag';
 import { TagAtributo } from '../ui/TagAtributo';
 import { AvatarRadioGroup } from '../ui/AvatarRadioGroup';
-import { MultiSelectCombobox } from '../ui/MultiSelectCombobox';
+import { CampoRestricoes } from './CampoRestricoes';
 import { MilitarCadastroForm } from '../militares/MilitarCadastroForm';
 import { SeletorHorario, estadoDoSlot } from './SeletorHorario';
 import { alinharLaudos, finalidadesDaIS, juntarFinalidades } from '../../utils/finalidadesMultiplas';
@@ -124,7 +124,6 @@ export const ISPorFotoForm: React.FC<Props> = ({ militares, peritos, config, blo
   const [erroLeitura, setErroLeitura] = useState('');
   const [itens, setItens] = useState<Item[] | null>(null);
   const [naoReconhecidas, setNaoReconhecidas] = useState<Foto[]>([]);
-  const [opcoesRestricoes, setOpcoesRestricoes] = useState<string[]>([]);
   const [cadastrando, setCadastrando] = useState<string | null>(null);
   const [errosPorItem, setErrosPorItem] = useState<Record<string, Erros>>({});
   const [gravando, setGravando] = useState(false);
@@ -206,7 +205,6 @@ export const ISPorFotoForm: React.FC<Props> = ({ militares, peritos, config, blo
         novos.push(item);
       }
       const prontos = novos.map(it => ({ ...it, aberto: !it.erro && precisaConferir(it) }));
-      setOpcoesRestricoes(restr);
       setNaoReconhecidas(semIs);
       setItens(prontos);
       if (!porIs.length) setErroLeitura('Nenhuma foto foi reconhecida como tela de IS do SINAIS.');
@@ -394,7 +392,7 @@ export const ISPorFotoForm: React.FC<Props> = ({ militares, peritos, config, blo
               <CartaoIS
                 key={it.numero} item={it} atual={atualDe(it.numero)} militar={militares.find(m => m.id === it.militarId) ?? null}
                 peritos={peritos} config={config} bloqueios={bloqueios} ocupados={ocupadosSem(it.numero)} souAdmin={usuario.perfil === 'admin'}
-                gruposMenu={gruposMenu} achar={achar} opcoesRestricoes={opcoesRestricoes} erros={errosPorItem[it.numero] ?? {}}
+                gruposMenu={gruposMenu} achar={achar} erros={errosPorItem[it.numero] ?? {}}
                 status={statusDoItem(it, atualDe(it.numero))} amp={ampDe(it, achar(it.campos.finalidade))}
                 podeCadastrar={podeCadastrarInspecionado && !!it.fotoDados}
                 onCampos={(p, campo) => mudarCampos(it.numero, p, campo)}
@@ -455,7 +453,6 @@ interface CartaoProps {
   ocupados: Set<string>;
   gruposMenu: ReturnType<typeof useFinalidadesIS>['gruposMenu'];
   achar: ReturnType<typeof useFinalidadesIS>['achar'];
-  opcoesRestricoes: string[];
   erros: Erros;
   status: StatusIS;
   amp: AmpIS | '';
@@ -466,7 +463,7 @@ interface CartaoProps {
   onCadastrar: () => void;
 }
 
-const CartaoIS: React.FC<CartaoProps> = ({ item, atual, militar, peritos, config, bloqueios, ocupados, gruposMenu, achar, opcoesRestricoes, erros, status, amp, podeCadastrar, souAdmin, onCampos, onAlternar, onCadastrar }) => {
+const CartaoIS: React.FC<CartaoProps> = ({ item, atual, militar, peritos, config, bloqueios, ocupados, gruposMenu, achar, erros, status, amp, podeCadastrar, souAdmin, onCampos, onAlternar, onCadastrar }) => {
   const c = item.campos;
   const p = item.proposta;
   const st = STATUS_IS[status];
@@ -569,10 +566,7 @@ const CartaoIS: React.FC<CartaoProps> = ({ item, atual, militar, peritos, config
                     {a => <input {...a} type="date" max={hojeISO()} value={c.dataLaudo} onChange={e => onCampos({ dataLaudo: e.target.value })} />}
                   </Field>
                   {achada && mostraRestricoes({ grupoFinalidade: achada.grupo, laudo: c.laudo }) && (
-                    <MultiSelectCombobox
-                      label="Restrições" opcoes={Array.from(new Set([...opcoesRestricoes, ...separarRestricoes(c.restricoes)]))}
-                      selecionadas={separarRestricoes(c.restricoes)} onChange={l => onCampos({ restricoes: juntarRestricoes(l) })}
-                    />
+                    <CampoRestricoes selecionadas={separarRestricoes(c.restricoes)} onChange={l => onCampos({ restricoes: juntarRestricoes(l) })} />
                   )}
                   {p.temDados && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -1,21 +1,42 @@
 {
   "fonte": "Opções do menu suspenso \"Restrições\" das Inspeções de Saúde (informadas pelo Presidente da JRS).",
-  "restricoes": [
-    "TODAS AS ATIVIDADES",
-    "Carregar peso",
-    "Dirigir ou manobrar veículos Automotores",
-    "Embarque",
-    "Esforços físicos intensos e extenuantes",
-    "Formatura",
-    "Manobras Operativas",
-    "Marchas",
-    "Serviço Armado",
-    "Serviço Noturno",
-    "Serviços em locais elevados",
-    "Subir e descer escadas repetidamente",
-    "TAF/TFM",
-    "TAF/TFM (Exceto caminhadas)",
-    "TAF/TFM (Exceto natação)",
-    "TAF/TFM(Exceto Caminhadas e Natação)"
+  "grupos": [
+    {
+      "grupo": "Restrições operacionais",
+      "restricoes": [
+        "Embarque em Aeronaves",
+        "Embarque (Tipo 1: inc. 6.1.3, al. r, subal. I)",
+        "Embarque (Tipo 2: inc. 6.1.3, al. r, subal. II)",
+        "Manobras Operativas (Tipo 1: inc. 6.1.3, al. r, subal. I)",
+        "Manobras Operativas (Tipo 2: inc. 6.1.3, al. r, subal. II)",
+        "Marchas",
+        "Segurança/Guarda/Escolta",
+        "Serviço Armado",
+        "TAF/TFM",
+        "TAF/TFM (Exceto caminhadas)",
+        "TAF/TFM (Exceto natação)",
+        "TAF/TFM(Exceto Caminhadas e Natação)"
+      ]
+    },
+    {
+      "grupo": "Restrições não operativas",
+      "restricoes": [
+        "Carregar peso",
+        "Dirigir ou manobrar veículos Automotores",
+        "Esforços físicos intensos e extenuantes",
+        "Exercícios Isométricos",
+        "Formatura",
+        "Movimentos repetitivos com sobrecarga do",
+        "Operar Equipamentos de Precisão",
+        "Operar máquinas pesadas",
+        "Operar quadros de eletricidade",
+        "Permanecer em pé ou sentado por período acima de",
+        "Postura Viciosas",
+        "Serviço Noturno",
+        "Serviços em locais elevados",
+        "Subir e descer escadas repetidamente",
+        "Outras"
+      ]
+    }
   ]
 }
